@@ -10,6 +10,12 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 - Connettore MCP: provato con Ollama e il modello locale `qwen3.5` (indicato nel manuale e nella
   pagina «Assistente»).
 
+### Aggiunto
+
+- **assistente-ancr** (`integrazioni/assistente-ancr/`): assistente da terminale che fa le domande a un
+  modello locale di Ollama e consulta il gestionale con il connettore MCP; solo libreria standard di
+  Python, configurazione in `~/.config/assistente-ancr.env`.
+
 ## [1.1.0] - 2026-11-25
 
 Nuovo modulo **Progetti** per le iniziative legate agli scopi statutari, dall'idea al rendiconto.

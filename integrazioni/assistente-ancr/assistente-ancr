@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+# ******************************************************
+# * Progetto:    Gestione Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Assistente da terminale: un modello locale di Ollama che consulta il gestionale
+# *              attraverso il connettore MCP (sola lettura, con i permessi del proprio token).
+# *              Solo libreria standard di Python, nessuna installazione.
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+"""assistente-ancr: domande al gestionale con un modello locale (Ollama) e il connettore MCP.
+
+Uso:
+  assistente-ancr                     conversazione (comandi: /nuova, /strumenti, /esci)
+  assistente-ancr "domanda"           una sola domanda, poi esce
+  assistente-ancr --configura         cambia indirizzo, token o modello
+
+La configurazione sta in ~/.config/assistente-ancr.env (permessi 600), oppure nel file indicato
+da ASSISTENTE_ANCR_CONFIG. Con una CA interna: SSL_CERT_FILE=/percorso/ca.pem.
+"""
+
+import getpass
+import json
+import os
+import ssl
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+CONFIG = Path(os.environ.get("ASSISTENTE_ANCR_CONFIG")
+              or Path.home() / ".config" / "assistente-ancr.env")
+PREDEFINITI = {
+    "GA_URL": "https://gestionale.ancravigliano.it",
+    "OLLAMA_URL": "http://127.0.0.1:11434",
+    "OLLAMA_MODELLO": "qwen3.5:latest",
+}
+MASSIMO_GIRI = 8
+MASSIMO_RISULTATO = 12000
+SISTEMA = (
+    " Rispondi sempre in italiano, in modo chiaro e sintetico. Usa gli strumenti per leggere i dati "
+    "del gestionale e basati solo su quelli: se un dato non c'è, dillo, non inventarlo. Quando citi "
+    "idee, bandi o progetti indica il codice o l'identificativo. Le decisioni spettano alle persone."
+)
+GRIGIO, BLU, ROSSO, FINE = "\033[90m", "\033[1;34m", "\033[31m", "\033[0m"
+if not sys.stdout.isatty():
+    GRIGIO = BLU = ROSSO = FINE = ""
+
+
+class Errore(Exception):
+    pass
+
+
+# --- configurazione ------------------------------------------------------------------------------
+
+
+def leggi_config():
+    valori = dict(PREDEFINITI)
+    if CONFIG.exists():
+        for riga in CONFIG.read_text(encoding="utf-8").splitlines():
+            if "=" in riga and not riga.lstrip().startswith("#"):
+                k, v = riga.split("=", 1)
+                valori[k.strip()] = v.strip()
+    return valori
+
+
+def configura(valori):
+    print("Configurazione dell'assistente (Invio = lascia il valore tra parentesi).")
+    for chiave, domanda in (("GA_URL", "Indirizzo del gestionale"),
+                            ("OLLAMA_URL", "Indirizzo di Ollama"),
+                            ("OLLAMA_MODELLO", "Modello di Ollama")):
+        risposta = input(f"{domanda} [{valori.get(chiave, '')}]: ").strip()
+        if risposta:
+            valori[chiave] = risposta.rstrip("/")
+    token = getpass.getpass("Token MCP (ga_mcp_…, da Progetti → Assistente; Invio = invariato): ")
+    if token.strip():
+        valori["GA_TOKEN"] = token.strip()
+    if not valori.get("GA_TOKEN", "").startswith("ga_mcp_"):
+        raise Errore("Serve un token che inizia con ga_mcp_.")
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    vecchio = os.umask(0o077)
+    try:
+        CONFIG.write_text("".join(f"{k}={v}\n" for k, v in valori.items()), encoding="utf-8")
+    finally:
+        os.umask(vecchio)
+    CONFIG.chmod(0o600)
+    print(f"Salvata in {CONFIG}.")
+    return valori
+
+
+# --- connettore MCP ------------------------------------------------------------------------------
+
+
+class Gestionale:
+    def __init__(self, url, token):
+        self.url = url.rstrip("/") + "/progetti/mcp/"
+        self.token = token
+        self.contesto = ssl.create_default_context()
+        if os.environ.get("SSL_CERT_FILE"):  # CA interna
+            self.contesto.load_verify_locations(os.environ["SSL_CERT_FILE"])
+
+    def chiama(self, metodo, parametri=None):
+        corpo = json.dumps({"jsonrpc": "2.0", "id": 1, "method": metodo,
+                            "params": parametri or {}}).encode()
+        richiesta = urllib.request.Request(self.url, corpo, {
+            "Content-Type": "application/json", "Accept": "application/json",
+            "Authorization": f"Bearer {self.token}"})
+        try:
+            with urllib.request.urlopen(richiesta, context=self.contesto, timeout=60) as r:
+                risposta = json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                raise Errore("Token non valido, scaduto o revocato: assistente-ancr --configura") from e
+            if e.code == 404:
+                raise Errore("Connettore MCP spento sul gestionale (Progetti → Assistente).") from e
+            raise Errore(f"Il gestionale ha risposto {e.code}.") from e
+        except urllib.error.URLError as e:
+            raise Errore(f"Gestionale non raggiungibile: {e.reason}") from e
+        if "error" in risposta:
+            raise Errore(risposta["error"].get("message", "errore del connettore"))
+        return risposta["result"]
+
+    def avvia(self):
+        info = self.chiama("initialize", {"protocolVersion": "2025-06-18"})
+        strumenti = self.chiama("tools/list")["tools"]
+        return info, strumenti
+
+    def strumento(self, nome, argomenti):
+        r = self.chiama("tools/call", {"name": nome, "arguments": argomenti or {}})
+        testo = "".join(c.get("text", "") for c in r.get("content", []))
+        return testo, r.get("isError", False)
+
+
+# --- Ollama --------------------------------------------------------------------------------------
+
+
+def chat(url, modello, messaggi, strumenti):
+    corpo = json.dumps({"model": modello, "messages": messaggi, "tools": strumenti,
+                        "stream": False, "think": False,
+                        "options": {"temperature": 0.2}}).encode()
+    richiesta = urllib.request.Request(url.rstrip("/") + "/api/chat", corpo,
+                                       {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(richiesta, timeout=900) as r:
+            return json.load(r)["message"]
+    except urllib.error.HTTPError as e:
+        raise Errore(f"Ollama ha risposto {e.code}: {e.read().decode()[:300]}") from e
+    except urllib.error.URLError as e:
+        raise Errore(f"Ollama non raggiungibile ({url}): {e.reason}") from e
+
+
+# --- conversazione -------------------------------------------------------------------------------
+
+
+class Assistente:
+    def __init__(self, config):
+        self.config = config
+        self.gestionale = Gestionale(config["GA_URL"], config["GA_TOKEN"])
+        info, elenco = self.gestionale.avvia()
+        self.nome_server = f"{info['serverInfo']['name']} {info['serverInfo']['version']}"
+        self.istruzioni = info.get("instructions", "")
+        self.elenco = elenco
+        self.strumenti = [{"type": "function", "function": {
+            "name": t["name"], "description": t["description"], "parameters": t["inputSchema"]}}
+            for t in elenco]
+        self.nuova()
+
+    def nuova(self):
+        self.messaggi = [{"role": "system", "content": self.istruzioni + SISTEMA}]
+
+    def domanda(self, testo):
+        self.messaggi.append({"role": "user", "content": testo})
+        inizio = time.time()
+        for _ in range(MASSIMO_GIRI):
+            m = chat(self.config["OLLAMA_URL"], self.config["OLLAMA_MODELLO"], self.messaggi,
+                     self.strumenti)
+            self.messaggi.append(m)
+            chiamate = m.get("tool_calls") or []
+            if not chiamate:
+                break
+            for c in chiamate:
+                nome = c["function"]["name"]
+                argomenti = c["function"].get("arguments") or {}
+                if isinstance(argomenti, str):
+                    try:
+                        argomenti = json.loads(argomenti)
+                    except ValueError:
+                        argomenti = {}
+                print(f"{GRIGIO}  → consulto {nome}"
+                      f"({', '.join(f'{k}={v}' for k, v in argomenti.items())}){FINE}")
+                try:
+                    risultato, errore = self.gestionale.strumento(nome, argomenti)
+                except Errore as e:
+                    risultato, errore = str(e), True
+                if errore:
+                    print(f"{GRIGIO}    ({risultato[:120]}){FINE}")
+                self.messaggi.append({"role": "tool", "tool_name": nome,
+                                      "content": risultato[:MASSIMO_RISULTATO]})
+        else:
+            m = {"content": "(troppi passaggi: prova a fare una domanda più precisa)"}
+        print(f"\n{(m.get('content') or '').strip()}\n{GRIGIO}({time.time() - inizio:.0f} s){FINE}")
+
+
+def main(argv):
+    try:
+        config = leggi_config()
+        if "--configura" in argv or not config.get("GA_TOKEN"):
+            config = configura(config)
+            argv = [a for a in argv if a != "--configura"]
+        assistente = Assistente(config)
+    except Errore as e:
+        print(f"{ROSSO}{e}{FINE}", file=sys.stderr)
+        return 1
+    except (KeyboardInterrupt, EOFError):
+        return 130
+    if argv:
+        try:
+            assistente.domanda(" ".join(argv))
+            return 0
+        except Errore as e:
+            print(f"{ROSSO}{e}{FINE}", file=sys.stderr)
+            return 1
+    try:
+        import readline  # noqa: F401 - cronologia e frecce nella conversazione
+    except ImportError:
+        pass
+    print(f"{BLU}Assistente ANCR{FINE} · {assistente.nome_server} · {config['GA_URL']} · "
+          f"modello {config['OLLAMA_MODELLO']}\n{GRIGIO}Sola lettura. Comandi: /nuova, "
+          f"/strumenti, /esci{FINE}")
+    while True:
+        try:
+            testo = input(f"{BLU}› {FINE}").strip()
+        except (KeyboardInterrupt, EOFError):
+            print()
+            return 0
+        if not testo:
+            continue
+        if testo in ("/esci", "/fine", "esci"):
+            return 0
+        if testo == "/nuova":
+            assistente.nuova()
+            print(f"{GRIGIO}Nuova conversazione.{FINE}")
+            continue
+        if testo == "/strumenti":
+            for t in assistente.elenco:
+                print(f"  {t['name']}: {t['description']}")
+            continue
+        try:
+            assistente.domanda(testo)
+        except Errore as e:
+            print(f"{ROSSO}{e}{FINE}")
+        except KeyboardInterrupt:
+            print(f"{GRIGIO}(interrotto){FINE}")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

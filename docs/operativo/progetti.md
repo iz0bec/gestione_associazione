@@ -334,6 +334,9 @@ Collegamento (indirizzo `…/progetti/mcp/`, trasporto *MCP Streamable HTTP*, au
   fidarsene (`SSL_CERT_FILE`).
 - **Ollama con Open WebUI** (0.6.31 o successiva): *Impostazioni di amministrazione → External Tools →
   aggiungi*, tipo **MCP (Streamable HTTP)**, URL del connettore, autenticazione **Bearer** con il token.
+- **Ollama da terminale con `assistente-ancr`** (nel repository in `integrazioni/assistente-ancr/`):
+  un piccolo programma che fa le domande a un modello locale e usa il connettore, senza interfacce web
+  né ponti; al primo avvio chiede indirizzo, modello e token.
 - **Claude Code**: `claude mcp add --transport http gestionale <indirizzo> --header "Authorization: Bearer <token>"`.
 - **Claude Desktop**: con `npx mcp-remote <indirizzo> --header "Authorization: Bearer <token>"`.
 
