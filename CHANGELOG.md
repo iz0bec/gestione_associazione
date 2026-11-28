@@ -5,6 +5,12 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- Documentazione: **Requisiti hardware e scelta dell'hosting** (`docs/sistema/requisiti-e-hosting.md`):
+  misure reali di una installazione singola e di una federazione a 9 istanze, dimensionamento per N
+  associazioni, server in proprio, VPS con fasce di prezzo (novembre 2026), dominio, DNS e posta.
+
 ## [1.1.1] - 2026-11-28
 
 ### Modificato

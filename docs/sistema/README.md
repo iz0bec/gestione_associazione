@@ -14,6 +14,7 @@
 Per chi installa, configura e mantiene l'applicazione.
 
 1. [Installazione](installazione.md) - Docker oppure server Linux con systemd
+1a. [Requisiti e hosting](requisiti-e-hosting.md) - hardware per una associazione o una federazione (misure reali), VPS, dominio e DNS
 1b. [HTTPS anche in rete interna](https-rete-interna.md) - guida passo passo: CA interna con step-ca o certificato autofirmato
 2. [Configurazione](configurazione.md) - variabili d'ambiente (`.env`)
 2b. [API di interoperabilità](api.md) - proxy, rete interna, impronte TLS; guida per chi integra in [`docs/api`](../api/README.md)
