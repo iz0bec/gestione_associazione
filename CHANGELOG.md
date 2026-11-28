@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.1.1] - 2026-11-28
+
 ### Modificato
 
 - Connettore MCP: provato con Ollama e il modello locale `qwen3.5` (indicato nel manuale e nella
