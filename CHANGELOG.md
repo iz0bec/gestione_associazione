@@ -5,6 +5,11 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato
+
+- Connettore MCP: provato con Ollama e il modello locale `qwen3.5` (indicato nel manuale e nella
+  pagina «Assistente»).
+
 ## [1.1.0] - 2026-11-25
 
 Nuovo modulo **Progetti** per le iniziative legate agli scopi statutari, dall'idea al rendiconto.

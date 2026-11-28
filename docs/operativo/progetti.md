@@ -328,7 +328,8 @@ Collegamento (indirizzo `…/progetti/mcp/`, trasporto *MCP Streamable HTTP*, au
   poi `export GA_MCP_TOKEN='<token>'` e
   `uvx ollama-mcp-bridge --config mcp-config.json --ollama-url http://127.0.0.1:11434 --port 8001`;
   le chat si mandano al ponte (`http://127.0.0.1:8001/api/chat`) con un **modello locale che supporta
-  gli strumenti** (per esempio `qwen3:8b`, `llama3.1`, `gpt-oss:20b`; non i modelli `:cloud`). Opzioni e
+  gli strumenti** (provato con `qwen3.5`; altri adatti: `llama3.1`, `gpt-oss:20b`; non i modelli
+  `:cloud`). Opzioni e
   valori predefiniti del ponte cambiano fra le versioni (`--help`); con la CA interna il ponte deve
   fidarsene (`SSL_CERT_FILE`).
 - **Ollama con Open WebUI** (0.6.31 o successiva): *Impostazioni di amministrazione → External Tools →
