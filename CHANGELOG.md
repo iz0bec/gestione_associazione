@@ -5,17 +5,15 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
-### Aggiunto
+## [1.2.0] - 2026-11-29
 
+### Aggiunto
 - **Bacheca avvisi** (`apps/bacheca`): avvisi del direttivo agli utenti del gestionale, con testo
   formattato, firma, ruoli destinatari, in evidenza, scadenza e archivio, allegati scaricabili solo da
   chi può vederli; bozze, pubblicazione e ritiro; letture per utente con il contatore nel menu e gli
   avvisi da leggere nel cruscotto; nuovo tipo di avviso «Bacheca avvisi» (Telegram, SMS, WhatsApp).
 - **Progetti**: vista **Kanban** delle idee, con spostamento trascinando o dal menu «Sposta» e le
   stesse regole di stato della scheda.
-
-### Aggiunto
-
 - Documentazione: **Requisiti hardware e scelta dell'hosting** (`docs/sistema/requisiti-e-hosting.md`):
   misure reali di una installazione singola e di una federazione a 9 istanze, dimensionamento per N
   associazioni, server in proprio, VPS con fasce di prezzo (novembre 2026), dominio, DNS e posta.
