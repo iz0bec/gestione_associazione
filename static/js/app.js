@@ -84,6 +84,63 @@
   });
   document.querySelectorAll("textarea[data-massimo]").forEach(contaCaratteri);
 
+  // Kanban delle idee: trascinare una scheda in un'altra colonna cambia lo stato (stesse
+  // regole del menu «Sposta»: per accantonare serve il motivo; «approvata» solo dalla scheda)
+  (function () {
+    var tavola = document.querySelector("[data-kanban='1']");
+    if (!tavola) return;
+    var trascinata = null;
+    function ammessi(scheda) { return (scheda.getAttribute("data-ammessi") || "").split(" ").filter(Boolean); }
+    tavola.addEventListener("dragstart", function (ev) {
+      var scheda = ev.target.closest(".kanban-scheda[draggable='true']");
+      if (!scheda) return;
+      trascinata = scheda;
+      scheda.classList.add("trascinata");
+      ev.dataTransfer.effectAllowed = "move";
+      ev.dataTransfer.setData("text/plain", scheda.getAttribute("data-idea"));
+      var permessi = ammessi(scheda);
+      tavola.querySelectorAll("[data-colonna]").forEach(function (col) {
+        var stato = col.getAttribute("data-colonna");
+        if (stato !== scheda.getAttribute("data-stato") && permessi.indexOf(stato) === -1) col.classList.add("vietata");
+      });
+    });
+    tavola.addEventListener("dragend", function () {
+      if (trascinata) trascinata.classList.remove("trascinata");
+      trascinata = null;
+      tavola.querySelectorAll(".bersaglio, .vietata").forEach(function (c) { c.classList.remove("bersaglio", "vietata"); });
+    });
+    tavola.addEventListener("dragover", function (ev) {
+      var col = ev.target.closest("[data-colonna]");
+      if (!col || !trascinata || ammessi(trascinata).indexOf(col.getAttribute("data-colonna")) === -1) return;
+      ev.preventDefault();
+      tavola.querySelectorAll(".bersaglio").forEach(function (c) { if (c !== col) c.classList.remove("bersaglio"); });
+      col.classList.add("bersaglio");
+    });
+    tavola.addEventListener("drop", function (ev) {
+      var col = ev.target.closest("[data-colonna]");
+      var scheda = trascinata;
+      if (!col || !scheda) return;
+      ev.preventDefault();
+      var stato = col.getAttribute("data-colonna");
+      if (ammessi(scheda).indexOf(stato) === -1) return;
+      var motivo = "";
+      if (stato === "accantonata") {
+        motivo = window.prompt("Perché si accantona l'idea?") || "";
+        if (!motivo.trim()) return;
+      }
+      var dati = new FormData();
+      dati.append("stato", stato);
+      dati.append("motivo", motivo);
+      fetch(scheda.getAttribute("data-sposta"), {
+        method: "POST", body: dati, credentials: "same-origin",
+        headers: { "X-CSRFToken": tavola.getAttribute("data-csrf"), "X-Requested-With": "XMLHttpRequest" }
+      }).then(function (r) { return r.json(); }).then(function (esito) {
+        if (!esito.ok) { window.alert(esito.messaggio || "Spostamento non riuscito."); return; }
+        window.location.reload();  // conteggi e spostamenti ammessi li ricalcola il server
+      }).catch(function () { window.alert("Spostamento non riuscito: riprovare."); });
+    });
+  })();
+
   // Conferma per i moduli (o i singoli pulsanti di invio) con data-conferma="testo"
   document.addEventListener("submit", function (ev) {
     var pulsante = ev.submitter && ev.submitter.closest("[data-conferma]");

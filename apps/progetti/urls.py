@@ -45,6 +45,8 @@ urlpatterns = [
     ),
     path("<int:pk>/<str:azione>/", views.ProgettoAzioneView.as_view(), name="progetto_azione"),
     path("idee/", views.IdeeView.as_view(), name="idee"),
+    path("idee/kanban/", views.IdeeKanbanView.as_view(), name="idee_kanban"),
+    path("idee/<int:pk>/sposta/", views.IdeaSpostaView.as_view(), name="idea_sposta"),
     path("idee/nuova/", views.IdeaNuovaView.as_view(), name="idea_nuova"),
     path("idee/<int:pk>/", views.IdeaView.as_view(), name="idea"),
     path("idee/<int:pk>/modifica/", views.IdeaModificaView.as_view(), name="idea_modifica"),

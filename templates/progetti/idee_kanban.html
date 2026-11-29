@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Idee e necessità in vista Kanban: colonne per stato, spostamento trascinando
+               (app.js) o dal menu di ogni scheda (funziona anche senza script)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Idee e necessità · Kanban{% endblock %}
+{% block titolo_pagina %}Idee e necessità{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <div class="btn-group" role="group" aria-label="Vista"><a class="btn" href="{% url 'progetti:idee' %}"><i class="ti ti-list me-1"></i>Elenco</a><span class="btn active" aria-current="page"><i class="ti ti-layout-kanban me-1"></i>Kanban</span></div>
+  {% if perms.progetti.add_idea %}<a class="btn btn-primary" href="{% url 'progetti:idea_nuova' %}"><i class="ti ti-plus me-1"></i>Nuova idea</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+<form method="get" class="card mb-3"><div class="card-body row g-2">
+  <div class="col-md-4"><input class="form-control" type="search" name="q" value="{{ filtri.q }}" placeholder="Cerca" aria-label="Cerca"></div>
+  <div class="col-md-3"><select class="form-select" name="finalita" aria-label="Finalità"><option value="">Tutte le finalità</option>{% for f in finalita %}<option value="{{ f.pk }}"{% if filtri.finalita == f.pk|stringformat:"s" %} selected{% endif %}>{{ f }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="fonte" aria-label="Fonte"><option value="">Ogni fonte</option>{% for v, e in fonti %}<option value="{{ v }}"{% if filtri.fonte == v %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="priorita" aria-label="Priorità"><option value="">Ogni priorità</option>{% for v, e in priorita %}<option value="{{ v }}"{% if filtri.priorita == v %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+  <div class="col-md-1"><button class="btn w-100" type="submit">Filtra</button></div>
+</div></form>
+{% if puo_spostare %}<p class="small text-secondary">Trascinate una scheda in un'altra colonna, oppure usate «Sposta» sulla scheda. Per accantonare un'idea serve il motivo; un'idea diventa «approvata» solo trasformandola in progetto dalla sua scheda.</p>{% endif %}
+<div class="kanban" data-kanban="{% if puo_spostare %}1{% endif %}" data-csrf="{{ csrf_token }}">
+  {% for c in colonne %}
+  <section class="kanban-colonna" data-colonna="{{ c.stato }}" aria-label="{{ c.etichetta }}">
+    <header class="kanban-testa"><span>{{ c.etichetta }}</span><span class="badge bg-secondary-lt" data-conteggio>{{ c.totale }}</span></header>
+    <div class="kanban-schede">
+      {% for i in c.idee %}
+      <article class="card kanban-scheda" data-idea="{{ i.pk }}" data-stato="{{ i.stato }}" data-sposta="{% url 'progetti:idea_sposta' i.pk %}" data-ammessi="{% for s, e in i.spostamenti %}{{ s }} {% endfor %}"{% if puo_spostare and i.spostamenti %} draggable="true"{% endif %}>
+        <div class="card-body p-2">
+          <div class="d-flex gap-1 align-items-start"><a class="fw-medium flex-fill" href="{{ i.get_absolute_url }}"><span class="text-secondary small">{{ i.codice }}</span> {{ i.titolo }}</a>
+            {% if i.priorita %}<span class="badge {% if i.priorita == 'alta' %}bg-red-lt{% elif i.priorita == 'media' %}bg-orange-lt{% else %}bg-secondary-lt{% endif %}" title="Priorità">{{ i.get_priorita_display }}</span>{% endif %}</div>
+          <div class="small text-secondary mt-1">
+            {% if i.media %}<span title="Media delle valutazioni"><i class="ti ti-star"></i> {{ i.media }}/5 ({{ i.valutazioni.all|length }})</span>{% else %}<span>da valutare</span>{% endif %}
+            {% if i.fonte == "esterna" %} · <span class="badge bg-purple-lt">esterna</span>{% endif %}
+            {% for f in i.finalita.all %} <span class="badge bg-blue-lt" title="{{ f.titolo }}">{{ f.codice|default:f.titolo }}</span>{% endfor %}
+          </div>
+          {% if i.stato == "approvata" and i.progetto %}<div class="small mt-1"><i class="ti ti-target-arrow"></i> <a href="{{ i.progetto.get_absolute_url }}">{{ i.progetto.codice }}</a></div>{% endif %}
+          {% if i.stato == "accantonata" and i.motivo_stato %}<div class="small text-secondary mt-1">{{ i.motivo_stato }}</div>{% endif %}
+          {% if puo_spostare and i.spostamenti %}
+          <details class="mt-1 kanban-sposta"><summary class="small">Sposta</summary>
+            <form method="post" action="{% url 'progetti:idea_sposta' i.pk %}" class="mt-1">{% csrf_token %}<input type="hidden" name="ritorno" value="?{{ request.GET.urlencode }}">
+              <select class="form-select form-select-sm mb-1" name="stato" aria-label="Nuovo stato">{% for s, e in i.spostamenti %}<option value="{{ s }}">{{ e }}</option>{% endfor %}</select>
+              <input class="form-control form-control-sm mb-1" name="motivo" maxlength="255" placeholder="Motivo (per accantonare)" aria-label="Motivo">
+              <button class="btn btn-sm" type="submit">Sposta</button>
+            </form>
+          </details>{% endif %}
+        </div>
+      </article>
+      {% empty %}<p class="kanban-vuota small text-secondary">Nessuna idea.</p>{% endfor %}
+      {% if c.altre %}<a class="small" href="{% url 'progetti:idee' %}?stato={{ c.stato }}">Mostra tutte ({{ c.totale }})</a>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

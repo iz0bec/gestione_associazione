@@ -86,6 +86,18 @@ from .servizi import OperazioneNonValida
 # --- idee ----------------------------------------------------------------------------------------
 
 
+def _filtra_idee(qs, g):
+    """Filtri comuni a elenco e Kanban: fonte, priorità, finalità, ricerca."""
+    for campo in ("fonte", "priorita"):
+        if g.get(campo):
+            qs = qs.filter(**{campo: g[campo]})
+    if g.get("finalita"):
+        qs = qs.filter(finalita=g["finalita"])
+    if g.get("q"):
+        qs = qs.filter(Q(titolo__icontains=g["q"]) | Q(descrizione__icontains=g["q"]))
+    return qs.distinct()
+
+
 class IdeeView(PermessoMixin, ListView):
     permission_required = "progetti.view_idea"
     template_name = "progetti/idee.html"
@@ -102,14 +114,7 @@ class IdeeView(PermessoMixin, ListView):
             qs = qs.filter(stato__in=[Idea.Stato.NUOVA, Idea.Stato.IN_VALUTAZIONE])
         elif stato in Idea.Stato.values:
             qs = qs.filter(stato=stato)
-        for campo in ("fonte", "priorita"):
-            if g.get(campo):
-                qs = qs.filter(**{campo: g[campo]})
-        if g.get("finalita"):
-            qs = qs.filter(finalita=g["finalita"])
-        if g.get("q"):
-            qs = qs.filter(Q(titolo__icontains=g["q"]) | Q(descrizione__icontains=g["q"]))
-        return qs.distinct()
+        return _filtra_idee(qs, g)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -123,6 +128,94 @@ class IdeeView(PermessoMixin, ListView):
             filtri=self.request.GET,
         )
         return ctx
+
+
+ORDINE_PRIORITA = {Idea.Priorita.ALTA: 0, Idea.Priorita.MEDIA: 1, Idea.Priorita.BASSA: 2, "": 3}
+# dove si può spostare un'idea trascinandola: «approvata» solo trasformandola in progetto
+SPOSTAMENTI = {
+    Idea.Stato.NUOVA: [Idea.Stato.IN_VALUTAZIONE, Idea.Stato.ACCANTONATA],
+    Idea.Stato.IN_VALUTAZIONE: [Idea.Stato.NUOVA, Idea.Stato.ACCANTONATA],
+    Idea.Stato.ACCANTONATA: [Idea.Stato.NUOVA, Idea.Stato.IN_VALUTAZIONE],
+    Idea.Stato.APPROVATA: [],
+}
+PER_COLONNA = 60
+
+
+class IdeeKanbanView(PermessoMixin, View):
+    """Le idee in colonne per stato; chi gestisce le idee le sposta (trascinando o dal menu)."""
+
+    permission_required = "progetti.view_idea"
+
+    def get(self, request):
+        qs = _filtra_idee(
+            Idea.objects.select_related("progetto").prefetch_related("finalita", "valutazioni"),
+            request.GET,
+        )
+        colonne = []
+        for valore, etichetta in Idea.Stato.choices:
+            idee = list(qs.filter(stato=valore).order_by("-modificato_il")[: PER_COLONNA + 1])
+            for i in idee:
+                i.media = servizi.media_idea(i)
+                i.spostamenti = [(s, Idea.Stato(s).label) for s in SPOSTAMENTI[valore]]
+            idee.sort(key=lambda i: (ORDINE_PRIORITA.get(i.priorita, 3), -(i.media or 0)))
+            colonne.append(
+                {
+                    "stato": valore,
+                    "etichetta": etichetta,
+                    "idee": idee[:PER_COLONNA],
+                    "altre": len(idee) > PER_COLONNA,
+                    "totale": qs.filter(stato=valore).count(),
+                }
+            )
+        return render(
+            request,
+            "progetti/idee_kanban.html",
+            {
+                "colonne": colonne,
+                "fonti": Idea.Fonte.choices,
+                "priorita": Idea.Priorita.choices,
+                "finalita": FinalitaStatutaria.objects.filter(attiva=True),
+                "filtri": request.GET,
+                "puo_spostare": request.user.has_perm("progetti.gestisci_idee"),
+                "spostamenti": {k: list(v) for k, v in SPOSTAMENTI.items()},
+            },
+        )
+
+
+class IdeaSpostaView(PermessoMixin, View):
+    """Cambio di stato dal Kanban: risponde in JSON alle richieste dello script, altrimenti
+    torna al Kanban con un messaggio."""
+
+    permission_required = "progetti.gestisci_idee"
+
+    def post(self, request, pk):
+        from django.http import JsonResponse
+
+        idea = get_object_or_404(Idea, pk=pk)
+        stato, motivo = request.POST.get("stato", ""), request.POST.get("motivo", "")
+        ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        try:
+            if stato not in SPOSTAMENTI.get(idea.stato, []):
+                raise OperazioneNonValida(
+                    "Un'idea diventa «approvata» solo trasformandola in progetto, dalla sua scheda."
+                    if Idea.Stato.APPROVATA in (stato, idea.stato)
+                    else "Spostamento non ammesso."
+                )
+            servizi.cambia_stato_idea(idea, stato, request.user, motivo)
+        except OperazioneNonValida as e:
+            if ajax:
+                return JsonResponse({"ok": False, "messaggio": str(e)}, status=400)
+            messages.error(request, str(e))
+        else:
+            if ajax:
+                return JsonResponse(
+                    {"ok": True, "stato": idea.stato, "etichetta": idea.get_stato_display()}
+                )
+            messages.success(request, f"{idea.codice}: {idea.get_stato_display()}.")
+        url = reverse("progetti:idee_kanban")
+        if request.POST.get("ritorno", "").startswith("?"):
+            url += request.POST["ritorno"]
+        return redirect(url)
 
 
 class IdeaNuovaView(PermessoMixin, View):
