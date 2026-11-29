@@ -63,6 +63,12 @@ proclamazione, nomine e passaggio delle consegne. Vedi [Rinnovo degli organi](ri
 - La **candidatura** si protocolla e si spedisce per PEC dalla scheda Candidatura; la chiusura del progetto
   si fa con la delibera. Vedi [Progetti](progetti.md) e la [guida del progettista](guida-progettista.md).
 
+## Volontariato
+
+Il **Riepilogo** del volontariato dà numero dei volontari, ore e valore del tempo donato per la
+relazione di missione; l'**attestato** delle ore si firma come presidente. Vedi
+[Volontariato](volontariato.md).
+
 ## Bacheca avvisi
 
 **Bacheca → Nuovo avviso**: testo, firma, ruoli destinatari, allegati; **Salva e pubblica**. Chi l'ha

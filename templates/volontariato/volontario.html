@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scheda del volontario: iscrizione, copertura, ore dell'anno con attestato, servizi, cessazione
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ v.soggetto.nome_completo }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:registro' %}">Registro dei volontari</a> · n. {{ v.numero }}</div>{% endblock %}
+{% block titolo_pagina %}{{ v.soggetto.nome_completo }}{% endblock %}
+{% block azioni %}<div class="btn-list">
+  {% if righe %}<a class="btn" href="{% url 'volontariato:attestato' v.soggetto_id anno %}"><i class="ti ti-certificate me-1"></i>Attestato {{ anno }}</a>{% endif %}
+  {% if perms.volontariato.gestisci_volontariato %}<a class="btn" href="{% url 'volontariato:ore' %}?soggetto={{ v.soggetto_id }}"><i class="ti ti-clock-plus me-1"></i>Registra ore</a>
+  {% if v.attivo %}<a class="btn" href="{% url 'volontariato:modifica' v.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+{% include "volontariato/_schede.html" %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-5">Numero</dt><dd class="col-7">{{ v.numero }}</dd>
+        <dt class="col-5">Iscritto il</dt><dd class="col-7">{{ v.iscritto_il|date:"d/m/Y" }} <span class="small text-secondary">({{ v.get_origine_display|lower }})</span></dd>
+        {% if not v.attivo %}<dt class="col-5">Cessato il</dt><dd class="col-7">{{ v.cessato_il|date:"d/m/Y" }}{% if v.motivo_cessazione %}<div class="small text-secondary">{{ v.motivo_cessazione }}</div>{% endif %}</dd>{% endif %}
+        <dt class="col-5">Socio</dt><dd class="col-7">{% if v.socio %}<a href="{{ v.socio.get_absolute_url }}">n. {{ v.socio.numero }}</a> ({{ v.socio.get_stato_display|lower }}){% else %}no{% endif %}</dd>
+        <dt class="col-5">Sezione</dt><dd class="col-7">{{ v.sezione }}</dd>
+        <dt class="col-5">Ambiti</dt><dd class="col-7">{% for a in v.ambiti.all %}{{ a }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd>
+        <dt class="col-5">Recapiti</dt><dd class="col-7">{{ v.soggetto.cellulare|default:v.soggetto.telefono|default:"—" }}{% if v.soggetto.email %}<div class="small">{{ v.soggetto.email }}</div>{% endif %}</dd>
+      </dl>
+      {% if v.note %}<p class="small text-secondary mt-2 mb-0">{{ v.note|linebreaksbr }}</p>{% endif %}
+    </div></div>
+    <div class="card mb-3 {% if v.attivo and not coperto %}border-red{% endif %}"><div class="card-body">
+      <h3 class="card-title">{% if coperto %}<i class="ti ti-shield-check text-green me-1"></i>Assicurato{% else %}<i class="ti ti-shield-x text-red me-1"></i>Non risulta assicurato{% endif %}</h3>
+      <p class="mb-0 small">{{ copertura|capfirst }}.{% if v.polizza %}<br>Polizza propria: {{ v.polizza }}{% if v.polizza_scadenza %} (fino al {{ v.polizza_scadenza|date:"d/m/Y" }}){% endif %}{% endif %}</p>
+    </div></div>
+    {% if v.attivo and perms.volontariato.gestisci_volontariato %}<div class="card"><div class="card-body">
+      <h3 class="card-title">Cessazione</h3>
+      <form method="post" action="{% url 'volontariato:cessa' v.pk %}" data-conferma="Cessare l'iscrizione nel registro? Resta la riga con la data di cessazione.">{% csrf_token %}{{ cessazione }}
+        <button class="btn btn-outline-danger mt-2" type="submit">Cessa l'iscrizione</button></form>
+    </div></div>{% endif %}
+    {% if storico %}<div class="card mt-3"><div class="card-body small"><strong>Iscrizioni precedenti:</strong>{% for s in storico %}<div>n. {{ s.numero }}: {{ s.iscritto_il|date:"d/m/Y" }} – {{ s.cessato_il|date:"d/m/Y"|default:"in corso" }}</div>{% endfor %}</div></div>{% endif %}
+  </div>
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title">Ore del {{ anno }}: {{ totale|floatformat:"-2" }}</h3>
+        <div class="card-actions"><form method="get" class="d-flex gap-1"><input class="form-control form-control-sm" type="number" name="anno" value="{{ anno }}" min="2000" max="2100" aria-label="Anno"><button class="btn btn-sm" type="submit">Vai</button></form></div></div>
+      <div class="table-responsive"><table class="table table-sm card-table">
+        <thead><tr><th>Data</th><th>Attività</th><th class="text-end">Ore</th></tr></thead>
+        <tbody>{% for r in righe %}<tr><td>{{ r.data|date:"d/m/Y" }}</td><td>{{ r.attivita }}</td><td class="text-end">{{ r.ore|floatformat:"-2" }}</td></tr>{% empty %}<tr><td colspan="3" class="text-secondary">Nessuna ora registrata nel {{ anno }}.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+    <div class="card"><div class="card-header"><h3 class="card-title">Servizi</h3></div>
+      <div class="list-group list-group-flush">{% for p in partecipazioni %}<a class="list-group-item list-group-item-action d-flex gap-2" href="{{ p.servizio.get_absolute_url }}"><span class="flex-fill">{{ p.servizio }}</span><span class="badge {% if p.stato == 'presente' %}bg-green-lt{% elif p.stato == 'assente' %}bg-red-lt{% else %}bg-secondary-lt{% endif %}">{{ p.get_stato_display }}</span></a>{% empty %}<div class="list-group-item text-secondary">Nessun servizio.</div>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

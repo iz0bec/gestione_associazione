@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro dei volontari: elenco con copertura assicurativa e ore dell'anno, iscrizioni
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Volontariato{% endblock %}
+{% block titolo_pagina %}Volontariato{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <a class="btn" href="{% url 'volontariato:registro_pdf' %}"><i class="ti ti-file-type-pdf me-1"></i>Registro in PDF</a>
+  {% if perms.volontariato.change_impostazioni %}<a class="btn" href="{% url 'volontariato:impostazioni' %}"><i class="ti ti-settings me-1"></i>Impostazioni</a>{% endif %}
+  {% if perms.volontariato.gestisci_volontariato %}<a class="btn" href="{% url 'volontariato:iscrivi_soci' %}"><i class="ti ti-users-plus me-1"></i>Iscrivi soci</a>
+  <a class="btn btn-primary" href="{% url 'volontariato:iscrivi' %}"><i class="ti ti-user-plus me-1"></i>Nuovo volontario</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+{% include "volontariato/_schede.html" %}
+<form method="get" class="card mb-3" hx-get="{% url 'volontariato:registro' %}" hx-target="#elenco" hx-trigger="input changed delay:300ms from:input[name=q], change" hx-push-url="true"><div class="card-body row g-2">
+  <div class="col-md-5"><input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Cognome o nome" aria-label="Cerca"></div>
+  <div class="col-md-3"><select class="form-select" name="stato" aria-label="Stato"><option value="attivi">Iscritti</option><option value="cessati"{% if stato == "cessati" %} selected{% endif %}>Cessati</option><option value="tutti"{% if stato == "tutti" %} selected{% endif %}>Tutti</option></select></div>
+  <div class="col-md-4"><select class="form-select" name="ambito" aria-label="Ambito"><option value="">Ogni ambito</option>{% for a in ambiti %}<option value="{{ a.pk }}"{% if request.GET.ambito == a.pk|stringformat:"s" %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+</div></form>
+{% partialdef elenco inline %}<div id="elenco">
+{% if non_coperti %}<div class="alert alert-warning"><i class="ti ti-shield-x me-1"></i>{{ non_coperti }} volontar{{ non_coperti|pluralize:"io,i" }} senza copertura assicurativa oggi (es. soci senza la tessera {{ anno }}).</div>{% endif %}
+<div class="card"><div class="table-responsive"><table class="table table-vcenter card-table">
+  <thead><tr><th>N.</th><th>Volontario</th><th>Ambiti</th><th>Iscritto il</th><th>Copertura</th><th class="text-end">Ore {{ anno }}</th></tr></thead>
+  <tbody>{% for v in volontari %}<tr>
+    <td class="text-secondary">{{ v.numero }}</td>
+    <td><a href="{{ v.get_absolute_url }}">{{ v.soggetto.nome_completo }}</a>{% if v.socio %} <span class="badge bg-blue-lt">socio n. {{ v.socio.numero }}</span>{% else %} <span class="badge bg-purple-lt">non socio</span>{% endif %}{% if not v.attivo %} <span class="badge bg-secondary-lt">cessato il {{ v.cessato_il|date:"d/m/Y" }}</span>{% endif %}</td>
+    <td class="small">{% for a in v.ambiti.all %}{{ a }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td>{{ v.iscritto_il|date:"d/m/Y" }}</td>
+    <td>{% if not v.attivo %}<span class="text-secondary">—</span>{% elif v.coperto %}<span class="badge bg-green-lt" title="{{ v.copertura }}"><i class="ti ti-shield-check me-1"></i>coperto</span>{% else %}<span class="badge bg-red-lt" title="{{ v.copertura }}"><i class="ti ti-shield-x me-1"></i>non coperto</span>{% endif %}</td>
+    <td class="text-end">{{ v.ore_anno|floatformat:"-2" }}</td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-secondary">Nessun volontario.{% if perms.volontariato.gestisci_volontariato %} Iscrivili uno per volta o con <a href="{% url 'volontariato:iscrivi_soci' %}">Iscrivi soci</a>.{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+</div>{% endpartialdef %}
+{% endblock %}

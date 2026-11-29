@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Iscrizione di più soci insieme nel registro dei volontari, con l'anteprima
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Iscrivi soci{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:registro' %}">Registro dei volontari</a></div>{% endblock %}
+{% block titolo_pagina %}Iscrivi soci come volontari{% endblock %}
+{% block contenuto %}
+<form method="get" class="card mb-3"><div class="card-body">
+  <p class="text-secondary mb-3">Scegli quali soci proporre: chi è già nel registro non compare. Poi togli la spunta a chi non presta servizio. Per farlo in automatico, vedi le <a href="{% url 'volontariato:impostazioni' %}">impostazioni</a>.</p>
+  <div class="row g-2">{% for campo in form %}<div class="col-md-3">{{ campo.as_field_group }}</div>{% endfor %}</div>
+  <button class="btn mt-2" type="submit"><i class="ti ti-eye me-1"></i>Mostra i soci</button>
+</div></form>
+{% if form.is_bound %}<form method="post" class="card">{% csrf_token %}
+  {% for campo in form %}<input type="hidden" name="{{ campo.html_name }}" value="{{ campo.value|default_if_none:'' }}">{% endfor %}
+  <div class="card-header"><h3 class="card-title">{{ soci|length }} soci da iscrivere</h3></div>
+  <div class="table-responsive"><table class="table table-sm table-vcenter card-table">
+    <thead><tr><th class="w-1"><input class="form-check-input" type="checkbox" checked data-seleziona-tutte="soci" aria-label="Tutti"></th><th>N.</th><th>Socio</th><th>Sezione</th></tr></thead>
+    <tbody>{% for s in soci %}<tr><td><input class="form-check-input" type="checkbox" name="soci" value="{{ s.pk }}" checked aria-label="{{ s.soggetto.nome_completo }}"></td><td class="text-secondary">{{ s.numero }}</td><td>{{ s.soggetto.nome_completo }}</td><td>{{ s.sezione }}</td></tr>{% empty %}<tr><td colspan="4" class="text-secondary">Nessun socio da iscrivere con questi criteri.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if soci %}<div class="card-footer text-end"><button class="btn btn-primary" type="submit" data-conferma="Iscrivere nel registro i soci spuntati?"><i class="ti ti-users-plus me-1"></i>Iscrivi nel registro</button></div>{% endif %}
+</form>{% endif %}
+{% endblock %}

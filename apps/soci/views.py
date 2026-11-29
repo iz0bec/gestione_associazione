@@ -149,6 +149,10 @@ class DettaglioView(PermessoMixin, DetailView):
         from apps.organi.models import cariche_di
 
         ctx["cariche"] = cariche_di(self.object.soggetto)
+        if self.request.user.has_perm("volontariato.view_volontario"):
+            from apps.volontariato.servizi import iscrizione_attiva
+
+            ctx["volontario"] = iscrizione_attiva(self.object.soggetto)
         ctx["form_cessazione"] = CessazioneForm(prefix="cessazione")
         ctx["form_trasferimento"] = TrasferimentoForm(prefix="trasferimento", socio=self.object)
         ctx["trasferimenti"] = self.object.trasferimenti.select_related("da", "a")

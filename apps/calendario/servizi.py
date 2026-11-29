@@ -191,6 +191,19 @@ def _eventi_associazione(dal, al):
         )  # fmt: skip
 
 
+def _servizi_volontari(dal, al):
+    from apps.volontariato.models import Servizio
+
+    inizio = _momento(dal, time.min)
+    fine = _momento(al, time.max)
+    for s in Servizio.objects.filter(inizio__range=(inizio, fine)).exclude(stato="annullato"):
+        yield Evento(
+            uid=f"volontari-{s.pk}", titolo=f"Volontari: {s.titolo}", inizio=s.inizio,
+            fine=s.fine, luogo=s.luogo, descrizione=s.descrizione,
+            percorso=s.get_absolute_url(), categoria="Volontariato", icona="heart-handshake",
+        )  # fmt: skip
+
+
 def _eventi_condivisi(dal, al):
     from apps.eventi.models import EventoCondiviso
 
@@ -298,6 +311,8 @@ def eventi(utente, *, dal, al, compleanni=False):
         elenco += _eventi_condivisi(dal, al)
     if utente.has_perm("elezioni.view_rinnovo"):
         elenco += _rinnovi(dal, al)
+    if utente.has_perm("volontariato.view_servizio"):
+        elenco += _servizi_volontari(dal, al)
     if utente.has_perm("progetti.view_progetto"):
         elenco += _scadenze_progetti(dal, al)
         elenco += _attivita_progetti(dal, al)

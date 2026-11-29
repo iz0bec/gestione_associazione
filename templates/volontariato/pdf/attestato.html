@@ -1,0 +1,28 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Attestato delle ore di volontariato di una persona nell'anno
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% load firme %}
+{% block titolo %}Attestato di volontariato {{ anno }}{% endblock %}
+{% block stile %}
+  h1 { font-size: 15pt; text-align: center; margin: 10pt 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 8pt 0; }
+  th, td { border-bottom: .5pt solid #bbb; padding: 3pt 4pt; text-align: left; }
+  td.n, th.n { text-align: right; }
+  .chiusura { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18pt; }
+{% endblock %}
+{% block contenuto %}
+<h1>Attestato di attività di volontariato</h1>
+<p>Si attesta che <strong>{{ soggetto.nome_completo }}</strong>{% if soggetto.data_nascita %}, nato/a{% if soggetto.luogo_nascita %} a {{ soggetto.luogo_nascita }}{% endif %} il {{ soggetto.data_nascita|date:"d/m/Y" }}{% endif %}{% if soggetto.codice_fiscale %} (C.F. {{ soggetto.codice_fiscale }}){% endif %},
+ha prestato nell'anno <strong>{{ anno }}</strong> attività di volontariato a titolo personale, spontaneo e gratuito per {{ organizzazione.denominazione|default:"l'associazione" }},
+per complessive <strong>{{ totale|floatformat:"-2" }} ore</strong>, come di seguito indicato.</p>
+<table><thead><tr><th>Data</th><th>Attività</th><th class="n">Ore</th></tr></thead>
+<tbody>{% for r in righe %}<tr><td>{{ r.data|date:"d/m/Y" }}</td><td>{{ r.attivita }}</td><td class="n">{{ r.ore|floatformat:"-2" }}</td></tr>{% endfor %}
+<tr><td></td><td><strong>Totale</strong></td><td class="n"><strong>{{ totale|floatformat:"-2" }}</strong></td></tr></tbody></table>
+<div class="chiusura">
+  <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{{ oggi|date:"d/m/Y" }}</div>
+  {% firme "presidente" giorno=oggi %}
+</div>
+{% endblock %}

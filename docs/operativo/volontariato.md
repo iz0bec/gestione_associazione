@@ -1,0 +1,110 @@
+<!--
+******************************************************
+* Progetto:    Gestione Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Manuale del volontariato: registro dei volontari, copertura assicurativa,
+*              servizi e turni, ore, riepiloghi e attestati, area personale
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+-->
+
+# Volontariato
+
+**Soci → Volontariato** raccoglie il **tempo** che soci e amici dell'associazione dedicano alle sue
+attività: chi presta servizio, quando, per quante ore, se è assicurato. Le schede in alto sono
+**Registro**, **Servizi e turni**, **Ore** e **Riepilogo**.
+
+## Soci e volontari non sono la stessa cosa
+
+- **Socio** è chi fa parte dell'associazione (libro soci, tessera, quota, voto).
+- **Volontario** è chi presta attività in modo personale, spontaneo e gratuito per l'ente
+  (art. 17 del Codice del Terzo settore, D.Lgs. 117/2017).
+
+Spesso coincidono, ma non sempre: molti soci versano solo la quota, e un familiare o uno studente
+può fare volontariato senza essere socio. Per questo il **registro dei volontari** è distinto dal
+libro soci, ed entrambi partono dalla stessa **anagrafica**: un socio volontario ha i dati una volta
+sola, la sua scheda mostra «socio n. …».
+
+## Registro dei volontari
+
+Nel registro vanno i volontari **non occasionali**. Ogni iscrizione ha un **numero d'ordine** che non
+si riusa, la data di iscrizione e, quando smette, la data di **cessazione** (la riga resta). Chi
+rientra dopo una cessazione ha una nuova iscrizione con un nuovo numero: il registro conserva la storia.
+
+Si iscrive in tre modi:
+
+- **Nuovo volontario**: una persona dell'anagrafica, socio o no, con gli ambiti in cui opera e,
+  per chi non è socio, la sua copertura assicurativa.
+- **Iscrivi soci**: più soci insieme. Si scelgono «i soci attivi con la tessera dell'anno» o «tutti i
+  soci attivi» (e la sezione), si vede l'elenco con le spunte, si toglie chi non presta servizio e si
+  conferma. Chi è già nel registro non compare. Anche dalla **scheda del socio**: pulsante
+  **Iscrivi come volontario** (o «Volontario n. …» se lo è già).
+- **In automatico**, se scelto nelle impostazioni:
+  - *al primo servizio o alle prime ore registrate*: un socio che presta servizio entra nel registro
+    da solo, con la data di quel giorno;
+  - *al rilascio della tessera dell'anno*: ogni socio tesserato entra nel registro (e vale anche la
+    regola del primo servizio).
+
+  L'iscrizione automatica vale **solo per i soci**: chi non è socio si iscrive sempre a mano. Le ore di
+  chi non è nel registro sono segnate come **occasionali**.
+
+**Registro in PDF** stampa il registro con numero d'ordine, generalità, codice fiscale, residenza,
+date di iscrizione e cessazione, su pagine numerate: è la copia da vidimare o conservare secondo le
+regole del DM 6 ottobre 2021 (verificare con il proprio consulente la modalità adottata dall'ente).
+
+## Copertura assicurativa
+
+Ogni volontario deve essere assicurato (art. 18). Il gestionale lo verifica da solo:
+
+- con l'impostazione **«I soci con la tessera dell'anno sono assicurati»** (per esempio ANCR, dove la
+  polizza nazionale copre i soci tesserati), un socio è coperto se ha la **tessera dell'anno**;
+- chi non è socio, o è coperto da una polizza diversa, ha la sua **copertura propria** sulla scheda
+  (compagnia, numero, scadenza);
+- altrimenti risulta **non coperto**: lo segnalano il registro (in rosso, con il conteggio in alto),
+  l'iscrizione a un servizio e la registrazione delle ore. Il caso tipico è il socio senza la tessera
+  dell'anno in corso.
+
+Conviene verificare con la polizza che la copertura dei soci comprenda davvero l'attività di
+volontariato (infortuni, malattia, responsabilità civile verso terzi).
+
+## Servizi e turni
+
+Un **servizio** è un'attività in calendario per cui servono volontari: «Presidio al monumento, 4
+novembre, 9-13, servono 3 persone». Ha ambito, luogo, posti, descrizione e, se serve, l'evento
+dell'associazione a cui si collega. Compare anche nel **Calendario**.
+
+- Si **aggiungono** gli iscritti dalla pagina del servizio (si propongono i volontari del registro e i
+  soci attivi); accanto a ciascuno la copertura assicurativa.
+- Dopo lo svolgimento il servizio passa in **Da chiudere**: si **confermano le presenze** spuntando chi
+  c'era e le ore di ciascuno (proposte dalla durata del servizio). Gli iscritti non spuntati risultano
+  assenti. Le ore si registrano e il servizio si chiude.
+- Un servizio non ancora svolto si modifica o si **annulla**.
+
+## Ore
+
+**Ore** registra il tempo prestato fuori dai servizi (es. «riordino dell'archivio, 3 ore»). Le ore
+dei **progetti** restano nella scheda del progetto e contano anche qui, nei riepiloghi e negli
+attestati, senza doppie registrazioni.
+
+## Riepilogo e attestati
+
+**Riepilogo** mostra per l'anno: quanti volontari (soci e non soci, nel registro e occasionali), le
+ore (anche quelle dei soci), e il **valore** del tempo donato se nelle impostazioni c'è il valore di
+un'ora: sono i numeri che servono nella relazione di missione e nel bilancio sociale.
+
+**Attestato** (dal riepilogo o dalla scheda) è il PDF con le ore dell'anno di una persona, firmato dal
+presidente: utile per scuole, servizio civile, curriculum.
+
+## Area personale
+
+Con **«Iscrizione ai servizi dall'area personale»** attiva, i soci e i volontari vedono nell'area
+personale i servizi in programma della propria sezione, si iscrivono con **Ci sono** (o si ritirano),
+vedono le proprie ore dell'anno e scaricano l'attestato. Ogni servizio può escludere le iscrizioni
+dall'area personale.
+
+## Impostazioni
+
+**Impostazioni** (Presidente, Segretario, Amministratore): copertura dei soci e polizza, iscrizione
+automatica, area personale, valore di un'ora, **ambiti di attività** (uno per riga).

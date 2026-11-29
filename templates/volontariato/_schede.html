@@ -1,0 +1,11 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Volontariato: le schede di navigazione fra registro, servizi, ore e riepilogo
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}{% with n=request.resolver_match.url_name %}
+<ul class="nav nav-tabs mb-3 d-print-none">
+  <li class="nav-item"><a class="nav-link{% if n == 'registro' or n == 'volontario' %} active{% endif %}" href="{% url 'volontariato:registro' %}"><i class="ti ti-notebook me-1"></i>Registro</a></li>
+  <li class="nav-item"><a class="nav-link{% if 'servizi' in n or 'servizio' in n %} active{% endif %}" href="{% url 'volontariato:servizi' %}"><i class="ti ti-calendar-event me-1"></i>Servizi e turni</a></li>
+  <li class="nav-item"><a class="nav-link{% if n == 'ore' %} active{% endif %}" href="{% url 'volontariato:ore' %}"><i class="ti ti-clock-hour-4 me-1"></i>Ore</a></li>
+  <li class="nav-item"><a class="nav-link{% if n == 'riepilogo' %} active{% endif %}" href="{% url 'volontariato:riepilogo' %}"><i class="ti ti-chart-bar me-1"></i>Riepilogo</a></li>
+</ul>{% endwith %}

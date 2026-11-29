@@ -55,6 +55,7 @@ PAGINE_PER_SEZIONE = {
     "chat": "chat",
     "progetti": "progetti",
     "bacheca": "bacheca",
+    "volontariato": "volontariato",
     "progetti:bandi": "progetti#bandi-e-finanziamenti",
     "progetti:bando": "progetti#bandi-e-finanziamenti",
     "progetti:bando_nuovo": "progetti#bandi-e-finanziamenti",

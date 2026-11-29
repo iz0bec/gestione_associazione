@@ -7,6 +7,15 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto
 
+- **Volontariato** (`apps/volontariato`, menu Soci): registro dei volontari non occasionali (art. 17
+  D.Lgs. 117/2017) con numero d'ordine, cessazione e storia, in PDF; soci e non soci dalla stessa
+  anagrafica; **iscrizione di più soci insieme** con anteprima, dalla scheda del socio e **automatica**
+  se impostata (al primo servizio o al rilascio della tessera); copertura assicurativa verificata (soci
+  con la tessera dell'anno, polizza propria per gli altri) e segnalata; servizi e turni con posti,
+  calendario, conferma delle presenze e ore; ore libere; ore dei progetti comprese; riepilogo annuale
+  (soci/non soci, occasionali, valore delle ore) e attestato in PDF; iscrizione ai servizi e proprie
+  ore dall'area personale, se attivata.
+
 - **Chat come strumento di lavoro comune**, punto distintivo del programma: pannello a destra che si apre dall'icona della barra
   senza lasciare la pagina (accanto alla pagina sul computer con il menu che si ritrae, sopra la
   pagina sul tablet, a tutto schermo sullo smartphone) e resta aperto sulla stessa conversazione

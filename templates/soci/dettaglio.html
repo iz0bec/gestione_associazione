@@ -7,6 +7,8 @@
   {% for c in cariche %}{% if c.in_carica %}<span class="badge fs-5 align-middle bg-blue-lt" title="{{ c.organo }}, dal {{ c.dal|date:'d/m/Y' }}">{{ c.get_ruolo_display }} · {{ c.organo.sigla|default:c.organo.nome }}{% if c.organo.sezione %} {{ c.organo.sezione.nome }}{% endif %}</span>{% endif %}{% endfor %}{% endblock %}
 {% block azioni %}
 <div class="btn-list">
+  {% if volontario %}<a class="btn" href="{{ volontario.get_absolute_url }}"><i class="ti ti-heart-handshake me-1"></i>Volontario n. {{ volontario.numero }}</a>
+  {% elif perms.volontariato.gestisci_volontariato and socio.stato == "attivo" %}<a class="btn" href="{% url 'volontariato:iscrivi' %}?soggetto={{ socio.soggetto_id }}"><i class="ti ti-heart-handshake me-1"></i>Iscrivi come volontario</a>{% endif %}
   {% if perms.soci.change_socio %}
     {% if socio.stato == "attivo" %}
     <form method="post" action="{% url 'soci:stato' socio.pk %}" data-conferma="Sospendere il socio?">{% csrf_token %}<input type="hidden" name="stato" value="sospeso"><button class="btn" type="submit"><i class="ti ti-player-pause me-1"></i>Sospendi</button></form>

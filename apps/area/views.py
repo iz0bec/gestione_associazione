@@ -123,12 +123,81 @@ class AreaView(_SocioMixin, TemplateView):
             if e.si_puo_aderire or e.pk in mie
         ]
         return super().get_context_data(
+            **_volontariato(s),
             soggetto=s, socio=socio,
             tessere=socio.tessere.filter(annullata=False).order_by("-anno") if socio else [],
             consensi=consensi.values(), eventi=eventi,
             telegram=CanaleTelegram.corrente().pronto,
             richieste=s.richieste_area.all()[:5], **kwargs,
         )  # fmt: skip
+
+
+def _volontariato(soggetto):
+    """Servizi aperti, iscrizioni e ore dell'anno, se l'area personale li prevede."""
+    from datetime import date
+
+    from apps.volontariato import servizi as vol
+    from apps.volontariato.models import Partecipazione
+
+    if not vol.impostazioni().turni_area_personale or not vol.puo_iscriversi_da_area(soggetto):
+        return {"volontariato": False}
+    mie = {
+        p.servizio_id: p
+        for p in Partecipazione.objects.filter(soggetto=soggetto).exclude(stato="ritirato")
+    }
+    anno = date.today().year
+    righe = vol.ore_di(soggetto, anno)
+    return {
+        "volontariato": True,
+        "servizi_aperti": [(s, mie.get(s.pk)) for s in vol.servizi_aperti(soggetto)],
+        "ore_anno": sum(r["ore"] for r in righe), "anno": anno,
+    }  # fmt: skip
+
+
+class ServizioIscriviView(_SocioMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        from apps.volontariato import servizi as vol
+        from apps.volontariato.models import Partecipazione
+
+        servizio = get_object_or_404(vol.servizi_aperti(self.soggetto), pk=pk)
+        if not vol.impostazioni().turni_area_personale or not vol.puo_iscriversi_da_area(
+            self.soggetto
+        ):
+            raise Http404
+        try:
+            vol.iscrivi_a_servizio(servizio, self.soggetto, origine=Partecipazione.Origine.AREA)
+            messages.success(request, f"Ti sei iscritto a «{servizio.titolo}». Grazie!")
+        except vol.OperazioneNonValida as e:
+            messages.error(request, str(e))
+        return redirect("area:area")
+
+
+class ServizioRitiraView(_SocioMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        from apps.volontariato import servizi as vol
+        from apps.volontariato.models import Partecipazione
+
+        p = get_object_or_404(
+            Partecipazione, servizio__in=vol.servizi_aperti(self.soggetto), servizio_id=pk,
+            soggetto=self.soggetto, stato="iscritto",
+        )  # fmt: skip
+        vol.ritira_da_servizio(p)
+        messages.success(request, "Iscrizione al servizio ritirata.")
+        return redirect("area:area")
+
+
+class AttestatoVolontariatoView(_SocioMixin, View):
+    def get(self, request, anno):
+        from apps.volontariato import servizi as vol
+        from apps.volontariato.views import attestato
+
+        if not vol.impostazioni().turni_area_personale:
+            raise Http404
+        return attestato(self.soggetto, anno)
 
 
 class RicevutaView(_SocioMixin, View):

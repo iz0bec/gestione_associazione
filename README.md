@@ -68,6 +68,10 @@ dimostrativo](docs/sistema/ambiente-dimostrativo.md).
   solo a chi può vedere quella scheda. Presidente e segretario decidono su un documento senza
   telefonate né email, e la discussione resta agganciata al documento. Vedi
   [Chat interna](docs/operativo/chat.md).
+- **Il tempo dei volontari**: registro dei volontari conforme al Codice del Terzo settore,
+  copertura assicurativa verificata da sola (per esempio soci tesserati), servizi e turni con le
+  presenze, ore e attestati, numeri pronti per la relazione di missione; i soci possono iscriversi
+  ai turni dall'area personale.
 - **Un'anagrafica per tutto**: la stessa persona è socio, mittente di un protocollo,
   partecipante a un'assemblea, senza archivi da riallineare.
 - **Registri affidabili**: numerazioni annuali senza duplicati né buchi, registro

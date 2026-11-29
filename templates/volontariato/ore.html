@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Ore di volontariato: registrazione delle ore fuori dai servizi e ultime ore registrate
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Ore di volontariato{% endblock %}
+{% block titolo_pagina %}Volontariato{% endblock %}
+{% block contenuto %}
+{% include "volontariato/_schede.html" %}
+<div class="row g-3">
+  {% if perms.volontariato.gestisci_volontariato %}<div class="col-lg-4"><form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-header"><h3 class="card-title">Registra ore</h3></div>
+    <div class="card-body">{{ form }}<p class="small text-secondary mb-0">Le ore dei servizi si registrano confermando le presenze; quelle dei progetti dalla scheda del progetto (contano anche qui nei riepiloghi).</p></div>
+    <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Registra</button></div>
+  </form></div>{% endif %}
+  <div class="col-lg-8"><div class="card"><div class="card-header"><h3 class="card-title">Ultime ore registrate</h3></div>
+    <div class="table-responsive"><table class="table table-sm table-vcenter card-table">
+      <thead><tr><th>Data</th><th>Volontario</th><th>Attività</th><th class="text-end">Ore</th><th></th></tr></thead>
+      <tbody>{% for p in ore %}<tr>
+        <td>{{ p.data|date:"d/m/Y" }}</td>
+        <td>{{ p.soggetto.nome_completo }}{% if p.occasionale %} <span class="badge bg-yellow-lt" title="Non era nel registro dei volontari">occasionale</span>{% endif %}</td>
+        <td class="small">{% if p.servizio %}<a href="{{ p.servizio.get_absolute_url }}">{{ p.servizio.titolo }}</a>{% else %}{{ p.descrizione }}{% endif %}{% if p.ambito %} <span class="text-secondary">· {{ p.ambito }}</span>{% endif %}</td>
+        <td class="text-end">{{ p.ore|floatformat:"-2" }}</td>
+        <td class="text-end">{% if not p.servizio and perms.volontariato.gestisci_volontariato %}<form method="post" data-conferma="Eliminare queste ore?">{% csrf_token %}<button class="btn btn-sm btn-ghost-danger" type="submit" name="elimina" value="{{ p.pk }}" aria-label="Elimina"><i class="ti ti-trash"></i></button></form>{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="5" class="text-secondary">Nessuna ora registrata.</td></tr>{% endfor %}</tbody>
+    </table></div></div></div>
+</div>
+{% endblock %}

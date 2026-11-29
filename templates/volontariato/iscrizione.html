@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Iscrizione di una persona nel registro dei volontari, o modifica della scheda
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{% if v %}Modifica{% else %}Nuovo volontario{% endif %}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:registro' %}">Registro dei volontari</a></div>{% endblock %}
+{% block titolo_pagina %}{% if v %}{{ v.soggetto.nome_completo }}{% else %}Nuovo volontario{% endif %}{% endblock %}
+{% block contenuto %}
+<form method="post" class="card" novalidate>{% csrf_token %}
+  <div class="card-body">
+    {% if not v %}<p class="text-secondary">Si sceglie una persona dell'anagrafica, socio o no (se manca, aggiungila prima in <a href="{% url 'anagrafica:elenco' %}">Anagrafica</a>). Il numero d'ordine lo assegna il registro.</p>{% endif %}
+    {{ form }}
+  </div>
+  <div class="card-footer text-end"><a class="btn" href="{% if v %}{{ v.get_absolute_url }}{% else %}{% url 'volontariato:registro' %}{% endif %}">Annulla</a> <button class="btn btn-primary" type="submit">{% if v %}Salva{% else %}Iscrivi nel registro{% endif %}</button></div>
+</form>
+{% endblock %}

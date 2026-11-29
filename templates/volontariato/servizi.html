@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Servizi e turni dei volontari: prossimi, da chiudere con le presenze, svolti
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Servizi e turni{% endblock %}
+{% block titolo_pagina %}Volontariato{% endblock %}
+{% block azioni %}{% if perms.volontariato.gestisci_volontariato %}<a class="btn btn-primary" href="{% url 'volontariato:servizio_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo servizio</a>{% endif %}{% endblock %}
+{% block contenuto %}
+{% include "volontariato/_schede.html" %}
+{% if da_chiudere %}<div class="card mb-3 border-orange"><div class="card-header"><h3 class="card-title"><i class="ti ti-clipboard-check me-1"></i>Da chiudere: conferma chi c'era</h3></div>
+  <div class="list-group list-group-flush">{% for s in da_chiudere %}<a class="list-group-item list-group-item-action" href="{{ s.get_absolute_url }}">{{ s.titolo }} <span class="small text-secondary">· {{ s.inizio|date:"d/m/Y H:i" }} · {{ s.n_iscritti }} iscritti</span></a>{% endfor %}</div></div>{% endif %}
+<div class="card mb-3"><div class="card-header"><h3 class="card-title">Prossimi</h3></div>
+  <div class="list-group list-group-flush">{% for s in prossimi %}<a class="list-group-item list-group-item-action d-flex gap-2 align-items-center" href="{{ s.get_absolute_url }}">
+    <span class="flex-fill"><strong>{{ s.titolo }}</strong><div class="small text-secondary">{{ s.inizio|date:"D d/m/Y H:i" }}–{{ s.fine|date:"H:i" }}{% if s.luogo %} · {{ s.luogo }}{% endif %}{% if s.ambito %} · {{ s.ambito }}{% endif %}</div></span>
+    <span class="badge {% if s.posti and s.n_iscritti < s.posti %}bg-orange-lt{% else %}bg-green-lt{% endif %}">{{ s.n_iscritti }}{% if s.posti %}/{{ s.posti }}{% endif %} iscritti</span>
+  </a>{% empty %}<div class="list-group-item text-secondary">Nessun servizio in programma.</div>{% endfor %}</div></div>
+<div class="card"><div class="card-header"><h3 class="card-title">Svolti e annullati</h3></div>
+  <div class="list-group list-group-flush">{% for s in svolti %}<a class="list-group-item list-group-item-action d-flex gap-2" href="{{ s.get_absolute_url }}"><span class="flex-fill">{{ s }}</span><span class="badge {% if s.stato == 'svolto' %}bg-green-lt{% else %}bg-secondary-lt{% endif %}">{{ s.get_stato_display }}</span></a>{% empty %}<div class="list-group-item text-secondary">Nessuno.</div>{% endfor %}</div></div>
+{% endblock %}

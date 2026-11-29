@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Un servizio dei volontari: iscritti con la copertura, aggiunta, conferma delle presenze con le ore
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ servizio }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:servizi' %}">Servizi e turni</a></div>{% endblock %}
+{% block titolo_pagina %}{{ servizio.titolo }}{% endblock %}
+{% block azioni %}{% if perms.volontariato.gestisci_volontariato and servizio.stato == "programmato" %}<div class="btn-list">
+  <a class="btn" href="{% url 'volontariato:servizio_modifica' servizio.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>
+  <form method="post" action="{% url 'volontariato:servizio_azione' servizio.pk 'annulla' %}" data-conferma="Annullare il servizio?">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Annulla il servizio</button></form>
+</div>{% endif %}{% endblock %}
+{% block contenuto %}
+{% include "volontariato/_schede.html" %}
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <div class="mb-2"><span class="badge {% if servizio.stato == 'svolto' %}bg-green-lt{% elif servizio.stato == 'annullato' %}bg-secondary-lt{% else %}bg-azure-lt{% endif %}">{{ servizio.get_stato_display }}</span></div>
+    <dl class="row mb-0">
+      <dt class="col-4">Quando</dt><dd class="col-8">{{ servizio.inizio|date:"D d/m/Y" }}<br>{{ servizio.inizio|date:"H:i" }}–{{ servizio.fine|date:"H:i" }} ({{ servizio.ore_previste|floatformat:"-2" }} ore)</dd>
+      {% if servizio.luogo %}<dt class="col-4">Dove</dt><dd class="col-8">{{ servizio.luogo }}</dd>{% endif %}
+      {% if servizio.ambito %}<dt class="col-4">Ambito</dt><dd class="col-8">{{ servizio.ambito }}</dd>{% endif %}
+      <dt class="col-4">Posti</dt><dd class="col-8">{% if servizio.posti %}{{ servizio.posti }} ({{ servizio.posti_liberi }} liberi){% else %}senza limite{% endif %}</dd>
+      {% if servizio.evento %}<dt class="col-4">Evento</dt><dd class="col-8"><a href="{{ servizio.evento.get_absolute_url }}">{{ servizio.evento }}</a></dd>{% endif %}
+      <dt class="col-4">Area personale</dt><dd class="col-8">{% if imp.turni_area_personale and servizio.aperto_area %}iscrizioni aperte{% else %}no{% endif %}</dd>
+    </dl>
+    {% if servizio.descrizione %}<p class="mt-2 mb-0">{{ servizio.descrizione|linebreaksbr }}</p>{% endif %}
+  </div></div></div>
+  <div class="col-lg-8">
+    {% if si_chiude and perms.volontariato.gestisci_volontariato %}
+    <form method="post" action="{% url 'volontariato:servizio_azione' servizio.pk 'chiudi' %}" class="card border-orange mb-3">{% csrf_token %}
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-clipboard-check me-1"></i>Conferma le presenze</h3></div>
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th>Presente</th><th>Volontario</th><th>Ore</th><th>Note</th></tr></thead>
+        <tbody>{% for p in partecipanti %}{% if p.stato != "ritirato" %}<tr>
+          <td><input class="form-check-input" type="checkbox" name="presente_{{ p.pk }}" value="1" checked aria-label="Presente"></td>
+          <td>{{ p.soggetto.nome_completo }}</td>
+          <td class="w-25"><input class="form-control form-control-sm" type="number" name="ore_{{ p.pk }}" value="{{ servizio.ore_previste|stringformat:'s' }}" min="0.25" max="24" step="0.25" aria-label="Ore"></td>
+          <td class="small">{% if not p.nel_registro %}<span class="badge bg-yellow-lt">non nel registro</span> {% endif %}{% if not p.coperto %}<span class="badge bg-red-lt" title="{{ p.copertura }}">non coperto</span>{% endif %}</td>
+        </tr>{% endif %}{% empty %}<tr><td colspan="4" class="text-secondary">Nessun iscritto: aggiungi chi c'era qui sotto, poi conferma.</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="card-footer text-end"><button class="btn btn-primary" type="submit" data-conferma="Confermare le presenze? Le ore si registrano e il servizio si chiude.">Conferma presenze e ore</button></div>
+    </form>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Iscritti</h3></div>
+      <div class="list-group list-group-flush">{% for p in partecipanti %}<div class="list-group-item d-flex gap-2 align-items-center">
+        <span class="flex-fill">{{ p.soggetto.nome_completo }}{% if p.origine == "area" %} <span class="small text-secondary">(dall'area personale)</span>{% endif %}</span>
+        {% if p.stato != "ritirato" and p.stato != "assente" %}{% if p.coperto %}<span class="badge bg-green-lt" title="{{ p.copertura }}"><i class="ti ti-shield-check"></i></span>{% else %}<span class="badge bg-red-lt" title="{{ p.copertura }}"><i class="ti ti-shield-x me-1"></i>non coperto</span>{% endif %}{% endif %}
+        <span class="badge {% if p.stato == 'presente' %}bg-green-lt{% elif p.stato == 'assente' %}bg-red-lt{% elif p.stato == 'ritirato' %}bg-secondary-lt{% else %}bg-azure-lt{% endif %}">{{ p.get_stato_display }}{% if p.ore %} · {{ p.ore|floatformat:"-2" }} ore{% endif %}</span>
+        {% if servizio.stato == "programmato" and p.stato == "iscritto" and perms.volontariato.gestisci_volontariato %}<form method="post" action="{% url 'volontariato:servizio_azione' servizio.pk 'ritira' %}">{% csrf_token %}<button class="btn btn-sm btn-ghost-secondary" type="submit" name="partecipazione" value="{{ p.pk }}">Ritira</button></form>{% endif %}
+      </div>{% empty %}<div class="list-group-item text-secondary">Ancora nessuno.</div>{% endfor %}</div>
+      {% if servizio.stato == "programmato" and perms.volontariato.gestisci_volontariato %}<div class="card-body border-top">
+        <form method="post" action="{% url 'volontariato:servizio_azione' servizio.pk 'iscrivi' %}" class="d-flex gap-2 align-items-end">{% csrf_token %}
+          <div class="flex-fill">{{ aggiungi.soggetto.as_field_group }}</div><button class="btn" type="submit"><i class="ti ti-user-plus me-1"></i>Aggiungi</button>
+        </form>
+        <div class="small text-secondary mt-1">Si propongono i volontari del registro e i soci attivi.</div>
+      </div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

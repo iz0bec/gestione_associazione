@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Riepilogo annuale del volontariato: persone, ore di soci e non soci, valorizzazione, attestati
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Riepilogo del volontariato {{ anno }}{% endblock %}
+{% block titolo_pagina %}Volontariato{% endblock %}
+{% block azioni %}<form method="get" class="d-flex gap-2"><select class="form-select" name="anno" aria-label="Anno">{% for a in anni %}<option value="{{ a }}"{% if a == anno %} selected{% endif %}>{{ a }}</option>{% endfor %}</select><button class="btn" type="submit">Mostra</button></form>{% endblock %}
+{% block contenuto %}
+{% include "volontariato/_schede.html" %}
+<div class="row row-cards mb-3">
+  <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary small">Volontari attivi nel {{ anno }}</div><div class="h2 mb-0">{{ r.persone }}</div><div class="small text-secondary">{{ r.soci }} soci · {{ r.non_soci }} non soci</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary small">Nel registro</div><div class="h2 mb-0">{{ r.nel_registro }}</div><div class="small text-secondary">gli altri sono occasionali</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary small">Ore prestate</div><div class="h2 mb-0">{{ r.ore|floatformat:"-2" }}</div><div class="small text-secondary">di cui soci {{ r.ore_soci|floatformat:"-2" }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary small">Valore</div><div class="h2 mb-0">{% if r.valore is not None %}€ {{ r.valore|floatformat:2 }}{% else %}—{% endif %}</div><div class="small text-secondary">{% if r.tariffa is not None %}{{ r.tariffa }} €/ora{% else %}tariffa nelle impostazioni{% endif %}</div></div></div></div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-vcenter card-table">
+  <thead><tr><th>Volontario</th><th class="text-end">Servizi e attività</th><th class="text-end">Progetti</th><th class="text-end">Totale</th>{% if r.tariffa is not None %}<th class="text-end">Valore</th>{% endif %}<th></th></tr></thead>
+  <tbody>{% for x in r.righe %}<tr>
+    <td>{{ x.soggetto.nome_completo }} {% if x.socio %}<span class="badge bg-blue-lt">socio</span>{% else %}<span class="badge bg-purple-lt">non socio</span>{% endif %}{% if not x.nel_registro %} <span class="badge bg-yellow-lt">occasionale</span>{% endif %}</td>
+    <td class="text-end">{{ x.servizi|floatformat:"-2" }}</td><td class="text-end">{{ x.progetti|floatformat:"-2" }}</td><td class="text-end"><strong>{{ x.totale|floatformat:"-2" }}</strong></td>
+    {% if r.tariffa is not None %}<td class="text-end">€ {{ x.valore|floatformat:2 }}</td>{% endif %}
+    <td class="text-end"><a class="btn btn-sm" href="{% url 'volontariato:attestato' x.soggetto.pk anno %}"><i class="ti ti-certificate me-1"></i>Attestato</a></td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-secondary">Nessuna ora nel {{ anno }}.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<p class="small text-secondary mt-2">Questi numeri servono per la relazione di missione e il bilancio sociale (numero dei volontari e ore). Le ore dei progetti sono quelle registrate nei singoli progetti.</p>
+{% endblock %}

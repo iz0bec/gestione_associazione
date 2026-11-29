@@ -231,6 +231,16 @@ BACHECA_LETTURA = ["bacheca.view_avviso"]
 BACHECA_GESTIONE = [*BACHECA_LETTURA, "bacheca.add_avviso", "bacheca.change_avviso",
                     "bacheca.pubblica_avviso"]  # fmt: skip
 
+VOLONTARIATO_LETTURA = ["volontariato.view_volontario", "volontariato.view_servizio",
+                        "volontariato.view_prestazione"]  # fmt: skip
+VOLONTARIATO_GESTIONE = [
+    *VOLONTARIATO_LETTURA, "volontariato.add_volontario", "volontariato.change_volontario",
+    "volontariato.add_servizio", "volontariato.change_servizio", "volontariato.add_prestazione",
+    "volontariato.gestisci_volontariato",
+]  # fmt: skip
+VOLONTARIATO_CONFIGURA = [*VOLONTARIATO_GESTIONE, "volontariato.view_impostazioni",
+                          "volontariato.change_impostazioni"]  # fmt: skip
+
 RUOLI = {
     "Amministratore di sistema": [
         "organi.gestisci_firme",
@@ -274,6 +284,7 @@ RUOLI = {
         *PROGETTI_GESTIONE,
         "progetti.gestisci_mcp",
         *BACHECA_GESTIONE,
+        *VOLONTARIATO_CONFIGURA,
     ],
     "Presidente": [
         "organi.gestisci_firme",
@@ -302,6 +313,7 @@ RUOLI = {
         *DOCUMENTI_STAMPA,
         *PROGETTI_GESTIONE,
         *BACHECA_GESTIONE,
+        *VOLONTARIATO_CONFIGURA,
     ],
     "Segretario": [
         "organi.gestisci_firme",
@@ -328,6 +340,7 @@ RUOLI = {
         *DOCUMENTI_GESTIONE,
         *PROGETTI_GESTIONE,
         *BACHECA_GESTIONE,
+        *VOLONTARIATO_CONFIGURA,
     ],
     "Tesoriere": [
         "comunicazioni.change_promemoriarinnovo",
@@ -343,6 +356,7 @@ RUOLI = {
         *DOCUMENTI_STAMPA,
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
+        *VOLONTARIATO_LETTURA,
     ],
     # responsabile di una sezione: le assegnazioni in «sezioni» dell'utente limitano soci,
     # tessere e domande alla sua sezione; nessun accesso ai moduli della federazione
@@ -363,6 +377,7 @@ RUOLI = {
         *DOCUMENTI_STAMPA,
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
+        *VOLONTARIATO_GESTIONE,
     ],
     "Addetto protocollo": [
         *CALENDARIO_LETTURA,
@@ -387,6 +402,7 @@ RUOLI = {
         *PATRIMONIO_LETTURA,
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
+        *VOLONTARIATO_LETTURA,
     ],
     "Revisore": [
         *CALENDARIO_LETTURA,
@@ -403,6 +419,7 @@ RUOLI = {
         *PATRIMONIO_LETTURA,
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
+        *VOLONTARIATO_LETTURA,
     ],
     "Progettista": [  # da abbinare ad altri ruoli: chi segue i progetti
         *PROGETTI_GESTIONE,

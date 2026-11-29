@@ -155,6 +155,14 @@ Segretario, Progettista); attivare il connettore: solo l'**Amministratore di sis
 Il ruolo **Progettista** si abbina ad altri ruoli: dà la gestione dei progetti e la consultazione di
 anagrafica, protocollo, organi e calendario.
 
+### Volontariato
+
+| Ruolo | Consulta registro, servizi, ore, riepiloghi e attestati | Iscrive volontari (anche più soci), gestisce servizi, presenze e ore | Impostazioni |
+|---|---|---|---|
+| Amministratore di sistema, Presidente, Segretario | sì | sì | sì |
+| Presidente di sezione | sì (la propria sezione) | sì (la propria sezione) | - |
+| Tesoriere, Consigliere, Revisore | sì | - | - |
+
 ### Bacheca avvisi
 
 | Ruolo | Legge gli avvisi destinati al proprio ruolo, scarica gli allegati | Scrive, pubblica e ritira gli avvisi, vede chi li ha letti |

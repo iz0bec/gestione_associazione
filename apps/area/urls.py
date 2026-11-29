@@ -22,6 +22,19 @@ urlpatterns = [
     path("eventi/<int:pk>/aderisci/", views.AderisciView.as_view(), name="aderisci"),
     path("eventi/<int:pk>/rinuncia/", views.RinunciaView.as_view(), name="rinuncia"),
     path("richiesta/", views.RichiestaView.as_view(), name="richiesta"),
+    path(
+        "volontariato/<int:pk>/iscrivi/",
+        views.ServizioIscriviView.as_view(),
+        name="servizio_iscrivi",
+    ),
+    path(
+        "volontariato/<int:pk>/ritira/", views.ServizioRitiraView.as_view(), name="servizio_ritira"
+    ),
+    path(
+        "volontariato/attestato/<int:anno>.pdf",
+        views.AttestatoVolontariatoView.as_view(),
+        name="attestato",
+    ),
     path("telegram/", views.TelegramView.as_view(), name="telegram"),
     path("esci/", views.EsciView.as_view(), name="esci"),
     path("richieste/<int:pk>/gestita/", views.RichiestaGestitaView.as_view(), name="gestita"),

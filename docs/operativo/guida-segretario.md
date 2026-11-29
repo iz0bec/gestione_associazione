@@ -90,6 +90,12 @@ Dettagli: [Organi sociali](organi.md#riunioni).
   convocazione; la candidatura si **protocolla** e si spedisce dalla scheda Candidatura del progetto.
 - Vedi [Progetti](progetti.md) e la [guida del progettista](guida-progettista.md).
 
+## Volontariato
+
+**Soci → Volontariato**: iscrivi i volontari (anche **Iscrivi soci**, tutti insieme), crea i
+**servizi** con i posti, e dopo lo svolgimento **conferma le presenze** con le ore. Il registro
+segnala chi non è assicurato. Vedi [Volontariato](volontariato.md).
+
 ## Bacheca avvisi
 
 Gli avvisi del direttivo agli utenti (convocazioni, scadenze, documenti) si pubblicano in **Bacheca**,

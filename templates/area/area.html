@@ -51,6 +51,17 @@
     </div>{% empty %}<div class="list-group-item text-secondary">Nessun evento con adesioni aperte.</div>{% endfor %}
   </div>
 </div>
+{% if volontariato %}<div class="card mb-3">
+  <div class="card-header"><h2 class="card-title">Volontariato</h2><div class="card-actions small">Le tue ore nel {{ anno }}: <strong>{{ ore_anno|floatformat:"-2" }}</strong>{% if ore_anno %} · <a href="{% url 'area:attestato' anno %}">attestato</a>{% endif %}</div></div>
+  <div class="list-group list-group-flush">
+    {% for s, mia in servizi_aperti %}<div class="list-group-item d-flex align-items-center gap-2">
+      <div class="flex-fill"><strong>{{ s.titolo }}</strong><div class="small text-secondary">{{ s.inizio|date:"l d/m/Y H:i" }}–{{ s.fine|date:"H:i" }}{% if s.luogo %} · {{ s.luogo }}{% endif %}{% if s.posti %} · {{ s.posti_liberi }} posti liberi{% endif %}</div>{% if s.descrizione %}<div class="small">{{ s.descrizione|truncatechars:160 }}</div>{% endif %}</div>
+      {% if mia %}<span class="badge bg-green-lt">sei iscritto</span><form method="post" action="{% url 'area:servizio_ritira' s.pk %}" data-conferma="Ritirare la tua iscrizione al servizio?">{% csrf_token %}<button class="btn btn-sm" type="submit">Ritirati</button></form>
+      {% elif s.posti is None or s.posti_liberi %}<form method="post" action="{% url 'area:servizio_iscrivi' s.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary" type="submit">Ci sono</button></form>
+      {% else %}<span class="badge bg-secondary-lt">completo</span>{% endif %}
+    </div>{% empty %}<div class="list-group-item text-secondary">Nessun servizio in programma con iscrizioni aperte.</div>{% endfor %}
+  </div>
+</div>{% endif %}
 {% if consensi %}<div class="card mb-3"><div class="card-header"><h2 class="card-title">Consensi privacy</h2></div><div class="list-group list-group-flush">
   {% for c in consensi %}<div class="list-group-item d-flex"><span class="flex-fill">{{ c.get_finalita_display }}</span><span class="badge {% if c.prestato %}bg-green-lt{% else %}bg-secondary-lt{% endif %}">{% if c.prestato %}prestato{% else %}negato{% endif %} il {{ c.data|date:"d/m/Y" }}</span></div>{% endfor %}
 </div><div class="card-footer small text-secondary">Per cambiarli scrivi alla segreteria con il riquadro dei dati.</div></div>{% endif %}

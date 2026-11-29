@@ -1,0 +1,28 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro dei volontari in PDF (pagine numerate, per la vidimazione)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Registro dei volontari{% endblock %}
+{% block formato %}A4 landscape{% endblock %}
+{% block stile %}
+  @page { @bottom-right { content: "Pagina " counter(page) " di " counter(pages); font-size: 8pt; } }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  th, td { border: .5pt solid #888; padding: 3pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  h1 { font-size: 14pt; margin: 0 0 4pt; }
+{% endblock %}
+{% block contenuto %}
+<h1>Registro dei volontari</h1>
+<p class="piccolo">art. 17 del D.Lgs. 3 luglio 2017 n. 117 · stampato il {{ oggi|date:"d/m/Y" }}</p>
+<table>
+  <thead><tr><th>N.</th><th>Cognome e nome</th><th>Luogo e data di nascita</th><th>Codice fiscale</th><th>Residenza</th><th>Iscrizione</th><th>Cessazione</th></tr></thead>
+  <tbody>{% for v in volontari %}<tr>
+    <td>{{ v.numero }}</td><td>{{ v.soggetto.cognome }} {{ v.soggetto.nome }}</td>
+    <td>{{ v.soggetto.luogo_nascita }}{% if v.soggetto.data_nascita %}, {{ v.soggetto.data_nascita|date:"d/m/Y" }}{% endif %}</td>
+    <td>{{ v.soggetto.codice_fiscale }}</td><td>{{ v.soggetto.indirizzo_completo }}</td>
+    <td>{{ v.iscritto_il|date:"d/m/Y" }}</td><td>{{ v.cessato_il|date:"d/m/Y" }}</td>
+  </tr>{% empty %}<tr><td colspan="7">Nessun volontario iscritto.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}
