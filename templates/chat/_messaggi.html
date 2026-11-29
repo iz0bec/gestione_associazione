@@ -14,7 +14,7 @@
     {% else %}<div class="chat-testo">{{ m.testo|urlize|linebreaksbr }}</div>{% endif %}
     <div class="small text-secondary text-end d-flex align-items-center justify-content-end gap-1">
       {{ m.inviato_il|date:"d/m H:i" }}
-      {% if m.autore_id == user.pk and not m.ritirato_il %}
+      {% if m.autore_id == user.pk and not m.ritirato_il and not pannello %}
       <form method="post" action="{% url 'chat:ritira' m.pk %}" class="d-inline" data-conferma="Ritirare il messaggio? Il testo sparisce per tutti.">{% csrf_token %}
         <button type="submit" class="btn btn-link btn-sm p-0 text-secondary" title="Ritira il messaggio" aria-label="Ritira il messaggio"><i class="ti ti-trash"></i></button>
       </form>
@@ -24,4 +24,4 @@
 </div>
 {% endif %}
 {% endfor %}
-{% if coda %}<div id="chat-coda" hx-get="{% url 'chat:messaggi' conversazione.pk %}?dopo={{ ultimo }}" hx-trigger="every 5s, chat-nuovi from:body" hx-swap="outerHTML" hx-sync="this:drop"></div>{% endif %}
+{% if coda %}<div id="chat-coda" hx-get="{% url 'chat:messaggi' conversazione.pk %}?dopo={{ ultimo }}{% if pannello %}&amp;ogni=3{% endif %}" hx-trigger="every {{ intervallo|default:'5' }}s, chat-nuovi from:body" hx-swap="outerHTML" hx-sync="this:drop"></div>{% endif %}

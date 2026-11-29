@@ -1,0 +1,46 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Pannello laterale della chat: chi è connesso ora e le conversazioni (si aggiorna ogni 20 secondi)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+<div class="pannello-sezione" data-pannello-url="{% url 'chat:pannello' %}" hx-get="{% url 'chat:pannello' %}?pagina={{ pagina|urlencode }}" hx-trigger="every 20s" hx-target="this" hx-swap="outerHTML">
+  <div class="pannello-scorre">
+    {% if scheda %}
+    <div class="m-2 p-2 rounded border {% if stanza %}border-primary{% endif %} pannello-stanza">
+      <div class="small text-secondary text-uppercase fw-bold mb-1">Su questa pagina</div>
+      <div class="fw-medium text-truncate mb-2">{{ scheda }}</div>
+      <button type="button" class="btn btn-sm {% if stanza %}btn-primary{% endif %} w-100" hx-post="{% url 'chat:pannello_stanza' %}" hx-vals='{"pagina": "{{ pagina|escapejs }}"}' hx-target="closest [data-pannello-corpo]" hx-swap="innerHTML">
+        <i class="ti ti-message-circle me-1"></i>{% if stanza %}Apri la discussione · {{ messaggi_stanza }} messagg{{ messaggi_stanza|pluralize:"io,i" }}{% else %}Avvia una discussione su questa scheda{% endif %}
+      </button>
+    </div>
+    {% endif %}
+    <div class="px-3 pt-3 pb-1 small text-secondary text-uppercase fw-bold">Connessi ora</div>
+    <div class="list-group list-group-flush">
+    {% for p in connessi %}
+      <a class="list-group-item list-group-item-action d-flex align-items-center gap-2" href="{% url 'chat:con' p.pk %}" hx-get="{% url 'chat:pannello_con' p.pk %}" hx-target="closest [data-pannello-corpo]" hx-swap="innerHTML">
+        <span class="badge bg-green p-1" title="Connesso ora"></span>
+        <span class="text-truncate">{{ p.get_full_name|default:p.username }}</span>
+        <span class="small text-secondary ms-auto text-truncate">{{ p.ruoli|join:", " }}</span>
+      </a>
+    {% empty %}
+      <div class="list-group-item small text-secondary">Nessun altro è connesso in questo momento.</div>
+    {% endfor %}
+    </div>
+    <div class="px-3 pt-3 pb-1 small text-secondary text-uppercase fw-bold">Conversazioni</div>
+    <div class="list-group list-group-flush">
+    {% for c in conversazioni %}
+      <a class="list-group-item list-group-item-action d-flex align-items-center gap-2" href="{{ c.get_absolute_url }}" hx-get="{% url 'chat:pannello_conversazione' c.pk %}" hx-target="closest [data-pannello-corpo]" hx-swap="innerHTML">
+        <i class="ti ti-{% if c.gruppo %}users-group{% else %}user{% endif %} text-secondary"></i>
+        <span class="text-truncate {% if c.non_letti %}fw-bold{% endif %}">{{ c.nome }}</span>
+        {% if c.non_letti %}<span class="badge bg-red text-red-fg ms-auto">{{ c.non_letti }}</span>{% endif %}
+      </a>
+    {% empty %}
+      <div class="list-group-item small text-secondary">Nessuna conversazione: scegli una persona connessa o apri la chat completa.</div>
+    {% endfor %}
+    </div>
+  </div>
+  <div class="border-top p-2 d-flex gap-2">
+    <a class="btn btn-sm flex-fill" href="{% url 'chat:nuova' %}"><i class="ti ti-message-plus me-1"></i>Nuova o di gruppo</a>
+    <a class="btn btn-sm flex-fill" href="{% url 'chat:elenco' %}"><i class="ti ti-arrows-maximize me-1"></i>Chat completa</a>
+  </div>
+</div>

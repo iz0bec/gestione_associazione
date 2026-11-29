@@ -65,6 +65,10 @@ class Utente(AbstractUser):
         "avvisi della bacheca", max_length=10, blank=True, choices=SCELTE_AUTOMATICO,
         help_text="Vuoto: su Telegram, se collegato. Nuovi avvisi del direttivo.",
     )  # fmt: skip
+    avvisi_chat = models.CharField(
+        "avvisi della chat", max_length=10, blank=True, choices=SCELTE_A_RICHIESTA,
+        help_text="Solo su richiesta. Quando non sei connesso e qualcuno ti scrive in chat.",
+    )  # fmt: skip
     avvisi_sicurezza = models.CharField(
         "avvisi di sicurezza", max_length=10, blank=True, choices=SCELTE_A_RICHIESTA,
         help_text="Solo su richiesta. Per gli amministratori.",

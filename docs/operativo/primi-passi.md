@@ -51,7 +51,9 @@ Protegge l'account anche se qualcuno scopre la password.
   sezione, protocolli riservati solo con il permesso; più parole devono comparire tutte, i numeri di
   socio e di protocollo si cercano direttamente); nome e **versione** del programma (un clic apre
   *Informazioni*: autore, licenza, componenti di terze parti); pulsante **?** dell'aiuto; tema
-  chiaro/scuro (icona della luna o del sole); menu utente (cambio password, verifica in due passaggi, manuale,
+  chiaro/scuro (icona della luna o del sole); icona dei fumetti della **chat**, che apre il pannello
+  per lavorare insieme a chi è connesso, anche sulla scheda aperta (vedi [Chat interna](chat.md));
+  menu utente (cambio password, verifica in due passaggi, manuale,
   informazioni, esci).
 - **Aiuto in linea**: il pulsante **?** apre la pagina di questo manuale dedicata alla sezione in
   cui ci si trova (es. da *Tesoreria* apre il manuale della tesoreria). Dalla pagina dell'aiuto si

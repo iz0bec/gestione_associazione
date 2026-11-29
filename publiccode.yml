@@ -86,6 +86,12 @@ description:
       varianti, rendiconto con i giustificativi. Un connettore MCP facoltativo, spento di norma,
       espone i dati in sola lettura a un assistente scelto dall'ente (anche un modello locale).
 
+      Un punto distintivo è il **lavoro comune**: la chat interna si apre in un pannello accanto
+      alla pagina su cui si lavora, mostra chi è connesso in quel momento e consente discussioni
+      legate alla singola scheda (protocollo, progetto, bando, riunione, avviso), visibili solo a
+      chi può vedere la scheda, così il direttivo decide sui documenti nel gestionale stesso;
+      completano il quadro la bacheca avvisi del direttivo e il Kanban delle idee.
+
       La sicurezza è curata: secondo fattore di autenticazione per ruolo, registro delle
       attività non modificabile, Content Security Policy rigorosa senza risorse esterne,
       allegati mai pubblici, credenziali delle caselle cifrate, backup completi con verifica.
@@ -97,6 +103,8 @@ description:
     documentation: "https://github.com/iz0bec/gestione_associazione/tree/main/docs"
     features:
       - Anagrafica unica di persone ed enti condivisa da tutti i moduli
+      - Lavoro comune in tempo reale: chat accanto alla pagina e discussioni sulle schede
+      - Bacheca avvisi del direttivo con allegati e conferme di lettura
       - Protocollo con numerazione annuale non modificabile e impronte SHA-256
       - Posta elettronica e PEC scaricate e protocollate
       - Registro giornaliero di protocollo in PDF con impronta

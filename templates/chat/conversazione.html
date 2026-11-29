@@ -7,10 +7,11 @@
 {% block titolo %}{{ nome }} · Chat{% endblock %}
 {% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'chat:elenco' %}">Chat</a></div>{% endblock %}
 {% block titolo_pagina %}<i class="ti ti-{% if conversazione.gruppo %}users-group{% else %}user{% endif %} me-1"></i>{{ nome }}{% endblock %}
-{% block azioni %}{% if conversazione.gruppo %}
-<form method="post" action="{% url 'chat:esci' conversazione.pk %}" data-conferma="Lasciare il gruppo? Non vedrai più i messaggi.">{% csrf_token %}
-  <button class="btn" type="submit"><i class="ti ti-logout me-1"></i>Lascia il gruppo</button>
+{% block azioni %}{% if scheda %}<a class="btn" href="{{ scheda }}"><i class="ti ti-file-text me-1"></i>Vai alla scheda</a>{% endif %}{% if conversazione.gruppo %}
+<form method="post" action="{% url 'chat:esci' conversazione.pk %}" data-conferma="{% if conversazione.stanza %}Non seguire più la discussione? Ci rientri riaprendola dalla scheda.{% else %}Lasciare il gruppo? Non vedrai più i messaggi.{% endif %}">{% csrf_token %}
+  <button class="btn" type="submit"><i class="ti ti-logout me-1"></i>{% if conversazione.stanza %}Non seguire più{% else %}Lascia il gruppo{% endif %}</button>
 </form>{% endif %}{% endblock %}
+{% block pannello_chat %}{% endblock %}
 {% block contenuto %}
 <div class="row g-3">
   <div class="col-lg-8">

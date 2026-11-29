@@ -9,6 +9,8 @@
 # ******************************************************
 
 from django.conf import settings
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.urls import reverse
 
@@ -23,6 +25,12 @@ class Conversazione(models.Model):
     )
     creata_il = models.DateTimeField(auto_now_add=True)
     ultimo_messaggio_il = models.DateTimeField(null=True, blank=True, db_index=True)
+    # «stanza»: discussione legata a una scheda (vedi stanze.py); la vede chi vede la scheda
+    oggetto_tipo = models.ForeignKey(
+        ContentType, on_delete=models.CASCADE, null=True, blank=True, related_name="+"
+    )
+    oggetto_id = models.PositiveBigIntegerField(null=True, blank=True)
+    oggetto = GenericForeignKey("oggetto_tipo", "oggetto_id")
 
     class Meta:
         verbose_name = "conversazione"
@@ -30,12 +38,23 @@ class Conversazione(models.Model):
         ordering = [models.F("ultimo_messaggio_il").desc(nulls_last=True), "-pk"]
         default_permissions = ()
         permissions = [("usa_chat", "Può usare la chat interna")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["oggetto_tipo", "oggetto_id"],
+                condition=models.Q(oggetto_tipo__isnull=False),
+                name="una_stanza_per_scheda",
+            )
+        ]
 
     def __str__(self):
         return self.titolo or f"Conversazione n. {self.pk}"
 
     def get_absolute_url(self):
         return reverse("chat:conversazione", args=[self.pk])
+
+    @property
+    def stanza(self):
+        return self.oggetto_tipo_id is not None
 
     def presenti(self):
         """Partecipanti attivi (sfrutta il prefetch di «partecipazioni__utente»)."""

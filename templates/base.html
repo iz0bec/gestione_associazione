@@ -46,6 +46,14 @@
     </footer>
   </div>
 </div>
+{% block pannello_chat %}{% if perms.chat.usa_chat and "/account/" not in request.path %}
+<aside id="pannello-chat" class="pannello-chat d-print-none" hidden aria-label="Chat" data-inizio="{% url 'chat:pannello' %}">
+  <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom pannello-testa">
+    <i class="ti ti-messages"></i><strong class="flex-fill">Chat</strong>
+    <button type="button" class="btn btn-sm btn-ghost-secondary" data-chat-pannello-chiudi title="Chiudi la chat" aria-label="Chiudi la chat"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="pannello-corpo" data-pannello-corpo></div>
+</aside>{% endif %}{% endblock %}
 {% include "includes/modale_stampa.html" %}
 <script src="{% static 'vendor/tabler/js/tabler.min.js' %}"></script>
 <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>

@@ -61,6 +61,13 @@ dimostrativo](docs/sistema/ambiente-dimostrativo.md).
 
 ## Caratteristiche
 
+- **Si lavora insieme, nello stesso momento**: la chat interna non è un'appendice ma uno
+  strumento di lavoro comune. Si apre in un pannello accanto alla pagina (a tutto schermo sullo
+  smartphone), mostra chi del direttivo è connesso ora e permette di aprire una **discussione legata
+  alla scheda** che si ha davanti (un protocollo, un progetto, una riunione, un bando), visibile
+  solo a chi può vedere quella scheda. Presidente e segretario decidono su un documento senza
+  telefonate né email, e la discussione resta agganciata al documento. Vedi
+  [Chat interna](docs/operativo/chat.md).
 - **Un'anagrafica per tutto**: la stessa persona è socio, mittente di un protocollo,
   partecipante a un'assemblea, senza archivi da riallineare.
 - **Registri affidabili**: numerazioni annuali senza duplicati né buchi, registro

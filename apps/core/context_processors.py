@@ -45,8 +45,21 @@ def applicazione(request):
         "documenti_pubblici": SimpleLazyObject(_documenti_pubblici),
         "MODULI_IN_ARRIVO": MODULI_IN_ARRIVO,
         "BACHECA_NON_LETTI": SimpleLazyObject(lambda: _bacheca(request)),
+        "CHAT_STANZA": SimpleLazyObject(lambda: _chat_stanza(request)),
         **_demo(),
     }
+
+
+def _chat_stanza(request):
+    """Messaggi della discussione sulla scheda aperta (0 se non c'è), per l'icona della chat."""
+    utente = getattr(request, "user", None)
+    if not utente or not utente.is_authenticated or not utente.has_perm("chat.usa_chat"):
+        return 0
+    from apps.chat import servizi, stanze
+
+    oggetto = stanze.da_pagina(utente, request.path)
+    stanza = servizi.stanza_esistente(oggetto) if oggetto else None
+    return stanza.messaggi.filter(sistema=False).count() if stanza else 0
 
 
 def _bacheca(request):

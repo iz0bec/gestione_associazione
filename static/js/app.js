@@ -434,6 +434,7 @@
   document.addEventListener("htmx:afterSettle", function (ev) {
     var area = document.querySelector("[data-chat-messaggi]");
     if (!area || !ev.detail.elt) return;
+    if (ev.detail.target && ev.detail.target.hasAttribute("data-pannello-corpo")) area.dataset.inFondo = "1";
     if (area.dataset.inFondo === "1") chatInFondo(area, true);
     area.dataset.inFondo = "";
     if (area.querySelector("[id^='m']")) {
@@ -461,6 +462,77 @@
       errore.textContent = ev.detail.xhr && ev.detail.xhr.status === 422
         ? ev.detail.xhr.responseText : "Messaggio non inviato: riprova.";
     }
+  });
+
+  // Pannello della chat a destra (#pannello-chat in base.html): l'icona della barra lo apre e lo
+  // chiude senza lasciare la pagina; resta aperto, sulla stessa conversazione, passando da una
+  // pagina all'altra (ricordato nel browser). Sulle pagine della chat non c'è: l'icona porta lì.
+  var CHIAVE_CHAT = "chat-pannello";
+  function pannelloChat() { return document.getElementById("pannello-chat"); }
+  function ricordaChat(url) {
+    try {
+      if (url) localStorage.setItem(CHIAVE_CHAT, url); else localStorage.removeItem(CHIAVE_CHAT);
+    } catch (e) { /* ignorato */ }
+  }
+  function apriChat(url) {
+    var p = pannelloChat();
+    if (!p || !window.htmx) return false;
+    var inizio = p.getAttribute("data-inizio");
+    if (!url || url.indexOf(inizio) !== 0) url = inizio;
+    document.documentElement.classList.add("chat-aperta");
+    p.hidden = false;
+    var corpo = p.querySelector("[data-pannello-corpo]");
+    var sep = url.indexOf("?") === -1 ? "?" : "&";
+    window.htmx.ajax("GET", url + sep + "pagina=" + encodeURIComponent(location.pathname),
+      { target: corpo, swap: "innerHTML" });
+    ricordaChat(url);
+    return true;
+  }
+  function chiudiChat() {
+    var p = pannelloChat();
+    document.documentElement.classList.remove("chat-aperta");
+    ricordaChat(null);
+    if (!p) return;
+    p.hidden = true;
+    p.querySelector("[data-pannello-corpo]").innerHTML = "";  // si fermano gli aggiornamenti
+  }
+  document.addEventListener("click", function (ev) {
+    var icona = ev.target.closest("[data-chat-pannello]");
+    if (icona && pannelloChat() && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+      ev.preventDefault();
+      if (pannelloChat().hidden) apriChat(); else chiudiChat();
+      return;
+    }
+    if (ev.target.closest("[data-chat-pannello-chiudi]")) chiudiChat();
+    var condividi = ev.target.closest("[data-chat-condividi]");
+    if (condividi && condividi.form) {
+      var campo = condividi.form.querySelector("[data-chat-testo]");
+      var titolo = (document.title || "").split(" · ")[0];
+      var testo = (titolo ? titolo + ": " : "") + location.href;
+      campo.value = campo.value.trim() ? campo.value.replace(/\s*$/, "") + "\n" + testo : testo;
+      campo.focus();
+    }
+  });
+  document.addEventListener("keydown", function (ev) {
+    var p = pannelloChat();
+    if (ev.key === "Escape" && p && !p.hidden && p.contains(document.activeElement)) chiudiChat();
+  });
+  document.addEventListener("htmx:afterSettle", function (ev) {
+    var t = ev.detail.target;
+    if (!t || !t.hasAttribute || !t.hasAttribute("data-pannello-corpo")) return;
+    var sezione = t.querySelector("[data-pannello-url]");
+    if (sezione) ricordaChat(sezione.getAttribute("data-pannello-url"));
+    var campo = t.querySelector("[data-chat-testo]");
+    if (campo && window.matchMedia("(pointer: fine)").matches) campo.focus();
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    var url = null;
+    try { url = localStorage.getItem(CHIAVE_CHAT); } catch (e) { /* ignorato */ }
+    if (!url) return;
+    if (!pannelloChat()) { document.documentElement.classList.remove("chat-aperta"); return; }
+    // su smartphone il pannello copre la pagina: si riapre solo su richiesta
+    if (window.matchMedia("(max-width: 575.98px)").matches) { ricordaChat(null); return; }
+    apriChat(url);
   });
 
   // Fornitore di posta: <select data-fornitore-posta='{"id": {server, porta, ssl, pec, nota}}'>

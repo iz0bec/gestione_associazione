@@ -1,0 +1,30 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Pannello laterale della chat: una conversazione, con i messaggi che arrivano da soli e l'invio
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+<div class="pannello-sezione" data-pannello-url="{% url 'chat:pannello_conversazione' conversazione.pk %}">
+  <div class="d-flex align-items-center gap-2 px-2 py-2 border-bottom">
+    <button type="button" class="btn btn-sm btn-ghost-secondary" hx-get="{% url 'chat:pannello' %}" hx-target="closest [data-pannello-corpo]" hx-swap="innerHTML" title="Tutte le conversazioni" aria-label="Tutte le conversazioni"><i class="ti ti-arrow-left"></i></button>
+    <div class="flex-fill text-truncate">
+      <div class="fw-bold text-truncate">{{ nome }}</div>
+      <div class="small text-secondary text-truncate">{% if conversazione.stanza %}<i class="ti ti-message-circle me-1"></i>discussione della scheda · {{ presenti|length }} partecipant{{ presenti|length|pluralize:"e,i" }}{% elif conversazione.gruppo %}{% for p in presenti %}{% if p.utente_id != user.pk %}{% if p.utente.connesso %}<span class="text-green">●</span> {% endif %}{{ p.utente.first_name|default:p.utente.username }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}{% else %}{% for p in presenti %}{% if p.utente_id != user.pk %}{% if p.utente.connesso %}<span class="text-green">●</span> connesso ora{% else %}non connesso{% endif %}{% endif %}{% endfor %}{% endif %}</div>
+    </div>
+    {% if scheda and scheda != request.path %}<a class="btn btn-sm btn-ghost-secondary" href="{{ scheda }}" title="Vai alla scheda" aria-label="Vai alla scheda"><i class="ti ti-file-text"></i></a>{% endif %}
+    <a class="btn btn-sm btn-ghost-secondary" href="{{ conversazione.get_absolute_url }}" title="Apri a pagina intera" aria-label="Apri a pagina intera"><i class="ti ti-arrows-maximize"></i></a>
+  </div>
+  <div class="chat-messaggi px-2 py-2" data-chat-messaggi>
+    {% include "chat/_messaggi.html" with coda=True %}
+    {% if not elenco %}<div class="text-center text-secondary my-4 small" data-chat-vuota>Ancora nessun messaggio: scrivi il primo.</div>{% endif %}
+  </div>
+  <form class="border-top p-2" method="post" action="{% url 'chat:invia' conversazione.pk %}" hx-post="{% url 'chat:invia' conversazione.pk %}" hx-swap="none" data-chat-modulo>{% csrf_token %}
+    <div class="d-flex gap-2 align-items-end">
+      <textarea name="testo" class="form-control" rows="2" maxlength="{{ max_testo }}" required placeholder="Scrivi… (Invio spedisce)" aria-label="Messaggio" data-chat-testo></textarea>
+      <button class="btn btn-primary" type="submit" title="Invia" aria-label="Invia"><i class="ti ti-send"></i></button>
+    </div>
+    <div class="d-flex align-items-center gap-2 mt-1">
+      <button type="button" class="btn btn-sm btn-ghost-secondary px-1 flex-shrink-0" data-chat-condividi title="Inserisce nel messaggio il collegamento alla pagina che hai aperto"><i class="ti ti-link me-1"></i>Condividi questa pagina</button>
+      <div class="invalid-feedback d-block w-auto flex-fill m-0 text-truncate" data-chat-errore></div>
+    </div>
+  </form>
+</div>

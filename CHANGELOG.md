@@ -5,6 +5,16 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Chat come strumento di lavoro comune**, punto distintivo del programma: pannello a destra che si apre dall'icona della barra
+  senza lasciare la pagina (accanto alla pagina sul computer con il menu che si ritrae, sopra la
+  pagina sul tablet, a tutto schermo sullo smartphone) e resta aperto sulla stessa conversazione
+  cambiando pagina; chi è connesso ora; **discussioni legate alle schede** (protocollo, idea, progetto,
+  bando, riunione e verbale, avviso), visibili solo a chi vede la scheda, con l'indicatore sull'icona;
+  «Condividi questa pagina»; nuovo tipo di avviso «Messaggi in chat» per chi non è connesso (su
+  richiesta, mai il testo).
+
 ## [1.2.0] - 2026-11-29
 
 ### Aggiunto

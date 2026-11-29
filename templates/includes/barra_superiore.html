@@ -14,8 +14,8 @@
       <a class="nav-link px-2 d-none d-md-flex" href="{% url 'core:informazioni' %}" title="{{ APP_NOME }} {{ APP_VERSIONE }} di {{ APP_AUTORE }}: informazioni, crediti e licenze">
         <span class="badge bg-secondary-lt versione-app">v{{ APP_VERSIONE }}</span>
       </a>
-      {% if perms.chat.usa_chat %}<a class="nav-link px-2" href="{% url 'chat:elenco' %}" title="Chat interna" aria-label="Chat interna">
-        <i class="ti ti-messages"></i><span hx-get="{% url 'chat:contatore' %}" hx-trigger="load, every 30s" hx-swap="innerHTML"></span>
+      {% if perms.chat.usa_chat %}<a class="nav-link px-2" href="{% url 'chat:elenco' %}" title="Chat interna: apre il pannello accanto alla pagina" aria-label="Chat interna" data-chat-pannello>
+        <i class="ti ti-messages"></i>{% if CHAT_STANZA %}<span class="badge bg-azure text-azure-fg ms-1" title="C'è una discussione su questa pagina ({{ CHAT_STANZA }} messaggi)"><i class="ti ti-message-circle"></i></span>{% endif %}<span hx-get="{% url 'chat:contatore' %}" hx-trigger="load, every 30s" hx-swap="innerHTML"></span>
       </a>{% endif %}
       <a class="nav-link px-2" href="{{ AIUTO_URL }}" title="Aiuto su questa pagina" aria-label="Aiuto su questa pagina">
         <i class="ti ti-help-circle"></i>

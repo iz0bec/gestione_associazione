@@ -7,6 +7,7 @@
 {% block titolo %}Nuova conversazione{% endblock %}
 {% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'chat:elenco' %}">Chat</a></div>{% endblock %}
 {% block titolo_pagina %}Nuova conversazione{% endblock %}
+{% block pannello_chat %}{% endblock %}
 {% block contenuto %}
 <form method="post" class="card">{% csrf_token %}
   <div class="card-body">

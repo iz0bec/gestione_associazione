@@ -45,6 +45,9 @@ TIPI = {
              "Bandi nuovi da vagliare dalle fonti e domande in scadenza (7 e 2 giorni prima)."),
         Tipo("bacheca", "Bacheca avvisi", "bacheca.view_avviso", "avvisi_bacheca", True,
              "Ogni nuovo avviso pubblicato in bacheca per il proprio ruolo."),
+        Tipo("chat", "Messaggi in chat", "chat.usa_chat", "avvisi_chat", False,
+             "Quando non sei connesso e qualcuno ti scrive (una volta per conversazione, finché "
+             "non leggi): chi scrive e dove, mai il testo del messaggio."),
         Tipo("sicurezza", "Sicurezza", "accounts.change_utente", "avvisi_sicurezza", False,
              "Accessi falliti ripetuti, accessi degli amministratori da indirizzi nuovi, "
              "modifiche agli utenti, lavori periodici e backup non riusciti."),

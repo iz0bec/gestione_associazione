@@ -137,6 +137,27 @@ progress.avanzamento { width: 100%; height: .75rem; accent-color: var(--tblr-pri
 .chat-mio { background: var(--tblr-primary-lt); border-bottom-right-radius: .2rem; }
 .chat-altrui { background: var(--tblr-bg-surface-secondary); border-bottom-left-radius: .2rem; }
 .chat-testo { white-space: normal; overflow-wrap: anywhere; }
+
+/* Pannello della chat a destra: accanto alla pagina (il menu di sinistra si ritrae) sugli
+   schermi larghi, sopra la pagina sui tablet, a tutto schermo sugli smartphone */
+.pannello-chat { position: fixed; top: 0; right: 0; bottom: 0; width: 24rem; z-index: 1035;
+  display: flex; flex-direction: column; background: var(--tblr-bg-surface);
+  border-left: 1px solid var(--tblr-border-color); box-shadow: -4px 0 16px rgba(0, 0, 0, .08); }
+.pannello-chat[hidden] { display: none; }
+.pannello-corpo, .pannello-sezione { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pannello-scorre { flex: 1; min-height: 0; overflow-y: auto; }
+.pannello-chat .chat-messaggi { height: auto; min-height: 0; flex: 1; }
+.pannello-chat .chat-fumetto { max-width: 88%; }
+:root:not(.chat-aperta) .pannello-chat { display: none; }
+@media (min-width: 992px) {
+  .chat-aperta .navbar-vertical.navbar-expand-lg { display: none; }
+  .chat-aperta .navbar-expand-lg.navbar-vertical ~ .page-wrapper { margin-inline-start: 0; }
+  .chat-aperta .page-wrapper { margin-inline-end: 24rem; }
+}
+@media (max-width: 575.98px) {
+  .pannello-chat { width: 100%; border-left: 0; }
+  .chat-aperta body { overflow: hidden; }
+}
 .anteprima-email { display: block; width: 100%; height: 46rem; border: 0; border-radius: 0 0 var(--tblr-border-radius) var(--tblr-border-radius); }
 
 /* Menu laterale: intestazioni dei gruppi di voci */

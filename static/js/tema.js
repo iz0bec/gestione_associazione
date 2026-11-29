@@ -16,4 +16,9 @@
   var menu = null;
   try { menu = localStorage.getItem("menu"); } catch (e) { /* storage non disponibile */ }
   if (menu === "nascosto") document.documentElement.classList.add("menu-nascosto");
+  var chat = null;
+  try { chat = localStorage.getItem("chat-pannello"); } catch (e) { /* storage non disponibile */ }
+  if (chat && window.matchMedia && window.matchMedia("(min-width: 992px)").matches) {
+    document.documentElement.classList.add("chat-aperta");
+  }
 })();

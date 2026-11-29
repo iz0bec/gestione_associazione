@@ -16,11 +16,12 @@ from django.views.generic import FormView, TemplateView
 
 from apps.core.views import PermessoMixin
 
-from . import servizi
+from . import servizi, stanze
 from .forms import AggiungiForm, NuovaConversazioneForm
 from .models import MAX_TESTO, Messaggio
 
 MOSTRATI = 200  # messaggi caricati all'apertura di una conversazione
+MOSTRATI_PANNELLO = 60  # nel pannello laterale
 
 
 class _ChatMixin(PermessoMixin):
@@ -35,7 +36,9 @@ class _ConversazioneMixin(_ChatMixin):
             self.conversazione = (
                 servizi.conversazioni_di(request.user).filter(pk=kwargs["pk"]).first()
             )
-            if self.conversazione is None:
+            if self.conversazione is None or not servizi.stanza_visibile(
+                self.conversazione, request.user
+            ):
                 raise Http404
         return super().dispatch(request, *args, **kwargs)
 
@@ -52,7 +55,7 @@ class ChatView(_ChatMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         u = self.request.user
-        conversazioni = list(servizi.conversazioni_di(u))
+        conversazioni = servizi.solo_visibili(u, servizi.conversazioni_di(u))
         for c in conversazioni:
             c.nome = c.nome_per(u)
         return super().get_context_data(
@@ -104,14 +107,17 @@ class ConversazioneView(_ConversazioneMixin, TemplateView):
         ultimi = list(c.messaggi.select_related("autore").order_by("-pk")[:MOSTRATI])[::-1]
         ultimo = ultimi[-1].pk if ultimi else 0
         servizi.segna_letti(c, u, ultimo)
-        conversazioni = list(servizi.conversazioni_di(u)[:30])
+        conversazioni = servizi.solo_visibili(u, servizi.conversazioni_di(u)[:30])
         for x in conversazioni:
             x.nome = x.nome_per(u)
         return super().get_context_data(
             conversazione=c, nome=c.nome_per(u), elenco=ultimi, ultimo=ultimo,
             altri_messaggi=c.messaggi.count() > len(ultimi), presenti=c.presenti(),
             conversazioni=conversazioni, max_testo=MAX_TESTO,
-            aggiungi=AggiungiForm(utente=u, conversazione=c) if c.gruppo else None,
+            aggiungi=(
+                AggiungiForm(utente=u, conversazione=c) if c.gruppo and not c.stanza else None
+            ),
+            scheda=stanze.indirizzo(c.oggetto) if c.stanza and c.oggetto else None,
             **kwargs,
         )  # fmt: skip
 
@@ -128,6 +134,7 @@ class MessaggiView(_ConversazioneMixin, View):
             servizi.segna_letti(c, request.user, ultimo)
         return render(request, "chat/_messaggi.html", {
             "conversazione": c, "elenco": nuovi, "ultimo": ultimo, "coda": True,
+            "intervallo": _intervallo(request), "pannello": request.GET.get("ogni") == "3",
         })  # fmt: skip
 
 
@@ -185,3 +192,74 @@ class ContatoreView(_ChatMixin, View):
 
     def get(self, request):
         return render(request, "chat/_contatore.html", {"n": servizi.non_letti(request.user)})
+
+
+# --- Pannello laterale: la chat accanto alla pagina su cui si lavora ---------------------------
+
+
+def _intervallo(request):
+    return "3" if request.GET.get("ogni") == "3" else "5"
+
+
+class PannelloView(_ChatMixin, View):
+    """Il pannello a destra: chi è connesso ora e le conversazioni."""
+
+    def get(self, request):
+        u = request.user
+        conversazioni = servizi.solo_visibili(u, servizi.conversazioni_di(u)[:30])
+        for c in conversazioni:
+            c.nome = c.nome_per(u)
+        persone = list(servizi.utenti_chat(escluso=u))
+        pagina = request.GET.get("pagina", "")
+        oggetto = stanze.da_pagina(u, pagina)
+        stanza = servizi.stanza_esistente(oggetto) if oggetto else None
+        return render(request, "chat/_pannello.html", {
+            "conversazioni": conversazioni,
+            "connessi": [p for p in persone if p.connesso],
+            "pagina": pagina,
+            "scheda": stanze.etichetta(oggetto) if oggetto else "",
+            "stanza": stanza,
+            "messaggi_stanza": stanza.messaggi.filter(sistema=False).count() if stanza else 0,
+        })  # fmt: skip
+
+
+class PannelloStanzaView(_ChatMixin, View):
+    """Apre nel pannello la discussione della scheda su cui si è (creandola la prima volta)."""
+
+    def post(self, request):
+        oggetto = stanze.da_pagina(request.user, request.POST.get("pagina", ""))
+        if oggetto is None:
+            raise Http404
+        c = servizi.entra_in_stanza(oggetto, request.user)
+        c = servizi.conversazioni_di(request.user).get(pk=c.pk)
+        return _pannello_conversazione(request, c)
+
+
+class PannelloConversazioneView(_ConversazioneMixin, View):
+    def get(self, request, pk):
+        return _pannello_conversazione(request, self.conversazione)
+
+
+class PannelloConView(_ChatMixin, View):
+    """Apre (o crea) nel pannello la conversazione a due con un utente."""
+
+    def get(self, request, utente):
+        altro = get_object_or_404(servizi.utenti_chat(escluso=request.user), pk=utente)
+        try:
+            c = servizi.conversazione_diretta(request.user, altro)
+        except servizi.OperazioneNonValida as e:
+            return HttpResponse(str(e), status=422)
+        c = servizi.conversazioni_di(request.user).get(pk=c.pk)
+        return _pannello_conversazione(request, c)
+
+
+def _pannello_conversazione(request, c):
+    u = request.user
+    ultimi = list(c.messaggi.select_related("autore").order_by("-pk")[:MOSTRATI_PANNELLO])[::-1]
+    ultimo = ultimi[-1].pk if ultimi else 0
+    servizi.segna_letti(c, u, ultimo)
+    return render(request, "chat/_pannello_conversazione.html", {
+        "conversazione": c, "nome": c.nome_per(u), "elenco": ultimi, "ultimo": ultimo,
+        "presenti": c.presenti(), "max_testo": MAX_TESTO, "pannello": True, "intervallo": "3",
+        "scheda": stanze.indirizzo(c.oggetto) if c.stanza and c.oggetto else None,
+    })  # fmt: skip

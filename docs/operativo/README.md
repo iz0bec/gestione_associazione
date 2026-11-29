@@ -30,7 +30,7 @@ Per chi usa l'applicazione ogni giorno: segreteria, presidenza, tesoreria, consi
 14. [Calendario](calendario.md) - prossimi impegni e calendario sul telefono e sul computer (iCal)
 15. [Firme e timbri](firme-e-timbri.md) - come acquisire firma e timbro, caricarli e usarli nelle stampe; firma e timbro generici
 16. [Eventi e cerimonie](eventi.md) - eventi con posti e accompagnatori, adesioni dalla segreteria e dal modulo pubblico, foglio presenze
-17. [Chat interna](chat.md) - messaggi fra gli utenti del gestionale, a due o in gruppo
+17. [Chat interna](chat.md) - **lavorare insieme**: la chat accanto alla pagina, chi è connesso ora, le discussioni legate alle schede, a due o in gruppo
 18. [Collegamenti API](collegamenti-api.md) - collegare altre installazioni (federazione e sezioni) e integrazioni esterne: inviti, impronta, prova
 19. [Rinnovo degli organi](rinnovo-organi.md) - procedura elettorale guidata: indizione, convocazione, liste, voto, proclamazione, nomine, consegne
 20. [Idee, necessità e progetti](progetti.md) - idee anche da protocollo e posta, valutazione pesata, progetti con stati, gruppo, scadenze e documenti; bandi con requisiti verificati e candidature, raccolta automatica da feed e pagine web; quadro, cronoprogramma, partner e piano economico con i limiti del bando

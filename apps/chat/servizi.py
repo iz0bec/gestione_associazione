@@ -10,6 +10,7 @@
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.db.models import Count, F, OuterRef, Prefetch, Q, Subquery, Value
 from django.db.models.functions import Coalesce
@@ -17,6 +18,7 @@ from django.utils import timezone
 
 from apps.core.audit import Azione, registra
 
+from . import stanze
 from .models import MAX_TESTO, Conversazione, Messaggio, Partecipazione
 
 PERMESSO = "chat.usa_chat"
@@ -50,9 +52,55 @@ def _controlla_destinatari(utente, altri):
             raise OperazioneNonValida(f"{_nome(a)} non può usare la chat.")
 
 
+def stanza_visibile(conversazione, utente):
+    """Per le stanze: l'utente vede ancora la scheda? Se non più (es. protocollo diventato
+    riservato), esce dalla discussione. Le conversazioni normali sono sempre «visibili»."""
+    if not conversazione.stanza:
+        return True
+    oggetto = conversazione.oggetto
+    if oggetto is not None and stanze.puo_vedere(utente, oggetto):
+        return True
+    Partecipazione.objects.filter(
+        conversazione=conversazione, utente=utente, uscito_il__isnull=True
+    ).update(uscito_il=timezone.now())
+    return False
+
+
+def solo_visibili(utente, conversazioni):
+    return [c for c in conversazioni if stanza_visibile(c, utente)]
+
+
+def stanza_esistente(oggetto):
+    """La discussione già aperta sulla scheda, se c'è."""
+    return Conversazione.objects.filter(
+        oggetto_tipo=ContentType.objects.get_for_model(oggetto), oggetto_id=oggetto.pk
+    ).first()
+
+
+@transaction.atomic
+def entra_in_stanza(oggetto, utente):
+    """La discussione legata alla scheda (aperta la prima volta): chi la apre ne fa parte."""
+    if not utente.has_perm(PERMESSO) or not stanze.puo_vedere(utente, oggetto):
+        raise OperazioneNonValida("Non puoi vedere questa scheda.")
+    c, nuova = Conversazione.objects.get_or_create(
+        oggetto_tipo=ContentType.objects.get_for_model(oggetto),
+        oggetto_id=oggetto.pk,
+        defaults={"gruppo": True, "titolo": stanze.etichetta(oggetto)[:120], "creata_da": utente},
+    )
+    if nuova:
+        registra(Azione.CREAZIONE, c, utente=utente, stanza=c.titolo)
+    p, entrato = Partecipazione.objects.get_or_create(conversazione=c, utente=utente)
+    if not entrato and p.uscito_il is not None:
+        p.uscito_il = None
+        p.save(update_fields=["uscito_il"])
+    return c
+
+
 def partecipazione(conversazione, utente):
     """La partecipazione attiva dell'utente, oppure OperazioneNonValida: chi non partecipa non
     vede nulla (nemmeno l'amministratore)."""
+    if not stanza_visibile(conversazione, utente):
+        raise OperazioneNonValida("Non puoi più vedere la scheda di questa discussione.")
     p = Partecipazione.objects.filter(
         conversazione=conversazione, utente=utente, uscito_il__isnull=True
     ).first()
@@ -158,10 +206,50 @@ def invia(conversazione, utente, testo):
         raise OperazioneNonValida(
             f"Il messaggio è troppo lungo (al massimo {MAX_TESTO} caratteri)."
         )
+    precedente = (
+        conversazione.messaggi.filter(sistema=False).order_by("-pk")
+        .values_list("pk", flat=True).first() or 0
+    )  # fmt: skip
     m = Messaggio.objects.create(conversazione=conversazione, autore=utente, testo=testo)
     Conversazione.objects.filter(pk=conversazione.pk).update(ultimo_messaggio_il=m.inviato_il)
     Partecipazione.objects.filter(pk=p.pk).update(letto_fino=m.pk)  # i propri sono letti
+    _avvisa_chi_non_e_connesso(conversazione, utente, precedente)
     return m
+
+
+def _avvisa_chi_non_e_connesso(conversazione, utente, precedente):
+    """Avviso (Telegram, SMS…) a chi ha scelto di riceverlo, non è connesso e aveva già letto
+    tutto: uno per conversazione finché non legge. Mai il testo del messaggio."""
+    da_avvisare = [
+        p.utente_id
+        for p in Partecipazione.objects.filter(
+            conversazione=conversazione, uscito_il__isnull=True, letto_fino__gte=precedente
+        )
+        .exclude(utente=utente)
+        .select_related("utente")
+        if not p.utente.connesso
+    ]
+    if not da_avvisare:
+        return
+    from django.conf import settings
+    from django.urls import reverse
+
+    dove = (
+        f" nella discussione «{conversazione.titolo}»" if conversazione.stanza
+        else f" nel gruppo «{conversazione.titolo}»" if conversazione.gruppo else ""
+    )  # fmt: skip
+    righe = [f"{_nome(utente)} ti ha scritto in chat{dove}."]
+    if settings.URL_PUBBLICO:
+        righe.append(
+            f"{settings.URL_PUBBLICO}{reverse('chat:conversazione', args=[conversazione.pk])}"
+        )
+
+    def avvisa():
+        from apps.core import avvisi
+
+        avvisi.avvisa("chat", "\n".join(righe), filtro=lambda u: u.pk in da_avvisare)
+
+    transaction.on_commit(avvisa)
 
 
 def ritira(messaggio, utente):
@@ -190,6 +278,10 @@ def aggiungi(conversazione, utente, altri):
     partecipazione(conversazione, utente)
     if not conversazione.gruppo:
         raise OperazioneNonValida("Si aggiungono persone solo ai gruppi.")
+    if conversazione.stanza:
+        raise OperazioneNonValida(
+            "Alla discussione di una scheda partecipa chi la apre: mandagli il collegamento."
+        )
     _controlla_destinatari(utente, altri)
     aggiunti = []
     for a in altri:
@@ -219,5 +311,6 @@ def esci(conversazione, utente):
         raise OperazioneNonValida("Da una conversazione a due non si esce.")
     p.uscito_il = timezone.now()
     p.save(update_fields=["uscito_il"])
-    _avviso(conversazione, f"{_nome(utente)} ha lasciato il gruppo.")
+    _avviso(conversazione, f"{_nome(utente)} ha lasciato "
+            f"{'la discussione' if conversazione.stanza else 'il gruppo'}.")  # fmt: skip
     registra(Azione.MODIFICA, conversazione, utente=utente, uscito=utente.username)

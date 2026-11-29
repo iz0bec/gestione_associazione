@@ -987,6 +987,7 @@ class AvvisiView(PermessoMixin, TemplateView):
         "soci.valuta_domanda",
         "progetti.gestisci_bandi",
         "bacheca.view_avviso",
+        "chat.usa_chat",
         "accounts.change_utente",
     )
     template_name = "core/avvisi.html"
