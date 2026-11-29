@@ -8,7 +8,7 @@
 {% block titolo %}Idee e necessità · Kanban{% endblock %}
 {% block titolo_pagina %}Idee e necessità{% endblock %}
 {% block azioni %}<div class="btn-list">
-  <div class="btn-group" role="group" aria-label="Vista"><a class="btn" href="{% url 'progetti:idee' %}"><i class="ti ti-list me-1"></i>Elenco</a><span class="btn btn-primary" aria-current="page"><i class="ti ti-layout-kanban me-1"></i>Kanban</span></div>
+  <div class="btn-group" role="group" aria-label="Vista"><a class="btn" href="{% url 'progetti:idee' %}"><i class="ti ti-list me-1"></i>Elenco</a><span class="btn vista-attiva" aria-current="page"><i class="ti ti-layout-kanban me-1"></i>Kanban</span></div>
   {% if perms.progetti.add_idea %}<a class="btn btn-primary" href="{% url 'progetti:idea_nuova' %}"><i class="ti ti-plus me-1"></i>Nuova idea</a>{% endif %}
 </div>{% endblock %}
 {% block contenuto %}
