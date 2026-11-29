@@ -51,6 +51,14 @@
     </div>
   </div>
   {% endif %}
+  {% if avvisi_bacheca %}
+  <div class="col-12">
+    <div class="card border-primary">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-pin me-2"></i>Avvisi in bacheca da leggere</h2><div class="card-actions"><a href="{% url 'bacheca:bacheca' %}">Bacheca</a></div></div>
+      <div class="list-group list-group-flush">{% for a in avvisi_bacheca %}<a class="list-group-item list-group-item-action" href="{{ a.get_absolute_url }}">{% if a.in_evidenza %}<i class="ti ti-pinned text-red me-1"></i>{% endif %}<strong>{{ a.titolo }}</strong> <span class="small text-secondary">· {{ a.firma }} · {{ a.pubblicato_il|date:"d/m/Y" }}</span></a>{% endfor %}</div>
+    </div>
+  </div>
+  {% endif %}
   {% if bandi_in_scadenza %}
   <div class="col-sm-4">
     <div class="card">

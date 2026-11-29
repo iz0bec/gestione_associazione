@@ -17,6 +17,11 @@
         <li class="nav-item{% if nome == 'calendario' %} active{% endif %}">
           <a class="nav-link" href="{% url 'calendario:calendario' %}"><span class="nav-link-icon"><i class="ti ti-calendar"></i></span><span class="nav-link-title">Calendario</span></a>
         </li>
+        {% if perms.bacheca.view_avviso %}
+        <li class="nav-item{% if nome == 'bacheca' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'bacheca:bacheca' %}"><span class="nav-link-icon"><i class="ti ti-pin"></i></span><span class="nav-link-title">Bacheca</span>{% if BACHECA_NON_LETTI %}<span class="badge bg-red text-red-fg ms-auto" title="Avvisi non letti">{{ BACHECA_NON_LETTI }}</span>{% endif %}</a>
+        </li>
+        {% endif %}
         {% if perms.chat.usa_chat %}
         <li class="nav-item{% if nome == 'chat' %} active{% endif %}">
           <a class="nav-link" href="{% url 'chat:elenco' %}"><span class="nav-link-icon"><i class="ti ti-messages"></i></span><span class="nav-link-title">Chat</span></a>

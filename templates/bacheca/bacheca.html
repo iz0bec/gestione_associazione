@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Bacheca avvisi del direttivo: avvisi in corso, archivio, bozze
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Bacheca{% endblock %}
+{% block titolo_pagina %}Bacheca avvisi{% endblock %}
+{% block azioni %}<div class="btn-list">
+  {% if archivio %}<a class="btn" href="{% url 'bacheca:bacheca' %}"><i class="ti ti-pin me-1"></i>Avvisi in corso</a>{% else %}<a class="btn" href="?archivio=1"><i class="ti ti-archive me-1"></i>Archivio</a>{% endif %}
+  {% if BACHECA_NON_LETTI %}<form method="post">{% csrf_token %}<button class="btn" type="submit"><i class="ti ti-checks me-1"></i>Segna tutti come letti</button></form>{% endif %}
+  {% if perms.bacheca.pubblica_avviso %}<a class="btn btn-primary" href="{% url 'bacheca:nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo avviso</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+{% if da_pubblicare %}<div class="card mb-3"><div class="card-header"><h3 class="card-title">Bozze e avvisi ritirati</h3><div class="card-actions small text-secondary">visibili solo a chi pubblica</div></div>
+  <div class="list-group list-group-flush">{% for a in da_pubblicare %}<a class="list-group-item list-group-item-action" href="{{ a.get_absolute_url }}"><span class="badge {% if a.stato == 'bozza' %}bg-yellow-lt{% else %}bg-secondary-lt{% endif %} me-1">{{ a.get_stato_display }}</span>{{ a.titolo }} <span class="small text-secondary">· {{ a.modificato_il|date:"d/m/Y" }}</span></a>{% endfor %}</div>
+</div>{% endif %}
+<div class="row row-cards">
+  {% for a in avvisi %}
+  <div class="col-12"><div class="card{% if a.in_evidenza %} border-red{% endif %}{% if not a.letto %} card-active{% endif %}">
+    <div class="card-body">
+      <div class="d-flex gap-2 align-items-start">
+        <div class="flex-fill">
+          <h3 class="card-title mb-1"><a href="{{ a.get_absolute_url }}">{% if a.in_evidenza %}<i class="ti ti-pinned text-red me-1" title="In evidenza"></i>{% endif %}{{ a.titolo }}</a>{% if not a.letto %} <span class="badge bg-red-lt">da leggere</span>{% endif %}</h3>
+          <div class="small text-secondary">{{ a.firma }} · {{ a.pubblicato_il|date:"d/m/Y" }}{% if a.scade_il %} · fino al {{ a.scade_il|date:"d/m/Y" }}{% endif %}{% if a.allegati.all %} · <i class="ti ti-paperclip"></i> {{ a.allegati.all|length }}{% endif %}{% if a.destinatari.exists %} · per {% for g in a.destinatari.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
+        </div>
+      </div>
+      <div class="mt-2 text-secondary">{{ a.testo|truncatechars:240 }}</div>
+    </div>
+  </div></div>
+  {% empty %}<div class="col-12"><div class="card"><div class="card-body text-secondary">{% if archivio %}Nessun avviso in archivio.{% else %}Nessun avviso in bacheca.{% endif %}</div></div></div>{% endfor %}
+</div>
+{% endblock %}

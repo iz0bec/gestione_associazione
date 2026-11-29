@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scrittura di un avviso della bacheca con allegati
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{% if avviso %}{{ avviso }}{% else %}Nuovo avviso{% endif %}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'bacheca:bacheca' %}">Bacheca</a></div>{% endblock %}
+{% block titolo_pagina %}{% if avviso %}Modifica dell'avviso{% else %}Nuovo avviso{% endif %}{% endblock %}
+{% block contenuto %}
+<form method="post" enctype="multipart/form-data" class="card" novalidate>{% csrf_token %}
+  <div class="card-body">{{ form }}
+    {% if avviso and avviso.allegati.exists %}<p class="small text-secondary">Allegati già presenti: {% for f in avviso.allegati.all %}{{ f.nome }}{% if not forloop.last %}, {% endif %}{% endfor %} (si tolgono dalla pagina dell'avviso).</p>{% endif %}
+  </div>
+  <div class="card-footer d-flex flex-wrap gap-2 justify-content-between">
+    <a class="btn" href="{% if avviso %}{{ avviso.get_absolute_url }}{% else %}{% url 'bacheca:bacheca' %}{% endif %}">Annulla</a>
+    <div class="btn-list">
+      <button class="btn" type="submit">{% if avviso.stato == "pubblicato" %}Salva le modifiche{% else %}Salva come bozza{% endif %}</button>
+      {% if not avviso or avviso.stato != "pubblicato" %}<button class="btn btn-primary" type="submit" name="pubblica" value="1"><i class="ti ti-send me-1"></i>Salva e pubblica</button>{% endif %}
+    </div>
+  </div>
+</form>
+{% endblock %}

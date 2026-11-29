@@ -34,5 +34,6 @@ Per chi usa l'applicazione ogni giorno: segreteria, presidenza, tesoreria, consi
 18. [Collegamenti API](collegamenti-api.md) - collegare altre installazioni (federazione e sezioni) e integrazioni esterne: inviti, impronta, prova
 19. [Rinnovo degli organi](rinnovo-organi.md) - procedura elettorale guidata: indizione, convocazione, liste, voto, proclamazione, nomine, consegne
 20. [Idee, necessità e progetti](progetti.md) - idee anche da protocollo e posta, valutazione pesata, progetti con stati, gruppo, scadenze e documenti; bandi con requisiti verificati e candidature, raccolta automatica da feed e pagine web; quadro, cronoprogramma, partner e piano economico con i limiti del bando
+21. [Bacheca avvisi](bacheca.md) - avvisi del direttivo agli utenti, con allegati, destinatari per ruolo e letture
 
 Sono pronti tutti i moduli previsti per la 0.0.1.

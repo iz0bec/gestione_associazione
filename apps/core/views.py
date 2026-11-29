@@ -100,6 +100,13 @@ class CruscottoView(LoginRequiredMixin, TemplateView):
             ctx["rinnovi_in_corso"] = rinnovi
         if self.request.user.has_perm("protocollo.view_protocollo"):
             ctx["protocollo"] = _riepilogo_protocollo(self.request.user)
+        if self.request.user.has_perm("bacheca.view_avviso"):
+            from apps.bacheca import servizi as bacheca
+
+            ctx["avvisi_bacheca"] = list(
+                bacheca.visibili(self.request.user).in_corso()
+                .exclude(letture__utente=self.request.user)[:3]
+            )  # fmt: skip
         if self.request.user.has_perm("progetti.view_bando"):
             from datetime import timedelta
 
@@ -974,6 +981,7 @@ class AvvisiView(PermessoMixin, TemplateView):
         "protocollo.gestisci_posta",
         "soci.valuta_domanda",
         "progetti.gestisci_bandi",
+        "bacheca.view_avviso",
         "accounts.change_utente",
     )
     template_name = "core/avvisi.html"

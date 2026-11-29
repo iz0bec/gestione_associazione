@@ -176,4 +176,5 @@ def test_pagina_personale(client, bot, addetto, crea_utente):
 
 
 def test_senza_permesso(client_ruolo):
-    assert client_ruolo("Consigliere").get("/avvisi/").status_code == 403
+    # chi ha un ruolo legge la bacheca e può scegliere come riceverne gli avvisi; senza ruoli no
+    assert client_ruolo().get("/avvisi/").status_code == 403

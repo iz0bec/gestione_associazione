@@ -155,6 +155,13 @@ Segretario, Progettista); attivare il connettore: solo l'**Amministratore di sis
 Il ruolo **Progettista** si abbina ad altri ruoli: dà la gestione dei progetti e la consultazione di
 anagrafica, protocollo, organi e calendario.
 
+### Bacheca avvisi
+
+| Ruolo | Legge gli avvisi destinati al proprio ruolo, scarica gli allegati | Scrive, pubblica e ritira gli avvisi, vede chi li ha letti |
+|---|---|---|
+| Amministratore di sistema, Presidente, Segretario | sì (tutti) | sì |
+| Tesoriere, Presidente di sezione, Addetto protocollo, Consigliere, Revisore, Progettista | sì | - |
+
 ### Patrimonio
 
 | Ruolo | Consulta inventario e passaggi | Inserisce, modifica, valuta, presta e registra uscite | Passaggio di consegne |

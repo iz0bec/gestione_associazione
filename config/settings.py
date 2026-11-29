@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "apps.area",
     "apps.chat",
     "apps.progetti",
+    "apps.bacheca",
     "apps.migrazione",
     "apps.api",
 ]

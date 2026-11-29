@@ -43,6 +43,12 @@ Una sollecitazione esterna si registra direttamente:
 
 Le idee sono numerate per anno (`I-2026-001`).
 
+**Elenco o Kanban.** Oltre all'elenco con i filtri, la vista **Kanban** mostra le idee in colonne per
+stato (nuova, in valutazione, approvata, accantonata), ordinate per priorità e valutazione, con gli
+stessi filtri. Chi gestisce le idee le **trascina** da una colonna all'altra, oppure usa **Sposta** sulla
+scheda (utile da telefono o da tastiera): per accantonare serve il motivo, e un'idea diventa
+«approvata» solo trasformandola in progetto dalla sua scheda.
+
 ### Valutazione
 
 Ogni utente con il permesso dà un punteggio **da 1 a 5** per ciascun criterio, con un commento: la

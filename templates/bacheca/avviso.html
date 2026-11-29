@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Un avviso della bacheca con allegati e, per chi pubblica, le letture
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ avviso }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'bacheca:bacheca' %}">Bacheca</a></div>{% endblock %}
+{% block titolo_pagina %}{{ avviso.titolo }}{% endblock %}
+{% block azioni %}{% if perms.bacheca.pubblica_avviso %}<div class="btn-list">
+  <a class="btn" href="{% url 'bacheca:modifica' avviso.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>
+  {% if avviso.stato == "pubblicato" %}<form method="post" action="{% url 'bacheca:azione' avviso.pk 'ritira' %}" data-conferma="Ritirare l'avviso dalla bacheca?">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Ritira</button></form>
+  {% else %}<form method="post" action="{% url 'bacheca:azione' avviso.pk 'pubblica' %}" data-conferma="Pubblicare l'avviso? I destinatari lo vedranno in bacheca e chi ha collegato Telegram riceverà un messaggio.">{% csrf_token %}<button class="btn btn-primary" type="submit"><i class="ti ti-send me-1"></i>Pubblica</button></form>{% endif %}
+</div>{% endif %}{% endblock %}
+{% block contenuto %}
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card"><div class="card-body">
+    <div class="mb-3">{% if avviso.stato != "pubblicato" %}<span class="badge bg-yellow-lt">{{ avviso.get_stato_display }}</span> {% endif %}{% if avviso.in_evidenza %}<span class="badge bg-red-lt">in evidenza</span> {% endif %}<span class="small text-secondary">{% if avviso.pubblicato_il %}{{ avviso.pubblicato_il|date:"d/m/Y H:i" }}{% endif %}{% if avviso.scade_il %} · visibile fino al {{ avviso.scade_il|date:"d/m/Y" }}{% endif %}</span></div>
+    <div class="testo-avviso">{{ testo }}</div>
+    <p class="mt-3 mb-0 fst-italic">{{ avviso.firma }}</p>
+  </div></div></div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-header"><h3 class="card-title">Allegati</h3></div>
+      <div class="list-group list-group-flush">{% for f in avviso.allegati.all %}<div class="list-group-item d-flex gap-2 align-items-center"><a class="flex-fill" href="{% url 'bacheca:allegato' f.pk %}"><i class="ti ti-paperclip me-1"></i>{{ f.nome }}</a><span class="small text-secondary">{{ f.dimensione|filesizeformat }}</span>
+        {% if perms.bacheca.pubblica_avviso %}<form method="post" action="{% url 'bacheca:azione' avviso.pk 'togli_allegato' %}" data-conferma="Togliere l'allegato?">{% csrf_token %}<button class="btn btn-sm btn-ghost-danger" type="submit" name="allegato" value="{{ f.pk }}">Togli</button></form>{% endif %}</div>{% empty %}<div class="list-group-item text-secondary">Nessun allegato.</div>{% endfor %}</div>
+    </div>
+    <div class="card mb-3"><div class="card-body small"><strong>Destinatari:</strong> {% for g in avviso.destinatari.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}tutti gli utenti{% endfor %}</div></div>
+    {% if letture is not None %}<div class="card"><div class="card-header"><h3 class="card-title">Letto da</h3><div class="card-actions small">{{ letture|length }}</div></div>
+      <div class="list-group list-group-flush">{% for l in letture %}<div class="list-group-item small">{{ l.utente.get_full_name|default:l.utente.get_username }} <span class="text-secondary">· {{ l.letto_il|date:"d/m/Y H:i" }}</span></div>{% empty %}<div class="list-group-item text-secondary small">Ancora nessuno.</div>{% endfor %}</div>
+    </div>{% endif %}
+  </div>
+</div>
+{% endblock %}

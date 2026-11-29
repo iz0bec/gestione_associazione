@@ -63,6 +63,11 @@ proclamazione, nomine e passaggio delle consegne. Vedi [Rinnovo degli organi](ri
 - La **candidatura** si protocolla e si spedisce per PEC dalla scheda Candidatura; la chiusura del progetto
   si fa con la delibera. Vedi [Progetti](progetti.md) e la [guida del progettista](guida-progettista.md).
 
+## Bacheca avvisi
+
+**Bacheca → Nuovo avviso**: testo, firma, ruoli destinatari, allegati; **Salva e pubblica**. Chi l'ha
+letto si vede nella pagina dell'avviso. Vedi [Bacheca avvisi](bacheca.md).
+
 ## Da ricordare
 
 - Firme e timbri nelle stampe arrivano dalle **cariche in corso**: tenerle aggiornate

@@ -43,6 +43,8 @@ TIPI = {
              "Ogni nuova domanda di iscrizione da valutare (modulo, email, collegamenti)."),
         Tipo("bandi", "Scadenze dei bandi", "progetti.gestisci_bandi", "avvisi_bandi", True,
              "Bandi nuovi da vagliare dalle fonti e domande in scadenza (7 e 2 giorni prima)."),
+        Tipo("bacheca", "Bacheca avvisi", "bacheca.view_avviso", "avvisi_bacheca", True,
+             "Ogni nuovo avviso pubblicato in bacheca per il proprio ruolo."),
         Tipo("sicurezza", "Sicurezza", "accounts.change_utente", "avvisi_sicurezza", False,
              "Accessi falliti ripetuti, accessi degli amministratori da indirizzi nuovi, "
              "modifiche agli utenti, lavori periodici e backup non riusciti."),

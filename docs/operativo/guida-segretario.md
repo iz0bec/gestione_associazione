@@ -90,6 +90,11 @@ Dettagli: [Organi sociali](organi.md#riunioni).
   convocazione; la candidatura si **protocolla** e si spedisce dalla scheda Candidatura del progetto.
 - Vedi [Progetti](progetti.md) e la [guida del progettista](guida-progettista.md).
 
+## Bacheca avvisi
+
+Gli avvisi del direttivo agli utenti (convocazioni, scadenze, documenti) si pubblicano in **Bacheca**,
+con gli allegati e i ruoli destinatari. Vedi [Bacheca avvisi](bacheca.md).
+
 ## Da ricordare
 
 - Domande, protocolli e verbali seguono l'ordine: **prima la delibera, poi l'accoglimento**.

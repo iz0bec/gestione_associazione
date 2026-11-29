@@ -44,8 +44,16 @@ def applicazione(request):
         "organizzazione": SimpleLazyObject(Organizzazione.corrente),  # 1 query, solo se usata
         "documenti_pubblici": SimpleLazyObject(_documenti_pubblici),
         "MODULI_IN_ARRIVO": MODULI_IN_ARRIVO,
+        "BACHECA_NON_LETTI": SimpleLazyObject(lambda: _bacheca(request)),
         **_demo(),
     }
+
+
+def _bacheca(request):
+    from apps.bacheca.servizi import non_letti
+
+    utente = getattr(request, "user", None)
+    return non_letti(utente) if utente is not None else 0
 
 
 def _demo():

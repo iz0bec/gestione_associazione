@@ -227,6 +227,10 @@ PROGETTI_GESTIONE = [
     "progetti.usa_mcp",
 ]
 
+BACHECA_LETTURA = ["bacheca.view_avviso"]
+BACHECA_GESTIONE = [*BACHECA_LETTURA, "bacheca.add_avviso", "bacheca.change_avviso",
+                    "bacheca.pubblica_avviso"]  # fmt: skip
+
 RUOLI = {
     "Amministratore di sistema": [
         "organi.gestisci_firme",
@@ -269,6 +273,7 @@ RUOLI = {
         *DOCUMENTI_GESTIONE,
         *PROGETTI_GESTIONE,
         "progetti.gestisci_mcp",
+        *BACHECA_GESTIONE,
     ],
     "Presidente": [
         "organi.gestisci_firme",
@@ -296,6 +301,7 @@ RUOLI = {
         "patrimonio.add_passaggioconsegne",
         *DOCUMENTI_STAMPA,
         *PROGETTI_GESTIONE,
+        *BACHECA_GESTIONE,
     ],
     "Segretario": [
         "organi.gestisci_firme",
@@ -321,6 +327,7 @@ RUOLI = {
         *PATRIMONIO_GESTIONE,
         *DOCUMENTI_GESTIONE,
         *PROGETTI_GESTIONE,
+        *BACHECA_GESTIONE,
     ],
     "Tesoriere": [
         "comunicazioni.change_promemoriarinnovo",
@@ -335,6 +342,7 @@ RUOLI = {
         *PATRIMONIO_GESTIONE,
         *DOCUMENTI_STAMPA,
         *PROGETTI_LETTURA,
+        *BACHECA_LETTURA,
     ],
     # responsabile di una sezione: le assegnazioni in «sezioni» dell'utente limitano soci,
     # tessere e domande alla sua sezione; nessun accesso ai moduli della federazione
@@ -354,6 +362,7 @@ RUOLI = {
         *CALENDARIO_LETTURA,
         *DOCUMENTI_STAMPA,
         *PROGETTI_LETTURA,
+        *BACHECA_LETTURA,
     ],
     "Addetto protocollo": [
         *CALENDARIO_LETTURA,
@@ -364,6 +373,7 @@ RUOLI = {
         *COMUNICAZIONI_LETTURA,
         *DOCUMENTI_STAMPA,
         *PROGETTI_LETTURA,
+        *BACHECA_LETTURA,
     ],
     "Consigliere": [
         *CALENDARIO_LETTURA,
@@ -376,6 +386,7 @@ RUOLI = {
         "tesoreria.view_esercizio",
         *PATRIMONIO_LETTURA,
         *PROGETTI_LETTURA,
+        *BACHECA_LETTURA,
     ],
     "Revisore": [
         *CALENDARIO_LETTURA,
@@ -391,6 +402,7 @@ RUOLI = {
         *TESORERIA_LETTURA,
         *PATRIMONIO_LETTURA,
         *PROGETTI_LETTURA,
+        *BACHECA_LETTURA,
     ],
     "Progettista": [  # da abbinare ad altri ruoli: chi segue i progetti
         *PROGETTI_GESTIONE,
@@ -398,6 +410,7 @@ RUOLI = {
         *ANAGRAFICA_LETTURA,
         *PROTOCOLLO_LETTURA,
         *ORGANI_LETTURA,
+        *BACHECA_LETTURA,
     ],
 }
 
