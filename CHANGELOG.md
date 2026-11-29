@@ -7,6 +7,19 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto
 
+- **Presenze** (`apps/presenze`, menu Soci): entrate e uscite dei volontari da **lettori di badge**
+  o dal banco della segreteria; entrata/uscita automatica, letture doppie ignorate, presenze
+  incomplete da correggere (chiusura notturna nel pianificatore), aggancio ai servizi dei volontari
+  (iscritti e ore proposti alla conferma delle presenze), passaggio a ore di volontariato (a mano o
+  automatico); badge RFID/NFC/codici a barre, anche il numero della tessera dell'anno e il QR della
+  tessera digitale; postazioni con l'ultima lettura; badge sconosciuti da assegnare.
+- **API v1**: ambito `presenze:lettori`, `GET /presenze/postazioni` e `POST /presenze/timbrature`
+  (lotti cifrati fino a 200 letture, idempotenti, con l'ora originale fino a 7 giorni prima).
+- **Programma di riferimento per i lettori** (`integrazioni/lettore-presenze`): Python con la sola
+  `cryptography`, abbinamento con invito, firma e cifratura, coda locale senza rete, servizio systemd;
+  guida completa per Raspberry Pi e per chi scrive un lettore proprio
+  (`docs/sistema/lettori-presenze.md`).
+
 - **Volontariato** (`apps/volontariato`, menu Soci): registro dei volontari non occasionali (art. 17
   D.Lgs. 117/2017) con numero d'ordine, cessazione e storia, in PDF; soci e non soci dalla stessa
   anagrafica; **iscrizione di più soci insieme** con anteprima, dalla scheda del socio e **automatica**

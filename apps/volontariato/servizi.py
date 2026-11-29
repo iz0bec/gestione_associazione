@@ -282,6 +282,9 @@ def chiudi_servizio(servizio, utente, ore_presenti):
             avvisi.append(f"{soggetto.nome_completo}: {perche}.")
     servizio.stato, servizio.modificato_da = Servizio.Stato.SVOLTO, utente
     servizio.save(update_fields=["stato", "modificato_da", "modificato_il"])
+    from apps.presenze.servizi import dopo_chiusura_servizio
+
+    dopo_chiusura_servizio(servizio)
     registra(Azione.MODIFICA, servizio, utente=utente, stato="svolto",
              presenti=len(ore_presenti))  # fmt: skip
     return avvisi

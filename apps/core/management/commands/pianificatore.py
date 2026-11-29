@@ -89,6 +89,7 @@ class Command(BaseCommand):
                 self._esegui("promemoria_archivio")
                 self._esegui("raccogli_bandi")
                 self._esegui("promemoria_bandi")
+                self._esegui("chiudi_presenze")
                 if settings.DEMO and not opzioni["una_volta"]:
                     self._esegui("demo", se_dovuto=True)  # ambiente dimostrativo: il 1° del mese
                 ultimo_registro = adesso.date()

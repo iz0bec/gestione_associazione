@@ -625,3 +625,32 @@ def verifica_tessera(request, codice):
     # solo validità, anno e sezione: nessun altro dato della persona (decisione del 18/11/2026)
     return JsonResponse({"valida": esito.valida, "motivo": esito.motivo, "anno": esito.anno,
                          "sezione": esito.sezione})  # fmt: skip
+
+
+# --- presenze: lettori di badge -----------------------------------------------------------------
+
+
+@endpoint(metodi=("GET",), ambito="presenze:lettori")
+def postazioni_presenze(request):
+    """Le postazioni legate al lettore che chiama (per configurarlo e per la prova)."""
+    from apps.presenze import servizi as presenze
+
+    elenco = [
+        {"codice": p.codice, "nome": p.nome, "luogo": p.luogo, "modo": p.modo}
+        for p in presenze.postazioni_del_lettore(request.cliente_api)
+    ]
+    return JsonResponse({"postazioni": elenco}, json_dumps_params={"ensure_ascii": False})
+
+
+@endpoint(metodi=("POST",), ambito="presenze:lettori", idempotente=True, cifrato=True)
+def timbrature(request):
+    """Lotto di letture dei badge (anche accumulate senza rete): un esito per ciascuna, con il
+    messaggio da mostrare. I codici dei badge viaggiano solo cifrati."""
+    from apps.presenze import servizi as presenze
+
+    dati = corpo(request, cifrato=True)
+    try:
+        esiti = presenze.da_lettore(request.cliente_api, dati.get("timbrature"))
+    except presenze.OperazioneNonValida as e:
+        raise Problema("operazione-non-valida", 422, str(e)) from e
+    return risposta_cifrata(request, {"esiti": esiti})

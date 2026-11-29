@@ -1,0 +1,2 @@
+# Lettore di badge per le presenze - CC0 1.0 - SPDX-License-Identifier: CC0-1.0
+cryptography>=42

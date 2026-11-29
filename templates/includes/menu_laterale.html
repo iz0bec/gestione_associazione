@@ -27,7 +27,7 @@
           <a class="nav-link" href="{% url 'chat:elenco' %}"><span class="nav-link-icon"><i class="ti ti-messages"></i></span><span class="nav-link-title">Chat</span></a>
         </li>
         {% endif %}
-        {% if perms.anagrafica.view_soggetto or perms.soci.view_socio or perms.soci.view_tessera or perms.soci.view_domandaiscrizione or perms.volontariato.view_volontario %}
+        {% if perms.anagrafica.view_soggetto or perms.soci.view_socio or perms.soci.view_tessera or perms.soci.view_domandaiscrizione or perms.volontariato.view_volontario or perms.presenze.view_presenza %}
         <li class="nav-item menu-gruppo"><button class="menu-gruppo-titolo" type="button" data-menu-gruppo="soci" aria-expanded="true"><span>Soci</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button></li>
         {% endif %}
         {% if perms.anagrafica.view_soggetto %}
@@ -53,6 +53,11 @@
         {% if perms.volontariato.view_volontario %}
         <li data-gruppo-voce="soci" class="nav-item{% if nome == 'volontariato' %} active{% endif %}">
           <a class="nav-link" href="{% url 'volontariato:registro' %}"><span class="nav-link-icon"><i class="ti ti-heart-handshake"></i></span><span class="nav-link-title">Volontariato</span></a>
+        </li>
+        {% endif %}
+        {% if perms.presenze.view_presenza %}
+        <li data-gruppo-voce="soci" class="nav-item{% if nome == 'presenze' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'presenze:oggi' %}"><span class="nav-link-icon"><i class="ti ti-door-enter"></i></span><span class="nav-link-title">Presenze</span></a>
         </li>
         {% endif %}
         {% if perms.soci.gestisci_ciclo_tessere %}

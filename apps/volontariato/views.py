@@ -280,13 +280,19 @@ class ServizioView(PermessoMixin, View):
             p.coperto, p.copertura = servizi.copertura(p.soggetto, giorno)
             p.nel_registro = servizi.iscrizione_attiva(p.soggetto) is not None
         presenti = {p.soggetto_id: p.ore for p in s.prestazioni.all()}
+        from apps.presenze.servizi import presenze_per_servizio
+
+        timbrate = presenze_per_servizio(s)
         for p in partecipanti:
             p.ore = presenti.get(p.soggetto_id)
+            p.timbrato = p.soggetto_id in timbrate
+            p.ore_proposte = timbrate.get(p.soggetto_id) or s.ore_previste
         return render(request, "volontariato/servizio.html", {
             "servizio": s, "partecipanti": partecipanti,
             "aggiungi": AggiungiPersonaForm(escludi=[p.soggetto_id for p in partecipanti
                                                      if p.stato != "ritirato"]),
             "si_chiude": s.stato == Servizio.Stato.PROGRAMMATO and s.inizio <= timezone.now(),
+            "con_timbrature": bool(timbrate),
             "imp": servizi.impostazioni(),
         })  # fmt: skip
 

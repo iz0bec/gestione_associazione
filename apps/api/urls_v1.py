@@ -40,6 +40,8 @@ urlpatterns = [
         name="esito_trasferimento",
     ),
     path("tessere/<str:codice>", endpoint.verifica_tessera, name="verifica_tessera"),
+    path("presenze/postazioni", endpoint.postazioni_presenze, name="postazioni_presenze"),
+    path("presenze/timbrature", endpoint.timbrature, name="timbrature"),
     path(
         "ciclo-tessere/<str:risorsa>/<uuid:uuid_risorsa>",
         endpoint.documento_tessere,

@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "apps.progetti",
     "apps.bacheca",
     "apps.volontariato",
+    "apps.presenze",
     "apps.migrazione",
     "apps.api",
 ]

@@ -241,6 +241,12 @@ VOLONTARIATO_GESTIONE = [
 VOLONTARIATO_CONFIGURA = [*VOLONTARIATO_GESTIONE, "volontariato.view_impostazioni",
                           "volontariato.change_impostazioni"]  # fmt: skip
 
+PRESENZE_LETTURA = ["presenze.view_presenza", "presenze.view_badge", "presenze.view_postazione",
+                    "presenze.view_timbratura"]  # fmt: skip
+PRESENZE_GESTIONE = [*PRESENZE_LETTURA, "presenze.gestisci_presenze"]
+PRESENZE_CONFIGURA = [*PRESENZE_GESTIONE, "presenze.view_impostazioni",
+                      "presenze.change_impostazioni"]  # fmt: skip
+
 RUOLI = {
     "Amministratore di sistema": [
         "organi.gestisci_firme",
@@ -285,6 +291,7 @@ RUOLI = {
         "progetti.gestisci_mcp",
         *BACHECA_GESTIONE,
         *VOLONTARIATO_CONFIGURA,
+        *PRESENZE_CONFIGURA,
     ],
     "Presidente": [
         "organi.gestisci_firme",
@@ -314,6 +321,7 @@ RUOLI = {
         *PROGETTI_GESTIONE,
         *BACHECA_GESTIONE,
         *VOLONTARIATO_CONFIGURA,
+        *PRESENZE_CONFIGURA,
     ],
     "Segretario": [
         "organi.gestisci_firme",
@@ -341,6 +349,7 @@ RUOLI = {
         *PROGETTI_GESTIONE,
         *BACHECA_GESTIONE,
         *VOLONTARIATO_CONFIGURA,
+        *PRESENZE_CONFIGURA,
     ],
     "Tesoriere": [
         "comunicazioni.change_promemoriarinnovo",
@@ -357,6 +366,7 @@ RUOLI = {
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
         *VOLONTARIATO_LETTURA,
+        *PRESENZE_LETTURA,
     ],
     # responsabile di una sezione: le assegnazioni in «sezioni» dell'utente limitano soci,
     # tessere e domande alla sua sezione; nessun accesso ai moduli della federazione
@@ -378,6 +388,7 @@ RUOLI = {
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
         *VOLONTARIATO_GESTIONE,
+        *PRESENZE_GESTIONE,
     ],
     "Addetto protocollo": [
         *CALENDARIO_LETTURA,
@@ -403,6 +414,7 @@ RUOLI = {
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
         *VOLONTARIATO_LETTURA,
+        *PRESENZE_LETTURA,
     ],
     "Revisore": [
         *CALENDARIO_LETTURA,
@@ -420,6 +432,7 @@ RUOLI = {
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
         *VOLONTARIATO_LETTURA,
+        *PRESENZE_LETTURA,
     ],
     "Progettista": [  # da abbinare ad altri ruoli: chi segue i progetti
         *PROGETTI_GESTIONE,

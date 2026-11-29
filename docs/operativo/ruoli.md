@@ -163,6 +163,16 @@ anagrafica, protocollo, organi e calendario.
 | Presidente di sezione | sì (la propria sezione) | sì (la propria sezione) | - |
 | Tesoriere, Consigliere, Revisore | sì | - | - |
 
+### Presenze
+
+| Ruolo | Consulta presenze, letture, badge e postazioni | Timbra dal banco, corregge, registra le ore, gestisce badge e postazioni | Impostazioni |
+|---|---|---|---|
+| Amministratore di sistema, Presidente, Segretario | sì | sì | sì |
+| Presidente di sezione | sì (la propria sezione) | sì (la propria sezione) | - |
+| Tesoriere, Consigliere, Revisore | sì | - | - |
+
+Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'amministratore di sistema.
+
 ### Bacheca avvisi
 
 | Ruolo | Legge gli avvisi destinati al proprio ruolo, scarica gli allegati | Scrive, pubblica e ritira gli avvisi, vede chi li ha letti |

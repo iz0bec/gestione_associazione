@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Presenze di oggi: chi è dentro, timbratura dal banco della segreteria, ultime letture, badge sconosciuti
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Presenze{% endblock %}
+{% block titolo_pagina %}Presenze{% endblock %}
+{% block azioni %}{% if perms.presenze.change_impostazioni %}<a class="btn" href="{% url 'presenze:impostazioni' %}"><i class="ti ti-settings me-1"></i>Impostazioni</a>{% endif %}{% endblock %}
+{% block contenuto %}
+{% include "presenze/_schede.html" %}
+{% if incomplete %}<div class="alert alert-warning"><i class="ti ti-alert-triangle me-1"></i>{{ incomplete }} presenz{{ incomplete|pluralize:"a,e" }} incomplet{{ incomplete|pluralize:"a,e" }} (manca l'entrata o l'uscita): <a href="{% url 'presenze:elenco' %}?stato=incompleta">correggi</a>.</div>{% endif %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-header"><h3 class="card-title"><i class="ti ti-users me-1"></i>Dentro ora: {{ presenti|length }}</h3></div>
+      {% now "Ymd" as oggi %}<div class="list-group list-group-flush">{% for p in presenti %}<a class="list-group-item list-group-item-action d-flex gap-2 align-items-center" href="{{ p.get_absolute_url }}">
+        <span class="badge bg-green p-1"></span><span class="flex-fill">{{ p.soggetto.nome_completo }}{% if p.servizio %} <span class="small text-secondary">· {{ p.servizio.titolo }}</span>{% endif %}</span>
+        <span class="small text-secondary">dalle {{ p.entrata|date:"H:i" }}{% if p.entrata|date:"Ymd" != oggi %} del {{ p.entrata|date:"d/m" }}{% endif %}{% if p.postazione %} · {{ p.postazione }}{% endif %}</span>
+      </a>{% empty %}<div class="list-group-item text-secondary">Nessuno.</div>{% endfor %}</div></div>
+    <div class="card"><div class="card-header"><h3 class="card-title">Letture di oggi</h3></div>
+      <div class="table-responsive"><table class="table table-sm table-vcenter card-table">
+        <thead><tr><th>Ora</th><th>Persona</th><th>Verso</th><th>Postazione</th><th>Esito</th></tr></thead>
+        <tbody>{% for t in timbrature %}<tr>
+          <td>{{ t.momento|date:"H:i" }}</td><td>{{ t.soggetto.nome_completo|default:t.codice_letto }}</td><td>{{ t.get_verso_display }}</td>
+          <td class="small">{{ t.postazione|default:"segreteria" }}</td>
+          <td><span class="badge {% if t.esito == 'registrata' %}bg-green-lt{% elif t.esito == 'doppia' %}bg-secondary-lt{% else %}bg-red-lt{% endif %}" {% if t.motivo %}title="{{ t.motivo }}"{% endif %}>{{ t.get_esito_display }}</span></td>
+        </tr>{% empty %}<tr><td colspan="5" class="text-secondary">Nessuna lettura oggi.</td></tr>{% endfor %}</tbody>
+      </table></div></div>
+  </div>
+  <div class="col-lg-5">
+    {% if perms.presenze.gestisci_presenze %}<form method="post" class="card mb-3" novalidate>{% csrf_token %}
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-hand-click me-1"></i>Timbra dal banco</h3></div>
+      <div class="card-body">{{ form }}<p class="small text-secondary mb-0">Per chi non ha il badge o l'ha dimenticato. «Automatico»: entrata se non è dentro, altrimenti uscita.</p></div>
+      <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Registra</button></div>
+    </form>{% endif %}
+    {% if sconosciuti %}<div class="card"><div class="card-header"><h3 class="card-title"><i class="ti ti-help-hexagon me-1"></i>Badge letti ma sconosciuti</h3></div>
+      <div class="list-group list-group-flush">{% for c in sconosciuti %}<div class="list-group-item d-flex align-items-center gap-2"><code class="flex-fill">{{ c }}</code>{% if perms.presenze.gestisci_presenze %}<a class="btn btn-sm" href="{% url 'presenze:badge' %}?codice={{ c|urlencode }}">Assegna</a>{% endif %}</div>{% endfor %}</div>
+      <div class="card-footer small text-secondary">Ultimi 30 giorni. Assegnandolo a una persona, le prossime letture valgono.</div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -96,6 +96,10 @@ Dettagli: [Organi sociali](organi.md#riunioni).
 **servizi** con i posti, e dopo lo svolgimento **conferma le presenze** con le ore. Il registro
 segnala chi non è assicurato. Vedi [Volontariato](volontariato.md).
 
+Con le **Presenze** (lettore di badge all'ingresso o «Timbra dal banco») chi ha timbrato è già
+spuntato, con le ore, quando confermi le presenze del servizio; le dimenticanze si correggono
+dall'elenco delle presenze. Vedi [Presenze](presenze.md).
+
 ## Bacheca avvisi
 
 Gli avvisi del direttivo agli utenti (convocazioni, scadenze, documenti) si pubblicano in **Bacheca**,

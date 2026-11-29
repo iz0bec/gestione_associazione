@@ -23,8 +23,8 @@ info:
 
     **Ambiti**: `eventi:lettura`, `adesioni:lettura`, `adesioni:scrittura`, `sezioni:lettura`,
     `domande:scrittura`, `contatti:scrittura`, `documenti:lettura`, `organigramma:lettura`,
-    `tessere:verifica`, `soci:lettura`, `consegne:scrittura`, `trasferimenti:scrittura` (e, dalle
-    fasi successive, `lotti:lettura`). Li concede l'amministratore per ogni controparte. Il contratto è pubblico: gli adattatori verso altri sistemi
+    `tessere:verifica`, `soci:lettura`, `consegne:scrittura`, `trasferimenti:scrittura`,
+    `presenze:lettori` (lettori di badge: `/presenze/…`) (e, dalle fasi successive, `lotti:lettura`). Li concede l'amministratore per ogni controparte. Il contratto è pubblico: gli adattatori verso altri sistemi
     (WordPress, app, gestionali) non fanno parte del progetto e si scrivono su questo documento.
 
     ## Sicurezza (obbligatoria per ogni chiamata tranne `/.well-known/…`)
@@ -110,6 +110,10 @@ tags:
   - name: soci
   - name: lotti
   - name: domande
+  - name: presenze
+    description: >-
+      Lettori di badge e dispositivi simili che registrano entrate e uscite. Programma di
+      riferimento in `integrazioni/lettore-presenze`; guida in `docs/sistema/lettori-presenze.md`.
 
 paths:
   /.well-known/gestione-associazione:
@@ -836,6 +840,64 @@ paths:
                   sezione: { type: string }
         "404": { $ref: "#/components/responses/Problema" }
 
+  /presenze/postazioni:
+    get:
+      tags: [presenze]
+      operationId: postazioniPresenze
+      summary: Postazioni legate al lettore che chiama
+      description: >-
+        Ambito `presenze:lettori`. Serve a configurare il lettore: il `codice` si indica in ogni
+        lettura (si può omettere se il lettore ha una sola postazione).
+      parameters:
+        - $ref: "#/components/parameters/DestinatarioIstanza"
+      responses:
+        "200":
+          description: Elenco.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  postazioni:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        codice: { type: string, example: sede-ingresso }
+                        nome: { type: string }
+                        luogo: { type: string }
+                        modo: { type: string, enum: [automatico, entrata, uscita] }
+  /presenze/timbrature:
+    post:
+      tags: [presenze]
+      operationId: inviaTimbrature
+      summary: Invia un lotto di letture dei badge (da 1 a 200)
+      description: >-
+        Ambito `presenze:lettori`. Corpo **cifrato** (i codici dei badge identificano persone).
+        Ogni lettura ha un `id_locale` univoco generato dal lettore: rimandarla (per esempio
+        dopo un'interruzione della rete) restituisce `gia_ricevuta` e non la registra due volte.
+        Le letture accumulate senza rete si mandano con il loro `momento` originale (fino a 7
+        giorni prima; non oltre 5 minuti nel futuro). Ogni lettura ha il suo esito: il lotto
+        non fallisce per una lettura sbagliata.
+      parameters:
+        - $ref: "#/components/parameters/DestinatarioIstanza"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/jose:
+            schema: { $ref: "#/components/schemas/Jwe" }
+            x-contenuto-decifrato: { $ref: "#/components/schemas/LottoTimbrature" }
+      responses:
+        "200":
+          description: Un esito per ogni lettura, nello stesso ordine.
+          content:
+            application/jose:
+              schema: { $ref: "#/components/schemas/Jwe" }
+              x-contenuto-decifrato: { $ref: "#/components/schemas/EsitiTimbrature" }
+        "415": { $ref: "#/components/responses/Problema" }
+        "422": { $ref: "#/components/responses/Problema" }
+
 components:
   securitySchemes:
     firmaHttp:
@@ -987,6 +1049,60 @@ components:
               use: { enum: [sig, enc] }
               exp: { type: integer, description: Fine validità (Unix), per le chiavi in rotazione. }
 
+    LottoTimbrature:
+      type: object
+      required: [timbrature]
+      properties:
+        timbrature:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: object
+            required: [id_locale, badge, momento]
+            properties:
+              id_locale:
+                type: string
+                minLength: 8
+                maxLength: 64
+                description: Identificativo della lettura scelto dal lettore (es. UUID), univoco.
+              badge:
+                type: string
+                maxLength: 255
+                description: >-
+                  Codice letto: numero RFID/NFC, codice a barre, numero della tessera dell'anno o
+                  contenuto del QR della tessera digitale (se ammessi nelle impostazioni).
+              momento:
+                type: string
+                format: date-time
+                description: Istante della lettura, ISO 8601 con fuso (es. 2026-11-29T09:02:00+01:00).
+              verso:
+                type: string
+                enum: [automatico, entrata, uscita]
+                default: automatico
+              postazione:
+                type: string
+                description: Codice della postazione; facoltativo se il lettore ne ha una sola.
+    EsitiTimbrature:
+      type: object
+      properties:
+        esiti:
+          type: array
+          items:
+            type: object
+            properties:
+              id_locale: { type: string }
+              esito:
+                type: string
+                enum: [registrata, doppia, badge_sconosciuto, rifiutata, gia_ricevuta]
+              verso: { type: string, enum: [entrata, uscita] }
+              nome:
+                type: string
+                description: Nome di battesimo, se le impostazioni lo consentono (per il saluto).
+              messaggio:
+                type: string
+                description: Testo da mostrare a chi ha timbrato.
+              motivo: { type: string, description: Perché è stata rifiutata. }
     Jwe:
       type: string
       description: JWE compatto (`ECDH-ES+A256KW` / `A256GCM`, X25519) con contenuto JSON.

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Postazioni e lettori delle presenze: elenco con l'ultima lettura, nuova postazione o modifica
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Postazioni e lettori{% endblock %}
+{% block titolo_pagina %}Presenze{% endblock %}
+{% block contenuto %}
+{% include "presenze/_schede.html" %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>Postazione</th><th>Codice</th><th>Lettore</th><th>Ultima lettura</th><th></th></tr></thead>
+    <tbody>{% for p in postazioni %}<tr{% if not p.attiva %} class="text-secondary"{% endif %}>
+      <td>{{ p.nome }}<div class="small text-secondary">{{ p.get_modo_display }}{% if p.luogo %} · {{ p.luogo }}{% endif %}</div></td>
+      <td><code>{{ p.codice }}</code></td>
+      <td class="small">{% if p.cliente_api %}{{ p.cliente_api.nome }} <span class="badge {% if p.cliente_api.stato == 'attiva' %}bg-green-lt{% else %}bg-yellow-lt{% endif %}">{{ p.cliente_api.get_stato_display }}</span>{% else %}solo segreteria{% endif %}</td>
+      <td class="small">{{ p.ultima_lettura|date:"d/m/Y H:i"|default:"—" }}</td>
+      <td>{% if perms.presenze.gestisci_presenze %}<a class="btn btn-sm" href="{% url 'presenze:postazione' p.pk %}">Modifica</a>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="5" class="text-secondary">Nessuna postazione.</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+  <div class="card mt-3"><div class="card-body small">
+    <h3 class="card-title">Collegare un lettore di badge</h3>
+    <ol class="mb-0">
+      <li>L'amministratore crea in <strong>Sistema → API</strong> un invito di tipo «integrazione» con l'ambito <em>Presenze: invio delle letture dei badge</em>.</li>
+      <li>Sul lettore (es. un Raspberry Pi con un lettore RFID/NFC USB) si installa il programma di riferimento <code>integrazioni/lettore-presenze</code> e si usa l'invito.</li>
+      <li>Si confronta l'impronta e si attiva il collegamento; poi qui si crea la postazione scegliendo quel lettore.</li>
+    </ol>
+    <p class="mb-0 mt-2">Tutti i dettagli nel manuale per il sistemista: «Lettori di badge per le presenze».</p>
+  </div></div></div>
+  {% if perms.presenze.gestisci_presenze %}<div class="col-lg-5"><form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-header"><h3 class="card-title">{% if form.instance.pk %}Modifica «{{ form.instance }}»{% else %}Nuova postazione{% endif %}</h3></div>
+    <div class="card-body">{{ form }}</div>
+    <div class="card-footer text-end">{% if form.instance.pk %}<a class="btn" href="{% url 'presenze:postazioni' %}">Annulla</a> {% endif %}<button class="btn btn-primary" type="submit">Salva</button></div>
+  </form></div>{% endif %}
+</div>
+{% endblock %}

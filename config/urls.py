@@ -62,6 +62,7 @@ urlpatterns = [
     path("progetti/", include("apps.progetti.urls")),
     path("bacheca/", include("apps.bacheca.urls")),
     path("volontariato/", include("apps.volontariato.urls")),
+    path("presenze/", include("apps.presenze.urls")),
     path("beni/<str:token>/", BenePubblicoView.as_view(), name="bene_pubblico"),
     path("beni/<str:token>/foto/", FotoPubblicaView.as_view(), name="bene_pubblico_foto"),
     path("iscrizione/", DomandaPubblicaView.as_view(), name="iscrizione"),

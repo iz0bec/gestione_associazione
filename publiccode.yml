@@ -112,6 +112,7 @@ description:
       - Liste di distribuzione, buste DL e stampa unione
       - Libro soci, tesseramento, quote e ricevute numerate
       - Registro dei volontari, turni, ore, assicurazione e attestati
+      - Presenze da lettori di badge via API, con programma di riferimento
       - Organi sociali con convocazioni, presenze, verbali e delibere
       - Comunicazioni email con consensi per finalità
       - Prima nota e rendiconto per cassa

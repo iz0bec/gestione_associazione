@@ -71,7 +71,8 @@ dimostrativo](docs/sistema/ambiente-dimostrativo.md).
 - **Il tempo dei volontari**: registro dei volontari conforme al Codice del Terzo settore,
   copertura assicurativa verificata da sola (per esempio soci tesserati), servizi e turni con le
   presenze, ore e attestati, numeri pronti per la relazione di missione; i soci possono iscriversi
-  ai turni dall'area personale.
+  ai turni dall'area personale. Le **presenze** arrivano anche da **lettori di badge** (o dal QR
+  della tessera digitale) collegati con l'API, con un programma di riferimento per Raspberry Pi.
 - **Un'anagrafica per tutto**: la stessa persona è socio, mittente di un protocollo,
   partecipante a un'assemblea, senza archivi da riallineare.
 - **Registri affidabili**: numerazioni annuali senza duplicati né buchi, registro

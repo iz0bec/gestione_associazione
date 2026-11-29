@@ -1,0 +1,28 @@
+# ******************************************************
+# * Progetto:    Gestione Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Servizio systemd del lettore di badge: legge dal lettore USB (tastiera) sulla
+# *              console tty1 e invia al gestionale; si riavvia da solo
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+[Unit]
+Description=Lettore di badge per le presenze (Gestione Associazione)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=lettore
+WorkingDirectory=/opt/lettore-presenze
+Environment=LETTORE_CARTELLA=/var/lib/lettore-presenze
+ExecStart=/opt/lettore-presenze/.venv/bin/python lettore.py ascolta --postazione sede-ingresso
+StandardInput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

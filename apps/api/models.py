@@ -30,6 +30,7 @@ AMBITI = {
     "tessere:verifica": "Verifica di una tessera",
     "trasferimenti:scrittura": "Trasferimento di soci: invio richieste ed esiti",
     "tessere:scambio": "Ciclo delle tessere: richieste, consegne, ricevute (federazione e sezioni)",
+    "presenze:lettori": "Presenze: invio delle letture dei badge (lettori e dispositivi)",
 }
 AMBITI_DATI_PERSONALI = {"soci:lettura"}
 

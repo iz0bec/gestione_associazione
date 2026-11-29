@@ -84,6 +84,10 @@ dell'associazione a cui si collega. Compare anche nel **Calendario**.
 
 ## Ore
 
+Con le [Presenze](presenze.md) (lettori di badge o banco della segreteria) le ore arrivano dalle
+entrate e uscite registrate: nella conferma delle presenze di un servizio sono già spuntati quelli che
+hanno timbrato, con le loro ore.
+
 **Ore** registra il tempo prestato fuori dai servizi (es. «riordino dell'archivio, 3 ore»). Le ore
 dei **progetti** restano nella scheda del progetto e contano anche qui, nei riepiloghi e negli
 attestati, senza doppie registrazioni.

@@ -29,13 +29,13 @@
   <div class="col-lg-8">
     {% if si_chiude and perms.volontariato.gestisci_volontariato %}
     <form method="post" action="{% url 'volontariato:servizio_azione' servizio.pk 'chiudi' %}" class="card border-orange mb-3">{% csrf_token %}
-      <div class="card-header"><h3 class="card-title"><i class="ti ti-clipboard-check me-1"></i>Conferma le presenze</h3></div>
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-clipboard-check me-1"></i>Conferma le presenze</h3>{% if con_timbrature %}<div class="card-actions small text-secondary">spuntati e ore dalle timbrature</div>{% endif %}</div>
       <div class="table-responsive"><table class="table table-vcenter card-table">
         <thead><tr><th>Presente</th><th>Volontario</th><th>Ore</th><th>Note</th></tr></thead>
         <tbody>{% for p in partecipanti %}{% if p.stato != "ritirato" %}<tr>
-          <td><input class="form-check-input" type="checkbox" name="presente_{{ p.pk }}" value="1" checked aria-label="Presente"></td>
-          <td>{{ p.soggetto.nome_completo }}</td>
-          <td class="w-25"><input class="form-control form-control-sm" type="number" name="ore_{{ p.pk }}" value="{{ servizio.ore_previste|stringformat:'s' }}" min="0.25" max="24" step="0.25" aria-label="Ore"></td>
+          <td><input class="form-check-input" type="checkbox" name="presente_{{ p.pk }}" value="1"{% if not con_timbrature or p.timbrato %} checked{% endif %} aria-label="Presente"></td>
+          <td>{{ p.soggetto.nome_completo }}{% if p.timbrato %} <span class="badge bg-azure-lt" title="Entrata registrata dal lettore o dalla segreteria"><i class="ti ti-id me-1"></i>timbrato</span>{% endif %}</td>
+          <td class="w-25"><input class="form-control form-control-sm" type="number" name="ore_{{ p.pk }}" value="{{ p.ore_proposte|stringformat:'s' }}" min="0.25" max="24" step="0.25" aria-label="Ore"></td>
           <td class="small">{% if not p.nel_registro %}<span class="badge bg-yellow-lt">non nel registro</span> {% endif %}{% if not p.coperto %}<span class="badge bg-red-lt" title="{{ p.copertura }}">non coperto</span>{% endif %}</td>
         </tr>{% endif %}{% empty %}<tr><td colspan="4" class="text-secondary">Nessun iscritto: aggiungi chi c'era qui sotto, poi conferma.</td></tr>{% endfor %}</tbody>
       </table></div>

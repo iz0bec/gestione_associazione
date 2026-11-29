@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Impostazioni delle presenze
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Impostazioni delle presenze{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'presenze:oggi' %}">Presenze</a></div>{% endblock %}
+{% block titolo_pagina %}Impostazioni{% endblock %}
+{% block contenuto %}
+<form method="post" class="card" novalidate>{% csrf_token %}
+  <div class="card-body">{{ form }}</div>
+  <div class="card-footer text-end"><a class="btn" href="{% url 'presenze:oggi' %}">Annulla</a> <button class="btn btn-primary" type="submit">Salva</button></div>
+</form>
+{% endblock %}

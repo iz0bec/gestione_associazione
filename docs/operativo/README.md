@@ -36,5 +36,6 @@ Per chi usa l'applicazione ogni giorno: segreteria, presidenza, tesoreria, consi
 20. [Idee, necessità e progetti](progetti.md) - idee anche da protocollo e posta, valutazione pesata, progetti con stati, gruppo, scadenze e documenti; bandi con requisiti verificati e candidature, raccolta automatica da feed e pagine web; quadro, cronoprogramma, partner e piano economico con i limiti del bando
 21. [Bacheca avvisi](bacheca.md) - avvisi del direttivo agli utenti, con allegati, destinatari per ruolo e letture
 22. [Volontariato](volontariato.md) - registro dei volontari, copertura assicurativa, servizi e turni, ore, riepiloghi e attestati
+23. [Presenze](presenze.md) - entrate e uscite con lettori di badge o dal banco, correzioni, dalle presenze alle ore di volontariato
 
 Sono pronti tutti i moduli previsti per la 0.0.1.

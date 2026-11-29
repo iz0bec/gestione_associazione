@@ -24,7 +24,10 @@ Disponibile oggi:
 - descrizione dell'istanza, chiavi, abbinamento, `/prova` e `PUT /chiavi` (fase F1);
 - feed dei cambiamenti, riepiloghi, lettura di `eventi` e `sezioni`, notifiche (fase F2);
 - cifratura, adesioni, domande di iscrizione, messaggi del modulo contatti, documenti pubblici,
-  organigramma, verifica di una tessera (fase F3).
+  organigramma, verifica di una tessera (fase F3);
+- presenze: postazioni e invio delle letture dei badge (ambito `presenze:lettori`), con il
+  [programma di riferimento per i lettori](../../integrazioni/lettore-presenze/) e la
+  [guida](../sistema/lettori-presenze.md).
 
 `soci` e `lotti`, che servono fra installazioni, arrivano con le fasi successive.
 

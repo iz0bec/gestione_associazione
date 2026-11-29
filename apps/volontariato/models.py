@@ -209,6 +209,7 @@ class Partecipazione(models.Model):
     class Origine(models.TextChoices):
         SEGRETERIA = "segreteria", "Segreteria"
         AREA = "area", "Area personale"
+        PRESENZE = "presenze", "Presenze (badge)"
 
     servizio = models.ForeignKey(Servizio, on_delete=models.CASCADE, related_name="partecipazioni")
     soggetto = models.ForeignKey(Soggetto, on_delete=models.PROTECT, related_name="+")

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Badge delle persone: elenco, assegnazione (anche da un codice letto e sconosciuto), disattivazione
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Badge{% endblock %}
+{% block titolo_pagina %}Presenze{% endblock %}
+{% block contenuto %}
+{% include "presenze/_schede.html" %}
+<div class="row g-3">
+  {% if perms.presenze.gestisci_presenze %}<div class="col-lg-4"><form method="post" class="card" novalidate>{% csrf_token %}
+    <div class="card-header"><h3 class="card-title">Assegna un badge</h3></div>
+    <div class="card-body">{{ form }}</div>
+    <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Assegna</button></div>
+  </form>
+  <p class="small text-secondary mt-2">Non servono badge per tutti: se nelle impostazioni è ammesso, vale anche la tessera dell'anno (numero o QR della tessera digitale).</p></div>{% endif %}
+  <div class="col-lg-8"><div class="card"><div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>Codice</th><th>Persona</th><th>Descrizione</th><th></th></tr></thead>
+    <tbody>{% for b in badge %}<tr{% if not b.attivo %} class="text-secondary"{% endif %}>
+      <td><code>{{ b.codice }}</code></td><td>{{ b.soggetto.nome_completo }}</td><td class="small">{{ b.descrizione }}{% if not b.attivo %} <span class="badge bg-secondary-lt">disattivato</span>{% endif %}</td>
+      <td class="text-end">{% if perms.presenze.gestisci_presenze %}<form method="post">{% csrf_token %}<button class="btn btn-sm" type="submit" name="disattiva" value="{{ b.pk }}">{% if b.attivo %}Disattiva{% else %}Riattiva{% endif %}</button></form>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="4" class="text-secondary">Nessun badge.</td></tr>{% endfor %}</tbody>
+  </table></div></div></div>
+</div>
+{% endblock %}
