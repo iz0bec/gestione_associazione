@@ -43,7 +43,7 @@ def _controlla_file(file):
 
 
 @transaction.atomic
-def salva(form, utente, *, allegati=()):
+def salva(form, utente, *, allegati=(), da_togliere=()):
     for f in allegati:
         _controlla_file(f)
     nuovo = form.instance.pk is None
@@ -53,6 +53,10 @@ def salva(form, utente, *, allegati=()):
     avviso.modificato_da = utente
     avviso.save()
     form.save_m2m()
+    for vecchio in da_togliere:
+        if vecchio.avviso_id == avviso.pk:
+            vecchio.file.delete(save=False)
+            vecchio.delete()
     for f in allegati:
         AllegatoAvviso.objects.create(avviso=avviso, file=f, nome=f.name[:255], dimensione=f.size)
     registra(
@@ -88,7 +92,6 @@ def pubblica(avviso, utente):
         utente,
     )
     avviso.save(update_fields=["stato", "pubblicato_il", "modificato_da", "modificato_il"])
-    Lettura.objects.get_or_create(avviso=avviso, utente=utente)  # chi pubblica l'ha già letto
     registra(Azione.MODIFICA, avviso, utente=utente, stato="pubblicato")
 
     def avvisa():

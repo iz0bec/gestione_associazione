@@ -56,7 +56,8 @@ class TestServizi:
         assert set(servizi.visibili(consigliere).in_corso()) == {per_tutti, solo_consiglieri}
         assert set(servizi.visibili(tesoriere).in_corso()) == {per_tutti}
         assert bozza not in servizi.visibili(presidente).in_corso()
-        assert servizi.non_letti(consigliere) == 2 and servizi.non_letti(presidente) == 0
+        assert servizi.non_letti(consigliere) == 2
+        assert servizi.non_letti(presidente) == 2  # anche chi pubblica li trova da leggere
         servizi.segna_letto(per_tutti, consigliere)
         assert servizi.non_letti(consigliere) == 1
         servizi.segna_tutti_letti(consigliere)
@@ -136,3 +137,28 @@ class TestPagine:
         assert client.get(solo_cons.get_absolute_url()).status_code == 404
         r = client.post(reverse("bacheca:azione", args=[bozza.pk, "pubblica"]))
         assert r.status_code == 403
+
+    def test_numero_nel_menu_e_cruscotto(self, client, presidente):
+        a = _avviso(presidente, in_evidenza=True)
+        client.force_login(presidente)
+        r = client.get(reverse("core:cruscotto")).content.decode()
+        assert 'title="Avvisi non letti">1</span>' in r  # menu
+        assert "Bacheca avvisi" in r and "1 da leggere" in r and "nuovo" in r  # cruscotto
+        client.get(a.get_absolute_url())
+        r = client.get(reverse("core:cruscotto")).content.decode()
+        assert 'title="Avvisi non letti"' not in r and a.titolo in r  # resta nel cruscotto, letto
+
+    def test_modifica_toglie_e_sostituisce_allegati(self, client, presidente):
+        a = _avviso(presidente, allegati=[SimpleUploadedFile("vecchio.pdf", b"%PDF-1.4 v")])
+        vecchio = a.allegati.get()
+        client.force_login(presidente)
+        r = client.get(reverse("bacheca:modifica", args=[a.pk]))
+        assert "Allegati da eliminare" in r.content.decode() and "vecchio.pdf" in r.content.decode()
+        r = client.post(reverse("bacheca:modifica", args=[a.pk]), {
+            "titolo": a.titolo, "testo": a.testo, "firma": a.firma,
+            "togli_allegati": [vecchio.pk],
+            "allegati": [SimpleUploadedFile("nuovo.pdf", b"%PDF-1.4 n")],
+        })  # fmt: skip
+        assert r.status_code == 302
+        assert [x.nome for x in a.allegati.all()] == ["nuovo.pdf"]
+        assert not vecchio.file.storage.exists(vecchio.file.name)

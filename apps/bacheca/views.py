@@ -79,7 +79,12 @@ class AvvisoModuloView(PermessoMixin, View):
         form = AvvisoForm(request.POST, request.FILES, instance=avviso)
         if form.is_valid():
             try:
-                avviso = servizi.salva(form, request.user, allegati=form.cleaned_data["allegati"])
+                avviso = servizi.salva(
+                    form,
+                    request.user,
+                    allegati=form.cleaned_data["allegati"],
+                    da_togliere=form.cleaned_data.get("togli_allegati") or (),
+                )
             except OperazioneNonValida as e:
                 form.add_error("allegati", str(e))
             else:

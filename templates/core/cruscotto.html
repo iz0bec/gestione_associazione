@@ -53,9 +53,9 @@
   {% endif %}
   {% if avvisi_bacheca %}
   <div class="col-12">
-    <div class="card border-primary">
-      <div class="card-header"><h2 class="card-title"><i class="ti ti-pin me-2"></i>Avvisi in bacheca da leggere</h2><div class="card-actions"><a href="{% url 'bacheca:bacheca' %}">Bacheca</a></div></div>
-      <div class="list-group list-group-flush">{% for a in avvisi_bacheca %}<a class="list-group-item list-group-item-action" href="{{ a.get_absolute_url }}">{% if a.in_evidenza %}<i class="ti ti-pinned text-red me-1"></i>{% endif %}<strong>{{ a.titolo }}</strong> <span class="small text-secondary">· {{ a.firma }} · {{ a.pubblicato_il|date:"d/m/Y" }}</span></a>{% endfor %}</div>
+    <div class="card{% if BACHECA_NON_LETTI %} border-primary{% endif %}">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-pin me-2"></i>Bacheca avvisi{% if BACHECA_NON_LETTI %} <span class="badge bg-red text-red-fg ms-2">{{ BACHECA_NON_LETTI }} da leggere</span>{% endif %}</h2><div class="card-actions"><a href="{% url 'bacheca:bacheca' %}">Tutti gli avvisi</a></div></div>
+      <div class="list-group list-group-flush">{% for a in avvisi_bacheca %}<a class="list-group-item list-group-item-action d-flex gap-2 align-items-center" href="{{ a.get_absolute_url }}">{% if a.in_evidenza %}<i class="ti ti-pinned text-red" title="In evidenza"></i>{% endif %}<span class="flex-fill">{% if a.nuovo %}<strong>{{ a.titolo }}</strong>{% else %}{{ a.titolo }}{% endif %} <span class="small text-secondary">· {{ a.firma }} · {{ a.pubblicato_il|date:"d/m/Y" }}</span></span>{% if a.nuovo %}<span class="badge bg-red-lt">nuovo</span>{% endif %}</a>{% endfor %}</div>
     </div>
   </div>
   {% endif %}

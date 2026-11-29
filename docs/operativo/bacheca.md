@@ -17,8 +17,9 @@ Comunicazioni e l'area personale), ma a chi lavora nel gestionale.
 
 ## Leggere
 
-- La voce **Bacheca** nel menu mostra un numero rosso con gli avvisi **da leggere**; il **cruscotto**
-  li elenca in alto.
+- La voce **Bacheca** nel menu mostra un numero rosso con gli avvisi **da leggere** (anche per chi li
+  ha pubblicati, finché non li apre); il **cruscotto** mostra il riquadro *Bacheca avvisi* con quelli in
+  corso, in evidenza per primi, e l'etichetta **nuovo** su quelli da leggere.
 - Gli avvisi **in evidenza** stanno in cima; quelli con una data di fine passano nell'**Archivio** dopo
   quella data.
 - Aprendo un avviso lo si segna come letto; **Segna tutti come letti** li chiude tutti insieme.
@@ -38,4 +39,6 @@ Presidente, Segretario e Amministratore di sistema: **Nuovo avviso**, con
 
 **Salva come bozza** lo lascia visibile solo a chi pubblica; **Salva e pubblica** (o **Pubblica**
 dalla pagina dell'avviso) lo mette in bacheca e avvisa i destinatari. Un avviso pubblicato si può
-correggere o **ritirare**. Chi pubblica vede anche **chi l'ha letto** e quando.
+correggere o **ritirare**. Nella **modifica** gli allegati già presenti si eliminano spuntando
+*Allegati da eliminare*; per **sostituirne** uno si spunta il vecchio e si carica il nuovo nello stesso
+salvataggio. Chi pubblica vede anche **chi l'ha letto** e quando.

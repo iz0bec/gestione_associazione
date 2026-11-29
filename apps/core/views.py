@@ -103,10 +103,15 @@ class CruscottoView(LoginRequiredMixin, TemplateView):
         if self.request.user.has_perm("bacheca.view_avviso"):
             from apps.bacheca import servizi as bacheca
 
-            ctx["avvisi_bacheca"] = list(
-                bacheca.visibili(self.request.user).in_corso()
-                .exclude(letture__utente=self.request.user)[:3]
-            )  # fmt: skip
+            in_corso = list(bacheca.visibili(self.request.user).in_corso()[:5])
+            letti = set(
+                self.request.user.letture_bacheca.filter(avviso__in=in_corso).values_list(
+                    "avviso_id", flat=True
+                )
+            )
+            for a in in_corso:
+                a.nuovo = a.pk not in letti
+            ctx["avvisi_bacheca"] = in_corso  # fmt: skip
         if self.request.user.has_perm("progetti.view_bando"):
             from datetime import timedelta
 

@@ -44,6 +44,18 @@ class AvvisoForm(StileMixin, forms.ModelForm):
             "destinatari": forms.CheckboxSelectMultiple,
         }
 
+    togli_allegati = forms.ModelMultipleChoiceField(
+        label="Allegati da eliminare",
+        queryset=None,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        help_text="Per sostituire un allegato: spuntarlo qui e caricare il nuovo sopra.",
+    )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["destinatari"].queryset = Group.objects.order_by("name")
+        if self.instance.pk and self.instance.allegati.exists():
+            self.fields["togli_allegati"].queryset = self.instance.allegati.all()
+        else:
+            del self.fields["togli_allegati"]
