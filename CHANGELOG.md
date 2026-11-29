@@ -5,8 +5,17 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.3.0] - 2026-11-29
+
 ### Aggiunto
 
+- **Chat come strumento di lavoro comune**, punto distintivo del programma: pannello a destra che si apre dall'icona della barra
+  senza lasciare la pagina (accanto alla pagina sul computer con il menu che si ritrae, sopra la
+  pagina sul tablet, a tutto schermo sullo smartphone) e resta aperto sulla stessa conversazione
+  cambiando pagina; chi è connesso ora; **discussioni legate alle schede** (protocollo, idea, progetto,
+  bando, riunione e verbale, avviso), visibili solo a chi vede la scheda, con l'indicatore sull'icona;
+  «Condividi questa pagina»; nuovo tipo di avviso «Messaggi in chat» per chi non è connesso (su
+  richiesta, mai il testo).
 - **Presenze** (`apps/presenze`, menu Soci): entrate e uscite dei volontari da **lettori di badge**
   o dal banco della segreteria; entrata/uscita automatica, letture doppie ignorate, presenze
   incomplete da correggere (chiusura notturna nel pianificatore), aggancio ai servizi dei volontari
@@ -29,13 +38,6 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   (soci/non soci, occasionali, valore delle ore) e attestato in PDF; iscrizione ai servizi e proprie
   ore dall'area personale, se attivata.
 
-- **Chat come strumento di lavoro comune**, punto distintivo del programma: pannello a destra che si apre dall'icona della barra
-  senza lasciare la pagina (accanto alla pagina sul computer con il menu che si ritrae, sopra la
-  pagina sul tablet, a tutto schermo sullo smartphone) e resta aperto sulla stessa conversazione
-  cambiando pagina; chi è connesso ora; **discussioni legate alle schede** (protocollo, idea, progetto,
-  bando, riunione e verbale, avviso), visibili solo a chi vede la scheda, con l'indicatore sull'icona;
-  «Condividi questa pagina»; nuovo tipo di avviso «Messaggi in chat» per chi non è connesso (su
-  richiesta, mai il testo).
 
 ## [1.2.0] - 2026-11-29
 
