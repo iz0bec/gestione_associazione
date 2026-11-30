@@ -5,6 +5,17 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Postazioni di tutta la federazione**: la sezione della postazione si può lasciare vuota (solo
+  chi non è limitato ad alcune sezioni). Le timbrature vanno nella sezione del socio che timbra e il
+  dispositivo legato a una postazione così gestisce le riunioni di tutti gli organi.
+
+### Modificato
+
+- In una federazione i dispositivi con postazioni di sezione vedono solo le riunioni degli organi
+  delle loro sezioni, non più anche quelle della federazione.
+
 ## [1.4.0] - 2026-11-30
 
 ### Aggiunto

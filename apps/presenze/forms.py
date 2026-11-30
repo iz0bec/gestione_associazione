@@ -67,11 +67,14 @@ class PostazioneForm(StileMixin, forms.ModelForm):
         model = Postazione
         fields = ["nome", "codice", "luogo", "sezione", "modo", "cliente_api", "attiva"]
 
-    def __init__(self, *args, sezioni, **kwargs):
+    def __init__(self, *args, sezioni, tutte=False, **kwargs):
         super().__init__(*args, **kwargs)
         from apps.api.models import ClienteApi
 
         self.fields["sezione"].queryset = sezioni
+        # «tutta la federazione» solo per chi non è limitato ad alcune sezioni
+        self.fields["sezione"].required = not tutte
+        self.fields["sezione"].empty_label = "Tutta la federazione" if tutte else None
         self.fields["cliente_api"].queryset = ClienteApi.objects.filter(
             ambiti__contains=["presenze:lettori"]
         ).exclude(stato=ClienteApi.Stato.REVOCATA)

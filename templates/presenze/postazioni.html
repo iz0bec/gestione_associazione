@@ -12,7 +12,7 @@
   <div class="col-lg-7"><div class="card"><div class="table-responsive"><table class="table table-vcenter card-table">
     <thead><tr><th>Postazione</th><th>Codice</th><th>Lettore</th><th>Ultima lettura</th><th></th></tr></thead>
     <tbody>{% for p in postazioni %}<tr{% if not p.attiva %} class="text-secondary"{% endif %}>
-      <td>{{ p.nome }}<div class="small text-secondary">{{ p.get_modo_display }}{% if p.luogo %} · {{ p.luogo }}{% endif %}</div></td>
+      <td>{{ p.nome }}<div class="small text-secondary">{{ p.get_modo_display }}{% if p.luogo %} · {{ p.luogo }}{% endif %} · {% if p.sezione %}{{ p.sezione }}{% else %}tutta la federazione{% endif %}</div></td>
       <td><code>{{ p.codice }}</code></td>
       <td class="small">{% if p.cliente_api %}{{ p.cliente_api.nome }} <span class="badge {% if p.cliente_api.stato == 'attiva' %}bg-green-lt{% else %}bg-yellow-lt{% endif %}">{{ p.cliente_api.get_stato_display }}</span>{% else %}solo segreteria{% endif %}</td>
       <td class="small">{{ p.ultima_lettura|date:"d/m/Y H:i"|default:"—" }}</td>

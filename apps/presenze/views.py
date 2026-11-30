@@ -200,7 +200,9 @@ class PostazioniView(PermessoMixin, View):
     def _form(self, dati=None, pk=None):
         istanza = get_object_or_404(sezioni.filtra(Postazione.objects.all(), self.request.user),
                                     pk=pk) if pk else None  # fmt: skip
-        return PostazioneForm(dati, instance=istanza, sezioni=sezioni.sezioni_di(self.request.user))
+        utente = self.request.user
+        return PostazioneForm(dati, instance=istanza, sezioni=sezioni.sezioni_di(utente),
+                              tutte=sezioni.id_sezioni(utente) is None)  # fmt: skip
 
     def _ctx(self, form):
         elenco = Postazione.objects.select_related("cliente_api", "sezione")

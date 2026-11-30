@@ -502,18 +502,26 @@ def convocazione_in_corso(riunione, adesso=None):
 
 
 def riunioni_per_dispositivo(cliente, adesso=None):
-    """Riunioni convocate che un dispositivo abbinato (ambito «riunioni:presenze») può gestire:
-    quelle degli organi delle sezioni delle sue postazioni e degli organi senza sezione, da ieri
-    a fra due settimane, con il verbale ancora aperto."""
+    """Riunioni convocate che un dispositivo abbinato (ambito «riunioni:presenze») può gestire,
+    da ieri a fra due settimane, con il verbale ancora aperto. Con una postazione di tutta la
+    federazione (senza sezione): tutte. Con postazioni di sezione: gli organi di quelle sezioni,
+    più quelli senza sezione solo in un'associazione con una sola sezione."""
     from datetime import timedelta
 
     from apps.presenze.models import Postazione
+    from apps.soci.sezioni import multisezione
 
     adesso = adesso or timezone.now()
-    sezioni = Postazione.objects.filter(cliente_api=cliente, attiva=True).values("sezione_id")
+    postazioni = Postazione.objects.filter(cliente_api=cliente, attiva=True)
+    if postazioni.filter(sezione__isnull=True).exists():
+        visibili = Q()
+    else:
+        visibili = Q(organo__sezione__in=postazioni.values("sezione_id"))
+        if not multisezione():
+            visibili |= Q(organo__sezione__isnull=True)
     return (
         Riunione.objects.filter(
-            Q(organo__sezione__isnull=True) | Q(organo__sezione__in=sezioni),
+            visibili,
             stato=Riunione.Stato.CONVOCATA,
             prima_convocazione__gte=adesso - timedelta(days=1),
             prima_convocazione__lte=adesso + timedelta(days=14),

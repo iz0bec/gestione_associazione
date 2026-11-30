@@ -81,7 +81,11 @@ class Postazione(ModelloBase):
     )  # fmt: skip
     nome = models.CharField(max_length=120)
     luogo = models.CharField(max_length=200, blank=True)
-    sezione = models.ForeignKey("soci.Sezione", on_delete=models.PROTECT, related_name="+")
+    sezione = models.ForeignKey(
+        "soci.Sezione", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+        help_text="Vuota: tutta la federazione (o tutta l'associazione). Le presenze vanno nella "
+        "sezione del socio che timbra; il dispositivo gestisce le riunioni di tutti gli organi.",
+    )  # fmt: skip
     modo = models.CharField(max_length=10, choices=Modo.choices, default=Modo.AUTOMATICO)
     cliente_api = models.ForeignKey(
         "api.ClienteApi", null=True, blank=True, on_delete=models.SET_NULL,

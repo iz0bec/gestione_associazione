@@ -910,8 +910,9 @@ paths:
       summary: Riunioni convocate di cui il dispositivo può tenere il foglio presenze
       description: >-
         Ambito `riunioni:presenze`. Riunioni convocate (da ieri a fra 14 giorni, verbale ancora
-        aperto) degli organi senza sezione e di quelli delle sezioni delle postazioni del
-        dispositivo. `numero`/`anno` sono il numero progressivo dell'organo (es. assemblea n.
+        aperto): tutte se il dispositivo ha una postazione di tutta la federazione (senza
+        sezione); altrimenti quelle degli organi delle sezioni delle sue postazioni (e, in
+        un'associazione con una sola sezione, degli organi dell'associazione). `numero`/`anno` sono il numero progressivo dell'organo (es. assemblea n.
         2/2026); `assemblea` vale true per l'assemblea dei soci.
       parameters:
         - $ref: "#/components/parameters/DestinatarioIstanza"

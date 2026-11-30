@@ -182,8 +182,16 @@ una sola. Errori dell'intera richiesta (Problem Details): `401`/`403` firma, col
 
 Con l'ambito **`riunioni:presenze`** (dati personali: l'amministratore lo conferma creando
 l'invito) un dispositivo all'ingresso tiene il foglio presenze delle riunioni degli organi,
-per esempio l'assemblea dei soci. Vede le riunioni **convocate** da ieri a fra 14 giorni degli organi
-senza sezione e di quelli delle sezioni delle sue postazioni, finché il verbale è aperto.
+per esempio l'assemblea dei soci. Vede le riunioni **convocate** da ieri a fra 14 giorni, finché il
+verbale è aperto:
+
+- con una postazione di **tutta la federazione** (postazione senza sezione): tutte le riunioni,
+  della federazione e di ogni sezione;
+- con postazioni di sezione: quelle degli organi delle sue sezioni (in un'associazione con una sola
+  sezione anche quelle degli organi dell'associazione).
+
+La postazione senza sezione serve anche per le timbrature di tutta la federazione: ogni presenza va
+nella sezione del socio che timbra. La sceglie solo chi non è limitato ad alcune sezioni.
 
 | Chiamata | Cosa fa |
 |---|---|

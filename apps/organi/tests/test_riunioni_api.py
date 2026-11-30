@@ -21,6 +21,7 @@ from apps.organi import servizi
 from apps.organi.models import Organo, Presenza
 from apps.organi.tests.test_organi import _riunione
 from apps.presenze import servizi as presenze
+from apps.presenze.models import Postazione
 from apps.presenze.tests.test_lettore import Rete, _modulo
 from apps.soci import servizi as soci
 from apps.soci.models import Sezione, TipologiaSocio
@@ -166,3 +167,27 @@ def test_convalida_dal_gestionale(client, segretario, assemblea_convocata):
     client.post(url, {"azione": "riapri"})
     r.refresh_from_db()
     assert r.presenze_convalidate_il is None
+
+
+def _riunione_di_sezione(sezione, segretario):
+    organo = Organo.objects.create(nome=f"Consiglio {sezione.nome}", sigla="CS",
+                                   tipo=Organo.Tipo.CONSIGLIO, sezione=sezione)  # fmt: skip
+    return servizi.convoca(_riunione(organo, segretario, giorni=2), segretario)
+
+
+def test_postazione_di_tutta_la_federazione_vede_tutte_le_riunioni(
+    tmp_path, crea_utente, segretario, assemblea_convocata
+):
+    sezione = Sezione.objects.create(codice="RUO", nome="Ruoti")
+    di_sezione = _riunione_di_sezione(sezione, segretario)
+    d = _dispositivo(tmp_path, crea_utente, ["riunioni:presenze"])
+    # postazione di sezione (in una federazione): solo gli organi di quella sezione
+    Postazione.objects.create(codice="ruoti", nome="Ruoti", sezione=sezione, cliente_api=d.cliente)
+    assert [r["id"] for r in d.riunioni()] == [di_sezione.pk]
+    with pytest.raises(d.modulo.Errore, match="404"):
+        d.foglio(assemblea_convocata.pk)  # l'assemblea della federazione non è sua
+    # postazione di tutta la federazione: tutte le riunioni
+    Postazione.objects.create(codice="federazione", nome="Federazione", sezione=None,
+                              cliente_api=d.cliente)  # fmt: skip
+    assert {r["id"] for r in d.riunioni()} == {assemblea_convocata.pk, di_sezione.pk}
+    assert len(d.foglio(assemblea_convocata.pk)["presenze"]) == 10

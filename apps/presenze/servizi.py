@@ -112,15 +112,22 @@ def _aggancia_servizio(presenza):
         p.save(update_fields=["stato"])
 
 
+def _sezione_di(soggetto):
+    """Sezione del socio (postazioni di tutta la federazione); altrimenti la predefinita."""
+    from apps.soci.models import Sezione, Socio
+
+    socio = Socio.objects.filter(soggetto=soggetto).select_related("sezione").first()
+    return socio.sezione if socio else Sezione.predefinita()
+
+
 @transaction.atomic
 def timbra(
     soggetto, momento, *, postazione=None, sezione=None, verso=None,
     origine=Timbratura.Origine.SEGRETERIA, cliente_api=None, id_locale="", utente=None,
 ):  # fmt: skip
     """Registra una lettura. Restituisce (timbratura, presenza o None, testo per chi timbra)."""
-    from apps.soci.models import Sezione
 
-    sezione = sezione or (postazione.sezione if postazione else Sezione.predefinita())
+    sezione = sezione or (postazione.sezione if postazione else None) or _sezione_di(soggetto)
     if verso is None and postazione and postazione.modo != Postazione.Modo.AUTOMATICO:
         verso = postazione.modo
     imp = impostazioni()
