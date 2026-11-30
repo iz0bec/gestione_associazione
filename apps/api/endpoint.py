@@ -654,3 +654,145 @@ def timbrature(request):
     except presenze.OperazioneNonValida as e:
         raise Problema("operazione-non-valida", 422, str(e)) from e
     return risposta_cifrata(request, {"esiti": esiti})
+
+
+# --- riunioni: foglio presenze dai dispositivi ---------------------------------------------------
+
+
+def _ora(valore):
+    return valore.isoformat() if valore else None
+
+
+def _riunione(r):
+    return {
+        "id": r.pk, "titolo": r.titolo, "organo": str(r.organo), "tipo_organo": r.organo.tipo,
+        "assemblea": r.organo.e_assemblea, "numero": r.numero, "anno": r.anno,
+        "straordinaria": r.straordinaria, "prima_convocazione": _ora(r.prima_convocazione),
+        "seconda_convocazione": _ora(r.seconda_convocazione), "luogo": r.luogo,
+        "modalita": r.modalita, "max_deleghe": r.organo.max_deleghe,
+        "convalidate_il": _ora(r.presenze_convalidate_il),
+        "convalidate_da": r.presenze_convalidate_da,
+    }  # fmt: skip
+
+
+def _quorum(q):
+    if q is None:
+        return None
+    return {"aventi_diritto": q.aventi_diritto, "intervenuti": q.intervenuti,
+            "rappresentati": q.rappresentati, "totale": q.totale, "richiesto": q.richiesto,
+            "percentuale": q.percentuale, "valido": q.valido}  # fmt: skip
+
+
+def _presenza(p):
+    return {"id": p.pk, "descrizione": p.descrizione, "qualifica": p.qualifica, "vota": p.vota,
+            "stato": p.stato, "delegato": p.delegato_id}  # fmt: skip
+
+
+def _foglio(r):
+    from apps.organi import servizi as organi
+    from apps.organi.models import Presenza
+
+    r.refresh_from_db()
+    return {
+        "riunione": _riunione(r),
+        "convocazione": organi.convocazione_in_corso(r),
+        "quorum": {"prima": _quorum(organi.quorum(r, "prima")),
+                   "seconda": _quorum(organi.quorum(r, "seconda"))
+                   if r.seconda_convocazione else None},
+        "stati": [{"valore": v, "etichetta": e} for v, e in Presenza.Stato.choices],
+        "presenze": [_presenza(p) for p in r.presenze.order_by("descrizione")],
+    }  # fmt: skip
+
+
+def _riunione_del_dispositivo(request, pk):
+    from apps.organi import servizi as organi
+
+    r = organi.riunioni_per_dispositivo(request.cliente_api).filter(pk=pk).first()
+    if r is None:
+        raise Problema("operazione-non-valida", 404,
+                       "Riunione sconosciuta o non gestibile da questo dispositivo.")  # fmt: skip
+    return r
+
+
+@endpoint(metodi=("GET",), ambito="riunioni:presenze")
+def riunioni(request):
+    """Riunioni convocate di cui il dispositivo può tenere il foglio presenze."""
+    from apps.organi import servizi as organi
+
+    elenco = [_riunione(r) for r in organi.riunioni_per_dispositivo(request.cliente_api)]
+    return JsonResponse({"riunioni": elenco}, json_dumps_params={"ensure_ascii": False})
+
+
+@endpoint(metodi=("GET", "POST"), ambito="riunioni:presenze", idempotente=True, cifrato=True)
+def presenze_riunione(request, pk):
+    """Foglio presenze (cifrato: contiene i nomi). GET lo prepara se manca; POST applica le
+    modifiche {"modifiche": [{"presenza", "stato", "delegato"}]} tutte o nessuna."""
+    from apps.organi import servizi as organi
+    from apps.organi.models import Presenza
+
+    r = _riunione_del_dispositivo(request, pk)
+    try:
+        if request.method == "GET":
+            if not r.presenze.exists():
+                organi.apri_presenze(r)
+        else:
+            modifiche = corpo(request, cifrato=True).get("modifiche")
+            if not isinstance(modifiche, list) or not 1 <= len(modifiche) <= 500:
+                raise organi.OperazioneNonValida("«modifiche» deve essere un elenco da 1 a 500.")
+            with transaction.atomic():
+                for m in modifiche:
+                    if not isinstance(m, dict):
+                        raise organi.OperazioneNonValida("Ogni modifica è un oggetto.")
+                    p = r.presenze.filter(pk=m.get("presenza")).first()
+                    if p is None:
+                        raise organi.OperazioneNonValida("Presenza sconosciuta.")
+                    delegato = None
+                    if m.get("delegato") is not None:
+                        delegato = r.presenze.filter(pk=m.get("delegato")).first()
+                    organi.imposta_presenza(p, str(m.get("stato") or Presenza.Stato.ASSENTE),
+                                            delegato)  # fmt: skip
+    except organi.OperazioneNonValida as e:
+        raise Problema("operazione-non-valida", 422, " ".join(e.messages)) from e
+    return risposta_cifrata(request, _foglio(r))
+
+
+@endpoint(metodi=("POST",), ambito="riunioni:presenze", idempotente=True, cifrato=True)
+def badge_riunione(request, pk):
+    """Badge letto all'ingresso della riunione: segna presente l'avente diritto."""
+    from apps.organi import servizi as organi
+    from apps.presenze import servizi as presenze
+
+    r = _riunione_del_dispositivo(request, pk)
+    letto = str(corpo(request, cifrato=True).get("badge") or "")[:255]
+    soggetto = presenze.soggetto_da_codice(letto) if presenze.normalizza(letto) else None
+    try:
+        if not r.presenze.exists():
+            organi.apri_presenze(r)
+        if soggetto is None:
+            esito, p = "badge_sconosciuto", None
+        else:
+            esito, p = organi.presenza_da_badge(r, soggetto)
+    except organi.OperazioneNonValida as e:
+        raise Problema("operazione-non-valida", 422, " ".join(e.messages)) from e
+    messaggi = {
+        "badge_sconosciuto": "Badge non riconosciuto: rivolgiti alla segreteria",
+        "non_avente_diritto": "Non risulta tra gli aventi diritto di questa riunione",
+        "gia_presente": f"{p.descrizione if p else ''}: già presente",
+        "registrata": f"{p.descrizione if p else ''}: presente",
+    }
+    return risposta_cifrata(request, {"esito": esito, "messaggio": messaggi[esito],
+                                      "presenza": _presenza(p) if p else None,
+                                      **_foglio(r)})  # fmt: skip
+
+
+@endpoint(metodi=("POST",), ambito="riunioni:presenze", idempotente=True, cifrato=True)
+def convalida_riunione(request, pk):
+    """Convalida il foglio presenze: poi non si modifica più (si riapre dal gestionale)."""
+    from apps.organi import servizi as organi
+
+    r = _riunione_del_dispositivo(request, pk)
+    try:
+        organi.convalida_presenze(r, da=f"{request.cliente_api.nome} (dispositivo)")
+    except organi.OperazioneNonValida as e:
+        raise Problema("operazione-non-valida", 422, " ".join(e.messages)) from e
+    return risposta_cifrata(request, _foglio(r))

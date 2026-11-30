@@ -31,8 +31,10 @@ AMBITI = {
     "trasferimenti:scrittura": "Trasferimento di soci: invio richieste ed esiti",
     "tessere:scambio": "Ciclo delle tessere: richieste, consegne, ricevute (federazione e sezioni)",
     "presenze:lettori": "Presenze: invio delle letture dei badge (lettori e dispositivi)",
+    "riunioni:presenze": "Riunioni: foglio presenze, deleghe e convalida (nomi degli aventi "
+    "diritto)",
 }
-AMBITI_DATI_PERSONALI = {"soci:lettura"}
+AMBITI_DATI_PERSONALI = {"soci:lettura", "riunioni:presenze"}
 
 
 class Istanza(models.Model):

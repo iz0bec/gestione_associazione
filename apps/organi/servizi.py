@@ -393,6 +393,10 @@ def imposta_presenza(presenza, stato, delegato=None):
     riunione = presenza.riunione
     if riunione.stato != Riunione.Stato.CONVOCATA or _verbale_chiuso(riunione):
         raise OperazioneNonValida("Le presenze non sono più modificabili.")
+    if riunione.presenze_convalidate_il:
+        raise OperazioneNonValida("Il foglio presenze è convalidato: riaprirlo per modificarlo.")
+    if stato not in Presenza.Stato.values:
+        raise OperazioneNonValida(f"Stato di presenza sconosciuto: {stato}.")
     if stato == Presenza.Stato.DELEGA:
         organo = riunione.organo
         if not organo.max_deleghe:
@@ -455,6 +459,79 @@ def quorum(riunione, convocazione="prima"):
     # «oltre la percentuale»: con 50% su 10 aventi diritto servono 6 presenti
     richiesto = aventi * perc // 100 + 1 if perc else 1
     return Quorum(aventi, intervenuti, rappresentati, min(richiesto, max(aventi, 1)), perc)
+
+
+@transaction.atomic
+def convalida_presenze(riunione, *, da, utente=None):
+    """Chiude il foglio presenze: da qui in poi non si modifica (finché non lo si riapre)."""
+    riunione = Riunione.objects.select_for_update().get(pk=riunione.pk)
+    if riunione.stato != Riunione.Stato.CONVOCATA or _verbale_chiuso(riunione):
+        raise OperazioneNonValida("Le presenze non sono più modificabili.")
+    if not riunione.presenze.exists():
+        raise OperazioneNonValida("Manca l'elenco degli aventi diritto.")
+    if not riunione.presenze_convalidate_il:
+        riunione.presenze_convalidate_il = timezone.now()
+        riunione.presenze_convalidate_da = da[:200]
+        riunione.save(update_fields=["presenze_convalidate_il", "presenze_convalidate_da"])
+        q = quorum(riunione, convocazione_in_corso(riunione))
+        registra(Azione.MODIFICA, riunione, utente=utente, presenze_convalidate=True, da=da,
+                 intervenuti=q.intervenuti, rappresentati=q.rappresentati,
+                 aventi_diritto=q.aventi_diritto)  # fmt: skip
+    return riunione
+
+
+@transaction.atomic
+def riapri_presenze(riunione, utente):
+    riunione = Riunione.objects.select_for_update().get(pk=riunione.pk)
+    if riunione.stato != Riunione.Stato.CONVOCATA or _verbale_chiuso(riunione):
+        raise OperazioneNonValida("Le presenze non sono più modificabili.")
+    if riunione.presenze_convalidate_il:
+        riunione.presenze_convalidate_il = None
+        riunione.presenze_convalidate_da = ""
+        riunione.save(update_fields=["presenze_convalidate_il", "presenze_convalidate_da"])
+        registra(Azione.MODIFICA, riunione, utente=utente, presenze_riaperte=True)
+    return riunione
+
+
+def convocazione_in_corso(riunione, adesso=None):
+    """«seconda» se c'è una seconda convocazione e la sua ora è passata, altrimenti «prima»."""
+    adesso = adesso or timezone.now()
+    if riunione.seconda_convocazione and adesso >= riunione.seconda_convocazione:
+        return "seconda"
+    return "prima"
+
+
+def riunioni_per_dispositivo(cliente, adesso=None):
+    """Riunioni convocate che un dispositivo abbinato (ambito «riunioni:presenze») può gestire:
+    quelle degli organi delle sezioni delle sue postazioni e degli organi senza sezione, da ieri
+    a fra due settimane, con il verbale ancora aperto."""
+    from datetime import timedelta
+
+    from apps.presenze.models import Postazione
+
+    adesso = adesso or timezone.now()
+    sezioni = Postazione.objects.filter(cliente_api=cliente, attiva=True).values("sezione_id")
+    return (
+        Riunione.objects.filter(
+            Q(organo__sezione__isnull=True) | Q(organo__sezione__in=sezioni),
+            stato=Riunione.Stato.CONVOCATA,
+            prima_convocazione__gte=adesso - timedelta(days=1),
+            prima_convocazione__lte=adesso + timedelta(days=14),
+        )
+        .exclude(verbale__chiuso=True)
+        .select_related("organo")
+        .order_by("prima_convocazione")
+    )
+
+
+def presenza_da_badge(riunione, soggetto):
+    """Segna presente chi ha letto il badge. Restituisce (esito, presenza o None)."""
+    presenza = riunione.presenze.filter(soggetto=soggetto).first()
+    if presenza is None:
+        return "non_avente_diritto", None
+    if presenza.intervenuto:
+        return "gia_presente", presenza
+    return "registrata", imposta_presenza(presenza, Presenza.Stato.PRESENTE)
 
 
 # --- verbale e delibere ----------------------------------------------------------------------

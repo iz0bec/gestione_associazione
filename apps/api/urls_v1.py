@@ -42,6 +42,10 @@ urlpatterns = [
     path("tessere/<str:codice>", endpoint.verifica_tessera, name="verifica_tessera"),
     path("presenze/postazioni", endpoint.postazioni_presenze, name="postazioni_presenze"),
     path("presenze/timbrature", endpoint.timbrature, name="timbrature"),
+    path("riunioni", endpoint.riunioni, name="riunioni"),
+    path("riunioni/<int:pk>/presenze", endpoint.presenze_riunione, name="presenze_riunione"),
+    path("riunioni/<int:pk>/badge", endpoint.badge_riunione, name="badge_riunione"),
+    path("riunioni/<int:pk>/convalida", endpoint.convalida_riunione, name="convalida_riunione"),
     path(
         "ciclo-tessere/<str:risorsa>/<uuid:uuid_risorsa>",
         endpoint.documento_tessere,

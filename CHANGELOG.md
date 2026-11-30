@@ -5,6 +5,16 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Foglio presenze delle riunioni dai dispositivi** (API v1, ambito `riunioni:presenze`, con
+  dati personali): elenco delle riunioni convocate con il loro numero (es. assemblea dei soci n.
+  2/2026), aventi diritto, spunte (presente, collegato, giustificato, assente), deleghe entro il
+  massimo dell'organo, quorum di prima e seconda convocazione, badge letto all'ingresso e
+  convalida. Risposte con i nomi solo cifrate. Metodi nuovi nel lettore di riferimento.
+- **Convalida del foglio presenze** anche dal gestionale: dopo la convalida il foglio non si
+  modifica, finché chi verbalizza non lo riapre.
+
 ## [1.3.0] - 2026-11-29
 
 ### Aggiunto

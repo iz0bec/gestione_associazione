@@ -24,7 +24,8 @@ info:
     **Ambiti**: `eventi:lettura`, `adesioni:lettura`, `adesioni:scrittura`, `sezioni:lettura`,
     `domande:scrittura`, `contatti:scrittura`, `documenti:lettura`, `organigramma:lettura`,
     `tessere:verifica`, `soci:lettura`, `consegne:scrittura`, `trasferimenti:scrittura`,
-    `presenze:lettori` (lettori di badge: `/presenze/…`) (e, dalle fasi successive, `lotti:lettura`). Li concede l'amministratore per ogni controparte. Il contratto è pubblico: gli adattatori verso altri sistemi
+    `presenze:lettori` (lettori di badge: `/presenze/…`), `riunioni:presenze` (foglio presenze
+    delle riunioni dai dispositivi: `/riunioni/…`) (e, dalle fasi successive, `lotti:lettura`). Li concede l'amministratore per ogni controparte. Il contratto è pubblico: gli adattatori verso altri sistemi
     (WordPress, app, gestionali) non fanno parte del progetto e si scrivono su questo documento.
 
     ## Sicurezza (obbligatoria per ogni chiamata tranne `/.well-known/…`)
@@ -114,6 +115,10 @@ tags:
     description: >-
       Lettori di badge e dispositivi simili che registrano entrate e uscite. Programma di
       riferimento in `integrazioni/lettore-presenze`; guida in `docs/sistema/lettori-presenze.md`.
+  - name: riunioni
+    description: >-
+      Foglio presenze delle riunioni degli organi (assemblea dei soci, consiglio…) tenuto da un
+      dispositivo all'ingresso: aventi diritto, spunte, deleghe, quorum, badge e convalida.
 
 paths:
   /.well-known/gestione-associazione:
@@ -898,6 +903,123 @@ paths:
         "415": { $ref: "#/components/responses/Problema" }
         "422": { $ref: "#/components/responses/Problema" }
 
+  /riunioni:
+    get:
+      tags: [riunioni]
+      operationId: riunioniDispositivo
+      summary: Riunioni convocate di cui il dispositivo può tenere il foglio presenze
+      description: >-
+        Ambito `riunioni:presenze`. Riunioni convocate (da ieri a fra 14 giorni, verbale ancora
+        aperto) degli organi senza sezione e di quelli delle sezioni delle postazioni del
+        dispositivo. `numero`/`anno` sono il numero progressivo dell'organo (es. assemblea n.
+        2/2026); `assemblea` vale true per l'assemblea dei soci.
+      parameters:
+        - $ref: "#/components/parameters/DestinatarioIstanza"
+      responses:
+        "200":
+          description: Elenco.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  riunioni:
+                    type: array
+                    items: { $ref: "#/components/schemas/Riunione" }
+  /riunioni/{id}/presenze:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+      - $ref: "#/components/parameters/DestinatarioIstanza"
+    get:
+      tags: [riunioni]
+      operationId: foglioPresenze
+      summary: Foglio presenze (lo prepara se manca)
+      description: >-
+        Ambito `riunioni:presenze`. Risposta **cifrata**: contiene i nomi degli aventi diritto.
+      responses:
+        "200":
+          description: Foglio presenze.
+          content:
+            application/jose:
+              schema: { $ref: "#/components/schemas/Jwe" }
+              x-contenuto-decifrato: { $ref: "#/components/schemas/FoglioPresenze" }
+        "404": { $ref: "#/components/responses/Problema" }
+    post:
+      tags: [riunioni]
+      operationId: segnaPresenze
+      summary: Modifica le presenze (tutte o nessuna)
+      description: >-
+        Corpo **cifrato** `{"modifiche": [{"presenza": id, "stato": "presente", "delegato": id}]}`
+        (da 1 a 500). `stato`: presente, collegato, delega (con `delegato`, un intervenuto, entro
+        il massimo di deleghe dell'organo), giustificato, assente. Una regola violata annulla
+        tutte le modifiche della richiesta (`422`); il foglio convalidato non si modifica.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/jose:
+            schema: { $ref: "#/components/schemas/Jwe" }
+      responses:
+        "200":
+          description: Foglio aggiornato (cifrato, come GET).
+          content:
+            application/jose:
+              schema: { $ref: "#/components/schemas/Jwe" }
+              x-contenuto-decifrato: { $ref: "#/components/schemas/FoglioPresenze" }
+        "422": { $ref: "#/components/responses/Problema" }
+  /riunioni/{id}/badge:
+    post:
+      tags: [riunioni]
+      operationId: badgeRiunione
+      summary: Badge letto all'ingresso della riunione
+      description: >-
+        Corpo **cifrato** `{"badge": "04A21F"}` (badge, numero della tessera o QR della tessera
+        digitale, come per le presenze). `esito`: `registrata` (segnato presente),
+        `gia_presente`, `non_avente_diritto`, `badge_sconosciuto`; con `messaggio`, `presenza` e
+        il foglio aggiornato.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - $ref: "#/components/parameters/DestinatarioIstanza"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/jose:
+            schema: { $ref: "#/components/schemas/Jwe" }
+      responses:
+        "200":
+          description: Esito e foglio aggiornato (cifrati).
+          content:
+            application/jose:
+              schema: { $ref: "#/components/schemas/Jwe" }
+        "422": { $ref: "#/components/responses/Problema" }
+  /riunioni/{id}/convalida:
+    post:
+      tags: [riunioni]
+      operationId: convalidaPresenze
+      summary: Convalida il foglio presenze
+      description: >-
+        Corpo **cifrato** `{}`. Da qui il foglio non si modifica più; lo riapre dal gestionale
+        chi verbalizza (Organi → riunione → Foglio presenze → Riapri).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - $ref: "#/components/parameters/DestinatarioIstanza"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/jose:
+            schema: { $ref: "#/components/schemas/Jwe" }
+      responses:
+        "200":
+          description: Foglio convalidato (cifrato).
+          content:
+            application/jose:
+              schema: { $ref: "#/components/schemas/Jwe" }
+              x-contenuto-decifrato: { $ref: "#/components/schemas/FoglioPresenze" }
+        "422": { $ref: "#/components/responses/Problema" }
+
 components:
   securitySchemes:
     firmaHttp:
@@ -1049,6 +1171,58 @@ components:
               use: { enum: [sig, enc] }
               exp: { type: integer, description: Fine validità (Unix), per le chiavi in rotazione. }
 
+    Riunione:
+      type: object
+      properties:
+        id: { type: integer }
+        titolo: { type: string, example: "Assemblea dei soci n. 2/2026" }
+        organo: { type: string }
+        tipo_organo: { type: string, enum: [assemblea, consiglio, controllo, altro] }
+        assemblea: { type: boolean }
+        numero: { type: [integer, "null"] }
+        anno: { type: integer }
+        straordinaria: { type: boolean }
+        prima_convocazione: { type: string, format: date-time }
+        seconda_convocazione: { type: [string, "null"], format: date-time }
+        luogo: { type: string }
+        modalita: { type: string, enum: [presenza, mista, remoto] }
+        max_deleghe: { type: integer }
+        convalidate_il: { type: [string, "null"], format: date-time }
+        convalidate_da: { type: string }
+    Quorum:
+      type: object
+      properties:
+        aventi_diritto: { type: integer }
+        intervenuti: { type: integer }
+        rappresentati: { type: integer, description: Per delega a un intervenuto. }
+        totale: { type: integer }
+        richiesto: { type: integer }
+        percentuale: { type: integer }
+        valido: { type: boolean }
+    FoglioPresenze:
+      type: object
+      properties:
+        riunione: { $ref: "#/components/schemas/Riunione" }
+        convocazione: { type: string, enum: [prima, seconda], description: Quella in corso ora. }
+        quorum:
+          type: object
+          properties:
+            prima: { $ref: "#/components/schemas/Quorum" }
+            seconda: { oneOf: [{ $ref: "#/components/schemas/Quorum" }, { type: "null" }] }
+        stati:
+          type: array
+          items: { type: object, properties: { valore: { type: string }, etichetta: { type: string } } }
+        presenze:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              descrizione: { type: string }
+              qualifica: { type: string, example: "socio n. 12" }
+              vota: { type: boolean }
+              stato: { type: string, enum: [presente, collegato, delega, giustificato, assente] }
+              delegato: { type: [integer, "null"] }
     LottoTimbrature:
       type: object
       required: [timbrature]

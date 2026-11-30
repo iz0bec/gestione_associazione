@@ -342,6 +342,30 @@ class Lettore:
     def postazioni(self):
         return self.chiama("GET", API + "/presenze/postazioni")["postazioni"]
 
+    # --- riunioni (ambito «riunioni:presenze») ------------------------------------------------
+
+    def riunioni(self):
+        """Riunioni convocate di cui questo dispositivo può tenere il foglio presenze."""
+        return self.chiama("GET", API + "/riunioni")["riunioni"]
+
+    def foglio(self, riunione):
+        """Foglio presenze (aventi diritto, stati, deleghe, quorum); lo prepara se manca."""
+        return self.chiama("GET", f"{API}/riunioni/{int(riunione)}/presenze")
+
+    def _scrivi_riunione(self, riunione, azione, corpo):
+        return self.chiama("POST", f"{API}/riunioni/{int(riunione)}/{azione}", corpo, cifra=True,
+                           extra={"Idempotency-Key": uuid.uuid4().hex})  # fmt: skip
+
+    def segna(self, riunione, modifiche):
+        """[{"presenza": id, "stato": "presente"|…, "delegato": id o None}], tutte o nessuna."""
+        return self._scrivi_riunione(riunione, "presenze", {"modifiche": modifiche})
+
+    def badge_riunione(self, riunione, badge):
+        return self._scrivi_riunione(riunione, "badge", {"badge": badge.strip()})
+
+    def convalida(self, riunione):
+        return self._scrivi_riunione(riunione, "convalida", {})
+
     # --- letture -----------------------------------------------------------------------------
 
     def leggi(self, badge, *, verso="automatico", postazione=None, momento=None):

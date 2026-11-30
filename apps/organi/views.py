@@ -573,9 +573,10 @@ class PresenzeView(PermessoMixin, TemplateView):
         )
         ctx["stati"] = Presenza.Stato.choices
         ctx["intervenuti"] = [p for p in ctx["presenze"] if p.intervenuto and p.vota]
-        ctx["modificabile"] = r.stato == Riunione.Stato.CONVOCATA and not (
+        ctx["apribile"] = r.stato == Riunione.Stato.CONVOCATA and not (
             hasattr(r, "verbale") and r.verbale.chiuso
         )
+        ctx["modificabile"] = ctx["apribile"] and not r.presenze_convalidate_il
         ctx["quorum_prima"] = servizi.quorum(r, "prima")
         ctx["quorum_seconda"] = servizi.quorum(r, "seconda") if r.seconda_convocazione else None
         return ctx
@@ -614,6 +615,27 @@ class PresenzaView(PermessoMixin, View):
             vista.riunione = p.riunione
             return render(request, "organi/presenze.html#elenco", vista.get_context_data())
         return redirect("organi:presenze", pk=p.riunione_id)
+
+
+class ConvalidaPresenzeView(PermessoMixin, View):
+    """Convalida il foglio presenze (o lo riapre): convalidato non si modifica più."""
+
+    permission_required = "organi.verbalizza"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        r = get_object_or_404(Riunione, pk=pk)
+        try:
+            if request.POST.get("azione") == "riapri":
+                servizi.riapri_presenze(r, request.user)
+                messages.success(request, "Foglio presenze riaperto.")
+            else:
+                nome = request.user.get_full_name() or request.user.get_username()
+                servizi.convalida_presenze(r, da=nome, utente=request.user)
+                messages.success(request, "Foglio presenze convalidato.")
+        except OperazioneNonValida as e:
+            _errore(request, e)
+        return redirect("organi:presenze", pk=pk)
 
 
 # --- verbale e delibere --------------------------------------------------------------------------

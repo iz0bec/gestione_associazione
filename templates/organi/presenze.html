@@ -4,11 +4,13 @@
 {% block titolo_pagina %}Foglio presenze{% endblock %}
 {% block azioni %}
 {% if modificabile and perms.organi.verbalizza %}<form method="post">{% csrf_token %}<button class="btn" type="submit"><i class="ti ti-refresh me-1"></i>{% if presenze %}Aggiorna l'elenco degli aventi diritto{% else %}Prepara l'elenco degli aventi diritto{% endif %}</button></form>{% endif %}
+{% if apribile and presenze and perms.organi.verbalizza %}<form method="post" action="{% url 'organi:convalida_presenze' riunione.pk %}">{% csrf_token %}{% if riunione.presenze_convalidate_il %}<button class="btn" type="submit" name="azione" value="riapri"><i class="ti ti-lock-open me-1"></i>Riapri il foglio presenze</button>{% else %}<button class="btn btn-primary" type="submit" name="azione" value="convalida"><i class="ti ti-lock me-1"></i>Convalida le presenze</button>{% endif %}</form>{% endif %}
 {% endblock %}
 {% block contenuto %}
 {% partialdef elenco inline %}
 <div id="elenco-presenze">
   {% include "includes/messaggi.html" %}
+  {% if riunione.presenze_convalidate_il %}<div class="alert alert-info"><i class="ti ti-lock me-1"></i>Presenze convalidate il {{ riunione.presenze_convalidate_il|date:"d/m/Y H:i" }}{% if riunione.presenze_convalidate_da %} da {{ riunione.presenze_convalidate_da }}{% endif %}.</div>{% endif %}
   <div class="card mb-3"><div class="card-body">
     {% include "organi/_quorum.html" with q=quorum_prima etichetta="Prima convocazione" %}
     {% if quorum_seconda %}{% include "organi/_quorum.html" with q=quorum_seconda etichetta="Seconda convocazione" %}{% endif %}

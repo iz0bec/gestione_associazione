@@ -178,6 +178,25 @@ Regole: da 1 a 200 letture per richiesta; `id_locale` da 8 a 64 caratteri, univo
 una sola. Errori dell'intera richiesta (Problem Details): `401`/`403` firma, collegamento o ambito;
 `415` corpo non cifrato; `422` lotto non valido o nessuna postazione legata al lettore.
 
+### Riunioni: il foglio presenze da un dispositivo
+
+Con l'ambito **`riunioni:presenze`** (dati personali: l'amministratore lo conferma creando
+l'invito) un dispositivo all'ingresso tiene il foglio presenze delle riunioni degli organi,
+per esempio l'assemblea dei soci. Vede le riunioni **convocate** da ieri a fra 14 giorni degli organi
+senza sezione e di quelli delle sezioni delle sue postazioni, finché il verbale è aperto.
+
+| Chiamata | Cosa fa |
+|---|---|
+| `GET /api/v1/riunioni` | Elenco con `titolo`, `numero`/`anno` (es. assemblea n. 2/2026), `assemblea`, convocazioni, `max_deleghe` |
+| `GET /api/v1/riunioni/{id}/presenze` | Foglio presenze **cifrato**: aventi diritto, stato, delegato, quorum di prima e seconda convocazione (lo prepara se manca) |
+| `POST /api/v1/riunioni/{id}/presenze` | `{"modifiche": [{"presenza", "stato", "delegato"}]}`: tutte o nessuna |
+| `POST /api/v1/riunioni/{id}/badge` | `{"badge"}`: segna presente chi legge il badge (`registrata`, `gia_presente`, `non_avente_diritto`, `badge_sconosciuto`) |
+| `POST /api/v1/riunioni/{id}/convalida` | Convalida il foglio: poi non si modifica più |
+
+Le POST sono cifrate e vogliono `Idempotency-Key`. Il foglio convalidato si riapre dal gestionale
+(Organi → riunione → Foglio presenze → **Riapri il foglio presenze**), dove si può anche convalidare.
+`lettore.py` ha i metodi `riunioni()`, `foglio()`, `segna()`, `badge_riunione()` e `convalida()`.
+
 ## 5. Usare `lettore.py` come libreria
 
 ```python

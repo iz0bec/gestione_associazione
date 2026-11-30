@@ -304,6 +304,13 @@ class Riunione(ModelloBase):
         max_length=12, choices=Stato.choices, default=Stato.BOZZA, db_index=True
     )
     motivo_annullamento = models.CharField(max_length=255, blank=True)
+    presenze_convalidate_il = models.DateTimeField(
+        "presenze convalidate il", null=True, blank=True, editable=False,
+        help_text="Dopo la convalida il foglio presenze non si modifica (si può riaprire).",
+    )  # fmt: skip
+    presenze_convalidate_da = models.CharField(
+        "presenze convalidate da", max_length=200, blank=True, editable=False
+    )
     protocollo_convocazione = models.ForeignKey(
         "protocollo.Protocollo", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
