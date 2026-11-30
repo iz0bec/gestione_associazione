@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.4.0] - 2026-11-30
+
 ### Aggiunto
 
 - **Foglio presenze delle riunioni dai dispositivi** (API v1, ambito `riunioni:presenze`, con
