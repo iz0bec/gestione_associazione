@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.4.1] - 2026-11-30
+
 ### Aggiunto
 
 - **Postazioni di tutta la federazione**: la sezione della postazione si può lasciare vuota (solo
