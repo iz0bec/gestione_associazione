@@ -13,6 +13,9 @@
 
 # Lettori di badge per le presenze
 
+> Per le altre postazioni (app desktop, app web per smartphone, terminale ESP32 da costruire) vedi
+> [Postazioni delle presenze: come realizzarle](postazioni-presenze.md).
+
 Il modulo **Presenze** (menu *Soci → Presenze*) registra entrate e uscite dei volontari. Le letture
 arrivano dalla segreteria («Timbra dal banco») oppure da **dispositivi esterni**: lettori di badge
 RFID/NFC, lettori di codici a barre o QR, marcatempo. Questi dispositivi parlano con il gestionale

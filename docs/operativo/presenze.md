@@ -84,7 +84,8 @@ Una **postazione** è un punto in cui si timbra (es. «Ingresso della sede», «
 sezione e il modo: automatico, solo entrate o solo uscite. Una postazione può essere legata a un
 **lettore** collegato al gestionale; la tabella mostra l'ultima lettura ricevuta, utile per accorgersi
 di un lettore spento. Come collegare un lettore è spiegato nella guida per il sistemista *Lettori di
-badge per le presenze*.
+badge per le presenze*; per realizzare una postazione (app desktop, app web per smartphone,
+terminale ESP32) vedi *Postazioni delle presenze: come realizzarle*.
 
 ## Impostazioni
 
