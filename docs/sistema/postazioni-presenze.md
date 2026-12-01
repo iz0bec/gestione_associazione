@@ -81,11 +81,15 @@ presenze delle riunioni**: assemblea con il suo numero, spunte, deleghe, badge a
 quorum e **convalida**, che si riapre dal gestionale (*Organi → riunione → Foglio presenze*).
 Fuori dalla rete locale è meglio passare da una VPN che aprire la porta su internet.
 
+![L'app web sullo smartphone: badge o numero di tessera, ENTRATA, USCITA o automatico, ultime letture (dati di prova)](immagini/postazione-web.jpg)
+
 Guida completa: [web.md](https://github.com/iz0bec/presenze-associazione/blob/main/docs/web.md).
 
 ## 4. Terminale ESP32 da costruire
 
 Un terminale da parete con display, tastiera e tre pulsanti rapidi, che funziona senza PC.
+
+![Il terminale sul supporto da tavolo: display, pulsanti ENTRATA, USCITA e BADGE, tastiera a membrana (immagine del progetto 3D)](immagini/postazione-terminale.jpg)
 
 ### Materiali
 
@@ -127,6 +131,12 @@ Nella cartella [`contenitore/`](https://github.com/iz0bec/presenze-associazione/
   quote ai moduli comprati: conviene **verificare col calibro** display, pulsanti e altezza dell'ESP32
   prima della stampa definitiva.
 - Chiusura con 4 viti M3 negli inserti a caldo del frontale.
+
+![Frontale e guscio posteriore, con l'uscita del cavo USB](immagini/postazione-terminale-esploso.jpg)
+
+![L'interno del guscio: torrette delle viti e supporti dell'ESP32](immagini/postazione-terminale-interno.jpg)
+
+![Il retro: asole a chiave per appenderlo al muro](immagini/postazione-terminale-retro.jpg)
 
 ### Firmware
 
