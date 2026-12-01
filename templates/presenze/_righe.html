@@ -1,0 +1,15 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Righe del registro delle presenze (anteprima a schermo) con la provenienza di entrata e uscita
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}<div class="table-responsive"><table class="table table-sm table-vcenter card-table">
+  <thead><tr><th>Giorno</th>{% if not senza_persona %}<th>Persona</th>{% endif %}<th>Entrata</th><th>Uscita</th><th class="text-end">Ore</th><th>Servizio</th></tr></thead>
+  <tbody>{% for r in righe %}<tr{% if r.incompleta %} class="table-warning"{% endif %}>
+    <td>{{ r.giorno|date:"D d/m/Y" }}</td>
+    {% if not senza_persona %}<td><a href="{{ r.presenza.get_absolute_url }}">{{ r.persona }}</a></td>{% endif %}
+    <td>{{ r.entrata|date:"H:i"|default:"—" }}<div class="small text-secondary">{{ r.da_entrata }}</div></td>
+    <td>{{ r.uscita|date:"H:i"|default:"—" }}<div class="small text-secondary">{{ r.da_uscita }}</div></td>
+    <td class="text-end">{{ r.ore|floatformat:"-2"|default:"—" }}</td>
+    <td class="small">{{ r.servizio }}{% if r.incompleta %} <span class="badge bg-red-lt">incompleta</span>{% endif %}{% if r.nota %}<div class="text-secondary">{{ r.nota }}</div>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-secondary">Nessuna presenza nel periodo.</td></tr>{% endfor %}</tbody>
+</table></div>

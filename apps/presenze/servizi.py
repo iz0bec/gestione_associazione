@@ -75,10 +75,14 @@ def soggetto_da_codice(letto):
     return None
 
 
-def _aperta(soggetto, prima_di):
+def _aperta(soggetto, momento, limite):
+    """La presenza senza uscita in cui la persona risulta dentro in quel momento: entrata fra
+    `limite` e `momento`. Vale anche se nel frattempo è stata segnata incompleta (letture arrivate
+    in ritardo dalla coda di un lettore, o registrate a posteriori dalla segreteria)."""
     return (
         Presenza.objects.select_for_update()
-        .filter(soggetto=soggetto, stato=Presenza.Stato.APERTA, entrata__lte=prima_di)
+        .filter(soggetto=soggetto, uscita__isnull=True, entrata__lte=momento, entrata__gte=limite,
+                stato__in=[Presenza.Stato.APERTA, Presenza.Stato.INCOMPLETA])
         .order_by("-entrata").first()
     )  # fmt: skip
 
@@ -132,11 +136,10 @@ def timbra(
         verso = postazione.modo
     imp = impostazioni()
     limite = momento - timedelta(hours=imp.durata_massima)
-    aperta = _aperta(soggetto, momento)
-    if aperta and aperta.entrata < limite:  # dimenticata ieri: resta da correggere
-        aperta.stato = Presenza.Stato.INCOMPLETA
-        aperta.save(update_fields=["stato", "modificata_il"])
-        aperta = None
+    # entrate dimenticate da più della durata massima: restano da correggere
+    Presenza.objects.filter(soggetto=soggetto, stato=Presenza.Stato.APERTA,
+                            entrata__lt=limite).update(stato=Presenza.Stato.INCOMPLETA)  # fmt: skip
+    aperta = _aperta(soggetto, momento, limite)
     if verso is None:
         verso = Verso.USCITA if aperta else Verso.ENTRATA
     base = {"postazione": postazione, "soggetto": soggetto, "momento": momento, "verso": verso,
@@ -165,7 +168,7 @@ def timbra(
                 f"{nome}: sei già dentro dalle {timezone.localtime(aperta.entrata):%H:%M}",
             )
         presenza = Presenza(soggetto=soggetto, sezione=sezione, postazione=postazione,
-                            entrata=momento)  # fmt: skip
+                            entrata=momento, timbratura_entrata=t)  # fmt: skip
         if momento < timezone.now() - timedelta(hours=imp.durata_massima):
             # lettura vecchia arrivata in ritardo (coda di un lettore senza rete): l'uscita,
             # se c'era, sarebbe già arrivata prima; resta da correggere
@@ -176,11 +179,13 @@ def timbra(
     elif aperta:
         presenza = aperta
         presenza.uscita, presenza.stato = momento, Presenza.Stato.CHIUSA
-        presenza.save(update_fields=["uscita", "stato", "modificata_il"])
+        presenza.timbratura_uscita = t
+        presenza.save(update_fields=["uscita", "stato", "timbratura_uscita", "modificata_il"])
         testo = f"Arrivederci {nome}: uscita alle {ora} ({_ore(presenza.durata)})"
     else:  # uscita senza entrata
         presenza = Presenza.objects.create(soggetto=soggetto, sezione=sezione,
                                            postazione=postazione, uscita=momento,
+                                           timbratura_uscita=t,
                                            stato=Presenza.Stato.INCOMPLETA)  # fmt: skip
         testo = f"{nome}: uscita alle {ora}, ma manca l'entrata (avvisa la segreteria)"
     if postazione:

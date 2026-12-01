@@ -1,0 +1,49 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro delle presenze in PDF: cronologico, per persona o griglia del mese, con la provenienza di entrata e uscita, totali e firme
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% load firme %}
+{% block titolo %}Registro delle presenze{% endblock %}
+{% block formato %}A4 landscape{% endblock %}
+{% block stile %}
+  @page { @bottom-right { content: "Pagina " counter(page) " di " counter(pages); font-size: 8pt; } }
+  h1 { font-size: 14pt; margin: 0 0 3pt; }
+  h2 { font-size: 10.5pt; margin: 10pt 0 3pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+  th, td { border: .5pt solid #999; padding: 2pt 3pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  td.n, th.n { text-align: right; }
+  td.c, th.c { text-align: center; }
+  .da { color: #555; font-size: 7pt; }
+  .incompleta { background: #fff3cd; }
+  .griglia td, .griglia th { padding: 1.5pt 1pt; font-size: 7pt; }
+  .chiusura { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14pt; page-break-inside: avoid; }
+{% endblock %}
+{% block contenuto %}
+<h1>Registro delle presenze</h1>
+<p class="piccolo">Dal {{ d.dal|date:"d/m/Y" }} al {{ d.al|date:"d/m/Y" }}{% if d.sezione %} · sezione {{ d.sezione }}{% endif %}{% if d.postazione %} · postazione {{ d.postazione }}{% endif %}{% if d.soggetto %} · {{ d.soggetto.nome_completo }}{% endif %}{% if d.servizio %} · servizio {{ d.servizio }}{% endif %} · {{ righe|length }} presenze, {{ persone }} person{{ persone|pluralize:"a,e" }}, {{ totale|floatformat:"-2" }} ore{% if incomplete %} · <strong>{{ incomplete }} incomplet{{ incomplete|pluralize:"a,e" }}</strong> (evidenziate){% endif %} · stampato il {{ oggi|date:"d/m/Y" }}</p>
+{% if d.formato == "griglia" %}
+<table class="griglia"><thead><tr><th>Persona</th>{% for g in griglia.giorni %}<th class="c">{{ g }}</th>{% endfor %}<th class="n">Tot.</th></tr></thead>
+<tbody>{% for r in griglia.righe %}<tr><td>{{ r.persona }}</td>{% for ore, dubbio in r.giorni %}<td class="c{% if dubbio %} incompleta{% endif %}">{% if ore %}{{ ore|floatformat:"-2" }}{% elif dubbio %}?{% endif %}</td>{% endfor %}<td class="n"><strong>{{ r.totale|floatformat:"-2" }}</strong></td></tr>{% endfor %}</tbody>
+<tfoot><tr><th>Totale</th>{% for c in griglia.colonne %}<th class="c">{% if c %}{{ c|floatformat:"-2" }}{% endif %}</th>{% endfor %}<th class="n">{{ griglia.totale|floatformat:"-2" }}</th></tr></tfoot></table>
+<p class="piccolo">Ore al quarto d'ora; «?» = presenza incompleta da correggere. La provenienza di ogni entrata e uscita è nel registro cronologico.</p>
+{% elif d.formato == "persona" %}
+{% for g in gruppi %}<h2>{{ g.persona }} — {{ g.totale|floatformat:"-2" }} ore</h2>
+<table><thead><tr><th>Giorno</th><th>Entrata</th><th>Uscita</th><th class="n">Ore</th><th>Servizio, note</th></tr></thead>
+<tbody>{% for r in g.righe %}<tr{% if r.incompleta %} class="incompleta"{% endif %}><td>{{ r.giorno|date:"D d/m/Y" }}</td>
+<td>{{ r.entrata|date:"H:i"|default:"—" }}<div class="da">{{ r.da_entrata }}</div></td><td>{{ r.uscita|date:"H:i"|default:"—" }}<div class="da">{{ r.da_uscita }}</div></td>
+<td class="n">{{ r.ore|floatformat:"-2"|default:"—" }}</td><td>{{ r.servizio }}{% if r.incompleta %} (incompleta){% endif %}{% if r.nota %} — {{ r.nota }}{% endif %}</td></tr>{% endfor %}</tbody></table>{% endfor %}
+{% else %}
+<table><thead><tr><th>Giorno</th><th>Persona</th><th>Entrata</th><th>Uscita</th><th class="n">Ore</th><th>Servizio, note</th></tr></thead>
+<tbody>{% for r in righe %}<tr{% if r.incompleta %} class="incompleta"{% endif %}><td>{{ r.giorno|date:"D d/m/Y" }}</td><td>{{ r.persona }}</td>
+<td>{{ r.entrata|date:"H:i"|default:"—" }}<div class="da">{{ r.da_entrata }}</div></td><td>{{ r.uscita|date:"H:i"|default:"—" }}<div class="da">{{ r.da_uscita }}</div></td>
+<td class="n">{{ r.ore|floatformat:"-2"|default:"—" }}</td><td>{{ r.servizio }}{% if r.incompleta %} (incompleta){% endif %}{% if r.nota %} — {{ r.nota }}{% endif %}</td></tr>{% empty %}<tr><td colspan="6">Nessuna presenza nel periodo.</td></tr>{% endfor %}
+<tr><td colspan="4"><strong>Totale</strong></td><td class="n"><strong>{{ totale|floatformat:"-2" }}</strong></td><td></td></tr></tbody></table>
+{% endif %}
+<div class="chiusura">
+  <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{{ oggi|date:"d/m/Y" }}</div>
+  {% firme "segretario?" "presidente" giorno=oggi %}
+</div>
+{% endblock %}

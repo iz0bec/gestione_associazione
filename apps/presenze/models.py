@@ -192,6 +192,11 @@ class Presenza(models.Model):
                                    related_name="presenze")  # fmt: skip
     entrata = models.DateTimeField(null=True, blank=True, db_index=True)
     uscita = models.DateTimeField(null=True, blank=True)
+    # da dove sono arrivate entrata e uscita (lettore, banco della segreteria): per il registro
+    timbratura_entrata = models.ForeignKey("Timbratura", null=True, blank=True,
+                                           on_delete=models.SET_NULL, related_name="+")  # fmt: skip
+    timbratura_uscita = models.ForeignKey("Timbratura", null=True, blank=True,
+                                          on_delete=models.SET_NULL, related_name="+")  # fmt: skip
     servizio = models.ForeignKey("volontariato.Servizio", null=True, blank=True,
                                  on_delete=models.SET_NULL, related_name="presenze")  # fmt: skip
     stato = models.CharField(max_length=10, choices=Stato.choices, default=Stato.APERTA)

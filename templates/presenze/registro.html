@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro delle presenze: periodo e filtri, anteprima nel formato scelto, PDF e CSV
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Registro delle presenze{% endblock %}
+{% block titolo_pagina %}Presenze{% endblock %}
+{% block contenuto %}
+{% include "presenze/_schede.html" %}
+<form method="get" class="card mb-3" novalidate><div class="card-body">
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="row g-2">
+    <div class="col-md-2">{{ form.dal.as_field_group }}</div>
+    <div class="col-md-2">{{ form.al.as_field_group }}</div>
+    <div class="col-md-4">{{ form.formato.as_field_group }}</div>
+    <div class="col-md-4">{{ form.sezione.as_field_group }}</div>
+    <div class="col-md-4">{{ form.postazione.as_field_group }}</div>
+    <div class="col-md-4">{{ form.soggetto.as_field_group }}</div>
+    <div class="col-md-4">{{ form.servizio.as_field_group }}</div>
+  </div>
+  <div class="d-flex gap-2 mt-3">
+    <button class="btn" type="submit"><i class="ti ti-eye me-1"></i>Mostra</button>
+    {% if righe is not None %}<button class="btn btn-primary" type="submit" name="uscita" value="pdf"><i class="ti ti-file-type-pdf me-1"></i>Registro in PDF</button>
+    <button class="btn" type="submit" name="uscita" value="csv"><i class="ti ti-file-spreadsheet me-1"></i>CSV</button>{% endif %}
+  </div>
+</div></form>
+{% if righe is not None %}
+{% if incomplete %}<div class="alert alert-warning"><i class="ti ti-alert-triangle me-1"></i>{{ incomplete }} presenz{{ incomplete|pluralize:"a,e" }} incomplet{{ incomplete|pluralize:"a,e" }} nel periodo: nel registro sono segnalate. <a href="{% url 'presenze:elenco' %}?stato=incompleta">Correggile</a> prima di stampare quello definitivo.</div>{% endif %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title">{{ righe|length }} presenze · {{ persone }} person{{ persone|pluralize:"a,e" }} · {{ totale|floatformat:"-2" }} ore</h3></div>
+  {% if d.formato == "griglia" %}{% include "presenze/_griglia.html" %}
+  {% elif d.formato == "persona" %}
+    {% for g in gruppi %}<div class="card-body border-bottom py-2"><strong>{{ g.persona }}</strong> <span class="text-secondary">· {{ g.totale|floatformat:"-2" }} ore</span></div>
+    {% include "presenze/_righe.html" with righe=g.righe senza_persona=True %}{% empty %}<div class="card-body text-secondary">Nessuna presenza.</div>{% endfor %}
+  {% else %}{% include "presenze/_righe.html" %}{% endif %}
+</div>
+{% endif %}
+{% endblock %}

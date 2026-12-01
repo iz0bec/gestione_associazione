@@ -16,6 +16,7 @@ app_name = "presenze"
 urlpatterns = [
     path("", views.OggiView.as_view(), name="oggi"),
     path("elenco/", views.ElencoView.as_view(), name="elenco"),
+    path("registro/", views.RegistroView.as_view(), name="registro"),
     path("<int:pk>/", views.PresenzaView.as_view(), name="presenza"),
     path("badge/", views.BadgeView.as_view(), name="badge"),
     path("postazioni/", views.PostazioniView.as_view(), name="postazioni"),

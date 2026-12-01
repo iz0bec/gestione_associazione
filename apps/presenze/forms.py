@@ -11,6 +11,7 @@
 from django import forms
 from django.utils import timezone
 
+from apps.anagrafica.forms import CampoData
 from apps.anagrafica.models import Soggetto
 from apps.core.forms import StileMixin
 from apps.eventi.forms import CampoDataOra
@@ -85,3 +86,46 @@ class ImpostazioniForm(StileMixin, forms.ModelForm):
         model = Impostazioni
         fields = ["ore_automatiche", "durata_massima", "anticipo_servizio", "tessera_come_badge",
                   "nome_al_lettore"]  # fmt: skip
+
+
+class RegistroForm(StileMixin, forms.Form):
+    FORMATI = [("cronologico", "Cronologico (giorno per giorno)"), ("persona", "Per persona"),
+               ("griglia", "Griglia del mese (persone × giorni)")]  # fmt: skip
+    dal = forms.DateField(widget=CampoData)
+    al = forms.DateField(widget=CampoData)
+    formato = forms.ChoiceField(choices=FORMATI, initial="cronologico")
+    sezione = forms.ModelChoiceField(queryset=None, required=False, empty_label="Tutte le sezioni")
+    postazione = forms.ModelChoiceField(queryset=None, required=False,
+                                        empty_label="Tutte le postazioni")  # fmt: skip
+    soggetto = forms.ModelChoiceField(label="Persona", queryset=None, required=False,
+                                      empty_label="Tutte le persone")  # fmt: skip
+    servizio = forms.ModelChoiceField(queryset=None, required=False, empty_label="Tutti")
+
+    def __init__(self, *args, sezioni, postazioni, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.volontariato.models import Servizio
+
+        self.fields["sezione"].queryset = sezioni
+        self.fields["postazione"].queryset = postazioni
+        self.fields["soggetto"].queryset = (
+            Soggetto.objects.filter(presenze__isnull=False).distinct().order_by("cognome", "nome")
+        )
+        self.fields["servizio"].queryset = (
+            Servizio.objects.filter(presenze__isnull=False).distinct().order_by("-inizio")
+        )
+
+    def clean(self):
+        d = super().clean()
+        if d.get("dal") and d.get("al"):
+            if d["al"] < d["dal"]:
+                raise forms.ValidationError("La data finale viene prima di quella iniziale.")
+            if (d["al"] - d["dal"]).days > 366:
+                raise forms.ValidationError("Al massimo un anno per volta.")
+            if d.get("formato") == "griglia" and (d["dal"].year, d["dal"].month) != (
+                d["al"].year,
+                d["al"].month,
+            ):
+                raise forms.ValidationError(
+                    "La griglia vale per un mese: scegli date dello stesso mese."
+                )
+        return d

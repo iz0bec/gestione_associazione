@@ -5,6 +5,22 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Presenze → Registro**: registro delle presenze del periodo in PDF (cronologico, per persona o
+  griglia del mese persone × giorni) e CSV, con filtri per sezione, postazione, persona e servizio,
+  totali, firme, presenze incomplete evidenziate; per ogni entrata e uscita **da dove è arrivata**
+  (lettore e postazione, banco della segreteria con l'utente, correzione), anche nella scheda della
+  presenza. Le presenze ricordano le timbrature di entrata e uscita (ricostruite per quelle già
+  registrate).
+
+### Corretto
+
+- Presenze: entrata e uscita arrivate **entrambe in ritardo** (coda di un lettore rimasto senza rete,
+  presenze registrate a posteriori dalla segreteria) restavano separate in due presenze incomplete;
+  ora l'uscita chiude l'entrata della stessa persona entro la durata massima. Una migrazione riunisce
+  le coppie già separate.
+
 ## [1.4.1] - 2026-11-30
 
 ### Aggiunto

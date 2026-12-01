@@ -17,7 +17,7 @@
 una **presenza** con la sua durata; le presenze diventano **ore di volontariato** (vedi
 [Volontariato](volontariato.md)) senza doverle ricopiare.
 
-Le schede in alto sono **Oggi**, **Elenco**, **Badge** e **Postazioni e lettori**.
+Le schede in alto sono **Oggi**, **Elenco**, **Registro**, **Badge** e **Postazioni e lettori**.
 
 ## Oggi
 
@@ -50,6 +50,23 @@ nota; oppure la si **annulla**. Chi corregge e quando resta registrato.
 
 Le ore sono arrotondate al quarto d'ora. Chi non è nel registro dei volontari ha le ore segnate come
 occasionali (vedi [Volontariato](volontariato.md)).
+
+## Registro delle presenze
+
+**Registro** prepara il documento da stampare e conservare: si scelgono il periodo (di norma il mese)
+e, se serve, sezione, postazione, persona o servizio, e il formato:
+
+- **cronologico**: giorno per giorno, chi è entrato e uscito, ore, servizio e note;
+- **per persona**: le presenze di ciascuno con il suo totale;
+- **griglia del mese**: persone per righe, giorni per colonne, ore nelle caselle, totali.
+
+Per ogni entrata e uscita il registro dice **da dove è arrivata**: dal **lettore** (nome del
+dispositivo e postazione, es. «lettore «Terminale ingresso» · Ingresso della sede»), dal **banco
+della segreteria** (con l'utente che l'ha registrata, anche dall'app desktop collegata come lettore)
+oppure da una **correzione** (con chi l'ha fatta). **Registro in PDF** ha pagine numerate, totali e le
+firme del segretario e del presidente; **CSV** porta gli stessi dati in un foglio di calcolo. Le
+presenze **incomplete** sono evidenziate (nella griglia con «?»): conviene correggerle prima di
+stampare il registro definitivo. Ogni esportazione resta nel registro attività.
 
 ## Badge
 

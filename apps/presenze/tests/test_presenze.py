@@ -68,6 +68,16 @@ class TestTimbrature:
         assert vecchia.stato == "incompleta"
         assert list(servizi.presenti_ora()) == [Presenza.objects.get(stato="aperta")]
 
+    def test_entrata_e_uscita_arrivate_in_ritardo(self, mario):
+        # coda di un lettore rimasto senza rete, o segreteria che registra ieri a posteriori
+        _, entrata, _ = servizi.timbra(mario, _ora(hours=30))
+        assert entrata.stato == "incompleta"  # per ora senza uscita
+        _, uscita, testo = servizi.timbra(mario, _ora(hours=27))
+        assert uscita == entrata and "uscita" in testo
+        entrata.refresh_from_db()
+        assert entrata.stato == "chiusa" and entrata.durata == 3
+        assert Presenza.objects.count() == 1
+
     def test_postazione_solo_uscite(self, mario):
         uscite = Postazione.objects.create(codice="uscita", nome="Uscita", modo="uscita",
                                            sezione=Sezione.predefinita())  # fmt: skip

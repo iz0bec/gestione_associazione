@@ -19,8 +19,15 @@ from django.views import View
 from apps.core.views import PermessoMixin
 from apps.soci import sezioni
 
-from . import servizi
-from .forms import BadgeForm, CorrezioneForm, ImpostazioniForm, PostazioneForm, TimbraturaForm
+from . import registro, servizi
+from .forms import (
+    BadgeForm,
+    CorrezioneForm,
+    ImpostazioniForm,
+    PostazioneForm,
+    RegistroForm,
+    TimbraturaForm,
+)
 from .models import Badge, Postazione, Presenza, Timbratura
 
 LETTURA = "presenze.view_presenza"
@@ -128,7 +135,11 @@ class PresenzaView(PermessoMixin, View):
             "uscita": p.uscita and timezone.localtime(p.uscita),
             "nota": p.nota,
         }
-        return {"p": p, "form": form or CorrezioneForm(initial=iniziale)}
+        return {
+            "p": p, "form": form or CorrezioneForm(initial=iniziale),
+            "da_entrata": registro.provenienza(p, p.timbratura_entrata, p.entrata),
+            "da_uscita": registro.provenienza(p, p.timbratura_uscita, p.uscita),
+        }  # fmt: skip
 
     def get(self, request, pk):
         p = get_object_or_404(_presenze(request.user), pk=pk)
@@ -240,3 +251,71 @@ class ImpostazioniView(PermessoMixin, View):
             messages.success(request, "Impostazioni delle presenze salvate.")
             return redirect("presenze:oggi")
         return render(request, "presenze/impostazioni.html", {"form": form})
+
+
+class RegistroView(PermessoMixin, View):
+    """Registro delle presenze del periodo: anteprima, PDF (cronologico, per persona, griglia del
+    mese) e CSV, con da dove è arrivata ogni entrata e uscita."""
+
+    permission_required = LETTURA
+
+    def get(self, request):
+        oggi = date.today()
+        predefiniti = {"dal": oggi.replace(day=1).isoformat(), "al": oggi.isoformat(),
+                       "formato": "cronologico"}  # fmt: skip
+        dati = request.GET if "dal" in request.GET else predefiniti
+        postazioni = sezioni.filtra(Postazione.objects.all(), request.user)
+        form = RegistroForm(dati, sezioni=sezioni.sezioni_di(request.user), postazioni=postazioni)
+        ctx = {"form": form, "query": request.GET.urlencode(), "righe": None}
+        if form.is_valid():
+            ctx.update(self._dati(form.cleaned_data))
+            uscita = request.GET.get("uscita")
+            if uscita == "pdf":
+                return self._pdf(ctx, form.cleaned_data)
+            if uscita == "csv":
+                return self._csv(ctx, form.cleaned_data)
+        return render(request, "presenze/registro.html", ctx)
+
+    def _dati(self, d):
+        filtri = {k: d.get(k) for k in ("sezione", "postazione", "soggetto", "servizio")}
+        qs = registro.filtra(_presenze(self.request.user), dal=d["dal"], al=d["al"], **filtri)
+        elenco = registro.righe(qs)
+        ctx = {"righe": elenco, "totale": registro.totale(elenco), "d": d,
+               "incomplete": sum(1 for r in elenco if r["incompleta"]),
+               "persone": len({r["persona"] for r in elenco})}  # fmt: skip
+        if d["formato"] == "persona":
+            ctx["gruppi"] = registro.per_persona(elenco)
+        if d["formato"] == "griglia":
+            ctx["griglia"] = registro.griglia(elenco, d["dal"].year, d["dal"].month)
+        return ctx
+
+    def _pdf(self, ctx, d):
+        from apps.core.audit import Azione, registra
+        from apps.core.models import Organizzazione
+        from apps.core.pdf import risposta_pdf
+
+        registra(Azione.ESPORTAZIONE, utente=self.request.user,
+                 descrizione=f"Registro delle presenze {d['dal']} - {d['al']} (PDF)",
+                 righe=len(ctx["righe"]))  # fmt: skip
+        ctx.update(organizzazione=Organizzazione.corrente(), oggi=date.today())
+        nome = f"registro_presenze_{d['dal']:%Y%m%d}_{d['al']:%Y%m%d}.pdf"
+        return risposta_pdf("presenze/pdf/registro.html", ctx, nome)
+
+    def _csv(self, ctx, d):
+        import io
+
+        from django.http import HttpResponse
+
+        from apps.core.audit import Azione, registra
+
+        registra(Azione.ESPORTAZIONE, utente=self.request.user,
+                 descrizione=f"Registro delle presenze {d['dal']} - {d['al']} (CSV)",
+                 righe=len(ctx["righe"]))  # fmt: skip
+        testo = io.StringIO()
+        registro.scrivi_csv(ctx["righe"], testo)
+        r = HttpResponse("\ufeff" + testo.getvalue(), content_type="text/csv; charset=utf-8")
+        r["Content-Disposition"] = (
+            f'attachment; filename="registro_presenze_{d["dal"]:%Y%m%d}_{d["al"]:%Y%m%d}.csv"'
+        )
+        r["Content-Security-Policy"] = "default-src 'none'; sandbox"
+        return r

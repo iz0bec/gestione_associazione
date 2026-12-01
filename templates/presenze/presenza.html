@@ -12,8 +12,8 @@
 <div class="row g-3">
   <div class="col-lg-5"><div class="card"><div class="card-body"><dl class="row mb-0">
     <dt class="col-5">Stato</dt><dd class="col-7">{{ p.get_stato_display }}</dd>
-    <dt class="col-5">Entrata</dt><dd class="col-7">{{ p.entrata|date:"d/m/Y H:i"|default:"—" }}</dd>
-    <dt class="col-5">Uscita</dt><dd class="col-7">{{ p.uscita|date:"d/m/Y H:i"|default:"—" }}</dd>
+    <dt class="col-5">Entrata</dt><dd class="col-7">{{ p.entrata|date:"d/m/Y H:i"|default:"—" }}{% if da_entrata %}<div class="small text-secondary">{{ da_entrata }}</div>{% endif %}</dd>
+    <dt class="col-5">Uscita</dt><dd class="col-7">{{ p.uscita|date:"d/m/Y H:i"|default:"—" }}{% if da_uscita %}<div class="small text-secondary">{{ da_uscita }}</div>{% endif %}</dd>
     <dt class="col-5">Ore</dt><dd class="col-7">{{ p.durata|floatformat:"-2"|default:"—" }}</dd>
     <dt class="col-5">Postazione</dt><dd class="col-7">{{ p.postazione|default:"segreteria" }}</dd>
     {% if p.servizio %}<dt class="col-5">Servizio</dt><dd class="col-7"><a href="{{ p.servizio.get_absolute_url }}">{{ p.servizio }}</a></dd>{% endif %}

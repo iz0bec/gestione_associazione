@@ -1,0 +1,9 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Griglia mensile delle presenze (persone per righe, giorni per colonne, ore nelle caselle)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}<div class="table-responsive"><table class="table table-sm table-bordered card-table griglia-presenze">
+  <thead><tr><th>Persona</th>{% for g in griglia.giorni %}<th class="text-center">{{ g }}</th>{% endfor %}<th class="text-end">Tot.</th></tr></thead>
+  <tbody>{% for r in griglia.righe %}<tr><td class="text-nowrap">{{ r.persona }}</td>{% for ore, dubbio in r.giorni %}<td class="text-center{% if dubbio %} table-warning{% endif %}">{% if ore %}{{ ore|floatformat:"-2" }}{% elif dubbio %}?{% endif %}</td>{% endfor %}<td class="text-end"><strong>{{ r.totale|floatformat:"-2" }}</strong></td></tr>{% empty %}<tr><td colspan="40" class="text-secondary">Nessuna presenza nel mese.</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><th>Totale</th>{% for c in griglia.colonne %}<th class="text-center">{% if c %}{{ c|floatformat:"-2" }}{% endif %}</th>{% endfor %}<th class="text-end">{{ griglia.totale|floatformat:"-2" }}</th></tr></tfoot>
+</table></div>

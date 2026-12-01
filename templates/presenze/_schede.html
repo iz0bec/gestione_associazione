@@ -6,6 +6,7 @@
 <ul class="nav nav-tabs mb-3 d-print-none">
   <li class="nav-item"><a class="nav-link{% if n == 'oggi' %} active{% endif %}" href="{% url 'presenze:oggi' %}"><i class="ti ti-door-enter me-1"></i>Oggi</a></li>
   <li class="nav-item"><a class="nav-link{% if n == 'elenco' or n == 'presenza' %} active{% endif %}" href="{% url 'presenze:elenco' %}"><i class="ti ti-list-details me-1"></i>Elenco</a></li>
+  <li class="nav-item"><a class="nav-link{% if n == 'registro' %} active{% endif %}" href="{% url 'presenze:registro' %}"><i class="ti ti-book me-1"></i>Registro</a></li>
   <li class="nav-item"><a class="nav-link{% if n == 'badge' %} active{% endif %}" href="{% url 'presenze:badge' %}"><i class="ti ti-id me-1"></i>Badge</a></li>
   <li class="nav-item"><a class="nav-link{% if 'postazion' in n %} active{% endif %}" href="{% url 'presenze:postazioni' %}"><i class="ti ti-device-tablet me-1"></i>Postazioni e lettori</a></li>
 </ul>{% endwith %}
