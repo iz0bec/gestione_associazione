@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.5.0] - 2026-12-01
+
 ### Aggiunto
 
 - **Presenze → Registro**: registro delle presenze del periodo in PDF (cronologico, per persona o
