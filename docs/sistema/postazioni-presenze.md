@@ -101,6 +101,7 @@ Un terminale da parete con display, tastiera e tre pulsanti rapidi, che funziona
 | Pulsanti | 3 pulsanti da pannello Ø 12 mm normalmente aperti: **ENTRATA**, **USCITA**, **BADGE** |
 | Cicalino | attivo, con transistor NPN e resistenza (facoltativo) |
 | Minuteria | 4 inserti a caldo M3, 4 viti M3 × 20, cavi Dupont, cavo e alimentatore USB-C 5 V |
+| Batteria tampone (facoltativa) | LiPo piatta **102050** con protezione, modulo di carica USB-C tipo **IP5306**, interruttore a levetta **MTS-102** |
 
 La **[distinta dei materiali](https://github.com/iz0bec/presenze-associazione/blob/main/docs/distinta-materiali.pdf)**
 (PDF) ha prezzi e fornitori (Amazon.it, AliExpress, Temu) e la guida completa alla realizzazione,
@@ -123,7 +124,7 @@ Schema completo con i pin del connettore: [schema-elettrico.pdf](https://github.
 Nella cartella [`contenitore/`](https://github.com/iz0bec/presenze-associazione/tree/main/contenitore):
 **frontale** (finestra del display, fori dei pulsanti, scritte incise, sede della tastiera),
 **guscio posteriore** (supporti dell'ESP32, asole a chiave per il muro, uscita del cavo USB) e
-**supporto da tavolo** inclinato di 30°. Misure esterne 81,6 × 141,5 × 28,8 mm.
+**supporto da tavolo** inclinato di 30°, che aggancia il terminale alle stesse asole con due perni stampati a parte e infilati a pressione. Misure esterne 81,6 × 141,5 × 28,8 mm.
 
 - STL già orientati sul piatto, stampa FDM in PLA o PETG senza supporti; per la Bambu Lab P1S c'è
   anche il progetto `frontale.3mf`.
