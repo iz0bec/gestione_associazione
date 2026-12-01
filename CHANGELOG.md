@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.6.0] - 2026-12-01
+
 ### Aggiunto
 
 - **Segreteria → Registri e libri**: tutti i registri in una pagina, ciascuno con filtri, anteprima,
