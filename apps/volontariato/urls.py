@@ -27,6 +27,7 @@ urlpatterns = [
     path(
         "servizi/<int:pk>/modifica/", views.ServizioModuloView.as_view(), name="servizio_modifica"
     ),
+    path("servizi/<int:pk>/foglio-firme.pdf", views.FoglioFirmeView.as_view(), name="foglio_firme"),
     path(
         "servizi/<int:pk>/<str:azione>/", views.ServizioAzioneView.as_view(), name="servizio_azione"
     ),

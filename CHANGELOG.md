@@ -5,6 +5,22 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Segreteria → Registri e libri**: tutti i registri in una pagina, ciascuno con filtri, anteprima,
+  **PDF** (pagine numerate, totali, firme in calce) e **CSV**, esportazioni nel registro attività:
+  situazione delle quote, carico e scarico delle tessere, richieste dall'area personale, registro dei
+  servizi, ore per volontario, attività per ambito, delibere, **prima nota con saldo progressivo**,
+  invii, avvisi, prestiti, bandi, consensi, registro delle attività.
+- **Libri delle adunanze e delle deliberazioni**: per organo e anno, i verbali chiusi conservati uniti
+  in un PDF con copertina, indice e pagine numerate.
+- **Volontariato → Registro dei servizi**: ogni partecipazione ricorda chi ha iscritto il volontario,
+  chi ha confermato le presenze e quando, la copertura assicurativa al momento del servizio
+  (ricostruite per i servizi già chiusi); **foglio firme** in PDF dalla pagina del servizio.
+- **Sistema → Privacy**: richieste degli interessati con scadenza a 30 giorni e proroga, registro delle
+  **violazioni dei dati** (anche non notificate, termine di 72 ore), **registro delle attività di
+  trattamento** (art. 30) composto dalla configurazione, con «[da indicare]» per ciò che manca.
+
 ## [1.5.0] - 2026-12-01
 
 ### Aggiunto

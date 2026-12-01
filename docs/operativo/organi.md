@@ -199,3 +199,6 @@ Un verbale **senza numero legale** si può chiudere (seduta deserta) ma non può
 - **Libro dei verbali**: nella pagina di ogni organo, l'elenco dei verbali chiusi con il PDF.
 - **Registro delle delibere** (*Organi sociali → Registro delibere*): tutte le delibere dei verbali chiusi,
   con ricerca nel testo e filtro per organo.
+- **Libri delle adunanze e delle deliberazioni** (*Segreteria → Registri e libri*): per organo e anno,
+  un solo PDF con copertina, indice e pagine numerate che unisce i verbali chiusi conservati; vedi
+  [Registri e libri](registri.md#libri-sociali).

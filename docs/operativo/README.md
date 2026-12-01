@@ -37,5 +37,7 @@ Per chi usa l'applicazione ogni giorno: segreteria, presidenza, tesoreria, consi
 21. [Bacheca avvisi](bacheca.md) - avvisi del direttivo agli utenti, con allegati, destinatari per ruolo e letture
 22. [Volontariato](volontariato.md) - registro dei volontari, copertura assicurativa, servizi e turni, ore, riepiloghi e attestati
 23. [Presenze](presenze.md) - entrate e uscite con lettori di badge o dal banco, correzioni, dalle presenze alle ore di volontariato
+24. [Registri e libri](registri.md) - tutti i registri in anteprima, PDF con pagine numerate e firme, CSV; libri delle adunanze dai verbali conservati
+25. [Privacy](privacy.md) - richieste degli interessati con scadenze, violazioni dei dati, registro dei trattamenti
 
 Sono pronti tutti i moduli previsti per la 0.0.1.

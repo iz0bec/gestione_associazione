@@ -1,0 +1,34 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro delle attività di trattamento in PDF
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% load firme %}
+{% block titolo %}Registro delle attività di trattamento{% endblock %}
+{% block stile %}
+  @page { @bottom-right { content: "Pagina " counter(page) " di " counter(pages); font-size: 8pt; } }
+  h1 { font-size: 15pt; } h2 { font-size: 11pt; margin: 12pt 0 4pt; }
+  table.tratt { width: 100%; border-collapse: collapse; font-size: 9pt; page-break-inside: avoid; }
+  table.tratt th { width: 22%; text-align: left; background: #f0f0f0; vertical-align: top; }
+  table.tratt th, table.tratt td { border: .5pt solid #aaa; padding: 3pt 5pt; }
+  .chiusura { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16pt; }
+{% endblock %}
+{% block contenuto %}<h1>Registro delle attività di trattamento</h1>
+<p class="piccolo">Art. 30 del Regolamento (UE) 2016/679 · composto dalla configurazione del gestionale il {{ oggi|date:"d/m/Y" }}: le voci «{{ da_indicare }}» vanno completate, il resto verificato con il proprio consulente.</p>
+<h2>Titolare del trattamento</h2>
+<p>{{ org.denominazione|default:da_indicare }}{% if org.codice_fiscale %}, C.F. {{ org.codice_fiscale }}{% endif %}{% if org.iscrizione_runts %}, RUNTS {{ org.iscrizione_runts }}{% endif %} · {{ org.indirizzo|default:"" }} {{ org.cap|default:"" }} {{ org.comune|default:"" }} · {{ org.email|default:"" }}{% if org.pec %} · PEC {{ org.pec }}{% endif %}<br>
+Rappresentante legale: {{ rappresentante }} · Responsabile della protezione dei dati (DPO): {{ da_indicare }} (non obbligatorio per la maggior parte delle associazioni).</p>
+{% for t in trattamenti %}<h2>{{ forloop.counter }}. {{ t.nome }}</h2>
+<table class="tratt"><tbody>
+<tr><th>Finalità</th><td>{{ t.finalita }}</td></tr><tr><th>Base giuridica</th><td>{{ t.base }}</td></tr>
+<tr><th>Interessati</th><td>{{ t.interessati }}</td></tr><tr><th>Dati</th><td>{{ t.dati }}</td></tr>
+<tr><th>Destinatari</th><td>{{ t.destinatari }}</td></tr><tr><th>Conservazione</th><td>{{ t.conservazione }}</td></tr>
+<tr><th>Strumento</th><td>Gestionale dell'associazione (server {% if org.denominazione %}gestito dall'associazione{% endif %}); documenti cartacei: {{ da_indicare }}.</td></tr>
+</tbody></table>{% endfor %}
+<h2>Misure di sicurezza tecniche e organizzative</h2>
+<ul>{% for m in misure %}<li>{{ m }}</li>{% endfor %}<li>Formazione e istruzioni agli incaricati: {{ da_indicare }}.</li></ul>
+<h2>Trasferimenti fuori dall'Unione europea</h2>
+<p>Nessuno, salvo i fornitori indicati nei destinatari con sede fuori dall'UE (verificare le garanzie: decisione di adeguatezza o clausole contrattuali tipo).</p>
+<div class="chiusura"><div>{{ org.comune|default:"" }}{% if org.comune %}, {% endif %}{{ oggi|date:"d/m/Y" }}</div>{% firme "rappresentante_legale" giorno=oggi %}</div>
+{% endblock %}

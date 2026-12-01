@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Un registro: filtri, anteprima, PDF e CSV
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ d.titolo }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'core:registri' %}">Registri e libri</a> · {{ d.modulo }}</div>{% endblock %}
+{% block titolo_pagina %}{{ d.titolo }}{% endblock %}
+{% block contenuto %}
+<form method="get" class="card mb-3" novalidate><input type="hidden" name="filtra" value="1"><div class="card-body">
+  <p class="text-secondary small">{{ d.descrizione }}</p>
+  {% if modulo.non_field_errors %}<div class="alert alert-danger">{{ modulo.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="row g-2">{% for campo in modulo %}<div class="col-md-3">{{ campo.as_field_group }}</div>{% endfor %}</div>
+  <div class="d-flex gap-2 mt-3">
+    <button class="btn" type="submit"><i class="ti ti-eye me-1"></i>Mostra</button>
+    {% if registro %}<button class="btn btn-primary" type="submit" name="uscita" value="pdf"><i class="ti ti-file-type-pdf me-1"></i>PDF</button>
+    <button class="btn" type="submit" name="uscita" value="csv"><i class="ti ti-file-spreadsheet me-1"></i>CSV</button>{% endif %}
+  </div>
+</div></form>
+{% if registro %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title">{{ registro.conteggio }} righe{% if filtri %} <span class="small text-secondary">· {{ filtri }}</span>{% endif %}</h3></div>
+  {% if registro.sottotitolo %}<div class="card-body border-bottom small">{{ registro.sottotitolo|linebreaksbr }}</div>{% endif %}
+  {% if registro.gruppi %}
+    {% for g in registro.gruppi %}<div class="card-body border-bottom py-2"><strong>{{ g.titolo }}</strong>{% if g.intestazione %}<div class="small text-secondary">{{ g.intestazione }}</div>{% endif %}</div>
+    {% include "core/_registro_tabella.html" with righe=g.righe totali=g.totali %}{% empty %}<div class="card-body text-secondary">Nessun dato nel periodo.</div>{% endfor %}
+    {% if registro.totali %}{% include "core/_registro_tabella.html" with righe=None totali=registro.totali solo_totali=True %}{% endif %}
+  {% else %}{% include "core/_registro_tabella.html" with righe=registro.righe totali=registro.totali %}{% endif %}
+  {% if registro.evidenza or registro.note %}<div class="card-footer small text-secondary">{% if registro.evidenza %}<span class="badge bg-yellow-lt">evidenziate</span> {{ registro.evidenza }} {% endif %}{{ registro.note }}</div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

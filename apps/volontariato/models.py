@@ -171,6 +171,10 @@ class Servizio(ModelloBase):
                                related_name="servizi_volontari")  # fmt: skip
     stato = models.CharField(max_length=12, choices=Stato.choices, default=Stato.PROGRAMMATO,
                              editable=False)  # fmt: skip
+    presenze_confermate_il = models.DateTimeField(null=True, blank=True, editable=False)
+    presenze_confermate_da = models.ForeignKey("accounts.Utente", null=True, blank=True,
+                                               on_delete=models.SET_NULL, related_name="+",
+                                               editable=False)  # fmt: skip
 
     class Meta:
         verbose_name = "servizio"
@@ -216,6 +220,11 @@ class Partecipazione(models.Model):
     stato = models.CharField(max_length=10, choices=Stato.choices, default=Stato.ISCRITTO)
     origine = models.CharField(max_length=10, choices=Origine.choices, default=Origine.SEGRETERIA)
     creata_il = models.DateTimeField(auto_now_add=True)
+    iscritta_da = models.ForeignKey("accounts.Utente", null=True, blank=True,
+                                    on_delete=models.SET_NULL, related_name="+")  # fmt: skip
+    # copertura assicurativa fotografata alla conferma delle presenze (per il registro)
+    coperto = models.BooleanField(null=True, blank=True)
+    copertura = models.CharField(max_length=255, blank=True)
 
     class Meta:
         verbose_name = "partecipazione"

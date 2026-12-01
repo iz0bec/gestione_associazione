@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro delle attività di trattamento (anteprima)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Registro dei trattamenti{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'privacy:privacy' %}">Privacy</a></div>{% endblock %}
+{% block titolo_pagina %}Registro delle attività di trattamento{% endblock %}
+{% block azioni %}<a class="btn btn-primary" href="?pdf=1"><i class="ti ti-file-type-pdf me-1"></i>PDF</a>{% endblock %}
+{% block contenuto %}<div class="card"><div class="card-body registro-trattamenti"><h1>Registro delle attività di trattamento</h1>
+<p class="piccolo">Art. 30 del Regolamento (UE) 2016/679 · composto dalla configurazione del gestionale il {{ oggi|date:"d/m/Y" }}: le voci «{{ da_indicare }}» vanno completate, il resto verificato con il proprio consulente.</p>
+<h2>Titolare del trattamento</h2>
+<p>{{ org.denominazione|default:da_indicare }}{% if org.codice_fiscale %}, C.F. {{ org.codice_fiscale }}{% endif %}{% if org.iscrizione_runts %}, RUNTS {{ org.iscrizione_runts }}{% endif %} · {{ org.indirizzo|default:"" }} {{ org.cap|default:"" }} {{ org.comune|default:"" }} · {{ org.email|default:"" }}{% if org.pec %} · PEC {{ org.pec }}{% endif %}<br>
+Rappresentante legale: {{ rappresentante }} · Responsabile della protezione dei dati (DPO): {{ da_indicare }} (non obbligatorio per la maggior parte delle associazioni).</p>
+{% for t in trattamenti %}<h2>{{ forloop.counter }}. {{ t.nome }}</h2>
+<table class="tratt"><tbody>
+<tr><th>Finalità</th><td>{{ t.finalita }}</td></tr><tr><th>Base giuridica</th><td>{{ t.base }}</td></tr>
+<tr><th>Interessati</th><td>{{ t.interessati }}</td></tr><tr><th>Dati</th><td>{{ t.dati }}</td></tr>
+<tr><th>Destinatari</th><td>{{ t.destinatari }}</td></tr><tr><th>Conservazione</th><td>{{ t.conservazione }}</td></tr>
+<tr><th>Strumento</th><td>Gestionale dell'associazione (server {% if org.denominazione %}gestito dall'associazione{% endif %}); documenti cartacei: {{ da_indicare }}.</td></tr>
+</tbody></table>{% endfor %}
+<h2>Misure di sicurezza tecniche e organizzative</h2>
+<ul>{% for m in misure %}<li>{{ m }}</li>{% endfor %}<li>Formazione e istruzioni agli incaricati: {{ da_indicare }}.</li></ul>
+<h2>Trasferimenti fuori dall'Unione europea</h2>
+<p>Nessuno, salvo i fornitori indicati nei destinatari con sede fuori dall'UE (verificare le garanzie: decisione di adeguatezza o clausole contrattuali tipo).</p></div></div>{% endblock %}

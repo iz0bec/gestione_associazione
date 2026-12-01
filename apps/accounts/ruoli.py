@@ -247,6 +247,12 @@ PRESENZE_GESTIONE = [*PRESENZE_LETTURA, "presenze.gestisci_presenze"]
 PRESENZE_CONFIGURA = [*PRESENZE_GESTIONE, "presenze.view_impostazioni",
                       "presenze.change_impostazioni"]  # fmt: skip
 
+PRIVACY_GESTIONE = [
+    "privacy.view_richiestainteressato", "privacy.add_richiestainteressato",
+    "privacy.change_richiestainteressato", "privacy.view_violazione", "privacy.add_violazione",
+    "privacy.change_violazione",
+]  # fmt: skip
+
 RUOLI = {
     "Amministratore di sistema": [
         "organi.gestisci_firme",
@@ -292,6 +298,7 @@ RUOLI = {
         *BACHECA_GESTIONE,
         *VOLONTARIATO_CONFIGURA,
         *PRESENZE_CONFIGURA,
+        *PRIVACY_GESTIONE,
     ],
     "Presidente": [
         "organi.gestisci_firme",
@@ -322,6 +329,7 @@ RUOLI = {
         *BACHECA_GESTIONE,
         *VOLONTARIATO_CONFIGURA,
         *PRESENZE_CONFIGURA,
+        *PRIVACY_GESTIONE,
     ],
     "Segretario": [
         "organi.gestisci_firme",
@@ -350,6 +358,7 @@ RUOLI = {
         *BACHECA_GESTIONE,
         *VOLONTARIATO_CONFIGURA,
         *PRESENZE_CONFIGURA,
+        *PRIVACY_GESTIONE,
     ],
     "Tesoriere": [
         "comunicazioni.change_promemoriarinnovo",

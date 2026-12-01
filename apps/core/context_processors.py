@@ -45,6 +45,7 @@ def applicazione(request):
         "documenti_pubblici": SimpleLazyObject(_documenti_pubblici),
         "MODULI_IN_ARRIVO": MODULI_IN_ARRIVO,
         "BACHECA_NON_LETTI": SimpleLazyObject(lambda: _bacheca(request)),
+        "REGISTRI_DISPONIBILI": SimpleLazyObject(lambda: _registri(request)),
         "CHAT_STANZA": SimpleLazyObject(lambda: _chat_stanza(request)),
         **_demo(),
     }
@@ -60,6 +61,15 @@ def _chat_stanza(request):
     oggetto = stanze.da_pagina(utente, request.path)
     stanza = servizi.stanza_esistente(oggetto) if oggetto else None
     return stanza.messaggi.filter(sistema=False).count() if stanza else 0
+
+
+def _registri(request):
+    utente = getattr(request, "user", None)
+    if not utente or not utente.is_authenticated:
+        return False
+    from .registri import disponibili
+
+    return bool(disponibili(utente))
 
 
 def _bacheca(request):

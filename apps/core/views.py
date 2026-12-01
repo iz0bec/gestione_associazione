@@ -12,8 +12,9 @@ from datetime import date
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.db import connection
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
@@ -1233,3 +1234,69 @@ class InformazioniView(LoginRequiredMixin, TemplateView):
             licenze=aiuto.licenze(), novita=aiuto.novita(), repository=settings.APP_REPOSITORY
         )
         return ctx
+
+
+# --- registri -----------------------------------------------------------------------------------
+
+
+class RegistriView(LoginRequiredMixin, TemplateView):
+    """Tutti i registri e i libri che l'utente può consultare, per modulo."""
+
+    template_name = "core/registri.html"
+
+    def get_context_data(self, **kwargs):
+        from collections import OrderedDict
+
+        from . import registri
+
+        gruppi = OrderedDict()
+        for d in sorted(
+            registri.disponibili(self.request.user), key=lambda d: (d.modulo, d.titolo)
+        ):
+            gruppi.setdefault(d.modulo, []).append(d)
+        if not gruppi:
+            raise PermissionDenied
+        return super().get_context_data(gruppi=gruppi, **kwargs)
+
+
+class RegistroView(LoginRequiredMixin, View):
+    """Un registro: filtri, anteprima, PDF (pagine numerate, totali, firme) e CSV."""
+
+    def get(self, request, codice):
+        from . import registri
+
+        d = registri.definizione(codice)
+        if d is None:
+            raise Http404
+        if not request.user.has_perm(d.permesso):
+            raise PermissionDenied
+        if d.url:
+            return redirect(d.url)
+        modulo = registri.modulo_filtri(
+            d, request.user, request.GET if "filtra" in request.GET else None
+        )
+        ctx = {"d": d, "modulo": modulo, "registro": None}
+        if modulo.is_valid():
+            r = d.costruisci(modulo.cleaned_data, request.user)
+            filtri = registri.descrizione_filtri(modulo)
+            ctx.update(registro=r, filtri=filtri)
+            uscita = request.GET.get("uscita")
+            if uscita in ("pdf", "csv"):
+                registra(Azione.ESPORTAZIONE, utente=request.user,
+                         descrizione=f"{r.titolo} ({uscita.upper()}) {filtri}"[:250],
+                         righe=r.conteggio)  # fmt: skip
+                nome = f"{codice.replace('.', '_')}_{date.today():%Y%m%d}"
+                if uscita == "csv":
+                    risposta = HttpResponse(
+                        registri.csv_di(r), content_type="text/csv; charset=utf-8"
+                    )
+                    risposta["Content-Disposition"] = f'attachment; filename="{nome}.csv"'
+                    risposta["Content-Security-Policy"] = "default-src 'none'; sandbox"
+                    return risposta
+                from .models import Organizzazione
+                from .pdf import risposta_pdf
+
+                return risposta_pdf("pdf/registro_tabella.html", {
+                    **ctx, "organizzazione": Organizzazione.corrente(), "oggi": date.today(),
+                }, f"{nome}.pdf")  # fmt: skip
+        return render(request, "core/registro.html", ctx)

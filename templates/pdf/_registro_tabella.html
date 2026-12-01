@@ -1,0 +1,8 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Tabella di un registro in PDF
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}{% load registri %}<table><thead><tr>{% for c in registro.colonne %}<th class="{{ c.allinea }}">{{ c.titolo }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in righe %}<tr{% if r|cella:"_evidenza" %} class="evidenza"{% endif %}>{% for c in registro.colonne %}<td class="{{ c.allinea }}">{{ r|cella:c.chiave|valore }}{% if c.sotto %}{% with s=r|cella:c.sotto %}{% if s %}<div class="sotto">{{ s }}</div>{% endif %}{% endwith %}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+{% if totali %}<tr class="totali">{% for c in registro.colonne %}<td class="{{ c.allinea }}">{% if forloop.first and not totali|cella:c.chiave %}Totale{% else %}{{ totali|cella:c.chiave|valore }}{% endif %}</td>{% endfor %}</tr>{% endif %}
+</tbody></table>

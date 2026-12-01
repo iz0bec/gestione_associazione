@@ -7,10 +7,10 @@
 {% block titolo %}{{ servizio }}{% endblock %}
 {% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:servizi' %}">Servizi e turni</a></div>{% endblock %}
 {% block titolo_pagina %}{{ servizio.titolo }}{% endblock %}
-{% block azioni %}{% if perms.volontariato.gestisci_volontariato and servizio.stato == "programmato" %}<div class="btn-list">
+{% block azioni %}<div class="btn-list"><a class="btn" href="{% url 'volontariato:foglio_firme' servizio.pk %}"><i class="ti ti-writing-sign me-1"></i>Foglio firme</a>{% if perms.volontariato.gestisci_volontariato and servizio.stato == "programmato" %}
   <a class="btn" href="{% url 'volontariato:servizio_modifica' servizio.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>
   <form method="post" action="{% url 'volontariato:servizio_azione' servizio.pk 'annulla' %}" data-conferma="Annullare il servizio?">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Annulla il servizio</button></form>
-</div>{% endif %}{% endblock %}
+{% endif %}</div>{% endblock %}
 {% block contenuto %}
 {% include "volontariato/_schede.html" %}
 <div class="row g-3">

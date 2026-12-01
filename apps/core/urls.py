@@ -154,4 +154,6 @@ urlpatterns = [
     path("aiuto/<slug:pagina>/", views.AiutoView.as_view(), name="aiuto_pagina"),
     path("informazioni/", views.InformazioniView.as_view(), name="informazioni"),
     path("registro-attivita/", views.RegistroAttivitaView.as_view(), name="registro_attivita"),
+    path("registri/", views.RegistriView.as_view(), name="registri"),
+    path("registri/<str:codice>/", views.RegistroView.as_view(), name="registro"),
 ]

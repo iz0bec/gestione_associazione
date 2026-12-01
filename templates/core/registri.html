@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registri e libri: tutti quelli che l'utente può consultare, per modulo
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Registri e libri{% endblock %}
+{% block titolo_pagina %}Registri e libri{% endblock %}
+{% block contenuto %}
+<p class="text-secondary">Documenti da stampare e conservare: ognuno si filtra per periodo, si vede in anteprima e si scarica in PDF (pagine numerate, totali, firme) o CSV. Ogni esportazione resta nel registro attività.</p>
+<div class="row row-cards">{% for modulo, elenco in gruppi.items %}
+  <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-header"><h3 class="card-title">{{ modulo }}</h3></div>
+    <div class="list-group list-group-flush">{% for d in elenco %}<a class="list-group-item list-group-item-action" href="{% if d.url %}{% url d.url %}{% else %}{% url 'core:registro' d.codice %}{% endif %}"><strong>{{ d.titolo }}</strong><div class="small text-secondary">{{ d.descrizione }}</div></a>{% endfor %}</div>
+  </div></div>{% endfor %}
+</div>
+{% endblock %}

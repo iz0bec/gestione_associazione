@@ -450,3 +450,21 @@ class ImpostazioniView(PermessoMixin, View):
             messages.success(request, "Impostazioni del volontariato salvate.")
             return redirect("volontariato:registro")
         return render(request, "volontariato/impostazioni.html", {"form": form})
+
+
+class FoglioFirmeView(PermessoMixin, View):
+    """Foglio firme da stampare prima del servizio: iscritti, ora di entrata e uscita, firma; righe
+    vuote per chi si aggiunge."""
+
+    permission_required = LETTURA
+
+    def get(self, request, pk):
+        s = get_object_or_404(_servizi(request.user), pk=pk)
+        iscritti = list(
+            s.iscritti().select_related("soggetto").order_by("soggetto__cognome", "soggetto__nome")
+        )
+        vuote = max(4, (s.posti or 0) - len(iscritti))
+        return risposta_pdf("volontariato/pdf/foglio_firme.html", {
+            "servizio": s, "iscritti": iscritti, "vuote": range(vuote),
+            "organizzazione": Organizzazione.corrente(), "oggi": date.today(),
+        }, f"foglio_firme_{s.pk}.pdf")  # fmt: skip

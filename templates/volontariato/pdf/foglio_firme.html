@@ -1,0 +1,25 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Foglio firme di un servizio dei volontari da stampare prima: iscritti, ora di entrata e uscita, firma, righe vuote
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}{% load firme %}
+{% block titolo %}Foglio firme - {{ servizio.titolo }}{% endblock %}
+{% block stile %}
+  h1 { font-size: 14pt; margin: 0 0 4pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 6pt; }
+  th, td { border: .6pt solid #666; padding: 7pt 5pt; text-align: left; }
+  th { background: #eee; font-size: 8.5pt; }
+  .ora { width: 16%; } .firma { width: 30%; }
+  .chiusura { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14pt; }
+{% endblock %}
+{% block contenuto %}
+<h1>Foglio firme · {{ servizio.titolo }}</h1>
+<p>{{ servizio.inizio|date:"l d/m/Y" }}, dalle {{ servizio.inizio|date:"H:i" }} alle {{ servizio.fine|date:"H:i" }}{% if servizio.luogo %} · {{ servizio.luogo }}{% endif %}{% if servizio.ambito %} · {{ servizio.ambito }}{% endif %}{% if servizio.posti %} · volontari richiesti: {{ servizio.posti }}{% endif %}</p>
+<table><thead><tr><th>Volontario</th><th class="ora">Ora di entrata</th><th class="ora">Ora di uscita</th><th class="firma">Firma</th></tr></thead><tbody>
+{% for p in iscritti %}<tr><td>{{ p.soggetto.nome_completo }}</td><td></td><td></td><td></td></tr>{% endfor %}
+{% for _ in vuote %}<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>{% endfor %}
+</tbody></table>
+<p class="piccolo">Dopo il servizio: in Volontariato → Servizi si confermano le presenze con le ore. Chi non è nel registro dei volontari presta servizio occasionale: verificare la copertura assicurativa.</p>
+<div class="chiusura"><div>Il responsabile del servizio ______________________</div>{% firme "presidente" giorno=oggi immagini=False %}</div>
+{% endblock %}

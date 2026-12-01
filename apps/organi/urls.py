@@ -72,6 +72,7 @@ urlpatterns = [
         name="convalida_presenze",
     ),
     path("riunioni/<int:pk>/verbale/", views.VerbaleView.as_view(), name="verbale"),
+    path("libri/", views.LibroView.as_view(), name="libro"),
     path(
         "riunioni/<int:pk>/verbale/delibere/", views.DeliberaView.as_view(), name="delibera_nuova"
     ),

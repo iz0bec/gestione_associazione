@@ -1,0 +1,29 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Copertina e indice del libro delle adunanze di un organo per un anno
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 22mm 18mm 18mm 18mm; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; }
+.copertina { text-align: center; margin: 20mm 0 14mm; }
+.copertina .ente { font-size: 13pt; font-weight: bold; }
+.copertina h1 { font-size: 17pt; margin: 14mm 0 4mm; }
+.copertina .anno { font-size: 26pt; font-weight: bold; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+th, td { border: .5pt solid #999; padding: 3pt 5pt; text-align: left; }
+th { background: #eee; } td.n { text-align: right; }
+.nota { color: #a00; font-size: 8pt; }
+.fine { margin-top: 10mm; font-size: 9pt; }
+</style></head><body>
+<div class="copertina">
+  <div class="ente">{{ organizzazione.denominazione }}</div>
+  <div>{% if organizzazione.codice_fiscale %}C.F. {{ organizzazione.codice_fiscale }}{% endif %}{% if organizzazione.iscrizione_runts %} · RUNTS {{ organizzazione.iscrizione_runts }}{% endif %}</div>
+  <h1>{{ titolo }}</h1>
+  <div class="anno">{{ anno }}</div>
+</div>
+<h2>Indice</h2>
+<table><thead><tr><th>Verbale</th><th>Data</th><th>Riunione</th><th class="n">Pagine del libro</th></tr></thead><tbody>
+{% for x in voci %}<tr><td>{% if x.v.numero %}n. {{ x.v.numero }}{% else %}—{% endif %}</td><td>{{ x.data|date:"d/m/Y" }}</td><td>{{ x.v.riunione }}{% if x.nota %}<div class="nota">{{ x.nota }}</div>{% endif %}</td><td class="n">{% if x.incluso %}{{ x.da }}{% if x.pagine > 1 %}-{{ x.da|add:x.pagine|add:"-1" }}{% endif %}{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Nessun verbale per l'anno.</td></tr>{% endfor %}
+</tbody></table>
+<p class="fine">Il libro è composto dai verbali chiusi così come sono conservati nel gestionale (ognuno con la sua impronta), nell'ordine di numerazione; si compone di {{ totale }} pagine numerate in alto a destra.</p>
+</body></html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Libri sociali: scelta dell'organo e dell'anno per il libro delle adunanze
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Libri sociali{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'core:registri' %}">Registri e libri</a> · Organi sociali</div>{% endblock %}
+{% block titolo_pagina %}Libri delle adunanze e delle deliberazioni{% endblock %}
+{% block contenuto %}
+<form method="get" class="card" novalidate><div class="card-body">
+  <p class="text-secondary">Il libro di un organo per un anno (art. 15 del Codice del Terzo settore): i verbali <strong>chiusi</strong>, così come sono conservati e firmati nel gestionale, nell'ordine di numerazione, con copertina, indice e pagine numerate in modo continuo. I verbali ancora aperti sono elencati nell'indice ma non inclusi.</p>
+  <div class="row g-2">{% for campo in modulo %}<div class="col-md-4">{{ campo.as_field_group }}</div>{% endfor %}</div>
+  <button class="btn btn-primary mt-3" type="submit"><i class="ti ti-book me-1"></i>Componi il libro (PDF)</button>
+</div></form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Numerazione continua del libro sociale: pagine trasparenti con solo il numero in alto a destra, da sovrapporre ai verbali
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 0; @top-right { content: "{{ titolo|escapejs }} · pagina " counter(page) " di {{ totale }}"; font: 7pt sans-serif; color: #555; margin: 4mm 8mm 0 0; vertical-align: top; } }
+html, body { margin: 0; background: transparent; }
+div { page-break-after: always; height: 1px; }
+</style></head><body>{% for _ in pagine %}<div></div>{% endfor %}</body></html>

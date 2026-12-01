@@ -65,7 +65,7 @@
           <a class="nav-link" href="{% url 'soci:campagna_corrente' %}"><span class="nav-link-icon"><i class="ti ti-truck-delivery"></i></span><span class="nav-link-title">Campagna delle tessere</span></a>
         </li>
         {% endif %}
-        {% if perms.protocollo.view_protocollo or perms.protocollo.view_messaggioricevuto or perms.comunicazioni.view_invio or perms.documenti.view_modellostampa %}
+        {% if perms.protocollo.view_protocollo or perms.protocollo.view_messaggioricevuto or perms.comunicazioni.view_invio or perms.documenti.view_modellostampa or REGISTRI_DISPONIBILI %}
         <li class="nav-item menu-gruppo"><button class="menu-gruppo-titolo" type="button" data-menu-gruppo="segreteria" aria-expanded="true"><span>Segreteria</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button></li>
         {% endif %}
         {% if perms.protocollo.view_protocollo %}
@@ -86,6 +86,11 @@
         {% if perms.documenti.view_modellostampa %}
         <li data-gruppo-voce="segreteria" class="nav-item{% if nome == 'documenti' %} active{% endif %}">
           <a class="nav-link" href="{% url 'documenti:modelli' %}"><span class="nav-link-icon"><i class="ti ti-printer"></i></span><span class="nav-link-title">Documenti</span></a>
+        </li>
+        {% endif %}
+        {% if REGISTRI_DISPONIBILI %}
+        <li data-gruppo-voce="segreteria" class="nav-item{% if request.resolver_match.url_name == 'registri' or request.resolver_match.url_name == 'registro' or request.resolver_match.url_name == 'libro' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'core:registri' %}"><span class="nav-link-icon"><i class="ti ti-books"></i></span><span class="nav-link-title">Registri e libri</span></a>
         </li>
         {% endif %}
         {% if perms.organi.view_organo or perms.elezioni.view_rinnovo or perms.organi.gestisci_firme or perms.eventi.view_evento or perms.comunicazioni.view_ricorrenza %}
@@ -157,6 +162,7 @@
         {% endfor %}
         {% if perms.core.gestisci_organizzazione or perms.core.view_eventoaudit or perms.soci.view_sezione or perms.core.gestisci_backup or perms.accounts.view_utente or user.is_superuser %}
         <li class="nav-item menu-gruppo"><button class="menu-gruppo-titolo" type="button" data-menu-gruppo="sistema" data-menu-chiuso aria-expanded="true"><span>Sistema</span><i class="ti ti-chevron-down" aria-hidden="true"></i></button></li>
+        {% if perms.privacy.view_richiestainteressato %}<li data-gruppo-voce="sistema" class="nav-item{% if nome == 'privacy' %} active{% endif %}"><a class="nav-link" href="{% url 'privacy:privacy' %}"><span class="nav-link-icon"><i class="ti ti-shield-lock"></i></span><span class="nav-link-title">Privacy</span></a></li>{% endif %}
         {% if perms.core.gestisci_organizzazione %}<li data-gruppo-voce="sistema" class="nav-item{% if request.resolver_match.url_name == 'organizzazione' %} active{% endif %}"><a class="nav-link" href="{% url 'core:organizzazione' %}"><span class="nav-link-icon"><i class="ti ti-building"></i></span><span class="nav-link-title">Organizzazione</span></a></li>{% endif %}
         {% if perms.core.gestisci_organizzazione %}<li data-gruppo-voce="sistema" class="nav-item{% if request.resolver_match.url_name == 'aspetto' %} active{% endif %}"><a class="nav-link" href="{% url 'core:aspetto' %}"><span class="nav-link-icon"><i class="ti ti-palette"></i></span><span class="nav-link-title">Aspetto</span></a></li>{% endif %}
         {% if perms.core.gestisci_organizzazione %}<li data-gruppo-voce="sistema" class="nav-item{% if request.resolver_match.url_name == 'configurazione' %} active{% endif %}"><a class="nav-link" href="{% url 'configurazione' 'ente' %}"><span class="nav-link-icon"><i class="ti ti-wand"></i></span><span class="nav-link-title">Configurazione guidata</span></a></li>{% endif %}

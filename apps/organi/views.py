@@ -1029,3 +1029,44 @@ class FoglioAcquisizioneView(PermessoMixin, View):
         else:
             raise Http404
         return risposta_pdf("organi/pdf/foglio_acquisizione.html", contesto, f"foglio_{tipo}.pdf")
+
+
+class LibroView(PermessoMixin, View):
+    """Libro delle adunanze di un organo per un anno: i verbali chiusi conservati, con indice e
+    numerazione continua."""
+
+    permission_required = "organi.view_verbale"
+
+    def get(self, request):
+        from datetime import date
+
+        from django import forms as f
+
+        from apps.core.forms import StileMixin
+
+        from . import libri
+        from .models import Organo
+
+        class Modulo(StileMixin, f.Form):
+            organo = f.ModelChoiceField(
+                queryset=Organo.objects.filter(attivo=True).order_by("ordine", "nome")
+            )
+            anno = f.IntegerField(min_value=2000, max_value=2100, initial=date.today().year)
+
+        modulo = Modulo(request.GET if "organo" in request.GET else None)
+        if modulo.is_valid():
+            o, anno = modulo.cleaned_data["organo"], modulo.cleaned_data["anno"]
+            if o.sezione_id:
+                from apps.soci import sezioni
+
+                sezioni.controlla(request.user, o.sezione_id)
+            contenuto, voci = libri.componi(o, anno)
+            from apps.core.audit import Azione, registra
+
+            registra(Azione.ESPORTAZIONE, utente=request.user,
+                     descrizione=f"{libri.titolo(o)} {anno} (PDF)",
+                     verbali=sum(1 for v in voci if v["incluso"]))  # fmt: skip
+            risposta = HttpResponse(contenuto, content_type="application/pdf")
+            risposta["Content-Disposition"] = f'inline; filename="libro_{o.pk}_{anno}.pdf"'
+            return risposta
+        return render(request, "organi/libro.html", {"modulo": modulo})

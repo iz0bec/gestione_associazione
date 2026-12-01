@@ -81,6 +81,14 @@ dell'associazione a cui si collega. Compare anche nel **Calendario**.
   c'era e le ore di ciascuno (proposte dalla durata del servizio). Gli iscritti non spuntati risultano
   assenti. Le ore si registrano e il servizio si chiude.
 - Un servizio non ancora svolto si modifica o si **annulla**.
+- **Foglio firme**: dalla pagina del servizio, il PDF con gli iscritti e le caselle per entrata, uscita
+  e firma, da stampare per il giorno del servizio.
+
+Ogni partecipazione ricorda **chi ha iscritto** il volontario (segreteria, area personale, presenze) e,
+alla chiusura, **chi ha confermato le presenze** e quando, e la **copertura assicurativa** in quel momento
+(per i soci la tessera dell'anno): sono i dati del **Registro dei servizi** in
+[Registri e libri](registri.md), con chi era senza copertura evidenziato. Per i servizi chiusi prima di
+questa funzione la conferma e la copertura sono ricostruite e indicate come tali.
 
 ## Ore
 

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Privacy: richieste degli interessati, violazioni dei dati, registri
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Privacy{% endblock %}
+{% block titolo_pagina %}Privacy{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <a class="btn" href="{% url 'privacy:trattamenti' %}"><i class="ti ti-notebook me-1"></i>Registro dei trattamenti</a>
+  <a class="btn" href="{% url 'core:registri' %}"><i class="ti ti-books me-1"></i>Registri</a>
+  {% if perms.privacy.add_richiestainteressato %}<a class="btn btn-primary" href="{% url 'privacy:richiesta_nuova' %}"><i class="ti ti-plus me-1"></i>Richiesta</a>
+  <a class="btn btn-danger" href="{% url 'privacy:violazione_nuova' %}"><i class="ti ti-alert-octagon me-1"></i>Violazione</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header"><h3 class="card-title">Richieste degli interessati</h3><div class="card-actions small text-secondary">risposta entro un mese</div></div>
+    <div class="table-responsive"><table class="table table-sm table-vcenter card-table"><thead><tr><th>N.</th><th>Richiedente</th><th>Diritto</th><th>Scadenza</th><th>Esito</th></tr></thead>
+    <tbody>{% for r in richieste %}<tr{% if r.in_ritardo %} class="table-danger"{% endif %}><td><a href="{{ r.get_absolute_url }}">{{ r.numero }}/{{ r.anno }}</a></td><td>{{ r.richiedente }}</td><td class="small">{{ r.get_diritto_display }}</td><td>{{ r.scadenza|date:"d/m/Y" }}</td><td>{% if r.evasa_il %}{{ r.get_esito_display }} <span class="small text-secondary">({{ r.evasa_il|date:"d/m" }})</span>{% elif r.in_ritardo %}<span class="badge bg-red-lt">in ritardo</span>{% else %}<span class="badge bg-yellow-lt">in corso</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="text-secondary">Nessuna richiesta.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header"><h3 class="card-title">Violazioni dei dati</h3><div class="card-actions small text-secondary">notifica al Garante entro 72 ore</div></div>
+    <div class="list-group list-group-flush">{% for v in violazioni %}<a class="list-group-item list-group-item-action" href="{{ v.get_absolute_url }}"><strong>{{ v.numero }}/{{ v.anno }}</strong> · {{ v.scoperta_il|date:"d/m/Y" }} · {{ v.descrizione|truncatechars:60 }}<div class="small text-secondary">{{ v.get_rischio_display }}{% if v.notificata_il %} · notificata il {{ v.notificata_il|date:"d/m/Y H:i" }}{% endif %}{% if not v.chiusa_il %} · <span class="text-red">aperta</span>{% endif %}</div></a>{% empty %}<div class="list-group-item text-secondary">Nessuna violazione registrata.</div>{% endfor %}</div></div>
+    <p class="small text-secondary mt-2">Una violazione è qualsiasi perdita, accesso non autorizzato o alterazione di dati personali (es. email inviata alla persona sbagliata, PC rubato, password diffusa): si registrano tutte, anche quelle che non si notificano.</p></div>
+</div>
+{% endblock %}

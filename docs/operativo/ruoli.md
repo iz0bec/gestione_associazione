@@ -197,6 +197,19 @@ Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'ammi
 | Presidente, Tesoriere, Addetto protocollo | sì | - |
 | Consigliere, Revisore | - | - |
 
+### Registri e libri
+
+Ogni registro compare a chi può consultare i dati da cui nasce (es. la prima nota a chi consulta la
+tesoreria, il registro dei servizi a chi consulta il volontariato, il registro delle attività a chi
+consulta il registro attività); il presidente di sezione vede i dati della propria sezione.
+
+### Privacy
+
+| Ruolo | Richieste degli interessati, violazioni, registro dei trattamenti |
+|---|---|
+| Amministratore di sistema, Presidente, Segretario | sì |
+| Altri ruoli | - |
+
 ### Calendario
 
 Il **Calendario** è aperto a tutti gli utenti, ma ognuno vede (e riceve sul telefono) solo gli

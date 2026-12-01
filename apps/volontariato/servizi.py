@@ -215,7 +215,8 @@ def iscrivi_a_servizio(servizio, soggetto, *, origine=Partecipazione.Origine.SEG
         p.stato, p.origine = Partecipazione.Stato.ISCRITTO, origine
         p.save(update_fields=["stato", "origine"])
     else:
-        p = Partecipazione.objects.create(servizio=servizio, soggetto=soggetto, origine=origine)
+        p = Partecipazione.objects.create(servizio=servizio, soggetto=soggetto, origine=origine,
+                                          iscritta_da=utente)  # fmt: skip
     registra(Azione.MODIFICA, servizio, utente=utente, iscritto=soggetto.nome_completo,
              origine=origine)  # fmt: skip
     coperto, perche = copertura(soggetto, timezone.localtime(servizio.inizio).date())
@@ -268,20 +269,25 @@ def chiudi_servizio(servizio, utente, ore_presenti):
             p.stato = Partecipazione.Stato.ASSENTE
             p.save(update_fields=["stato"])
     for soggetto, ore in ore_presenti.items():
+        coperto, perche = copertura(soggetto, giorno)
         Partecipazione.objects.update_or_create(
             servizio=servizio, soggetto=soggetto,
-            defaults={"stato": Partecipazione.Stato.PRESENTE},
+            defaults={"stato": Partecipazione.Stato.PRESENTE, "coperto": coperto,
+                      "copertura": perche[:255]},
+            create_defaults={"stato": Partecipazione.Stato.PRESENTE, "coperto": coperto,
+                             "copertura": perche[:255], "iscritta_da": utente},
         )  # fmt: skip
         prest = _registra_prestazione(soggetto, giorno, ore, utente, ambito=servizio.ambito,
                                       servizio=servizio, descrizione=servizio.titolo,
                                       sezione=servizio.sezione)  # fmt: skip
         if prest.occasionale:
             avvisi.append(f"{soggetto.nome_completo} non è nel registro: ore occasionali.")
-        coperto, perche = copertura(soggetto, giorno)
         if not coperto:
             avvisi.append(f"{soggetto.nome_completo}: {perche}.")
     servizio.stato, servizio.modificato_da = Servizio.Stato.SVOLTO, utente
-    servizio.save(update_fields=["stato", "modificato_da", "modificato_il"])
+    servizio.presenze_confermate_il, servizio.presenze_confermate_da = timezone.now(), utente
+    servizio.save(update_fields=["stato", "modificato_da", "modificato_il",
+                                 "presenze_confermate_il", "presenze_confermate_da"])  # fmt: skip
     from apps.presenze.servizi import dopo_chiusura_servizio
 
     dopo_chiusura_servizio(servizio)
@@ -378,6 +384,70 @@ def riepilogo(anno, sezioni=None):
         "valore": totale * tariffa if tariffa is not None else None,
         "tariffa": tariffa,
     }
+
+
+# --- riepiloghi per periodo (registri) ---------------------------------------------------------
+
+
+def riepilogo_periodo(dal, al, sezioni=None):
+    """Per persona: servizi svolti, ore dei servizi e delle attività, ore dei progetti, totale."""
+    from apps.anagrafica.models import Soggetto
+    from apps.progetti.models import OreVolontariato
+
+    prest = Prestazione.objects.filter(data__range=(dal, al))
+    if sezioni is not None:
+        prest = prest.filter(sezione__in=sezioni)
+    per = defaultdict(lambda: {"servizi": Decimal(0), "progetti": Decimal(0), "n_servizi": set()})
+    for p in prest.values("soggetto", "ore", "servizio"):
+        per[p["soggetto"]]["servizi"] += p["ore"]
+        if p["servizio"]:
+            per[p["soggetto"]]["n_servizi"].add(p["servizio"])
+    progetti = OreVolontariato.objects.filter(data__range=(dal, al))
+    if sezioni is not None:
+        progetti = progetti.filter(
+            Q(soggetto__socio__sezione__in=sezioni)
+            | Q(soggetto__iscrizioni_volontariato__sezione__in=sezioni)
+        ).distinct()
+    for o in progetti.values("soggetto", "ore"):
+        per[o["soggetto"]]["progetti"] += o["ore"]
+    attivi = Q(cessato_il__isnull=True) | Q(cessato_il__gte=dal)
+    registro = set(
+        Volontario.objects.filter(soggetto__in=per.keys(), iscritto_il__lte=al)
+        .filter(attivi)
+        .values_list("soggetto", flat=True)
+    )
+    righe = []
+    for s in Soggetto.objects.filter(pk__in=per.keys()).select_related("socio"):
+        v = per[s.pk]
+        righe.append({
+            "nome": s.nome_completo, "cognome": s.cognome,
+            "socio": getattr(s, "socio", None) is not None, "nel_registro": s.pk in registro,
+            "n_servizi": len(v["n_servizi"]), "servizi": v["servizi"], "progetti": v["progetti"],
+            "totale": v["servizi"] + v["progetti"],
+        })  # fmt: skip
+    return sorted(righe, key=lambda r: (-r["totale"], r["cognome"]))
+
+
+def riepilogo_ambiti(dal, al, sezioni=None):
+    """Per ambito: servizi svolti, persone distinte, ore e valore (tariffa delle impostazioni)."""
+    tariffa = impostazioni().tariffa_oraria
+    prest = Prestazione.objects.filter(data__range=(dal, al)).select_related("ambito")
+    if sezioni is not None:
+        prest = prest.filter(sezione__in=sezioni)
+    per = defaultdict(lambda: {"servizi": set(), "persone": set(), "ore": Decimal(0)})
+    for p in prest:
+        nome = str(p.ambito) if p.ambito_id else "Senza ambito"
+        per[nome]["ore"] += p.ore
+        per[nome]["persone"].add(p.soggetto_id)
+        if p.servizio_id:
+            per[nome]["servizi"].add(p.servizio_id)
+    return [
+        {
+            "ambito": k, "servizi": len(v["servizi"]), "persone": len(v["persone"]),
+            "ore": v["ore"], "valore": v["ore"] * tariffa if tariffa is not None else None,
+        }
+        for k, v in sorted(per.items())
+    ]  # fmt: skip
 
 
 # --- impostazioni -------------------------------------------------------------------------

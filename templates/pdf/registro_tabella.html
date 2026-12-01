@@ -1,0 +1,37 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro in PDF: intestazione, filtri, tabella (anche a gruppi) con il dettaglio sotto i valori, totali, pagine numerate, firme
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% load firme registri %}
+{% block titolo %}{{ registro.titolo }}{% endblock %}
+{% block formato %}{% if registro.orizzontale %}A4 landscape{% else %}A4{% endif %}{% endblock %}
+{% block stile %}
+  @page { @bottom-right { content: "Pagina " counter(page) " di " counter(pages); font-size: 8pt; } }
+  h1 { font-size: 14pt; margin: 0 0 3pt; }
+  h2 { font-size: 10.5pt; margin: 10pt 0 2pt; }
+  .gruppo { font-size: 8pt; color: #444; margin: 0 0 3pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+  th, td { border: .5pt solid #999; padding: 2pt 3pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  td.n, th.n { text-align: right; }
+  td.c, th.c { text-align: center; }
+  .sotto { color: #555; font-size: 7pt; }
+  .evidenza { background: #fff3cd; }
+  tr.totali td { font-weight: bold; background: #f4f4f4; }
+  .chiusura { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14pt; page-break-inside: avoid; }
+{% endblock %}
+{% block contenuto %}
+<h1>{{ registro.titolo }}</h1>
+<p class="piccolo">{% if filtri %}{{ filtri|capfirst }} · {% endif %}{{ registro.conteggio }} righe · stampato il {{ oggi|date:"d/m/Y" }}</p>
+{% if registro.sottotitolo %}<p class="piccolo">{{ registro.sottotitolo|linebreaksbr }}</p>{% endif %}
+{% if registro.gruppi %}{% for g in registro.gruppi %}<h2>{{ g.titolo }}</h2>{% if g.intestazione %}<p class="gruppo">{{ g.intestazione }}</p>{% endif %}{% include "pdf/_registro_tabella.html" with righe=g.righe totali=g.totali %}{% endfor %}
+{% if registro.totali %}<h2>Totali</h2>{% include "pdf/_registro_tabella.html" with righe=None totali=registro.totali %}{% endif %}
+{% else %}{% include "pdf/_registro_tabella.html" with righe=registro.righe totali=registro.totali %}{% endif %}
+{% if registro.evidenza or registro.note %}<p class="piccolo">{% if registro.evidenza %}Righe evidenziate: {{ registro.evidenza }} {% endif %}{{ registro.note }}</p>{% endif %}
+<div class="chiusura">
+  <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{{ oggi|date:"d/m/Y" }}</div>
+  {% firme_registro registro oggi %}
+</div>
+{% endblock %}
