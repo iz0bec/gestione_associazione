@@ -63,6 +63,11 @@ urlpatterns = [
         views.TesseraDigitaleView.as_view(),
         name="tessera_digitale",
     ),
+    path(
+        "tessere/<int:pk>/badge-presenze.<str:formato>",
+        views.BadgePresenzeView.as_view(),
+        name="badge_presenze",
+    ),
     path("domande/", views.DomandeView.as_view(), name="domande"),
     path("domande/modulo.pdf", views.ModuloVuotoView.as_view(), name="modulo_vuoto"),
     path("domande/<int:pk>/modulo.pdf", views.DomandaPdfView.as_view(), name="domanda_pdf"),

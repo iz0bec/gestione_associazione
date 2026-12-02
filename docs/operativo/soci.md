@@ -284,8 +284,13 @@ Le richieste in preparazione non contano nella quadratura né negli ordini finch
 La tessera vera resta quella **prestampata dalla sede centrale** e consegnata a mano. In più, per
 ogni tessera attribuita, nella scheda del socio:
 
-- **Tessera** apre la **tessera digitale** in PDF, in formato carta (fronte con ente, anno, titolare,
-  numero di socio, sezione e numero di tessera; retro con un **QR di verifica**);
+- **Tessera** apre la **tessera digitale** in PDF, in formato carta, con l'**identità visiva**
+  dell'associazione (*Sistema → Aspetto*: testata, colori, logo, fascia, carattere, come le email):
+  fronte con ente, anno, titolare, **foto** (se è nella scheda anagrafica), numero di socio, sezione e
+  numero di tessera; retro con un **QR di verifica**. Sul fronte e sul retro è scritto che è una
+  copia digitale e che **fa fede la tessera ufficiale rilasciata dalla sede nazionale**;
+- **QR** scarica il **QR delle presenze** (immagine JPG, o PDF col pulsante accanto) con il badge
+  predefinito `anno-numero della tessera`, da tenere sul telefono (vedi [Presenze](presenze.md#badge));
 - **✈ (invia)** prepara un'email **in bozza** al socio con la tessera digitale allegata, da
   controllare e confermare in Comunicazioni (modello *Tessera digitale*). I soci non accedono al
   programma: la tessera la ricevono così.
@@ -449,7 +454,10 @@ Nell'area il socio vede:
   (riquadro *Richieste dall'area soci*, pulsante **Gestita**);
 - **tessere e quote** di ogni anno, con la **ricevuta** in PDF (solo le proprie);
 - gli **eventi** con le adesioni aperte: **Aderisco** (con gli accompagnatori ammessi) e **Rinuncia**;
-- i **consensi** registrati e, se il bot è attivo, il collegamento a **Telegram**.
+- i **consensi** registrati e, se il bot è attivo, il collegamento a **Telegram**;
+- il proprio **QR delle presenze** per ogni tessera attribuita (*QR presenze*);
+- durante un servizio dei volontari a cui è iscritto, il riquadro **In servizio** con **Sono
+  arrivato** e **Vado via** (vedi [Presenze](presenze.md#eventi-esterni-e-presenza-dal-telefono)).
 
 La sessione dura due ore (pulsante **Esci**). Ogni accesso è annotato nel registro attività.
 

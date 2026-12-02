@@ -66,7 +66,8 @@ def contesto():
             " 15 D.Lgs. 117/2017).",
             "interessati": "Soci, aspiranti soci.",
             "dati": "Anagrafici, codice fiscale, recapiti, residenza, dati della tessera e delle "
-            "quote; dati particolari solo se forniti con consenso.",
+            "quote; foto (facoltativa, per la tessera digitale); dati particolari solo se forniti "
+            "con consenso.",
             "destinatari": "Sede nazionale e strutture dell'associazione (registro nazionale, "
             "collegamenti"
             " fra installazioni); banche per i pagamenti.",
@@ -123,7 +124,8 @@ def contesto():
             "base": "Obblighi di legge (artt. 17 e 18 D.Lgs. 117/2017) e legittimo interesse "
             "(organizzazione dei servizi).",
             "interessati": "Volontari, soci e non soci.",
-            "dati": "Anagrafici, ore e presenze, codice del badge, copertura assicurativa.",
+            "dati": "Anagrafici, ore e presenze (anche segnate dal telefono del socio), codice del "
+            "badge, copertura assicurativa.",
             "destinatari": f"Compagnia assicurativa ({polizza}).",
             "conservazione": "Registro dei volontari senza limite; presenze e ore "
             + (f"{anni} anni" if anni else DA_INDICARE)

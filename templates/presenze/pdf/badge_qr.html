@@ -1,0 +1,43 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Badge delle presenze con il QR del socio (anno e numero della tessera), formato A6 con
+               l'identità visiva dell'associazione, da tenere sullo smartphone o stampare
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Badge presenze {{ codice }}{% endblock %}
+{% block formato %}A6{% endblock %}
+{% block piede %}{% endblock %}
+{% block intestazione %}{% endblock %}
+{% block stile %}
+  @font-face { font-family: "Garamond tessera"; src: url("risorsa:static/vendor/fonts/EBGaramond-VF.ttf"); }
+  @page { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+  html, body { margin: 0; padding: 0; }
+  body { text-align: center; font-size: 10pt; font-family: Helvetica, Arial, sans-serif; color: #222; }
+  .titoli { font-family: {% if veste.grazie %}"Garamond tessera", Georgia, serif{% else %}Helvetica, Arial, sans-serif{% endif %}; }
+  .fascia { display: flex; height: 2mm; }
+  .fascia span { flex: 1; }
+  .testata { background: {{ veste.testata }}; color: {{ veste.testo_testata }}; padding: 4mm 6mm; display: flex; align-items: center; gap: 3mm; text-align: left; }
+  .testata img { height: 13mm; }
+  .nome-ente { font-weight: bold; font-size: 11pt; line-height: 1.15; }
+  .sottotitolo { font-size: 8pt; color: {{ veste.sottotitolo }}; }
+  .titolo { font-size: 15pt; font-weight: bold; margin: 4mm 0 2mm; color: {{ veste.collegamenti }}; }
+  .qr svg { width: 66mm; height: 66mm; }
+  .nome { font-size: 14pt; font-weight: bold; margin-top: 2mm; }
+  .codice { font-size: 12pt; letter-spacing: 1pt; margin-top: 1mm; }
+  .nota { font-size: 7.5pt; color: #666; margin: 3mm 8mm 0; }
+{% endblock %}
+{% block contenuto %}
+{% if veste.fascia %}<div class="fascia">{% for colore in veste.fascia %}<span style="background: {{ colore }}"></span>{% endfor %}</div>{% endif %}
+<div class="testata">
+  {% if organizzazione.logo %}<img src="risorsa:media/{{ organizzazione.logo.name }}" alt="">{% endif %}
+  <div><div class="nome-ente titoli">{{ veste.nome }}</div>{% if veste.sottotitolo %}<div class="sottotitolo">{{ veste.sottotitolo }}</div>{% endif %}</div>
+</div>
+<div class="titolo titoli">Presenze</div>
+<div class="qr">{{ qr }}</div>
+<div class="nome titoli">{{ tessera.socio.soggetto.nome }} {{ tessera.socio.soggetto.cognome }}</div>
+<div class="codice">Badge {{ codice }}</div>
+<div class="nota">Da mostrare alla postazione delle presenze o alla webcam della segreteria.
+Vale per la tessera {{ tessera.anno }}: con la tessera dell'anno nuovo se ne scarica uno nuovo.
+Non sostituisce la tessera: fa fede la tessera ufficiale rilasciata dalla sede nazionale.</div>
+{% endblock %}

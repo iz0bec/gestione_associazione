@@ -22,6 +22,8 @@
       {% if servizio.ambito %}<dt class="col-4">Ambito</dt><dd class="col-8">{{ servizio.ambito }}</dd>{% endif %}
       <dt class="col-4">Posti</dt><dd class="col-8">{% if servizio.posti %}{{ servizio.posti }} ({{ servizio.posti_liberi }} liberi){% else %}senza limite{% endif %}</dd>
       {% if servizio.evento %}<dt class="col-4">Evento</dt><dd class="col-8"><a href="{{ servizio.evento.get_absolute_url }}">{{ servizio.evento }}</a></dd>{% endif %}
+      {% if servizio.protocollo_invito %}<dt class="col-4">Su invito</dt><dd class="col-8">{% if perms.protocollo.view_protocollo %}<a href="{{ servizio.protocollo_invito.get_absolute_url }}">{{ servizio.protocollo_invito }}</a>{% else %}prot. {{ servizio.protocollo_invito.segnatura }}{% endif %}</dd>{% endif %}
+      {% if servizio.ore_viaggio %}<dt class="col-4">Viaggio</dt><dd class="col-8">{{ servizio.ore_viaggio|floatformat:"-2" }} h a persona (già nelle ore proposte)</dd>{% endif %}
       <dt class="col-4">Area personale</dt><dd class="col-8">{% if imp.turni_area_personale and servizio.aperto_area %}iscrizioni aperte{% else %}no{% endif %}</dd>
     </dl>
     {% if servizio.descrizione %}<p class="mt-2 mb-0">{{ servizio.descrizione|linebreaksbr }}</p>{% endif %}

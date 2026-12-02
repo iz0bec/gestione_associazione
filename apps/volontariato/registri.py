@@ -50,7 +50,9 @@ def _servizi(f, utente):
     from .models import Servizio
 
     qs = sezioni.filtra(
-        Servizio.objects.select_related("ambito", "sezione", "presenze_confermate_da", "evento"),
+        Servizio.objects.select_related(
+            "ambito", "sezione", "presenze_confermate_da", "evento", "protocollo_invito"
+        ),
         utente,
     )
     qs = qs.filter(inizio__gte=_inizio(f["dal"]), inizio__lt=_fine(f["al"]))
@@ -122,6 +124,10 @@ def servizi(f, utente):
             f" · posti {s.posti or 'senza limite'}, presenti {presenti}"
             f"{' · evento: ' + str(s.evento) if s.evento_id else ''}"
         )
+        if s.protocollo_invito_id:
+            testa += f" · su invito prot. {s.protocollo_invito.segnatura}"
+        if s.ore_viaggio:
+            testa += f" · viaggio {s.ore_viaggio.normalize():f} h a persona"
         if s.stato == "svolto" and s.presenze_confermate_il:
             testa += (
                 f" · presenze confermate il {timezone.localtime(s.presenze_confermate_il):%d/%m/%Y}"

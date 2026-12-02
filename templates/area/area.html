@@ -30,6 +30,16 @@
     {% for r in richieste %}<div class="small text-secondary mt-1">{{ r.creata_il|date:"d/m/Y" }}: {{ r.testo|truncatechars:80 }} · {% if r.gestita_il %}gestita{% else %}in attesa{% endif %}</div>{% endfor %}
   </form>
 </div>
+{% if in_corso %}<div class="card mb-3 border-primary">
+  <div class="card-header"><h2 class="card-title"><i class="ti ti-clock-play me-1"></i>In servizio</h2></div>
+  <div class="list-group list-group-flush">
+    {% for s, presenza in in_corso %}<div class="list-group-item d-flex flex-wrap align-items-center gap-2">
+      <div class="flex-fill"><strong>{{ s.titolo }}</strong><div class="small text-secondary">{{ s.inizio|date:"H:i" }}–{{ s.fine|date:"H:i" }}{% if s.luogo %} · {{ s.luogo }}{% endif %}{% if presenza %} · arrivato alle {{ presenza.entrata|time:"H:i" }}{% endif %}</div></div>
+      <form method="post" action="{% url 'area:presenza' s.pk %}">{% csrf_token %}{% if presenza %}<input type="hidden" name="verso" value="uscita"><button class="btn btn-danger" type="submit"><i class="ti ti-logout me-1"></i>Vado via</button>{% else %}<input type="hidden" name="verso" value="entrata"><button class="btn btn-success" type="submit"><i class="ti ti-login me-1"></i>Sono arrivato</button>{% endif %}</form>
+    </div>{% endfor %}
+  </div>
+  <div class="card-footer small text-secondary">La presenza vale per il servizio e diventa ore di volontariato quando la segreteria conferma le presenze.</div>
+</div>{% endif %}
 {% if socio %}
 <div class="card mb-3">
   <div class="card-header"><h2 class="card-title">Tessere e quote</h2></div>
@@ -37,6 +47,7 @@
     {% for t in tessere %}<div class="list-group-item d-flex align-items-center gap-2">
       <div class="flex-fill"><strong>{{ t.anno }}</strong> · tessera {{ t.codice }} · {{ t.importo }} €<div class="small text-secondary">{% if t.pagata %}pagata il {{ t.pagata_il|date:"d/m/Y" }}{% if t.metodo_pagamento %} ({{ t.get_metodo_pagamento_display|lower }}){% endif %}{% else %}<span class="text-orange">quota da pagare</span>{% endif %}</div></div>
       {% if t.pagata and t.ricevuta_numero %}<a class="btn btn-sm" href="{% url 'area:ricevuta' t.pk %}" target="_blank" rel="noopener"><i class="ti ti-receipt me-1"></i>Ricevuta {{ t.codice_ricevuta }}</a>{% endif %}
+      {% if t.attribuita %}<a class="btn btn-sm" href="{% url 'area:badge' t.pk 'jpg' %}" title="Il tuo QR per segnare la presenza: salvalo sul telefono"><i class="ti ti-qrcode me-1"></i>QR presenze</a>{% endif %}
     </div>{% empty %}<div class="list-group-item text-secondary">Nessuna tessera registrata.</div>{% endfor %}
   </div>
 </div>

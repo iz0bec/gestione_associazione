@@ -42,6 +42,12 @@ class Impostazioni(models.Model):
         "il lettore mostra il nome", default=True,
         help_text="Il lettore riceve il nome (non il cognome) per salutare: «Ciao Mario».",
     )  # fmt: skip
+    presenza_da_area = models.BooleanField(
+        "presenza dall'area personale",
+        default=True,
+        help_text="Durante un servizio a cui è iscritto, il socio segna arrivo e uscita dal "
+        "telefono («Sono arrivato», «Vado via»), senza badge.",
+    )
     anticipo_servizio = models.PositiveSmallIntegerField(
         "minuti di anticipo per agganciare un servizio", default=60,
         help_text="Un'entrata fino a questi minuti prima dell'inizio conta per il servizio.",
@@ -135,6 +141,7 @@ class Timbratura(models.Model):
     class Origine(models.TextChoices):
         LETTORE = "lettore", "Lettore (API)"
         SEGRETERIA = "segreteria", "Segreteria"
+        AREA = "area", "Area personale (telefono del socio)"
 
     class Esito(models.TextChoices):
         REGISTRATA = "registrata", "Registrata"

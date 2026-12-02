@@ -36,7 +36,8 @@ PUBBLICHE = {
     # area personale dei soci: protetta dalla sessione del socio, non dagli utenti (nomi completi)
     "area:area", "area:accesso", "area:inviato", "area:entra", "area:ricevuta", "area:aderisci",
     "area:rinuncia", "area:richiesta", "area:telegram", "area:esci",
-    "area:servizio_iscrivi", "area:servizio_ritira", "area:attestato",
+    "area:servizio_iscrivi", "area:servizio_ritira", "area:attestato", "area:presenza",
+    "area:badge",
 }  # fmt: skip
 
 # chi ha il primo permesso deve avere anche il secondo (la funzione lo usa)

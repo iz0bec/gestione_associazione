@@ -5,6 +5,7 @@
 | Tabler (core) | 1.7.3 | MIT | `tabler/` (licenza indicata in package.json, https://github.com/tabler/tabler) |
 | Tabler Icons (webfont) | 3.50.0 | MIT | `tabler-icons/` |
 | htmx | 2.0.11 | 0BSD | `htmx/` |
+| jsQR | 1.4.0 | Apache-2.0 | `jsqr/jsQR.js`, `jsqr/LICENSE` (lettura dei QR con la webcam dove il browser non ha BarcodeDetector) |
 | Cinzel (font, variabile) | 2.000 | SIL OFL 1.1 | `fonts/Cinzel-VF.ttf`, `fonts/OFL-Cinzel.txt` |
 | EB Garamond (font, variabile) | 1.001 | SIL OFL 1.1 | `fonts/EBGaramond-*.ttf`, `fonts/OFL-EBGaramond.txt` |
 | Great Vibes (font) | 1.103 | SIL OFL 1.1 | `fonts/GreatVibes-Regular.ttf`, `fonts/OFL-GreatVibes.txt` |

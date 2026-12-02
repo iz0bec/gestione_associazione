@@ -78,8 +78,15 @@ dell'associazione a cui si collega. Compare anche nel **Calendario**.
 - Si **aggiungono** gli iscritti dalla pagina del servizio (si propongono i volontari del registro e i
   soci attivi); accanto a ciascuno la copertura assicurativa.
 - Dopo lo svolgimento il servizio passa in **Da chiudere**: si **confermano le presenze** spuntando chi
-  c'era e le ore di ciascuno (proposte dalla durata del servizio). Gli iscritti non spuntati risultano
-  assenti. Le ore si registrano e il servizio si chiude.
+  c'era e le ore di ciascuno (proposte dalle timbrature o dalla durata del servizio, più le **ore di
+  viaggio**). Gli iscritti non spuntati risultano assenti. Le ore si registrano e il servizio si chiude.
+  Finché non si confermano, le ore non contano: il giorno dopo la fine chi gestisce il volontariato
+  riceve per email il **promemoria dei servizi da chiudere** (uno per servizio).
+- **Eventi esterni su invito**: nel servizio si sceglie l'**invito protocollato** (la lettera ricevuta
+  in entrata) e si indicano le **ore di viaggio** a persona (andata e ritorno), che si aggiungono alle
+  ore proposte. Invito e viaggio compaiono nella pagina del servizio e nel **Registro dei servizi**.
+  Sul posto i partecipanti segnano la presenza dal telefono o con il QR (vedi
+  [Presenze](presenze.md#eventi-esterni-e-presenza-dal-telefono)).
 - Un servizio non ancora svolto si modifica o si **annulla**.
 - **Foglio firme**: dalla pagina del servizio, il PDF con gli iscritti e le caselle per entrata, uscita
   e firma, da stampare per il giorno del servizio.

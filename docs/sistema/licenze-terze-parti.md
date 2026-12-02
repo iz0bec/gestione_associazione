@@ -57,6 +57,7 @@ Versioni esatte di tutte le dipendenze (anche indirette) in `uv.lock`.
 | Tabler | 1.7.3 | MIT |
 | Tabler Icons | 3.50.0 | MIT |
 | htmx | 2.0.11 | 0BSD |
+| jsQR | 1.4.0 | Apache-2.0 |
 | Cinzel (font, attestati) | 2.000 | SIL OFL 1.1 |
 | EB Garamond (font, attestati) | 1.001 | SIL OFL 1.1 |
 | Great Vibes (font, firma generica nelle stampe) | 1.103 | SIL OFL 1.1 |

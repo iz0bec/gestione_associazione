@@ -169,6 +169,16 @@ class Servizio(ModelloBase):
     )  # fmt: skip
     evento = models.ForeignKey("eventi.Evento", null=True, blank=True, on_delete=models.SET_NULL,
                                related_name="servizi_volontari")  # fmt: skip
+    protocollo_invito = models.ForeignKey(
+        "protocollo.Protocollo", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="servizi_volontari", verbose_name="invito protocollato",
+        help_text="Per la partecipazione a un evento esterno: la lettera d'invito ricevuta.",
+    )  # fmt: skip
+    ore_viaggio = models.DecimalField(
+        "ore di viaggio", max_digits=4, decimal_places=2, default=0,
+        help_text="Andata e ritorno: si aggiungono alle ore proposte a ciascun presente.",
+    )  # fmt: skip
+    promemoria_il = models.DateTimeField(null=True, blank=True, editable=False)
     stato = models.CharField(max_length=12, choices=Stato.choices, default=Stato.PROGRAMMATO,
                              editable=False)  # fmt: skip
     presenze_confermate_il = models.DateTimeField(null=True, blank=True, editable=False)

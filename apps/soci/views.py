@@ -14,7 +14,7 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Count, Q, Sum
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views import View
@@ -432,6 +432,34 @@ class TesseraDigitaleView(PermessoMixin, View):
             f'inline; filename="{tessera_digitale.nome_file(tessera)}"'
         )
         return risposta
+
+
+class BadgePresenzeView(PermessoMixin, View):
+    """QR del badge predefinito (anno e numero della tessera) per le presenze: PDF o JPG."""
+
+    permission_required = "soci.view_tessera"
+
+    def get(self, request, pk, formato):
+        return risposta_badge(
+            get_object_or_404(
+                _tessere(request).select_related("socio__soggetto", "carta"),
+                pk=pk, annullata=False, carta__isnull=False,
+            ), formato, request.user,
+        )  # fmt: skip
+
+
+def risposta_badge(tessera, formato, utente):
+    from apps.presenze import qr
+
+    if formato == "pdf":
+        r = HttpResponse(qr.pdf(tessera, utente), content_type="application/pdf")
+    elif formato == "jpg":
+        r = HttpResponse(qr.jpg(tessera, utente), content_type="image/jpeg")
+    else:
+        raise Http404
+    r["Content-Disposition"] = f'attachment; filename="{qr.nome_file(tessera, formato)}"'
+    r["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    return r
 
 
 class RicevutaView(PermessoMixin, View):

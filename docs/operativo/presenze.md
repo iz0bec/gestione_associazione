@@ -25,11 +25,30 @@ Le schede in alto sono **Oggi**, **Elenco**, **Registro**, **Badge** e **Postazi
   servizio a cui partecipa, se c'è).
 - **Letture di oggi**: ogni lettura con l'esito: *registrata*, *doppia* (la stessa persona entro 90
   secondi, o un'entrata di chi è già dentro: non conta due volte), *badge sconosciuto*, *rifiutata*.
-- **Timbra dal banco**: per chi non ha il badge o l'ha dimenticato. «Automatico» registra l'entrata se
-  la persona non è dentro, altrimenti l'uscita; si può indicare l'ora (anche passata).
+- **Timbra dal banco**: per chi non ha il badge o l'ha dimenticato. Si sceglie la persona oppure si
+  scrive il **codice** (badge, `anno-numero della tessera`); **Leggi il QR con la webcam** inquadra il
+  QR delle presenze o della tessera digitale mostrato dal telefono e registra subito. «Automatico»
+  registra l'entrata se la persona non è dentro, altrimenti l'uscita; si può indicare l'ora (anche
+  passata).
 - **Badge letti ma sconosciuti**: codici letti negli ultimi 30 giorni che non corrispondono a nessuno;
   **Assegna** li collega a una persona.
 - Un avviso segnala le presenze **incomplete** da correggere.
+
+## Eventi esterni e presenza dal telefono
+
+Quando l'associazione partecipa a un evento fuori sede (per esempio su invito di un Comune), si crea
+un **servizio dei volontari** con l'**invito protocollato** e le eventuali **ore di viaggio** (vedi
+[Volontariato](volontariato.md)) e si iscrivono i partecipanti. Sul posto ognuno segna la presenza
+in uno di questi modi:
+
+- dall'**area personale** sul proprio telefono: mentre il servizio è in corso compare il riquadro
+  **In servizio** con **Sono arrivato** e poi **Vado via** (la timbratura ha provenienza *Area
+  personale*). Si può fare dall'inizio, con l'anticipo delle impostazioni, fino a due ore dopo la fine;
+- dall'**app web** della postazione sul telefono del caposquadra, digitando il badge o leggendo il QR
+  con la fotocamera;
+- a cose fatte, dalla segreteria con **Timbra dal banco** e l'ora effettiva, o con il **foglio firme**.
+
+Le presenze del servizio diventano ore quando la segreteria **conferma le presenze**.
 
 ## Presenze incomplete e correzioni
 
@@ -74,6 +93,14 @@ Un badge è qualsiasi cosa che il lettore sa leggere: portachiavi o tessera RFID
 codice a barre. In **Badge** si assegna il codice a una persona (il codice si può «leggere» con il
 lettore collegato al computer: si comporta come una tastiera) e si disattiva un badge perso.
 
+**Badge predefinito dei soci.** Ogni socio attivo con la tessera attribuita ha già un badge: **anno e
+numero della tessera**, per esempio `2026-001234` (anche `2026*001234`, per la tastiera del terminale
+che non ha il trattino). L'anno evita i doppioni, perché i numeri delle tessere si ripetono negli
+anni. Nella scheda del socio, accanto a ogni tessera, **QR** scarica l'immagine (JPG) da tenere sul
+telefono e il pulsante PDF la versione stampabile; il socio la scarica da solo dall'**area
+personale** (*QR presenze*). Il QR si legge con la webcam della segreteria o con l'app web delle
+postazioni.
+
 Non servono badge per tutti: con l'impostazione «vale anche il numero della tessera dell'anno» il
 lettore riconosce anche il **numero della tessera** dell'anno e il **QR della tessera digitale** (dal
 telefono), se la tessera è valida.
@@ -94,4 +121,4 @@ di un lettore spento.
 
 Presidente, Segretario, Amministratore: registrazione automatica delle ore, durata massima di una
 presenza, minuti di anticipo per agganciare un servizio, tessere come badge, nome mostrato dal
-lettore («Ciao Mario»).
+lettore («Ciao Mario»), **presenza dall'area personale** (accesa di norma).

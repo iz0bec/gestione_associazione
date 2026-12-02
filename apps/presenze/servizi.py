@@ -10,6 +10,7 @@
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
 
+import re
 from datetime import date, datetime, timedelta
 
 from django.db import transaction
@@ -51,6 +52,37 @@ def _da_tessera_digitale(letto):
     return None
 
 
+# Badge predefinito dei soci: anno e numero della tessera fisica, «2026-001234». Il separatore
+# può essere anche * # / . (la tastiera 4x4 del terminale non ha il trattino).
+BADGE_TESSERA = re.compile(r"^(\d{4})[-*#/.](\S+)$")
+
+
+def badge_predefinito(socio, anno=None):
+    """Codice del badge predefinito del socio: tessera dell'anno (o l'ultima) con la carta."""
+    tessere = socio.tessere.valide().filter(carta__isnull=False).select_related("carta")
+    if anno:
+        tessere = tessere.filter(anno=anno)
+    t = tessere.order_by("-anno").first()
+    return f"{t.anno}-{normalizza(t.carta.codice)}" if t else None
+
+
+def _da_badge_tessera(codice):
+    """Socio attivo della tessera indicata da anno e numero (badge predefinito), o None."""
+    from apps.soci.models import CartaTessera
+
+    trovato = BADGE_TESSERA.match(codice)
+    if not trovato:
+        return None
+    anno, numero = int(trovato.group(1)), trovato.group(2)
+    carte = CartaTessera.objects.filter(anno=anno, stato=CartaTessera.Stato.ATTRIBUITA)
+    carta = next((c for c in carte.select_related("tessera__socio__soggetto")
+                  if normalizza(c.codice) == numero), None)  # fmt: skip
+    tessera = getattr(carta, "tessera", None) if carta else None
+    if tessera and not tessera.annullata and tessera.socio.attivo:
+        return tessera.socio.soggetto
+    return None
+
+
 def soggetto_da_codice(letto):
     """La persona del badge (o della tessera dell'anno, anche digitale, se ammesso), o None."""
     letto = str(letto or "")[:255]
@@ -60,6 +92,9 @@ def soggetto_da_codice(letto):
     badge = Badge.objects.filter(codice=codice, attivo=True).select_related("soggetto").first()
     if badge:
         return badge.soggetto
+    predefinito = _da_badge_tessera(codice)
+    if predefinito:
+        return predefinito
     if impostazioni().tessera_come_badge:
         from apps.soci.models import CartaTessera
 
@@ -191,6 +226,47 @@ def timbra(
     if postazione:
         Postazione.objects.filter(pk=postazione.pk).update(ultima_lettura=timezone.now())
     return t, presenza, testo
+
+
+# --- presenza dall'area personale ------------------------------------------------------------
+
+MARGINE_USCITA = timedelta(hours=2)  # si può segnare l'uscita fino a due ore dopo la fine
+
+
+def servizi_in_corso(soggetto, adesso=None):
+    """Servizi a cui il socio è iscritto e che sono in corso (con l'anticipo delle impostazioni):
+    [(servizio, presenza aperta o None)]. Vuoto se la presenza dall'area è spenta."""
+    from apps.volontariato.models import Partecipazione, Servizio
+
+    imp = impostazioni()
+    if not imp.presenza_da_area:
+        return []
+    adesso = adesso or timezone.now()
+    anticipo = timedelta(minutes=imp.anticipo_servizio)
+    servizi = (
+        Servizio.objects.filter(
+            stato=Servizio.Stato.PROGRAMMATO, inizio__lte=adesso + anticipo,
+            fine__gte=adesso - MARGINE_USCITA, partecipazioni__soggetto=soggetto,
+            partecipazioni__stato__in=[Partecipazione.Stato.ISCRITTO,
+                                       Partecipazione.Stato.PRESENTE],
+        ).distinct().order_by("inizio")
+    )  # fmt: skip
+    aperta = (
+        Presenza.objects.filter(soggetto=soggetto, uscita__isnull=True,
+                                stato=Presenza.Stato.APERTA).order_by("-entrata").first()
+    )  # fmt: skip
+    return [(s, aperta if aperta and aperta.servizio_id == s.pk else None) for s in servizi]
+
+
+def timbra_da_area(soggetto, servizio, verso):
+    """«Sono arrivato» / «Vado via» dall'area personale, per un servizio in corso."""
+    if servizio not in [s for s, _ in servizi_in_corso(soggetto)]:
+        raise OperazioneNonValida("Il servizio non è in corso o non sei iscritto.")
+    if verso not in (Verso.ENTRATA, Verso.USCITA):
+        raise OperazioneNonValida("Scelta non valida.")
+    _, presenza, testo = timbra(soggetto, timezone.now(), sezione=servizio.sezione, verso=verso,
+                                origine=Timbratura.Origine.AREA)  # fmt: skip
+    return presenza, testo
 
 
 def _ore(ore):

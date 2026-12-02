@@ -96,6 +96,7 @@
                   {% if perms.comunicazioni.add_invio and socio.soggetto.email %}<form class="d-inline" method="post" action="{% url 'comunicazioni:da_tessera' t.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit" title="Invia la ricevuta per email" aria-label="Invia la ricevuta per email"><i class="ti ti-mail"></i></button></form>{% endif %}
                   {% endif %}
                   {% if t.attribuita %}<a class="btn btn-sm" href="{% url 'soci:tessera_digitale' t.pk %}" target="_blank" data-stampa rel="noopener" title="Tessera digitale in PDF, con il QR di verifica"><i class="ti ti-id-badge-2 me-1"></i>Tessera</a>
+                  <a class="btn btn-sm" href="{% url 'soci:badge_presenze' t.pk 'jpg' %}" title="QR delle presenze ({{ t.anno }}-numero tessera): immagine da tenere sullo smartphone"><i class="ti ti-qrcode me-1"></i>QR</a><a class="btn btn-sm" href="{% url 'soci:badge_presenze' t.pk 'pdf' %}" title="QR delle presenze in PDF" aria-label="QR delle presenze in PDF"><i class="ti ti-file-type-pdf"></i></a>
                   {% if perms.comunicazioni.add_invio and socio.soggetto.email %}<form class="d-inline" method="post" action="{% url 'comunicazioni:da_tessera_digitale' t.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit" title="Invia la tessera digitale per email" aria-label="Invia la tessera digitale per email"><i class="ti ti-send"></i></button></form>{% endif %}
                   {% endif %}
                   {% if t.pagata %}

@@ -80,13 +80,25 @@ class ServizioForm(StileMixin, forms.ModelForm):
     class Meta:
         model = Servizio
         fields = ["titolo", "ambito", "sezione", "inizio", "fine", "luogo", "posti", "descrizione",
-                  "aperto_area", "evento"]  # fmt: skip
+                  "aperto_area", "evento", "protocollo_invito", "ore_viaggio"]  # fmt: skip
         widgets = {"inizio": CampoDataOra, "fine": CampoDataOra,
                    "descrizione": forms.Textarea(attrs={"rows": 3})}  # fmt: skip
 
-    def __init__(self, *args, sezioni, **kwargs):
+    def __init__(self, *args, sezioni, utente=None, **kwargs):
         super().__init__(*args, **kwargs)
         from apps.eventi.models import Evento
+        from apps.protocollo.models import Protocollo
+
+        protocolli = Protocollo.objects.validi().filter(
+            direzione=Protocollo.Direzione.ENTRATA, anno__gte=date.today().year - 1
+        )
+        if utente is not None:
+            protocolli = protocolli.visibili_a(utente)
+        attuale = self.instance.protocollo_invito_id
+        if attuale:
+            protocolli = protocolli | Protocollo.objects.filter(pk=attuale)
+        self.fields["protocollo_invito"].queryset = protocolli.order_by("-anno", "-numero")
+        self.fields["ore_viaggio"].widget.attrs["step"] = "0.25"
 
         self.fields["ambito"].queryset = _ambiti()
         self.fields["sezione"].queryset = sezioni

@@ -5,6 +5,21 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Eventi esterni**: il servizio dei volontari registra l'**invito protocollato** e le **ore di
+  viaggio** (aggiunte alle ore proposte), riportati nel registro dei servizi; **promemoria** per email
+  dei servizi finiti con le presenze da confermare.
+- **Presenza dall'area personale**: durante un servizio a cui è iscritto il socio segna **Sono
+  arrivato** e **Vado via** dal telefono, senza badge (impostazione delle presenze, accesa di norma).
+- **Badge predefinito** dei soci attivi: anno e numero della tessera (`2026-001234`, anche `*` come
+  separatore); **QR delle presenze** in JPG e PDF dalla scheda del socio e dall'area personale;
+  **lettura del QR con la webcam** in *Timbra dal banco*, che accetta anche il codice scritto
+  (jsQR 1.4.0, Apache-2.0, dove il browser non ha il lettore di codici).
+- **Tessera digitale** con l'identità visiva dell'associazione (testata, colori, logo, fascia e
+  carattere di *Sistema → Aspetto*), la **foto** del socio se c'è, e la dicitura che fa fede la
+  tessera ufficiale rilasciata dalla sede nazionale.
+
 ## [1.6.0] - 2026-12-01
 
 ### Aggiunto

@@ -1,7 +1,9 @@
 {% extends "pdf/base.html" %}
 {% comment %}
   Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
-  Descrizione: Tessera digitale in formato carta (85,6 x 54 mm): fronte con i dati, retro con il QR
+  Descrizione: Tessera digitale in formato carta (85,6 x 54 mm) con l'identità visiva dell'associazione
+               (Sistema -> Aspetto): fronte con testata, dati e foto; retro con il QR di verifica e la
+               dicitura che fa fede la tessera ufficiale
   Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
 {% endcomment %}
 {% block titolo %}Tessera {{ tessera.anno }} - {{ tessera.socio.soggetto.nome_completo }}{% endblock %}
@@ -9,47 +11,62 @@
 {% block piede %}{% endblock %}
 {% block intestazione %}{% endblock %}
 {% block stile %}
+  @font-face { font-family: "Garamond tessera"; src: url("risorsa:static/vendor/fonts/EBGaramond-VF.ttf"); }
   @page { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
   html, body { margin: 0; padding: 0; }
-  body { font-size: 7pt; }
-  .faccia { width: 85.6mm; height: 53.8mm; box-sizing: border-box; padding: 3.5mm 4mm; position: relative; overflow: hidden; page-break-after: always; }
+  body { font-size: 7pt; font-family: Helvetica, Arial, sans-serif; color: #222; }
+  .titoli { font-family: {% if veste.grazie %}"Garamond tessera", Georgia, serif{% else %}Helvetica, Arial, sans-serif{% endif %}; }
+  .faccia { width: 85.6mm; height: 53.8mm; box-sizing: border-box; position: relative; overflow: hidden; page-break-after: always; }
   .faccia:last-child { page-break-after: auto; }
-  .fronte { border-top: 4mm solid {{ organizzazione.colore_primario|default:"#1d4e89" }}; }
-  .testata { display: flex; align-items: center; gap: 2.5mm; padding-right: 17mm; }
-  .testata img { height: 10mm; }
-  .ente { font-weight: bold; font-size: 7.5pt; line-height: 1.15; color: {{ organizzazione.colore_primario|default:"#1d4e89" }}; }
-  .anno { position: absolute; right: 4mm; top: 5.5mm; font-size: 15pt; font-weight: bold; color: {{ organizzazione.colore_primario|default:"#1d4e89" }}; }
-  .etichetta { font-size: 5.5pt; text-transform: uppercase; color: #666; letter-spacing: .3pt; margin-top: 2.2mm; }
-  .titolare { font-size: 11pt; font-weight: bold; margin-top: .5mm; }
-  .riga { display: flex; gap: 6mm; }
-  .valore { font-size: 8pt; font-weight: bold; }
-  .retro { display: flex; align-items: center; gap: 3mm; }
-  .retro .qr svg { width: 30mm; height: 30mm; }
-  .retro .testo { font-size: 6.5pt; line-height: 1.35; color: #333; }
-  .retro .nota { font-size: 5.5pt; color: #666; margin-top: 2mm; }
+  .fascia { display: flex; height: 1.4mm; }
+  .fascia span { flex: 1; }
+  .testata { background: {{ veste.testata }}; color: {{ veste.testo_testata }}; display: flex; align-items: center; gap: 2.2mm; padding: 1.8mm 3.5mm; height: 11mm; box-sizing: border-box; }
+  .testata img { height: 8mm; }
+  .nome-ente { font-weight: bold; font-size: 7.4pt; line-height: 1.12; }
+  .sottotitolo { font-size: 5.6pt; color: {{ veste.sottotitolo }}; margin-top: .3mm; }
+  .corpo { padding: 1.5mm 3.5mm 0; }
+  .con-foto .corpo { padding-right: 24mm; }
+  .foto { position: absolute; right: 3.5mm; top: 14.5mm; width: 18mm; height: 23mm; object-fit: cover; border: .3mm solid {{ veste.accento }}; }
+  .anno { position: absolute; right: 3.5mm; bottom: 3mm; font-size: 14pt; font-weight: bold; color: {{ veste.collegamenti }}; }
+  .etichetta { font-size: 5.3pt; text-transform: uppercase; color: #666; letter-spacing: .3pt; margin-top: 1.6mm; }
+  .titolare { font-size: 10.5pt; font-weight: bold; margin-top: .3mm; color: {{ veste.collegamenti }}; }
+  .riga { display: flex; gap: 5mm; }
+  .valore { font-size: 7.8pt; font-weight: bold; }
+  .copia { position: absolute; left: 3.5mm; bottom: 2.6mm; font-size: 5pt; color: #777; }
+  .retro .contenuto { display: flex; align-items: center; gap: 3mm; padding: 3mm 3.5mm 0; }
+  .retro .qr svg { width: 27mm; height: 27mm; }
+  .retro .testo { font-size: 6.3pt; line-height: 1.35; }
+  .ufficiale { position: absolute; left: 3.5mm; right: 3.5mm; bottom: 2.5mm; border-top: .3mm solid {{ veste.accento }}; padding-top: 1.2mm; font-size: 5.8pt; line-height: 1.3; }
 {% endblock %}
 {% block contenuto %}
-<div class="faccia fronte">
+<div class="faccia fronte{% if foto %} con-foto{% endif %}">
+  {% if veste.fascia %}<div class="fascia">{% for colore in veste.fascia %}<span style="background: {{ colore }}"></span>{% endfor %}</div>{% endif %}
   <div class="testata">
     {% if organizzazione.logo %}<img src="risorsa:media/{{ organizzazione.logo.name }}" alt="">{% endif %}
-    <div class="ente">{{ organizzazione.denominazione }}</div>
+    <div><div class="nome-ente titoli">{{ veste.nome }}</div>{% if veste.sottotitolo %}<div class="sottotitolo">{{ veste.sottotitolo }}</div>{% endif %}</div>
   </div>
-  <div class="anno">{{ tessera.anno }}</div>
-  <div class="etichetta">Titolare</div>
-  <div class="titolare">{% if tessera.socio.soggetto.titolo %}{{ tessera.socio.soggetto.titolo }} {% endif %}{{ tessera.socio.soggetto.nome }} {{ tessera.socio.soggetto.cognome }}</div>
-  <div class="riga">
-    <div><div class="etichetta">Socio n.</div><div class="valore">{{ tessera.socio.numero }}</div></div>
-    {% if tessera.socio.sezione %}<div><div class="etichetta">Sezione</div><div class="valore">{{ tessera.socio.sezione.nome }}</div></div>{% endif %}
-    <div><div class="etichetta">Tessera n.</div><div class="valore">{{ tessera.codice }}</div></div>
+  {% if foto %}<img class="foto" src="risorsa:media/{{ foto }}" alt="">{% endif %}
+  <div class="corpo">
+    <div class="etichetta">Titolare</div>
+    <div class="titolare titoli">{% if tessera.socio.soggetto.titolo %}{{ tessera.socio.soggetto.titolo }} {% endif %}{{ tessera.socio.soggetto.nome }} {{ tessera.socio.soggetto.cognome }}</div>
+    <div class="riga">
+      <div><div class="etichetta">Socio n.</div><div class="valore">{{ tessera.socio.numero }}</div></div>
+      {% if tessera.socio.sezione %}<div><div class="etichetta">Sezione</div><div class="valore">{{ tessera.socio.sezione.nome }}</div></div>{% endif %}
+      <div><div class="etichetta">Tessera n.</div><div class="valore">{{ tessera.codice }}</div></div>
+    </div>
+    <div class="etichetta">{{ tessera.socio.tipologia }}</div>
   </div>
-  <div class="etichetta">{{ tessera.socio.tipologia }}</div>
+  <div class="anno titoli">{{ tessera.anno }}</div>
+  <div class="copia">Copia digitale · fa fede la tessera ufficiale</div>
 </div>
 <div class="faccia retro">
-  <div class="qr">{{ qr }}</div>
-  <div class="testo">
-    <strong>Verifica della tessera</strong><br>
-    Inquadrare il codice per controllare che la tessera sia valida.
-    <div class="nota">Copia digitale della tessera. La tessera è personale; quella rilasciata dalla sede resta il documento ufficiale.</div>
+  {% if veste.fascia %}<div class="fascia">{% for colore in veste.fascia %}<span style="background: {{ colore }}"></span>{% endfor %}</div>{% endif %}
+  <div class="contenuto">
+    <div class="qr">{{ qr }}</div>
+    <div class="testo"><strong class="titoli">Verifica della tessera</strong><br>
+      Inquadrare il codice per controllare che la tessera sia valida.</div>
   </div>
+  <div class="ufficiale"><strong>Copia digitale, non ufficiale.</strong> Fa fede la tessera ufficiale rilasciata
+    dalla sede nazionale. La tessera è personale.</div>
 </div>
 {% endblock %}

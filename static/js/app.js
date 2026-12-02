@@ -562,6 +562,91 @@
     imposta("tipo", voce.pec ? "pec" : "email");
   });
 
+  // Lettura di un QR con la webcam (data-leggi-qr="id del campo", data-riquadro="id del riquadro
+  // con il <video>"): BarcodeDetector del browser se legge i QR, altrimenti jsQR
+  // (static/vendor/jsqr, caricato solo qui). Il codice letto va nel campo e il modulo si invia.
+  (function () {
+    var attivo = null;
+    function ferma() {
+      if (!attivo) return;
+      attivo.fermo = true;
+      if (attivo.flusso) attivo.flusso.getTracks().forEach(function (t) { t.stop(); });
+      attivo.riquadro.classList.add("d-none");
+      attivo = null;
+    }
+    function caricaJsqr(indirizzo, fatto) {
+      if (window.jsQR) return fatto();
+      var s = document.createElement("script");
+      s.src = indirizzo;
+      s.onload = fatto;
+      document.head.appendChild(s);
+    }
+    function preparaRivelatore(pulsante, fatto) {
+      if ("BarcodeDetector" in window && BarcodeDetector.getSupportedFormats) {
+        BarcodeDetector.getSupportedFormats().then(function (formati) {
+          if (formati.indexOf("qr_code") >= 0) return fatto(new BarcodeDetector({ formats: ["qr_code"] }));
+          caricaJsqr(pulsante.getAttribute("data-jsqr"), function () { fatto(null); });
+        }, function () { caricaJsqr(pulsante.getAttribute("data-jsqr"), function () { fatto(null); }); });
+      } else {
+        caricaJsqr(pulsante.getAttribute("data-jsqr"), function () { fatto(null); });
+      }
+    }
+    document.addEventListener("click", function (ev) {
+      var pulsante = ev.target.closest("[data-leggi-qr]");
+      if (!pulsante) return;
+      ev.preventDefault();
+      if (attivo) return ferma();
+      var campo = document.getElementById(pulsante.getAttribute("data-leggi-qr"));
+      var riquadro = document.getElementById(pulsante.getAttribute("data-riquadro"));
+      var video = riquadro.querySelector("video");
+      var esito = riquadro.querySelector("[data-esito-qr]");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        riquadro.classList.remove("d-none");
+        if (esito) esito.textContent = "Questo browser non può usare la webcam (serve HTTPS).";
+        return;
+      }
+      var stato = { riquadro: riquadro, flusso: null, fermo: false };
+      attivo = stato;
+      riquadro.classList.remove("d-none");
+      var tela = document.createElement("canvas");
+      var ctx = tela.getContext("2d", { willReadFrequently: true });
+      function letto(testo) {
+        ferma();
+        campo.value = testo;
+        if (campo.form) campo.form.submit();
+      }
+      preparaRivelatore(pulsante, function (rivelatore) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false })
+          .then(function (flusso) {
+            stato.flusso = flusso;
+            if (stato.fermo) return ferma();
+            video.srcObject = flusso;
+            function giro() {
+              if (stato.fermo) return;
+              if (video.readyState >= 2 && video.videoWidth) {
+                if (rivelatore) {
+                  rivelatore.detect(video).then(function (codici) {
+                    if (codici.length) letto(codici[0].rawValue); else requestAnimationFrame(giro);
+                  }, function () { requestAnimationFrame(giro); });
+                  return;
+                }
+                tela.width = video.videoWidth;
+                tela.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0);
+                var img = ctx.getImageData(0, 0, tela.width, tela.height);
+                var trovato = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+                if (trovato && trovato.data) return letto(trovato.data);
+              }
+              requestAnimationFrame(giro);
+            }
+            requestAnimationFrame(giro);
+          }, function () {
+            if (esito) esito.textContent = "Webcam non disponibile o permesso negato.";
+          });
+      });
+    });
+  })();
+
   document.addEventListener("DOMContentLoaded", function () { inizializza(document); });
   document.addEventListener("htmx:load", function (ev) { inizializza(ev.target); });
 })();

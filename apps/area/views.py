@@ -122,8 +122,10 @@ class AreaView(_SocioMixin, TemplateView):
             )
             if e.si_puo_aderire or e.pk in mie
         ]
+        from apps.presenze.servizi import servizi_in_corso
+
         return super().get_context_data(
-            **_volontariato(s),
+            **_volontariato(s), in_corso=servizi_in_corso(s),
             soggetto=s, socio=socio,
             tessere=socio.tessere.filter(annullata=False).order_by("-anno") if socio else [],
             consensi=consensi.values(), eventi=eventi,
@@ -188,6 +190,38 @@ class ServizioRitiraView(_SocioMixin, View):
         vol.ritira_da_servizio(p)
         messages.success(request, "Iscrizione al servizio ritirata.")
         return redirect("area:area")
+
+
+class PresenzaView(_SocioMixin, View):
+    """«Sono arrivato» / «Vado via» durante un servizio a cui il socio è iscritto."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        from apps.presenze import servizi as presenze
+        from apps.volontariato.models import Servizio
+
+        servizio = get_object_or_404(Servizio, pk=pk)
+        try:
+            _, testo = presenze.timbra_da_area(self.soggetto, servizio, request.POST.get("verso"))
+            messages.success(request, testo)
+        except presenze.OperazioneNonValida as e:
+            messages.error(request, str(e))
+        return redirect("area:area")
+
+
+class BadgeView(_SocioMixin, View):
+    """Il proprio QR delle presenze (PDF o JPG) per la tessera indicata."""
+
+    def get(self, request, pk, formato):
+        from apps.soci.views import risposta_badge
+
+        socio = getattr(self.soggetto, "socio", None)
+        if socio is None:
+            raise Http404
+        tessera = get_object_or_404(socio.tessere.select_related("socio__soggetto", "carta"),
+                                    pk=pk, annullata=False, carta__isnull=False)  # fmt: skip
+        return risposta_badge(tessera, formato, None)
 
 
 class AttestatoVolontariatoView(_SocioMixin, View):

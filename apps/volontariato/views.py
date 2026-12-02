@@ -249,7 +249,8 @@ class ServizioModuloView(PermessoMixin, View):
 
     def _form(self, pk, dati=None):
         istanza = get_object_or_404(_servizi(self.request.user), pk=pk) if pk else None
-        return ServizioForm(dati, instance=istanza, sezioni=sezioni.sezioni_di(self.request.user))
+        return ServizioForm(dati, instance=istanza, sezioni=sezioni.sezioni_di(self.request.user),
+                            utente=self.request.user)  # fmt: skip
 
     def get(self, request, pk=None):
         form = self._form(pk)
@@ -286,7 +287,7 @@ class ServizioView(PermessoMixin, View):
         for p in partecipanti:
             p.ore = presenti.get(p.soggetto_id)
             p.timbrato = p.soggetto_id in timbrate
-            p.ore_proposte = timbrate.get(p.soggetto_id) or s.ore_previste
+            p.ore_proposte = (timbrate.get(p.soggetto_id) or s.ore_previste) + s.ore_viaggio
         return render(request, "volontariato/servizio.html", {
             "servizio": s, "partecipanti": partecipanti,
             "aggiungi": AggiungiPersonaForm(escludi=[p.soggetto_id for p in partecipanti

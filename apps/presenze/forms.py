@@ -24,7 +24,12 @@ def _persone():
 
 
 class TimbraturaForm(StileMixin, forms.Form):
-    soggetto = forms.ModelChoiceField(label="Persona", queryset=None)
+    codice = forms.CharField(
+        label="Badge, tessera o QR", max_length=255, required=False,
+        help_text="Numero del badge o della tessera («2026-001234»), o il QR letto con la webcam.",
+    )  # fmt: skip
+    soggetto = forms.ModelChoiceField(label="Persona", queryset=None, required=False,
+                                      help_text="In alternativa al codice.")  # fmt: skip
     verso = forms.ChoiceField(
         choices=[("", "Automatico"), ("entrata", "Entrata"), ("uscita", "Uscita")], required=False
     )
@@ -43,6 +48,23 @@ class TimbraturaForm(StileMixin, forms.Form):
         if m > timezone.now() + timezone.timedelta(minutes=5):
             raise forms.ValidationError("Le timbrature si registrano a cose fatte.")
         return m
+
+    def clean(self):
+        dati = super().clean()
+        codice = (dati.get("codice") or "").strip()
+        if codice:
+            from .servizi import soggetto_da_codice
+
+            persona = soggetto_da_codice(codice)
+            if persona is None:
+                self.add_error("codice", "Codice non riconosciuto: nessun badge o tessera valida.")
+            elif dati.get("soggetto") and dati["soggetto"] != persona:
+                self.add_error("soggetto", f"Il codice è di {persona.nome_completo}.")
+            else:
+                dati["soggetto"] = persona
+        elif not dati.get("soggetto"):
+            self.add_error("soggetto", "Indica la persona o il codice del badge.")
+        return dati
 
 
 class CorrezioneForm(StileMixin, forms.Form):

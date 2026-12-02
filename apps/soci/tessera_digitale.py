@@ -99,6 +99,24 @@ def da_numero(numero, cognome):
     return trovate[0] if trovate else None
 
 
+def veste(org):
+    """Identità visiva dell'associazione (Sistema -> Aspetto), la stessa delle email."""
+    from apps.core import veste_email
+    from apps.core.models import Organizzazione
+
+    fascia = ()
+    if org.email_fascia == Organizzazione.FasciaEmail.TRICOLORE:
+        fascia = veste_email.TRICOLORE
+    c = veste_email.colori(org)
+    if org.email_fascia == Organizzazione.FasciaEmail.COLORE:
+        fascia = (c["accento"],)
+    return {
+        **c, "fascia": fascia, "nome": org.email_titolo or org.denominazione,
+        "sottotitolo": org.email_sottotitolo,
+        "grazie": org.email_carattere != Organizzazione.CarattereEmail.BASTONE,
+    }  # fmt: skip
+
+
 def pdf(tessera, utente, base_url):
     """La tessera digitale in PDF (formato carta di credito, due facce)."""
     from apps.core.models import Organizzazione
@@ -106,9 +124,11 @@ def pdf(tessera, utente, base_url):
     from apps.patrimonio.servizi import qr_svg
 
     indirizzo = url_verifica(tessera, base_url)
+    org = Organizzazione.corrente()
     contenuto = genera_pdf("soci/pdf/tessera_digitale.html", {
-        "tessera": tessera, "organizzazione": Organizzazione.corrente(),
+        "tessera": tessera, "organizzazione": org, "veste": veste(org),
         "qr": qr_svg(indirizzo, scala=2), "url_verifica": indirizzo,
+        "foto": tessera.socio.soggetto.foto.name if tessera.socio.soggetto.foto else "",
     })  # fmt: skip
     registra(Azione.ESPORTAZIONE, tessera, utente=utente, documento="tessera digitale")
     return contenuto

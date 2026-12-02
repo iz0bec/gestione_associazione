@@ -97,8 +97,13 @@ class TestCariche:
 
 class TestRiunioni:
     def test_convocazione_numerata_e_protocollata(self, consiglio, consiglieri, segretario):
+        # le due riunioni nello stesso anno (la numerazione è annuale): a fine dicembre
+        # una seconda riunione a 30 giorni cadrebbe nell'anno nuovo
+        restano = (date(date.today().year, 12, 31) - date.today()).days
         r1 = _riunione(consiglio, segretario)
-        r2 = _riunione(consiglio, segretario, giorni=30)
+        r2 = _riunione(
+            consiglio, segretario, giorni=8 if restano >= 8 else 30 if restano < 7 else 7
+        )
         assert r1.stato == "bozza" and r1.numero is None and r1.punti.count() == 2
         servizi.convoca(r1, segretario, protocolla=True)
         servizi.convoca(r2, segretario)
