@@ -96,6 +96,7 @@
         <p class="form-hint">Le tipologie (ordinario, sostenitore, onorario…) si aggiungono o modificano in Tesseramento › Tipologie.</p>
       </fieldset>
       {{ form.note.as_field_group }}
+      {{ form.tessere_proprie.as_field_group }}
     {% elif passo == "tesoreria" %}
       <p class="text-secondary">Il primo esercizio parte dai saldi reali di cassa e banca a quella data (es. 1° gennaio). Gli esercizi successivi riportano i saldi da soli alla chiusura.</p>
       <div class="row"><div class="col-md-4">{{ form.anno.as_field_group }}</div></div>

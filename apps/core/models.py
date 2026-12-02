@@ -257,6 +257,13 @@ class Organizzazione(models.Model):
         blank=True,
         help_text="Es. sede legale nazionale, partita IVA, recapiti.",
     )
+    tessere_proprie = models.BooleanField(
+        "l'associazione rilascia tessere proprie",
+        default=False,
+        help_text="Sì: le tessere dell'associazione sono le sole ufficiali e la tessera digitale "
+        "non porta l'avviso. No: le tessere ufficiali le rilascia la sede centrale "
+        "dell'organizzazione e la tessera digitale lo ricorda («fa fede la tessera ufficiale»).",
+    )
     iscrizioni_online = models.BooleanField(
         "domande di iscrizione online",
         default=False,

@@ -17,8 +17,10 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   **lettura del QR con la webcam** in *Timbra dal banco*, che accetta anche il codice scritto
   (jsQR 1.4.0, Apache-2.0, dove il browser non ha il lettore di codici).
 - **Tessera digitale** con l'identità visiva dell'associazione (testata, colori, logo, fascia e
-  carattere di *Sistema → Aspetto*), la **foto** del socio se c'è, e la dicitura che fa fede la
-  tessera ufficiale rilasciata dalla sede nazionale.
+  carattere di *Sistema → Aspetto*) e la **foto** del socio se c'è. Nuova impostazione
+  **«L'associazione rilascia tessere proprie»** (configurazione guidata, *Sistema → Organizzazione*):
+  se no, tessera digitale e QR ricordano che fa fede la tessera ufficiale rilasciata dalla sede
+  centrale; se sì, la dicitura non c'è.
 
 ## [1.6.0] - 2026-12-01
 

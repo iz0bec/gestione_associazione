@@ -52,7 +52,8 @@ class OrganizzazioneForm(StileMixin, forms.ModelForm):
         from .models import Organizzazione
 
         model = Organizzazione
-        fields = [*CAMPI_ENTE, *CAMPI_MODULO, "informativa_privacy", "consensi_impliciti_soci",
+        fields = [*CAMPI_ENTE, *CAMPI_MODULO, "tessere_proprie", "informativa_privacy",
+                  "consensi_impliciti_soci",
                   "consensi_impliciti_rubrica",
                   "iscrizioni_online",
                   "area_soci", "pagina_pubblica", "presentazione",

@@ -2,8 +2,8 @@
 {% comment %}
   Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
   Descrizione: Tessera digitale in formato carta (85,6 x 54 mm) con l'identità visiva dell'associazione
-               (Sistema -> Aspetto): fronte con testata, dati e foto; retro con il QR di verifica e la
-               dicitura che fa fede la tessera ufficiale
+               (Sistema -> Aspetto): fronte con testata, dati e foto; retro con il QR di verifica e,
+               se le tessere ufficiali le rilascia la sede centrale, la dicitura che fa fede quella
   Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
 {% endcomment %}
 {% block titolo %}Tessera {{ tessera.anno }} - {{ tessera.socio.soggetto.nome_completo }}{% endblock %}
@@ -57,7 +57,7 @@
     <div class="etichetta">{{ tessera.socio.tipologia }}</div>
   </div>
   <div class="anno titoli">{{ tessera.anno }}</div>
-  <div class="copia">Copia digitale · fa fede la tessera ufficiale</div>
+  <div class="copia">{% if organizzazione.tessere_proprie %}Tessera digitale{% else %}Copia digitale · fa fede la tessera ufficiale{% endif %}</div>
 </div>
 <div class="faccia retro">
   {% if veste.fascia %}<div class="fascia">{% for colore in veste.fascia %}<span style="background: {{ colore }}"></span>{% endfor %}</div>{% endif %}
@@ -66,7 +66,8 @@
     <div class="testo"><strong class="titoli">Verifica della tessera</strong><br>
       Inquadrare il codice per controllare che la tessera sia valida.</div>
   </div>
-  <div class="ufficiale"><strong>Copia digitale, non ufficiale.</strong> Fa fede la tessera ufficiale rilasciata
-    dalla sede nazionale. La tessera è personale.</div>
+  <div class="ufficiale">{% if organizzazione.tessere_proprie %}<strong>Tessera digitale.</strong> La tessera è
+    personale.{% else %}<strong>Copia digitale, non ufficiale.</strong> Fa fede la tessera ufficiale rilasciata
+    dalla sede centrale. La tessera è personale.{% endif %}</div>
 </div>
 {% endblock %}

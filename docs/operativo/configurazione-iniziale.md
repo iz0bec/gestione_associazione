@@ -80,6 +80,7 @@ patrimonio restano unici dell'ente che usa l'applicazione.
 | Anno del tesseramento | 2026 | di solito l'anno in corso |
 | Costo d'acquisto per tessera | 3,50 € | quanto si paga alla **sede centrale** per ogni tessera fisica |
 | Quota annuale per ogni tipologia di socio | Ordinario 25 €, Sostenitore 50 €, Onorario 0 € | prezzo di distribuzione: quanto paga il **socio**; 0 = esente |
+| L'associazione rilascia tessere proprie | no | **sì** se le tessere dell'associazione sono le sole ufficiali; **no** se le rilascia una sede centrale (la tessera digitale ricorda allora che fa fede quella ufficiale). Si cambia in *Sistema → Organizzazione* |
 
 Le tipologie predefinite si possono rinominare o integrare da **Tesseramento → Tipologie**. Costi
 e quote si rivedono ogni anno: all'apertura di un nuovo esercizio il listino viene copiato

@@ -109,6 +109,11 @@ class SezioniForm(StileMixin, forms.Form):
 
 class TesseramentoForm(StileMixin, forms.Form):
     anno = forms.TypedChoiceField(label="Anno del tesseramento", coerce=int, choices=())
+    tessere_proprie = forms.BooleanField(
+        label="L'associazione rilascia tessere proprie",
+        required=False,
+        help_text=Organizzazione._meta.get_field("tessere_proprie").help_text,
+    )
 
     def __init__(self, *args, **kwargs):
         from apps.soci.forms import ListinoForm
@@ -245,7 +250,10 @@ class ConfigurazioneView(PermessoMixin, View):
                 iniziale["nome"] = org.nome_breve
             return SezioniForm(data, initial=iniziale)
         if self.passo == "tesseramento":
-            return TesseramentoForm(data, initial={"anno": date.today().year})
+            return TesseramentoForm(data, initial={
+                "anno": date.today().year,
+                "tessere_proprie": Organizzazione.corrente().tessere_proprie,
+            })  # fmt: skip
         if self.passo == "tesoreria":
             return TesoreriaForm(data)
         return None
@@ -303,6 +311,10 @@ class ConfigurazioneView(PermessoMixin, View):
             from apps.soci.servizi import salva_listino
 
             d = form.cleaned_data
+            org = Organizzazione.corrente()
+            if org.tessere_proprie != d["tessere_proprie"]:
+                org.tessere_proprie = d["tessere_proprie"]
+                org.save(update_fields=["tessere_proprie", "modificato_il"])
             salva_listino(
                 d["anno"], utente, costo_acquisto=d["costo_acquisto"], quote=form.quote(),
                 note=d["note"],

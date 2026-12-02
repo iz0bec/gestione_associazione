@@ -287,8 +287,10 @@ ogni tessera attribuita, nella scheda del socio:
 - **Tessera** apre la **tessera digitale** in PDF, in formato carta, con l'**identità visiva**
   dell'associazione (*Sistema → Aspetto*: testata, colori, logo, fascia, carattere, come le email):
   fronte con ente, anno, titolare, **foto** (se è nella scheda anagrafica), numero di socio, sezione e
-  numero di tessera; retro con un **QR di verifica**. Sul fronte e sul retro è scritto che è una
-  copia digitale e che **fa fede la tessera ufficiale rilasciata dalla sede nazionale**;
+  numero di tessera; retro con un **QR di verifica**. Se le tessere ufficiali le rilascia una sede
+  centrale (impostazione *L'associazione rilascia tessere proprie* = no, in *Sistema →
+  Organizzazione*), sul fronte e sul retro è scritto che è una copia digitale e che **fa fede la
+  tessera ufficiale rilasciata dalla sede centrale**; con tessere proprie la dicitura non c'è;
 - **QR** scarica il **QR delle presenze** (immagine JPG, o PDF col pulsante accanto) con il badge
   predefinito `anno-numero della tessera`, da tenere sul telefono (vedi [Presenze](presenze.md#badge));
 - **✈ (invia)** prepara un'email **in bozza** al socio con la tessera digitale allegata, da

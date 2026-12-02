@@ -90,7 +90,8 @@ def jpg(tessera, utente):
     scritta(f"{s.nome} {s.cognome}".strip(), 1020, 58)
     scritta(f"Badge {c}", 1100, 48, "#333333")
     scritta("Da mostrare alla postazione delle presenze", 1175, 30, "#666666")
-    scritta("Fa fede la tessera ufficiale rilasciata dalla sede nazionale", 1225, 26, "#666666")
+    if not org.tessere_proprie:
+        scritta("Fa fede la tessera ufficiale rilasciata dalla sede centrale", 1225, 26, "#666666")
     uscita = io.BytesIO()
     tela.save(uscita, "JPEG", quality=92)
     registra(Azione.ESPORTAZIONE, tessera, utente=utente, documento="QR delle presenze (JPG)")

@@ -180,5 +180,14 @@ def test_tessera_digitale_con_foto(client, socio, segr):
     Image.new("RGB", (60, 80), "gray").save(buf, "JPEG")
     socio.soggetto.foto.save("foto.jpg", ContentFile(buf.getvalue()))
     client.force_login(segr)
-    r = client.get(reverse("soci:tessera_digitale", args=[t.pk]))
-    assert r.content.startswith(b"%PDF")
+
+    def testo():
+        from pypdf import PdfReader
+
+        r = client.get(reverse("soci:tessera_digitale", args=[t.pk]))
+        assert r.content.startswith(b"%PDF")
+        return " ".join(p.extract_text() for p in PdfReader(io.BytesIO(r.content)).pages)
+
+    assert "fa fede la tessera ufficiale" in testo()
+    Organizzazione.objects.filter(pk=1).update(tessere_proprie=True)
+    assert "fa fede" not in testo() and "Tessera digitale" in testo()

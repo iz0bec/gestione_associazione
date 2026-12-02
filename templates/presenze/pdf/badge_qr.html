@@ -39,5 +39,5 @@
 <div class="codice">Badge {{ codice }}</div>
 <div class="nota">Da mostrare alla postazione delle presenze o alla webcam della segreteria.
 Vale per la tessera {{ tessera.anno }}: con la tessera dell'anno nuovo se ne scarica uno nuovo.
-Non sostituisce la tessera: fa fede la tessera ufficiale rilasciata dalla sede nazionale.</div>
+{% if not organizzazione.tessere_proprie %}Non sostituisce la tessera: fa fede la tessera ufficiale rilasciata dalla sede centrale.{% endif %}</div>
 {% endblock %}
