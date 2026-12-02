@@ -216,6 +216,16 @@ Restano aperte, come manutenzione: API REST del protocollo (in parte coperte dal
 SMS e WhatsApp con un account reale, installazione su RHEL/Rocky, firma digitale dei verbali e
 votazioni elettroniche.
 
+Da fare (02/12/2026):
+
+- **Foto dei soci fra installazioni collegate**: oggi la *Verifica soci* e l'allineamento automatico
+  (API v1) passano anagrafica, dati del socio e tessere, ma non la foto, che resta nell'installazione
+  dove è stata caricata (tessera digitale e badge della controparte escono senza). Da aggiungere nel
+  collegamento API (non nello scambio Excel): JPEG già ripulito e ridimensionato, cifrato con gli altri
+  dati, con l'impronta SHA-256 per trasmetterla solo quando cambia; stesse regole delle anagrafiche
+  (sezione e federazione la aggiornano, vale la più recente, incongruenze per email), nella verifica
+  come «foto diversa» con le due immagini affiancate.
+
 ## Fase 2 - Dopo la RC (proposte)
 
 - **Allineamento fra installazioni** (federazione ↔ sezioni). ✅ *Fatto*: scambio con file Excel
