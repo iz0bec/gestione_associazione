@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.8.1] - 2026-12-02
+
 ### Corretto
 
 - Badge delle presenze con la **foto** del socio, se c'è nella scheda anagrafica, come la tessera
