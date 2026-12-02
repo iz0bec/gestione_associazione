@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.8.0] - 2026-12-02
+
 ### Aggiunto
 
 - **Stampa dei badge in blocco** (*Presenze → Badge → Stampa i badge*): i badge dei soci attivi con la
