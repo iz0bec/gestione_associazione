@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.7.1] - 2026-12-02
+
 ### Corretto
 
 - **QR delle presenze illeggibile**: con un codice corto («2026-001234») veniva generato un **Micro
