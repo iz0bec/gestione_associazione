@@ -201,3 +201,21 @@ def test_qr_sempre_normale_mai_micro():
 
     lato = int(re.search(r'width="(\d+)"', qr_svg("2027-000141", scala=1)).group(1))
     assert lato >= 21 + 2 * 2  # QR versione 1 (21 moduli) con il margine; il Micro QR ne ha 11-17
+
+
+def test_stampa_dei_badge_in_blocco(client, socio, segr):
+    from apps.presenze.stampa_badge import FOGLI
+
+    _con_carta(socio, segr)
+    f = FOGLI["a4_10"]
+    assert f.posizione(0) == (15.0, 13.5) and f.posizione(1) == (110.0, 13.5)
+    assert f.posizione(0, retro=True) == (110.0, 13.5)  # retro: colonne ribaltate per il duplex
+    assert f.posizione(0, sposta=(1.5, -1)) == (16.5, 12.5)
+    client.force_login(segr)
+    url = reverse("presenze:stampa_badge")
+    assert "Fogli pretagliati" in client.get(url).content.decode()
+    for modo in ("fogli_fronte", "fogli_fronte_retro", "tipografia"):
+        r = client.get(url, {"anno": ANNO, "modo": modo, "sposta_x": "0", "sposta_y": "0"})
+        assert r["Content-Type"] == "application/pdf" and r.content.startswith(b"%PDF"), modo
+    vuoto = client.get(url, {"anno": ANNO - 5, "modo": "fogli_fronte"})
+    assert "Nessun socio attivo" in vuoto.content.decode()

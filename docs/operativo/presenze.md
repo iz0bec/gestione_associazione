@@ -101,6 +101,17 @@ telefono e il pulsante PDF la versione stampabile; il socio la scarica da solo d
 personale** (*QR presenze*). Il QR si legge con la webcam della segreteria o con l'app web delle
 postazioni.
 
+**Stampa dei badge in blocco** (*Badge → Stampa i badge*): un PDF con i badge di tutti i soci attivi
+con la tessera dell'anno attribuita, eventualmente di una sola sezione, nell'identità visiva
+dell'associazione e con lo stesso QR del telefono.
+
+- **Fogli pretagliati A4** da 10 biglietti 85 × 54 mm (Avery C32011, Herma 4202 e simili): *solo
+  fronte* (nome e QR sulla stessa faccia) o *fronte e retro* (duplex sul lato lungo: le pagine pari
+  sono i retri, con le colonne ribaltate). Stampare al 100%; la prima volta su carta normale,
+  sovrapporla al foglio controluce e correggere con i millimetri orizzontali e verticali.
+- **Tipografia**: un biglietto per pagina, 85 × 54 mm più 3 mm di abbondanza, fronte e retro in pagine
+  alternate.
+
 Non servono badge per tutti: con l'impostazione «vale anche il numero della tessera dell'anno» il
 lettore riconosce anche il **numero della tessera** dell'anno e il **QR della tessera digitale** (dal
 telefono), se la tessera è valida.

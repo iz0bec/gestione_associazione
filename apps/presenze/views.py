@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views import View
@@ -165,6 +166,37 @@ class PresenzaView(PermessoMixin, View):
             except servizi.OperazioneNonValida as e:
                 form.add_error(None, str(e))
         return render(request, "presenze/presenza.html", self._ctx(p, form))
+
+
+class StampaBadgeView(PermessoMixin, View):
+    """Badge di tutti i soci attivi con la tessera dell'anno: fogli pretagliati o tipografia."""
+
+    permission_required = GESTIONE
+
+    def get(self, request):
+        from decimal import Decimal
+
+        from . import stampa_badge
+        from .forms import StampaBadgeForm
+
+        mie = sezioni.sezioni_di(request.user)
+        if "anno" not in request.GET:
+            return render(request, "presenze/stampa_badge.html",
+                          {"form": StampaBadgeForm(sezioni=mie)})  # fmt: skip
+        form = StampaBadgeForm(request.GET, sezioni=mie)
+        if not form.is_valid():
+            return render(request, "presenze/stampa_badge.html", {"form": form})
+        d = form.cleaned_data
+        contenuto, quanti = stampa_badge.pdf(
+            request.user, anno=d["anno"], sezione=d["sezione"], modo=d["modo"],
+            sposta=(float(d["sposta_x"] or Decimal(0)), float(d["sposta_y"] or Decimal(0))),
+        )  # fmt: skip
+        if not quanti:
+            messages.warning(request, f"Nessun socio attivo con la tessera {d['anno']} attribuita.")
+            return render(request, "presenze/stampa_badge.html", {"form": form})
+        r = HttpResponse(contenuto, content_type="application/pdf")
+        r["Content-Disposition"] = f'inline; filename="badge_presenze_{d["anno"]}_{d["modo"]}.pdf"'
+        return r
 
 
 class BadgeView(PermessoMixin, View):

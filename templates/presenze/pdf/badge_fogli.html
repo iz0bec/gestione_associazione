@@ -1,0 +1,23 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Badge delle presenze su fogli A4 pretagliati (10 biglietti 85 x 54 mm): una pagina per
+               foglio; in fronte/retro le pagine pari sono i retri, con le colonne ribaltate
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% load l10n %}
+{% block titolo %}Badge presenze {{ anno }}{% endblock %}
+{% block formato %}{% localize off %}{{ foglio.pagina.0 }}mm {{ foglio.pagina.1 }}mm{% endlocalize %}{% endblock %}
+{% block piede %}{% endblock %}
+{% block intestazione %}{% endblock %}
+{% block stile %}{% localize off %}
+  @page { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+  .foglio { position: relative; width: {{ foglio.pagina.0 }}mm; height: {{ foglio.pagina.1 }}mm; page-break-after: always; }
+  .foglio:last-child { page-break-after: auto; }
+  .posto { position: absolute; }
+{% include "presenze/pdf/_badge_stile.html" %}
+{% endlocalize %}{% endblock %}
+{% block contenuto %}{% localize off %}
+{% for p in pagine %}<div class="foglio">{% for c in p.carte %}<div class="posto" style="left: {{ c.pos.0|stringformat:'s' }}mm; top: {{ c.pos.1|stringformat:'s' }}mm">{% include "presenze/pdf/_badge_carta.html" with faccia=p.faccia %}</div>{% endfor %}</div>
+{% empty %}<p>Nessun socio attivo con la tessera {{ anno }} attribuita.</p>{% endfor %}
+{% endlocalize %}{% endblock %}

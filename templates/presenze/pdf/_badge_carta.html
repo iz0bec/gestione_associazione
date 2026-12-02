@@ -1,0 +1,28 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Una faccia del biglietto badge (unica: nome e QR insieme; fronte: intestazione e dati;
+               retro: QR e istruzioni). Variabili: c (carta), faccia, veste, organizzazione
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+<div class="carta {{ faccia }}">
+  {% if faccia != "retro" %}
+    {% if veste.fascia %}<div class="fascia">{% for colore in veste.fascia %}<span style="background: {{ colore }}"></span>{% endfor %}</div>{% endif %}
+    <div class="testata">{% if organizzazione.logo %}<img src="risorsa:media/{{ organizzazione.logo.name }}" alt="">{% endif %}
+      <div><div class="ente titoli">{{ veste.nome }}</div>{% if veste.sottotitolo %}<div class="sottotitolo">{{ veste.sottotitolo }}</div>{% endif %}</div></div>
+    <div class="corpo">
+      <div class="nome titoli">{{ c.soggetto.nome }} {{ c.soggetto.cognome }}</div>
+      <div class="dati">Socio n. {{ c.tessera.socio.numero }}{% if c.tessera.socio.sezione %} · {{ c.tessera.socio.sezione.nome }}{% endif %}</div>
+      <div class="codice">{{ c.codice }}</div>
+    </div>
+    {% if faccia == "unica" %}<div class="qr">{{ c.qr }}</div>{% endif %}
+    <div class="anno titoli">{{ c.tessera.anno }}</div>
+    <div class="dicitura">Badge presenze{% if not organizzazione.tessere_proprie %} · non sostituisce la tessera{% endif %}</div>
+  {% else %}
+    {% if veste.fascia %}<div class="fascia">{% for colore in veste.fascia %}<span style="background: {{ colore }}"></span>{% endfor %}</div>{% endif %}
+    <div class="contenuto">
+      <div class="qr">{{ c.qr }}</div>
+      <div class="istruzioni"><strong class="titoli">Presenze</strong><br>Mostra il QR alla postazione delle presenze o alla webcam della segreteria.<br><br><strong>{{ c.codice }}</strong></div>
+    </div>
+    <div class="dicitura">{{ c.soggetto.nome }} {{ c.soggetto.cognome }}{% if not organizzazione.tessere_proprie %} · fa fede la tessera ufficiale rilasciata dalla sede centrale{% endif %}</div>
+  {% endif %}
+</div>

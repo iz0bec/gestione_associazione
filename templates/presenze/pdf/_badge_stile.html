@@ -1,0 +1,30 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Stile del biglietto badge 85 x 54 mm (identità visiva di Sistema -> Aspetto), comune ai
+               fogli pretagliati e alla tipografia
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+  @font-face { font-family: "Garamond badge"; src: url("risorsa:static/vendor/fonts/EBGaramond-VF.ttf"); }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #222; font-size: 7pt; }
+  .titoli { font-family: {% if veste.grazie %}"Garamond badge", Georgia, serif{% else %}Helvetica, Arial, sans-serif{% endif %}; }
+  .carta { width: 85mm; height: 54mm; box-sizing: border-box; overflow: hidden; position: relative; background: #fff; }
+  .fascia { display: flex; height: 1.3mm; }
+  .fascia span { flex: 1; }
+  .testata { background: {{ veste.testata }}; color: {{ veste.testo_testata }}; display: flex; align-items: center; gap: 2mm; padding: 1.5mm 3.5mm; height: 10mm; box-sizing: border-box; }
+  .testata img { height: 7mm; }
+  .ente { font-weight: bold; font-size: 7pt; line-height: 1.1; }
+  .sottotitolo { font-size: 5.3pt; color: {{ veste.sottotitolo }}; }
+  .corpo { padding: 2mm 3.5mm 0; }
+  .nome { font-size: 10.5pt; font-weight: bold; color: {{ veste.collegamenti }}; line-height: 1.1; }
+  .dati { font-size: 6.6pt; margin-top: 1mm; line-height: 1.35; }
+  .codice { font-size: 8pt; font-weight: bold; letter-spacing: .3pt; margin-top: 1mm; }
+  .anno { position: absolute; right: 3.5mm; bottom: 2.6mm; font-size: 13pt; font-weight: bold; color: {{ veste.collegamenti }}; }
+  .dicitura { position: absolute; left: 3.5mm; bottom: 2.4mm; font-size: 5pt; color: #666; }
+  .unica .qr { position: absolute; right: 3mm; top: 13.5mm; }
+  .unica .qr svg { width: 27mm; height: 27mm; }
+  .unica .corpo { padding-right: 32mm; }
+  .unica .anno { right: 32mm; }
+  .retro .contenuto { display: flex; align-items: center; gap: 3mm; padding: 3mm 3.5mm 0; }
+  .retro .qr svg { width: 32mm; height: 32mm; }
+  .retro .istruzioni { font-size: 6.3pt; line-height: 1.35; }

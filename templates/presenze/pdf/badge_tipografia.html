@@ -1,0 +1,27 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Badge delle presenze per la tipografia: un biglietto 85 x 54 mm per pagina con 3 mm di
+               abbondanza, fronte e retro in pagine alternate (1 fronte, 2 retro, 3 fronte...)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% load l10n %}
+{% block titolo %}Badge presenze {{ anno }} - tipografia{% endblock %}
+{% block formato %}{% localize off %}{{ pagina.0 }}mm {{ pagina.1 }}mm{% endlocalize %}{% endblock %}
+{% block piede %}{% endblock %}
+{% block intestazione %}{% endblock %}
+{% block stile %}{% localize off %}
+  @page { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+  .pagina { width: {{ pagina.0 }}mm; height: {{ pagina.1 }}mm; padding: {{ abbondanza }}mm; box-sizing: border-box; page-break-after: always; position: relative; }
+  .pagina:last-child { page-break-after: auto; }
+  /* abbondanza: testata e fascia arrivano fino al bordo di taglio */
+  .pagina .fascia, .pagina .testata { margin-left: -{{ abbondanza }}mm; margin-right: -{{ abbondanza }}mm; }
+  .pagina .fascia { margin-top: -{{ abbondanza }}mm; height: {{ abbondanza|add:1 }}mm; }
+  .pagina .testata { padding-left: {{ abbondanza|add:3 }}mm; }
+  .pagina .carta { overflow: visible; }
+{% include "presenze/pdf/_badge_stile.html" %}
+{% endlocalize %}{% endblock %}
+{% block contenuto %}{% localize off %}
+{% for c in carte %}<div class="pagina">{% include "presenze/pdf/_badge_carta.html" with faccia="fronte" %}</div><div class="pagina">{% include "presenze/pdf/_badge_carta.html" with faccia="retro" %}</div>
+{% empty %}<div class="pagina">Nessun socio attivo con la tessera {{ anno }} attribuita.</div>{% endfor %}
+{% endlocalize %}{% endblock %}

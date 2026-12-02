@@ -6,6 +6,7 @@
 {% endcomment %}
 {% block titolo %}Badge{% endblock %}
 {% block titolo_pagina %}Presenze{% endblock %}
+{% block azioni %}{% if perms.presenze.gestisci_presenze %}<a class="btn" href="{% url 'presenze:stampa_badge' %}"><i class="ti ti-printer me-1"></i>Stampa i badge</a>{% endif %}{% endblock %}
 {% block contenuto %}
 {% include "presenze/_schede.html" %}
 <div class="row g-3">

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Stampa dei badge in blocco: scelta di anno, sezione e modo (fogli pretagliati solo fronte o
+               fronte/retro, tipografia) con le correzioni per allineare la stampante
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Stampa i badge{% endblock %}
+{% block titolo_pagina %}Stampa i badge{% endblock %}
+{% block azioni %}<a class="btn" href="{% url 'presenze:badge' %}"><i class="ti ti-arrow-left me-1"></i>Badge</a>{% endblock %}
+{% block contenuto %}
+<div class="row g-3">
+  <div class="col-lg-7"><form method="get" class="card" target="_blank" novalidate>
+    <div class="card-header"><h3 class="card-title"><i class="ti ti-id-badge-2 me-1"></i>Badge dei soci attivi con la tessera attribuita</h3></div>
+    <div class="card-body">
+      <div class="row"><div class="col-md-4">{{ form.anno.as_field_group }}</div><div class="col-md-8">{{ form.sezione.as_field_group }}</div></div>
+      {{ form.modo.as_field_group }}
+      <div class="row"><div class="col-md-6">{{ form.sposta_x.as_field_group }}</div><div class="col-md-6">{{ form.sposta_y.as_field_group }}</div></div>
+    </div>
+    <div class="card-footer text-end"><button class="btn btn-primary" type="submit"><i class="ti ti-file-type-pdf me-1"></i>Crea il PDF</button></div>
+  </form></div>
+  <div class="col-lg-5"><div class="card"><div class="card-body small">
+    <p>Ogni badge porta il QR delle presenze (<code>anno-numero della tessera</code>), lo stesso che il socio scarica sul telefono: vale in tutte le installazioni che hanno la stessa tessera.</p>
+    <p><strong>Fogli pretagliati</strong>: A4 da 10 biglietti 85 × 54 mm (Avery C32011, Herma 4202 e simili). Stampare al 100% (senza «adatta alla pagina»); la prima volta su carta normale, sovrapporla al foglio pretagliato controluce e correggere con i millimetri.</p>
+    <p><strong>Fronte e retro</strong>: duplex sul lato lungo; le pagine pari sono i retri con le colonne ribaltate. Se la stampante non lo fa, meglio «solo fronte», che ha nome e QR sulla stessa faccia.</p>
+    <p class="mb-0"><strong>Tipografia</strong>: un biglietto per pagina (85 × 54 mm più 3 mm di abbondanza), pagine dispari fronte e pari retro: il formato che chiedono di solito le tipografie per i biglietti da visita.</p>
+  </div></div></div>
+</div>
+{% endblock %}

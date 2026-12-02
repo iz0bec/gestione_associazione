@@ -5,6 +5,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Stampa dei badge in blocco** (*Presenze → Badge → Stampa i badge*): i badge dei soci attivi con la
+  tessera dell'anno, nell'identità visiva dell'associazione e con lo stesso QR del telefono, su **fogli
+  A4 pretagliati** da 10 biglietti 85 × 54 mm (solo fronte, o fronte e retro con il retro ribaltato per
+  il duplex, con correzioni in millimetri) o in PDF per la **tipografia** (un biglietto per pagina,
+  abbondanza 3 mm, fronte e retro alternati).
+
 ## [1.7.1] - 2026-12-02
 
 ### Corretto

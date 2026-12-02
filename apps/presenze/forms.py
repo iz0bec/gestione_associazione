@@ -151,3 +151,29 @@ class RegistroForm(StileMixin, forms.Form):
                     "La griglia vale per un mese: scegli date dello stesso mese."
                 )
         return d
+
+
+class StampaBadgeForm(StileMixin, forms.Form):
+    anno = forms.IntegerField(label="Anno della tessera", min_value=2000, max_value=2100)
+    sezione = forms.ModelChoiceField(
+        queryset=None, required=False, empty_label="Tutte le mie sezioni"
+    )
+    modo = forms.ChoiceField(label="Stampa", widget=forms.RadioSelect)
+    sposta_x = forms.DecimalField(
+        label="Correzione orizzontale (mm)", required=False, initial=0, max_digits=4,
+        decimal_places=1, min_value=-10, max_value=10,
+        help_text="Solo fogli pretagliati: positivo sposta a destra. Prima prova su carta normale.",
+    )  # fmt: skip
+    sposta_y = forms.DecimalField(
+        label="Correzione verticale (mm)", required=False, initial=0, max_digits=4,
+        decimal_places=1, min_value=-10, max_value=10, help_text="Positivo sposta in basso.",
+    )  # fmt: skip
+
+    def __init__(self, *args, sezioni, **kwargs):
+        from .stampa_badge import MODI
+
+        super().__init__(*args, **kwargs)
+        self.fields["sezione"].queryset = sezioni
+        self.fields["modo"].choices = list(MODI.items())
+        self.fields["modo"].initial = "fogli_fronte"
+        self.fields["anno"].initial = timezone.localdate().year
