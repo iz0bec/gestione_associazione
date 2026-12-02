@@ -238,11 +238,13 @@ def _protocolla(passaggio, pdf, utente):
 
 
 def qr_svg(testo, scala=4):
-    """SVG del QR da inserire nella pagina: generato da segno (solo forme, nessun testo utente)."""
+    """SVG del QR da inserire nella pagina: generato da segno (solo forme, nessun testo utente).
+    Sempre un QR normale: con un testo corto segno sceglierebbe il Micro QR, che i lettori dei
+    browser (BarcodeDetector, jsQR) e molti telefoni non leggono."""
     import segno
     from django.utils.safestring import mark_safe
 
-    return mark_safe(segno.make(testo, error="m").svg_inline(scale=scala, border=1))  # noqa: S308
+    return mark_safe(segno.make_qr(testo, error="m").svg_inline(scale=scala, border=2))  # noqa: S308
 
 
 def esporta_csv(queryset, destinazione, utente):

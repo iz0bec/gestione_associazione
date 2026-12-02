@@ -621,6 +621,7 @@
             stato.flusso = flusso;
             if (stato.fermo) return ferma();
             video.srcObject = flusso;
+            if (esito) esito.textContent = "Cerco il QR… tienilo dentro il riquadro, a 15-30 cm dalla webcam.";
             function giro() {
               if (stato.fermo) return;
               if (video.readyState >= 2 && video.videoWidth) {

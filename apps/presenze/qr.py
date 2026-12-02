@@ -58,7 +58,7 @@ def jpg(tessera, utente):
     larghezza, altezza = 900, 1300
     tela = Image.new("RGB", (larghezza, altezza), "white")
     buf = io.BytesIO()
-    segno.make(c, error="m").save(buf, kind="png", scale=20, border=2)
+    segno.make_qr(c, error="m").save(buf, kind="png", scale=20, border=4)
     qr = Image.open(io.BytesIO(buf.getvalue())).convert("RGB")
     qr = qr.resize((760, 760), Image.NEAREST)
     tela.paste(qr, ((larghezza - 760) // 2, 240))

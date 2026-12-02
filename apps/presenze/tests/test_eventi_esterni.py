@@ -191,3 +191,13 @@ def test_tessera_digitale_con_foto(client, socio, segr):
     assert "fa fede la tessera ufficiale" in testo()
     Organizzazione.objects.filter(pk=1).update(tessere_proprie=True)
     assert "fa fede" not in testo() and "Tessera digitale" in testo()
+
+
+def test_qr_sempre_normale_mai_micro():
+    """Con un testo corto segno farebbe un Micro QR, che webcam e telefoni non leggono."""
+    import re
+
+    from apps.patrimonio.servizi import qr_svg
+
+    lato = int(re.search(r'width="(\d+)"', qr_svg("2027-000141", scala=1)).group(1))
+    assert lato >= 21 + 2 * 2  # QR versione 1 (21 moduli) con il margine; il Micro QR ne ha 11-17

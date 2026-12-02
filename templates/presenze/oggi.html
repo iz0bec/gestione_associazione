@@ -33,7 +33,7 @@
       <div class="card-header"><h3 class="card-title"><i class="ti ti-hand-click me-1"></i>Timbra dal banco</h3></div>
       <div class="card-body">
         <button class="btn w-100 mb-2" type="button" data-leggi-qr="id_codice" data-riquadro="lettore-qr" data-jsqr="{% static 'vendor/jsqr/jsQR.js' %}"><i class="ti ti-qrcode me-1"></i>Leggi il QR con la webcam</button>
-        <div id="lettore-qr" class="d-none mb-2"><video class="w-100 rounded border" autoplay muted playsinline></video><div class="small text-secondary mt-1" data-esito-qr>Inquadra il QR del badge o della tessera digitale.</div></div>
+        <div id="lettore-qr" class="d-none mb-2"><div class="lettore-qr-video"><video autoplay muted playsinline></video><div class="mirino" aria-hidden="true"></div></div><div class="small text-secondary mt-1" data-esito-qr>Tieni il QR dentro il riquadro, a 15-30 cm dalla webcam.</div></div>
         {{ form }}<p class="small text-secondary mb-0">Per chi non ha il badge o l'ha dimenticato. «Automatico»: entrata se non è dentro, altrimenti uscita.</p></div>
       <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Registra</button></div>
     </form>{% endif %}

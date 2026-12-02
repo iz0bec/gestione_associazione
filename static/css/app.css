@@ -248,3 +248,12 @@ progress.avanzamento { width: 100%; height: .75rem; accent-color: var(--tblr-pri
 .registro-trattamenti table.tratt { width: 100%; margin-bottom: 1rem; font-size: .875rem; }
 .registro-trattamenti table.tratt th { width: 22%; background: var(--tblr-bg-surface-secondary); vertical-align: top; }
 .registro-trattamenti table.tratt th, .registro-trattamenti table.tratt td { border: 1px solid var(--tblr-border-color); padding: .3rem .5rem; }
+
+/* Lettura del QR con la webcam (Presenze, Timbra dal banco): mirino al centro del video */
+.lettore-qr-video { position: relative; overflow: hidden; border-radius: var(--tblr-border-radius); background: #000; }
+.lettore-qr-video video { display: block; width: 100%; }
+.lettore-qr-video .mirino {
+  position: absolute; top: 50%; left: 50%; width: 55%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border: 3px solid rgba(255, 255, 255, .9); border-radius: 12px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .35); pointer-events: none;
+}

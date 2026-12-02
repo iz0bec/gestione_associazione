@@ -5,6 +5,13 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Corretto
+
+- **QR delle presenze illeggibile**: con un codice corto («2026-001234») veniva generato un **Micro
+  QR**, che i lettori del browser e jsQR non leggono; ora si genera sempre un QR normale (va
+  riscaricato il QR già salvato sul telefono). Nella lettura con la webcam c'è il **mirino** che
+  indica dove tenere il QR.
+
 ## [1.7.0] - 2026-12-02
 
 ### Aggiunto
