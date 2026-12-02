@@ -30,7 +30,7 @@
     {% for r in richieste %}<div class="small text-secondary mt-1">{{ r.creata_il|date:"d/m/Y" }}: {{ r.testo|truncatechars:80 }} · {% if r.gestita_il %}gestita{% else %}in attesa{% endif %}</div>{% endfor %}
   </form>
 </div>
-{% if in_corso %}<div class="card mb-3 border-primary">
+{% if in_corso %}<div class="card mb-3">
   <div class="card-header"><h2 class="card-title"><i class="ti ti-clock-play me-1"></i>In servizio</h2></div>
   <div class="list-group list-group-flush">
     {% for s, presenza in in_corso %}<div class="list-group-item d-flex flex-wrap align-items-center gap-2">

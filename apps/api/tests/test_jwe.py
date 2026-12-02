@@ -77,7 +77,18 @@ def test_alterazioni_e_chiavi_sbagliate():
     falso_tag = b64url(bytes(16))
     for alterato in (
         ".".join([protetta, chiave, iv, cifrato, falso_tag]),
-        ".".join([protetta, chiave, iv, b64url(b"x" + b64url_decodifica(cifrato)[1:]), tag]),
+        # primo byte del cifrato con i bit invertiti: sempre diverso dall'originale
+        ".".join(
+            [
+                protetta,
+                chiave,
+                iv,
+                b64url(
+                    bytes([b64url_decodifica(cifrato)[0] ^ 0xFF]) + b64url_decodifica(cifrato)[1:]
+                ),
+                tag,
+            ]
+        ),
     ):
         with pytest.raises(jwe.ErroreJwe, match="Decifratura"):
             jwe.decifra(alterato, chiavi)
