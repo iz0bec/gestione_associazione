@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.7.0] - 2026-12-02
+
 ### Aggiunto
 
 - **Eventi esterni**: il servizio dei volontari registra l'**invito protocollato** e le **ore di
