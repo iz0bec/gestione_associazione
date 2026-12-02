@@ -24,6 +24,9 @@
   .titolo { font-size: 15pt; font-weight: bold; margin: 4mm 0 2mm; color: {{ veste.collegamenti }}; }
   .qr svg { width: 66mm; height: 66mm; }
   .nome { font-size: 14pt; font-weight: bold; margin-top: 2mm; }
+  .persona { display: flex; align-items: center; justify-content: center; gap: 4mm; margin-top: 2mm; }
+  .persona .foto { width: 16mm; height: 21mm; object-fit: cover; border: .3mm solid {{ veste.accento }}; }
+  .persona .nome { margin-top: 0; text-align: left; }
   .codice { font-size: 12pt; letter-spacing: 1pt; margin-top: 1mm; }
   .nota { font-size: 7.5pt; color: #666; margin: 3mm 8mm 0; }
 {% endblock %}
@@ -35,7 +38,7 @@
 </div>
 <div class="titolo titoli">Presenze</div>
 <div class="qr">{{ qr }}</div>
-<div class="nome titoli">{{ tessera.socio.soggetto.nome }} {{ tessera.socio.soggetto.cognome }}</div>
+{% if foto %}<div class="persona"><img class="foto" src="risorsa:media/{{ foto }}" alt=""><div class="nome titoli">{{ tessera.socio.soggetto.nome }}<br>{{ tessera.socio.soggetto.cognome }}</div></div>{% else %}<div class="nome titoli">{{ tessera.socio.soggetto.nome }} {{ tessera.socio.soggetto.cognome }}</div>{% endif %}
 <div class="codice">Badge {{ codice }}</div>
 <div class="nota">Da mostrare alla postazione delle presenze o alla webcam della segreteria.
 Vale per la tessera {{ tessera.anno }}: con la tessera dell'anno nuovo se ne scarica uno nuovo.

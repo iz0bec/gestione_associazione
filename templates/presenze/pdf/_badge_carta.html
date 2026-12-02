@@ -4,11 +4,12 @@
                retro: QR e istruzioni). Variabili: c (carta), faccia, veste, organizzazione
   Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
 {% endcomment %}
-<div class="carta {{ faccia }}">
+<div class="carta {{ faccia }}{% if c.foto and faccia != "retro" %} con-foto{% endif %}">
   {% if faccia != "retro" %}
     {% if veste.fascia %}<div class="fascia">{% for colore in veste.fascia %}<span style="background: {{ colore }}"></span>{% endfor %}</div>{% endif %}
     <div class="testata">{% if organizzazione.logo %}<img src="risorsa:media/{{ organizzazione.logo.name }}" alt="">{% endif %}
       <div><div class="ente titoli">{{ veste.nome }}</div>{% if veste.sottotitolo %}<div class="sottotitolo">{{ veste.sottotitolo }}</div>{% endif %}</div></div>
+    {% if c.foto %}<img class="foto" src="risorsa:media/{{ c.foto }}" alt="">{% endif %}
     <div class="corpo">
       <div class="nome titoli">{{ c.soggetto.nome }} {{ c.soggetto.cognome }}</div>
       <div class="dati">Socio n. {{ c.tessera.socio.numero }}{% if c.tessera.socio.sezione %} · {{ c.tessera.socio.sezione.nome }}{% endif %}</div>

@@ -5,6 +5,11 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Corretto
+
+- Badge delle presenze con la **foto** del socio, se c'è nella scheda anagrafica, come la tessera
+  digitale: nella stampa in blocco (fogli e tipografia) e nel QR singolo in PDF e JPG.
+
 ## [1.8.0] - 2026-12-02
 
 ### Aggiunto

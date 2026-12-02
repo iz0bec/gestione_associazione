@@ -78,7 +78,9 @@ def _carta(t):
     from apps.patrimonio.servizi import qr_svg
 
     c = codice(t)
-    return {"tessera": t, "soggetto": t.socio.soggetto, "codice": c, "qr": qr_svg(c, scala=4)}
+    s = t.socio.soggetto
+    return {"tessera": t, "soggetto": s, "codice": c, "qr": qr_svg(c, scala=4),
+            "foto": s.foto.name if s.foto else ""}  # fmt: skip
 
 
 def pdf(utente, *, anno, sezione=None, modo="fogli_fronte", foglio="a4_10", sposta=(0.0, 0.0)):

@@ -41,6 +41,7 @@ def pdf(tessera, utente):
     contenuto = genera_pdf("presenze/pdf/badge_qr.html", {
         "tessera": tessera, "codice": c, "qr": qr_svg(c, scala=8),
         "organizzazione": org, "veste": veste(org),
+        "foto": tessera.socio.soggetto.foto.name if tessera.socio.soggetto.foto else "",
     })  # fmt: skip
     registra(Azione.ESPORTAZIONE, tessera, utente=utente, documento="QR delle presenze (PDF)")
     return contenuto
@@ -55,7 +56,16 @@ def jpg(tessera, utente):
 
     c = codice(tessera)
     org = Organizzazione.corrente()
-    larghezza, altezza = 900, 1300
+    s = tessera.socio.soggetto
+    foto = None
+    if s.foto:
+        try:
+            with s.foto.open("rb") as f:
+                foto = Image.open(io.BytesIO(f.read())).convert("RGB")
+        except (OSError, ValueError):
+            foto = None
+    sotto = 260 if foto else 0  # spazio per la foto fra il QR e il nome
+    larghezza, altezza = 900, 1300 + sotto
     tela = Image.new("RGB", (larghezza, altezza), "white")
     buf = io.BytesIO()
     segno.make_qr(c, error="m").save(buf, kind="png", scale=20, border=4)
@@ -86,12 +96,19 @@ def jpg(tessera, utente):
     if v["sottotitolo"]:
         scritta(v["sottotitolo"], 100, 30, v["testo_testata"])
     scritta("Presenze", 150, 32, v["testo_testata"])
-    s = tessera.socio.soggetto
-    scritta(f"{s.nome} {s.cognome}".strip(), 1020, 58)
-    scritta(f"Badge {c}", 1100, 48, "#333333")
-    scritta("Da mostrare alla postazione delle presenze", 1175, 30, "#666666")
+    if foto:
+        from PIL import ImageOps
+
+        ritratto = ImageOps.fit(foto, (180, 236))
+        x = (larghezza - 180) // 2
+        disegno.rectangle((x - 3, 1017, x + 183, 1256), fill=v["accento"])
+        tela.paste(ritratto, (x, 1020))
+    scritta(f"{s.nome} {s.cognome}".strip(), 1020 + sotto, 58)
+    scritta(f"Badge {c}", 1100 + sotto, 48, "#333333")
+    scritta("Da mostrare alla postazione delle presenze", 1175 + sotto, 30, "#666666")
     if not org.tessere_proprie:
-        scritta("Fa fede la tessera ufficiale rilasciata dalla sede centrale", 1225, 26, "#666666")
+        scritta("Fa fede la tessera ufficiale rilasciata dalla sede centrale", 1225 + sotto, 26,
+                "#666666")  # fmt: skip
     uscita = io.BytesIO()
     tela.save(uscita, "JPEG", quality=92)
     registra(Azione.ESPORTAZIONE, tessera, utente=utente, documento="QR delle presenze (JPG)")

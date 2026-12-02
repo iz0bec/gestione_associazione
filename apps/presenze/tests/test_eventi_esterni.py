@@ -219,3 +219,31 @@ def test_stampa_dei_badge_in_blocco(client, socio, segr):
         assert r["Content-Type"] == "application/pdf" and r.content.startswith(b"%PDF"), modo
     vuoto = client.get(url, {"anno": ANNO - 5, "modo": "fogli_fronte"})
     assert "Nessun socio attivo" in vuoto.content.decode()
+
+
+def test_badge_con_la_foto(socio, segr):
+    """La foto della scheda anagrafica va anche sui badge stampati, come sulla tessera digitale."""
+    import io
+
+    from django.core.files.base import ContentFile
+    from PIL import Image
+    from pypdf import PdfReader
+
+    from apps.presenze import qr, stampa_badge
+
+    t = _con_carta(socio, segr)
+    senza, _ = stampa_badge.pdf(segr, anno=ANNO, modo="fogli_fronte")
+    buf = io.BytesIO()
+    Image.new("RGB", (60, 80), "gray").save(buf, "JPEG")
+    socio.soggetto.foto.save("foto.jpg", ContentFile(buf.getvalue()))
+    con, _ = stampa_badge.pdf(segr, anno=ANNO, modo="fogli_fronte")
+
+    def immagini(pdf):
+        return sum(len(p.images) for p in PdfReader(io.BytesIO(pdf)).pages)
+
+    assert immagini(con) == immagini(senza) + 1
+    from apps.soci.models import Tessera
+
+    t = Tessera.objects.select_related("socio__soggetto", "carta").get(pk=t.pk)  # con la foto
+    assert immagini(qr.pdf(t, segr)) >= 1
+    assert Image.open(io.BytesIO(qr.jpg(t, segr))).height > 1300  # spazio per la foto
