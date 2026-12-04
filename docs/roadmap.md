@@ -225,6 +225,11 @@ Da fare (02/12/2026):
   dati, con l'impronta SHA-256 per trasmetterla solo quando cambia; stesse regole delle anagrafiche
   (sezione e federazione la aggiornano, vale la più recente, incongruenze per email), nella verifica
   come «foto diversa» con le due immagini affiancate.
+- **Avviso «nessun server generale: le email non partono»**: in *Sistema → Servizi di posta* e nel
+  cruscotto dell'amministratore, quando non c'è un servizio di invio segnato come server generale e il
+  file `.env` non ha un server di riserva (oggi gli invii falliscono con «Connection refused» e il
+  problema si scopre solo dagli errori: successo a Ruoti, Bernalda, Pisticci e Genzano, sistemati il
+  04/12/2026). Con un solo servizio di invio, proporre di segnarlo come generale con un clic.
 
 ## Fase 2 - Dopo la RC (proposte)
 
