@@ -5,6 +5,13 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.8.3] - 2026-12-05
+
+### Modificato
+
+- In calce alle email di auguri e alle comunicazioni associative non compare più la frase «Ricevi questo
+  messaggio perché hai prestato il consenso…»; resta quella delle comunicazioni istituzionali.
+
 ## [1.8.2] - 2026-12-05
 
 ### Corretto
