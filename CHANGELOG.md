@@ -5,6 +5,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.8.4] - 2026-12-05
+
+### Migliorato
+
+- **Comunicazioni**: l'invio ricorda le liste di destinatari scelte; nell'elenco compaiono accanto
+  all'oggetto (es. «Associazioni del territorio (53)») e si possono cercare. Gli invii con lo stesso
+  oggetto, come gli auguri a gruppi diversi, si riconoscono a colpo d'occhio.
+
 ## [1.8.3] - 2026-12-05
 
 ### Modificato
