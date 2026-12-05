@@ -116,6 +116,7 @@ class InviiView(PermessoMixin, ListView):
         if q := self.request.GET.get("q", "").strip():
             qs = qs.filter(
                 Q(oggetto__icontains=q) | Q(contesto__sezione__icontains=q)
+                | Q(contesto__liste__icontains=q)
                 | Q(destinatari__nome__icontains=q) | Q(destinatari__email__icontains=q)
             ).distinct()  # fmt: skip
         return qs
@@ -180,6 +181,11 @@ class InvioNuovoView(PermessoMixin, FormView):
                 sms=d.get("sms", False),
                 whatsapp=d.get("whatsapp", False),
                 testo_breve=d.get("testo_breve", ""),
+                # le liste scelte restano scritte sull'invio: negli elenchi si distinguono gli invii
+                # con lo stesso oggetto
+                contesto={"liste": ", ".join(lista.nome for lista in d["liste"])}
+                if d["liste"]
+                else None,
             )
         except OperazioneNonValida as e:
             form.add_error(None, e)

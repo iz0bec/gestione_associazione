@@ -417,6 +417,9 @@ class TestViste:
         )  # fmt: skip
         invio = Invio.objects.get()
         assert r.status_code == 302 and invio.destinatari.count() == 2
+        # la lista scelta resta scritta sull'invio: si vede e si cerca nell'elenco
+        assert invio.per_chi == f"{lista.nome} (2)"
+        assert "Avviso" in client.get(reverse("comunicazioni:invii"), {"q": lista.nome}).content.decode()
         assert "Gentile Ospite" in client.get(invio.get_absolute_url()).content.decode()
         client.post(reverse("comunicazioni:conferma", args=[invio.pk]))
         assert len(mail.outbox) == 2 and Invio.objects.get().stato == "inviato"
