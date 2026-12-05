@@ -630,8 +630,9 @@ def messaggio(invio, destinatario, org=None):
     for a in invio.allegati.all():
         with a.file.open("rb") as f:
             email.attach(a.nome, f.read(), a.tipo)
-    # nell'HTML i dati dell'ente stanno nella firma: in calce solo il perché del messaggio
-    return veste_email.veste(email, org, testo=testo, avviso=piede.splitlines()[-1])
+    # nell'HTML i dati dell'ente stanno nella firma: in calce solo il perché dell'istituzionale
+    avviso = piede.splitlines()[-1] if invio.finalita == Finalita.ISTITUZIONALE else ""
+    return veste_email.veste(email, org, testo=testo, avviso=avviso)
 
 
 def invio_attivo():
