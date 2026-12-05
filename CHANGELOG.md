@@ -5,6 +5,13 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.8.2] - 2026-12-05
+
+### Corretto
+
+- **Email più larghe sul computer**: la veste grafica teneva il corpo in una colonna di 600 px, stretta sugli
+  schermi del PC; ora arriva a 900 px e sui telefoni continua ad adattarsi allo schermo.
+
 ## [1.8.1] - 2026-12-02
 
 ### Corretto
