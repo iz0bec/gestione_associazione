@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.11.0] - 2026-12-06
+
 ### Aggiunto
 
 - **Archivio di deposito dei fascicoli**: dopo gli anni di tenuta (2 per tutte le voci, o quelli indicati
