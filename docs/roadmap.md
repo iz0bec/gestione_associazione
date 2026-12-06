@@ -231,7 +231,9 @@ Da fare (02/12/2026):
   problema si scopre solo dagli errori: successo a Ruoti, Bernalda, Pisticci e Genzano, sistemati il
   04/12/2026). Con un solo servizio di invio, proporre di segnarlo come generale con un clic.
 
-## Innovazioni in analisi (dal 06/12/2026)
+## Innovazioni in analisi (dal 06/12/2026) — in sospeso
+
+**Solo un'idea, in sospeso**: nessuno sviluppo finché non viene ripresa espressamente.
 
 Funzioni **facoltative, spente per default** (interruttore per installazione); analisi, norme e
 domande aperte in [`docs/analisi/servizio-civile-e-cinque-per-mille.md`](analisi/servizio-civile-e-cinque-per-mille.md).

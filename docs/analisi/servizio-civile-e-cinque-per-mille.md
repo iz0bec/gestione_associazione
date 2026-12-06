@@ -12,6 +12,8 @@
 
 # Servizio civile universale e cinque per mille: analisi
 
+> **In sospeso (06/12/2026)**: è solo un'idea. Nessuno sviluppo finché non viene ripresa espressamente.
+
 Sessione di analisi del 06/12/2026. Lo scopo è raccogliere le regole e le conseguenze operative per
 le associazioni, così da trasformarle poi in innovazioni. Le due funzioni nascono **facoltative e
 spente**: chi non le usa non vede menu, permessi né scadenze.
