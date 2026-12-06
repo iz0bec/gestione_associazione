@@ -157,6 +157,106 @@ class Protocollo(ModelloBase):
         ]
 
 
+class FascicoloQuerySet(models.QuerySet):
+    def visibili_a(self, utente):
+        """I fascicoli riservati solo a chi può vedere i documenti riservati."""
+        if utente.has_perm("protocollo.vedi_riservati"):
+            return self
+        return self.filter(riservato=False)
+
+    def aperti(self):
+        return self.filter(chiuso_il__isnull=True)
+
+
+class Fascicolo(ModelloBase):
+    """Fascicolo: raccoglie i protocolli di una stessa pratica o affare. Numerato per voce del
+    titolario e anno (es. 01.02/2026/3, sequenza `fascicolo_<id classificazione>`). Chiuso non
+    accetta più documenti; non si cancella."""
+
+    classificazione = models.ForeignKey(
+        Classificazione, on_delete=models.PROTECT, related_name="fascicoli"
+    )
+    anno = models.PositiveIntegerField(editable=False)
+    numero = models.PositiveIntegerField(editable=False)
+    oggetto = models.CharField(max_length=500)
+    descrizione = models.TextField(blank=True)
+    responsabile = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="Chi segue la pratica.",
+    )
+    riservato = models.BooleanField(
+        default=False, help_text="Visibile solo a chi è autorizzato ai documenti riservati."
+    )
+    chiuso_il = models.DateTimeField(null=True, blank=True, editable=False)
+    chiuso_da = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        editable=False,
+    )
+    protocolli = models.ManyToManyField(
+        Protocollo, through="DocumentoFascicolo", related_name="fascicoli", blank=True
+    )
+
+    objects = FascicoloQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "fascicolo"
+        verbose_name_plural = "fascicoli"
+        ordering = ["-anno", "classificazione__codice", "-numero"]
+        permissions = [("chiudi_fascicolo", "Può chiudere e riaprire i fascicoli")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["classificazione", "anno", "numero"], name="fascicolo_numero_unico"
+            )
+        ]
+
+    def __str__(self):
+        return f"Fascicolo {self.segnatura} - {self.oggetto[:60]}"
+
+    def get_absolute_url(self):
+        return reverse("protocollo:fascicolo", args=[self.pk])
+
+    @property
+    def segnatura(self):
+        return f"{self.classificazione.codice}/{self.anno}/{self.numero}"
+
+    @property
+    def aperto(self):
+        return self.chiuso_il is None
+
+
+class DocumentoFascicolo(models.Model):
+    """Inserimento di un protocollo in un fascicolo (un protocollo può stare in più fascicoli)."""
+
+    fascicolo = models.ForeignKey(Fascicolo, on_delete=models.CASCADE, related_name="documenti")
+    protocollo = models.ForeignKey(
+        Protocollo, on_delete=models.PROTECT, related_name="inserimenti_fascicolo"
+    )
+    aggiunto_il = models.DateTimeField(auto_now_add=True)
+    aggiunto_da = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = "documento del fascicolo"
+        verbose_name_plural = "documenti del fascicolo"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["fascicolo", "protocollo"], name="fascicolo_protocollo_unico"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.protocollo.segnatura} nel fascicolo {self.fascicolo.segnatura}"
+
+
 class Corrispondente(models.Model):
     """Mittente o destinatario: legato all'anagrafica, con il testo fissato alla registrazione."""
 

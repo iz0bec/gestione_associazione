@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Elenco dei fascicoli del protocollo con ricerca HTMX.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Fascicoli{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'protocollo:elenco' %}">Protocollo</a></div>{% endblock %}
+{% block titolo_pagina %}Fascicoli{% endblock %}
+{% block azioni %}
+{% if perms.protocollo.add_fascicolo %}<a class="btn btn-primary" href="{% url 'protocollo:fascicolo_nuovo' %}"><i class="ti ti-folder-plus me-1"></i>Nuovo fascicolo</a>{% endif %}
+{% endblock %}
+{% block contenuto %}
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="row g-2 w-100" hx-get="{% url 'protocollo:fascicoli' %}" hx-target="#tabella-fascicoli" hx-swap="outerHTML" hx-push-url="true" hx-trigger="input changed delay:300ms from:input[name=q], change from:select, change from:input[name=anno], submit">
+      <div class="col-lg-5"><div class="input-icon"><span class="input-icon-addon"><i class="ti ti-search"></i></span>{{ filter.form.q }}</div></div>
+      <div class="col-6 col-lg-3">{{ filter.form.classificazione }}</div>
+      <div class="col-6 col-lg-2">{{ filter.form.stato }}</div>
+      <div class="col-6 col-lg-2">{{ filter.form.anno }}</div>
+      <noscript><button class="btn" type="submit">Filtra</button></noscript>
+    </form>
+  </div>
+  {% partialdef tabella inline %}
+  <div id="tabella-fascicoli" class="tabella-htmx">
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table table-hover">
+        <thead><tr><th class="w-1">Numero</th><th>Oggetto</th><th class="d-none d-md-table-cell">Responsabile</th><th class="w-1">Documenti</th><th class="w-1 d-none d-lg-table-cell">Ultimo</th></tr></thead>
+        <tbody>
+        {% for f in page_obj %}
+          <tr>
+            <td class="text-nowrap"><a class="fw-medium text-reset" href="{{ f.get_absolute_url }}">{{ f.segnatura }}</a><div>{% if f.aperto %}<span class="badge bg-green-lt">aperto</span>{% else %}<span class="badge bg-secondary-lt">chiuso</span>{% endif %}</div></td>
+            <td>
+              <a class="text-reset" href="{{ f.get_absolute_url }}">{{ f.oggetto|truncatechars:140 }}</a>
+              {% if f.riservato %}<span class="badge bg-dark-lt ms-1"><i class="ti ti-lock me-1"></i>riservato</span>{% endif %}
+              <div class="small text-secondary">{{ f.classificazione }}</div>
+            </td>
+            <td class="d-none d-md-table-cell small">{{ f.responsabile.get_full_name|default:f.responsabile|default:"—" }}</td>
+            <td class="text-center">{{ f.n_documenti }}</td>
+            <td class="d-none d-lg-table-cell text-nowrap text-secondary">{{ f.ultimo|date:"d/m/Y"|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-secondary py-4 text-center">Nessun fascicolo.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/paginazione.html" %}
+  </div>
+  {% endpartialdef %}
+</div>
+{% endblock %}

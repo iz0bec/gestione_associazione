@@ -118,6 +118,29 @@
     {% endif %}
   </div>
   <div class="col-lg-4">
+    {% if perms.protocollo.view_fascicolo %}
+    <div class="card mb-3">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-folders me-2"></i>Fascicoli</h2></div>
+      <div class="list-group list-group-flush">
+        {% for f in fascicoli %}<a class="list-group-item list-group-item-action" href="{{ f.get_absolute_url }}"><span class="fw-medium">{{ f.segnatura }}</span>{% if not f.aperto %} <span class="badge bg-secondary-lt">chiuso</span>{% endif %}<div class="small text-secondary text-truncate">{{ f.oggetto }}</div></a>
+        {% empty %}<div class="list-group-item text-secondary small">Non è in nessun fascicolo.</div>{% endfor %}
+      </div>
+      {% if fascicoli_aperti is not None %}
+      <div class="card-body border-top">
+        {% if fascicoli_aperti %}
+        <form class="d-flex gap-2" method="post" action="{% url 'protocollo:inserisci_fascicolo' protocollo.pk %}">{% csrf_token %}
+          <select class="form-select" name="fascicolo" required aria-label="Fascicolo in cui inserire il protocollo">
+            <option value="">Inserisci in un fascicolo…</option>
+            {% for f in fascicoli_aperti %}<option value="{{ f.pk }}">{{ f.segnatura }} - {{ f.oggetto|truncatechars:60 }}</option>{% endfor %}
+          </select>
+          <button class="btn" type="submit">Inserisci</button>
+        </form>
+        {% endif %}
+        {% if perms.protocollo.add_fascicolo %}<a class="btn btn-link px-0{% if fascicoli_aperti %} mt-2{% endif %}" href="{% url 'protocollo:fascicolo_nuovo' %}?protocollo={{ protocollo.pk }}"><i class="ti ti-folder-plus me-1"></i>Apri un nuovo fascicolo con questo protocollo</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
     {% if protocollo.mittenti %}
     <div class="card mb-3">
       <div class="card-header"><h2 class="card-title">Mittenti</h2></div>

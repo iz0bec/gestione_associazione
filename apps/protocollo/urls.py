@@ -62,6 +62,36 @@ urlpatterns = [
     ),
     path("caselle/", views.CaselleView.as_view(), name="caselle"),
     path("caselle/<int:pk>/uso/", views.CasellaUsoView.as_view(), name="casella_uso"),
+    path(
+        "<int:pk>/fascicolo/", views.InserisciInFascicoloView.as_view(), name="inserisci_fascicolo"
+    ),
+    path("fascicoli/", views.FascicoliView.as_view(), name="fascicoli"),
+    path("fascicoli/nuovo/", views.FascicoloNuovoView.as_view(), name="fascicolo_nuovo"),
+    path("fascicoli/<int:pk>/", views.FascicoloView.as_view(), name="fascicolo"),
+    path(
+        "fascicoli/<int:pk>/modifica/",
+        views.FascicoloModificaView.as_view(),
+        name="fascicolo_modifica",
+    ),
+    path(
+        "fascicoli/<int:pk>/togli/<int:protocollo>/",
+        views.TogliDaFascicoloView.as_view(),
+        name="fascicolo_togli",
+    ),
+    path(
+        "fascicoli/<int:pk>/chiudi/", views.ChiudiFascicoloView.as_view(), name="fascicolo_chiudi"
+    ),
+    path(
+        "fascicoli/<int:pk>/riapri/", views.RiapriFascicoloView.as_view(), name="fascicolo_riapri"
+    ),
+    path(
+        "fascicoli/<int:pk>/indice.pdf",
+        views.FascicoloIndiceView.as_view(),
+        name="fascicolo_indice",
+    ),
+    path(
+        "fascicoli/<int:pk>/documenti.zip", views.FascicoloZipView.as_view(), name="fascicolo_zip"
+    ),
     path("titolario/", views.ClassificazioniView.as_view(), name="classificazioni"),
     path("modelli/", views.ModelliView.as_view(), name="modelli"),
     path("manuale/", views.ManualeGestioneView.as_view(), name="manuale"),

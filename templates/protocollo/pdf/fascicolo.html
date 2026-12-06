@@ -1,0 +1,46 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Indice del fascicolo: dati della pratica e protocolli in ordine di registrazione.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Fascicolo {{ fascicolo.segnatura }}{% endblock %}
+{% block stile %}
+  .segnatura { border: 1.5pt solid #1d4e89; padding: 8pt 12pt; font-size: 12pt; margin-bottom: 8pt; }
+  .segnatura strong { font-size: 15pt; }
+  dt { font-size: 8pt; color: #555; margin-top: 4pt; } dd { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-top: 10pt; }
+  th, td { border-bottom: .5pt solid #bbb; padding: 3pt 4pt; text-align: left; vertical-align: top; }
+  th { font-size: 8pt; color: #333; border-bottom: 1pt solid #555; }
+  .nowrap { white-space: nowrap; }
+  .tenue { color: #666; }
+{% endblock %}
+{% block contenuto %}
+<div class="segnatura">Fascicolo n. <strong>{{ fascicolo.segnatura }}</strong>{% if not fascicolo.aperto %} · chiuso il {{ fascicolo.chiuso_il|date:"d/m/Y" }}{% else %} · aperto{% endif %}{% if fascicolo.riservato %} · RISERVATO{% endif %}</div>
+<dl>
+  <dt>Oggetto</dt><dd>{{ fascicolo.oggetto }}</dd>
+  <dt>Classificazione</dt><dd>{{ fascicolo.classificazione }}</dd>
+  {% if fascicolo.descrizione %}<dt>Descrizione</dt><dd>{{ fascicolo.descrizione|linebreaksbr }}</dd>{% endif %}
+  <dt>Aperto il</dt><dd>{{ fascicolo.creato_il|date:"d/m/Y" }}{% if fascicolo.responsabile %} · responsabile {{ fascicolo.responsabile.get_full_name|default:fascicolo.responsabile }}{% endif %}</dd>
+</dl>
+<table>
+  <thead><tr><th>N.</th><th>Protocollo</th><th>Data</th><th></th><th>Oggetto</th><th>Corrispondenti</th><th>Doc.</th></tr></thead>
+  <tbody>
+  {% for p in documenti %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td class="nowrap">{{ p.segnatura }}{% if p.annullato %}<br><span class="tenue">annullato</span>{% endif %}</td>
+      <td class="nowrap">{{ p.registrato_il|date:"d/m/Y" }}</td>
+      <td>{{ p.get_direzione_display|lower }}</td>
+      <td>{{ p.oggetto }}</td>
+      <td>{% for c in p.corrispondenti.all|slice:":3" %}{% if c.ruolo == "mittente" %}da{% else %}a{% endif %} {{ c.descrizione }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% if p.corrispondenti.all|length > 3 %}<br><span class="tenue">e altri {{ p.corrispondenti.all|length|add:"-3" }}</span>{% endif %}</td>
+      <td>{{ p.allegati.all|length }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="tenue">Nessun documento.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if nascosti %}<p class="piccolo">Il fascicolo contiene anche {{ nascosti }} document{{ nascosti|pluralize:"o riservato,i riservati" }}, non riportat{{ nascosti|pluralize:"o,i" }} in questo indice.</p>{% endif %}
+<p class="piccolo">Indice prodotto il {{ adesso|date:"d/m/Y H:i" }}.</p>
+{% endblock %}

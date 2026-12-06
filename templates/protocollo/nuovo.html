@@ -44,6 +44,7 @@
         <div class="col-md-4" data-direzioni="entrata">{{ form.riferimento_mittente.as_field_group }}</div>
         <div class="col-md-4" data-direzioni="entrata">{{ form.data_ricezione.as_field_group }}</div>
         <div class="col-md-4">{{ form.in_risposta_a.as_field_group }}</div>
+        {% if form.fields.fascicolo.queryset %}<div class="col-md-8">{{ form.fascicolo.as_field_group }}</div>{% endif %}
         <div class="col-md-8">{{ form.allegati.as_field_group }}<small class="form-hint">Tipi ammessi: {{ estensioni }} · massimo {{ max_mb }} MB per file.</small></div>
         <div class="col-12">{{ form.note.as_field_group }}</div>
         <div class="col-12">{{ form.riservato.as_field_group }}</div>

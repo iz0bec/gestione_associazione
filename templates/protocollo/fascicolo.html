@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scheda del fascicolo: dati della pratica, protocolli in ordine di registrazione,
+               chiusura e riapertura, indice PDF e documenti in ZIP.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Fascicolo {{ fascicolo.segnatura }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'protocollo:elenco' %}">Protocollo</a> · <a href="{% url 'protocollo:fascicoli' %}">Fascicoli</a></div>{% endblock %}
+{% block titolo_pagina %}Fascicolo {{ fascicolo.segnatura }}
+  {% if fascicolo.aperto %}<span class="badge bg-green-lt fs-5 align-middle">aperto</span>{% else %}<span class="badge bg-secondary-lt fs-5 align-middle">chiuso</span>{% endif %}
+  {% if fascicolo.riservato %}<span class="badge bg-dark-lt fs-5 align-middle"><i class="ti ti-lock me-1"></i>riservato</span>{% endif %}{% endblock %}
+{% block azioni %}
+<div class="btn-list">
+  <a class="btn" href="{% url 'protocollo:fascicolo_indice' fascicolo.pk %}" target="_blank" rel="noopener"><i class="ti ti-list-numbers me-1"></i>Indice PDF</a>
+  {% if documenti %}<a class="btn" href="{% url 'protocollo:fascicolo_zip' fascicolo.pk %}" title="Indice e documenti di tutti i protocolli, una cartella per protocollo"><i class="ti ti-file-zip me-1"></i>Scarica tutto (ZIP)</a>{% endif %}
+  {% if fascicolo.aperto %}
+    {% if perms.protocollo.add_protocollo %}
+    <div class="dropdown">
+      <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-stamp me-1"></i>Protocolla nel fascicolo</button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <a class="dropdown-item" href="{% url 'protocollo:nuovo' %}?direzione=entrata&amp;fascicolo={{ fascicolo.pk }}"><i class="ti ti-arrow-down-left me-2"></i>In entrata</a>
+        <a class="dropdown-item" href="{% url 'protocollo:nuovo' %}?direzione=uscita&amp;fascicolo={{ fascicolo.pk }}"><i class="ti ti-arrow-up-right me-2"></i>In uscita</a>
+        <a class="dropdown-item" href="{% url 'protocollo:nuovo' %}?direzione=interno&amp;fascicolo={{ fascicolo.pk }}"><i class="ti ti-arrows-exchange me-2"></i>Interno</a>
+      </div>
+    </div>
+    {% endif %}
+    {% if perms.protocollo.chiudi_fascicolo %}<form method="post" action="{% url 'protocollo:fascicolo_chiudi' fascicolo.pk %}" data-conferma="Chiudere il fascicolo? Non si potranno più aggiungere né togliere documenti.">{% csrf_token %}<button class="btn" type="submit"><i class="ti ti-folder-check me-1"></i>Chiudi</button></form>{% endif %}
+    {% if perms.protocollo.change_fascicolo %}<a class="btn btn-primary" href="{% url 'protocollo:fascicolo_modifica' fascicolo.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
+  {% elif perms.protocollo.chiudi_fascicolo %}
+    <button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#riapri"><i class="ti ti-folder-open me-1"></i>Riapri</button>
+  {% endif %}
+</div>
+{% endblock %}
+{% block contenuto %}
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-files me-2"></i>Documenti ({{ documenti|length }})</h2></div>
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+          <thead><tr><th class="w-1">Protocollo</th><th>Oggetto</th><th class="d-none d-md-table-cell">Corrispondenti</th><th class="w-1"></th></tr></thead>
+          <tbody>
+          {% for p in documenti %}
+            <tr class="{% if p.annullato %}text-secondary{% endif %}">
+              <td class="text-nowrap"><a class="fw-medium text-reset" href="{{ p.get_absolute_url }}">{{ p.segnatura }}</a><div class="small text-secondary">{{ p.registrato_il|date:"d/m/Y" }}</div><div>{% include "protocollo/_badge_direzione.html" %}</div></td>
+              <td>
+                <a class="text-reset{% if p.annullato %} text-decoration-line-through{% endif %}" href="{{ p.get_absolute_url }}">{{ p.oggetto|truncatechars:160 }}</a>
+                {% if p.annullato %}<span class="badge bg-red-lt ms-1">annullato</span>{% endif %}
+                {% if p.riservato %}<span class="badge bg-dark-lt ms-1"><i class="ti ti-lock me-1"></i>riservato</span>{% endif %}
+                {% with n=p.allegati.all|length %}{% if n %}<div class="small text-secondary"><i class="ti ti-paperclip"></i> {{ n }} document{{ n|pluralize:"o,i" }}</div>{% endif %}{% endwith %}
+              </td>
+              <td class="d-none d-md-table-cell small">{% for c in p.corrispondenti.all|slice:":2" %}<div>{% if c.ruolo == "mittente" %}<span class="text-secondary">da</span>{% else %}<span class="text-secondary">a</span>{% endif %} {{ c.descrizione }}</div>{% endfor %}{% if p.corrispondenti.all|length > 2 %}<div class="text-secondary">e altri {{ p.corrispondenti.all|length|add:"-2" }}</div>{% endif %}</td>
+              <td>{% if fascicolo.aperto and perms.protocollo.change_fascicolo %}<form method="post" action="{% url 'protocollo:fascicolo_togli' fascicolo.pk p.pk %}" data-conferma="Togliere il protocollo {{ p.segnatura }} dal fascicolo? Il protocollo non cambia.">{% csrf_token %}<button class="btn btn-sm btn-ghost-secondary" type="submit" title="Togli dal fascicolo" aria-label="Togli dal fascicolo"><i class="ti ti-x"></i></button></form>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-secondary py-4 text-center">Nessun documento: si inseriscono dalla scheda del protocollo o registrandoli con «Protocolla nel fascicolo».</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if nascosti %}<div class="card-footer small text-secondary"><i class="ti ti-lock me-1"></i>Il fascicolo contiene anche {{ nascosti }} document{{ nascosti|pluralize:"o riservato,i riservati" }} che non è possibile visualizzare.</div>{% endif %}
+    </div>
+
+    {% if storia is not None %}
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-title">Storia</h2></div>
+      <div class="list-group list-group-flush">
+        {% for e in storia %}<div class="list-group-item"><span class="text-secondary">{{ e.momento|date:"d/m/Y H:i" }}</span> · {{ e.utente_descrizione|default:"sistema" }} · {{ e.get_azione_display }}: {{ e.oggetto_descrizione }}{% if e.dettagli.motivo %} ({{ e.dettagli.motivo }}){% endif %}</div>
+        {% empty %}<div class="list-group-item text-secondary">Nessun evento.</div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="h3 mb-3">{{ fascicolo.oggetto }}</div>
+        <div class="datagrid">
+          <div class="datagrid-item"><div class="datagrid-title">Classificazione</div><div class="datagrid-content">{{ fascicolo.classificazione }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Responsabile</div><div class="datagrid-content">{{ fascicolo.responsabile.get_full_name|default:fascicolo.responsabile|default:"—" }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Aperto il</div><div class="datagrid-content">{{ fascicolo.creato_il|date:"d/m/Y" }}{% if fascicolo.creato_da %} da {{ fascicolo.creato_da }}{% endif %}</div></div>
+          {% if not fascicolo.aperto %}<div class="datagrid-item"><div class="datagrid-title">Chiuso il</div><div class="datagrid-content">{{ fascicolo.chiuso_il|date:"d/m/Y" }}{% if fascicolo.chiuso_da %} da {{ fascicolo.chiuso_da }}{% endif %}</div></div>{% endif %}
+        </div>
+        {% if fascicolo.descrizione %}<hr><div class="text-secondary">{{ fascicolo.descrizione|linebreaksbr }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if not fascicolo.aperto and perms.protocollo.chiudi_fascicolo %}
+<div class="modal fade" id="riapri" tabindex="-1" aria-labelledby="titolo-riapri" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="{% url 'protocollo:fascicolo_riapri' fascicolo.pk %}">{% csrf_token %}
+      <div class="modal-header"><h2 class="modal-title h3" id="titolo-riapri">Riapri il fascicolo {{ fascicolo.segnatura }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+      <div class="modal-body">
+        <label class="form-label required" for="motivo">Motivo della riapertura</label>
+        <textarea class="form-control" id="motivo" name="motivo" rows="3" minlength="5" maxlength="500" required></textarea>
+        <p class="text-secondary small mt-2 mb-0">La riapertura resta nella storia del fascicolo con il motivo.</p>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Indietro</button><button type="submit" class="btn btn-primary">Riapri</button></div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

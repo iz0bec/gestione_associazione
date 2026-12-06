@@ -144,11 +144,13 @@ def controlla_permesso(utente):
 
 
 @transaction.atomic
-def registra_protocollo(dati, corrispondenti, utente, *, allegati=(), principale=None):
+def registra_protocollo(dati, corrispondenti, utente, *, allegati=(), principale=None,
+                        fascicolo=None):  # fmt: skip
     """Assegna il numero e registra.
 
     `dati`: campi del protocollo; `corrispondenti`: lista di dict (ruolo, soggetto, descrizione,
-    indirizzo); `allegati`: file caricati; `principale`: indice del documento principale.
+    indirizzo); `allegati`: file caricati; `principale`: indice del documento principale;
+    `fascicolo`: fascicolo aperto in cui inserirlo (nella stessa transazione).
     """
     controlla_permesso(utente)
     if not dati.get("oggetto", "").strip():
@@ -189,6 +191,10 @@ def registra_protocollo(dati, corrispondenti, utente, *, allegati=(), principale
         direzione=direzione,
         allegati=len(allegati),
     )
+    if fascicolo is not None:
+        from .fascicoli import inserisci
+
+        inserisci(fascicolo, protocollo, utente)
     return protocollo
 
 
@@ -373,7 +379,7 @@ def soggetto_per_indirizzo(indirizzo):
 
 @transaction.atomic
 def protocolla_messaggio(
-    messaggio, utente, *, oggetto, classificazione=None, riservato=False, note=""
+    messaggio, utente, *, oggetto, classificazione=None, riservato=False, note="", fascicolo=None
 ):
     """Registra in entrata un messaggio ricevuto: mittente, testo originale (.eml) e allegati."""
     from django.core.files.storage import default_storage
@@ -403,6 +409,7 @@ def protocolla_messaggio(
         },
         [mittente],
         utente,
+        fascicolo=fascicolo,
     )
     with messaggio.file_eml.open("rb") as f:
         aggiungi_allegato(

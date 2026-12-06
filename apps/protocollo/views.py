@@ -37,11 +37,12 @@ from apps.core.models import EventoAudit, Organizzazione
 from apps.core.pdf import risposta_pdf
 from apps.core.views import PermessoMixin
 
-from . import buste, segnatura, servizi, spedizioni
-from .filtri import ProtocolloFilter
+from . import buste, fascicoli, segnatura, servizi, spedizioni
+from .filtri import FascicoloFilter, ProtocolloFilter
 from .forms import (
     AllegatiForm,
     ClassificazioneForm,
+    FascicoloForm,
     ManualeGestioneForm,
     ModelloProtocolloForm,
     ModificaForm,
@@ -49,11 +50,13 @@ from .forms import (
     ProtocolloForm,
     SigilloForm,
     SpedizioneForm,
+    imposta_fascicoli,
 )
 from .models import (
     Allegato,
     CasellaPosta,
     Classificazione,
+    Fascicolo,
     ManualeGestione,
     MessaggioRicevuto,
     ModelloProtocollo,
@@ -125,6 +128,13 @@ class DettaglioView(PermessoMixin, _ProtocolloVisibileMixin, DetailView):
         ctx = super().get_context_data(**kwargs)
         p = self.object
         ctx["risposte"] = p.risposte.visibili_a(self.request.user)
+        utente = self.request.user
+        ctx["fascicoli"] = p.fascicoli.visibili_a(utente).select_related("classificazione")
+        if utente.has_perm("protocollo.change_fascicolo") and not p.annullato:
+            ctx["fascicoli_aperti"] = (
+                Fascicolo.objects.visibili_a(utente).aperti().exclude(protocolli=p)
+                .select_related("classificazione")
+            )  # fmt: skip
         ctx["form_allegati"] = AllegatiForm()
         if buste.con_buste(p):
             righe = buste.righe_destinatari(p)
@@ -173,12 +183,25 @@ class NuovoView(PermessoMixin, FormView):
                         _riga_corrispondente(c) for c in p.mittenti if not c.soggetto
                     ),
                 )
+            if p and (f := p.fascicoli.visibili_a(self.request.user).aperti().first()):
+                iniziali["fascicolo"] = f  # la risposta va nella stessa pratica
+        if (pk := self.request.GET.get("fascicolo", "")).isdigit():
+            f = Fascicolo.objects.visibili_a(self.request.user).aperti().filter(pk=pk).first()
+            if f:
+                iniziali["fascicolo"] = f
+                if not iniziali.get("classificazione"):
+                    iniziali["classificazione"] = f.classificazione
         if soggetto := self.request.GET.get("soggetto"):
             s = Soggetto.objects.filter(pk=soggetto).first()
             if s:
                 campo = "destinatari" if iniziali["direzione"] == "uscita" else "mittenti"
                 iniziali[campo] = [s]
         return iniziali
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        imposta_fascicoli(form, self.request.user)
+        return form
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -200,6 +223,7 @@ class NuovoView(PermessoMixin, FormView):
                 form.corrispondenti,
                 self.request.user,
                 allegati=form.cleaned_data["allegati"],
+                fascicolo=form.cleaned_data.get("fascicolo"),
             )
         except OperazioneNonValida as e:
             form.add_error(None, e)
@@ -623,6 +647,7 @@ class MessaggioView(PermessoMixin, DetailView):
         ctx = super().get_context_data(**kwargs)
         m = self.object
         ctx["form"] = ProtocollaMessaggioForm(initial={"oggetto": m.oggetto})
+        imposta_fascicoli(ctx["form"], self.request.user)
         ctx["mittente_noto"] = servizi.soggetto_per_indirizzo(m.mittente_email)
         from apps.soci.estrazione import probabile_iscrizione
 
@@ -641,6 +666,7 @@ class ProtocollaMessaggioView(PermessoMixin, View):
     def post(self, request, pk):
         m = get_object_or_404(MessaggioRicevuto, pk=pk)
         form = ProtocollaMessaggioForm(request.POST)
+        imposta_fascicoli(form, request.user)
         if not form.is_valid():
             messages.error(request, "Indicare l'oggetto.")
             return redirect(m)
@@ -1059,3 +1085,215 @@ def _scarica_dati(dati, nome, tipo, *, in_linea=False):
     risposta["Content-Security-Policy"] = "default-src 'none'; sandbox"
     risposta["X-Content-Type-Options"] = "nosniff"
     return risposta
+
+
+# --- fascicoli -------------------------------------------------------------------------------
+
+
+class _FascicoloMixin:
+    """Recupera il fascicolo solo se visibile all'utente (i riservati richiedono il permesso)."""
+
+    def fascicolo(self, pk):
+        return get_object_or_404(
+            Fascicolo.objects.visibili_a(self.request.user).select_related("classificazione"),
+            pk=pk,
+        )
+
+
+class FascicoliView(PermessoMixin, FilterView):
+    permission_required = "protocollo.view_fascicolo"
+    filterset_class = FascicoloFilter
+    paginate_by = 30
+    template_name = "protocollo/fascicoli.html"
+
+    def get_queryset(self):
+        from django.db.models import Count, Max
+
+        return (
+            Fascicolo.objects.visibili_a(self.request.user)
+            .select_related("classificazione", "responsabile")
+            .annotate(
+                n_documenti=Count("documenti", distinct=True),
+                ultimo=Max("protocolli__registrato_il"),
+            )
+            .order_by("-anno", "classificazione__codice", "-numero")  # fmt: skip
+        )
+
+    def get_template_names(self):
+        if self.request.htmx and not self.request.htmx.boosted:
+            return ["protocollo/fascicoli.html#tabella"]
+        return [self.template_name]
+
+
+class FascicoloView(PermessoMixin, _FascicoloMixin, DetailView):
+    permission_required = "protocollo.view_fascicolo"
+    template_name = "protocollo/fascicolo.html"
+    context_object_name = "fascicolo"
+
+    def get_object(self, queryset=None):
+        f = self.fascicolo(self.kwargs["pk"])
+        if f.riservato:
+            registra(Azione.CONSULTAZIONE, f, descrizione=f"Fascicolo riservato {f.segnatura}")
+        return f
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        f, utente = self.object, self.request.user
+        ctx["documenti"] = fascicoli.documenti(f, utente)
+        ctx["nascosti"] = fascicoli.nascosti(f, utente)
+        if utente.has_perm("core.view_eventoaudit"):
+            ctx["storia"] = EventoAudit.objects.filter(
+                oggetto_tipo=ContentType.objects.get_for_model(Fascicolo), oggetto_id=str(f.pk)
+            )[:30]
+        return ctx
+
+
+class FascicoloNuovoView(PermessoMixin, FormView):
+    """Apertura di un fascicolo; con ?protocollo= vi inserisce subito quel documento."""
+
+    permission_required = "protocollo.add_fascicolo"
+    form_class = FascicoloForm
+    template_name = "protocollo/modulo_config.html"
+    extra_context = {"titolo": "Nuovo fascicolo", "indietro": reverse_lazy("protocollo:fascicoli")}
+
+    def _protocollo(self):
+        pk = self.request.GET.get("protocollo", "")
+        if not pk.isdigit():
+            return None
+        return Protocollo.objects.visibili_a(self.request.user).filter(pk=pk).first()
+
+    def get_initial(self):
+        iniziali = {"responsabile": self.request.user}
+        if p := self._protocollo():
+            iniziali.update(oggetto=p.oggetto, classificazione=p.classificazione,
+                            riservato=p.riservato)  # fmt: skip
+        return iniziali
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if p := self._protocollo():
+            ctx["indietro"] = p.get_absolute_url()
+        return ctx
+
+    def form_valid(self, form):
+        try:
+            f = fascicoli.apri_fascicolo(
+                form.cleaned_data, self.request.user, protocollo=self._protocollo()
+            )
+        except OperazioneNonValida as e:
+            form.add_error(None, e)
+            return self.form_invalid(form)
+        messages.success(self.request, f"Aperto il fascicolo {f.segnatura}.")
+        return redirect(f)
+
+
+class FascicoloModificaView(PermessoMixin, _FascicoloMixin, UpdateView):
+    permission_required = "protocollo.change_fascicolo"
+    form_class = FascicoloForm
+    template_name = "protocollo/modulo_config.html"
+
+    def get_object(self, queryset=None):
+        f = self.fascicolo(self.kwargs["pk"])
+        if not f.aperto:
+            raise Http404("Fascicolo chiuso.")
+        return f
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx.update(titolo="Fascicolo", indietro=self.object.get_absolute_url())
+        return ctx
+
+    def form_valid(self, form):
+        try:
+            self.object = fascicoli.modifica_fascicolo(form, self.request.user)
+        except OperazioneNonValida as e:
+            form.add_error(None, e)
+            return self.form_invalid(form)
+        messages.success(self.request, "Fascicolo aggiornato.")
+        return redirect(self.object)
+
+
+class InserisciInFascicoloView(PermessoMixin, _ProtocolloVisibileMixin, View):
+    """Dal protocollo: lo inserisce nel fascicolo scelto."""
+
+    permission_required = "protocollo.change_fascicolo"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        p = self.protocollo(pk)
+        f = get_object_or_404(
+            Fascicolo.objects.visibili_a(request.user), pk=request.POST.get("fascicolo") or 0
+        )
+        try:
+            fascicoli.inserisci(f, p, request.user)
+            messages.success(request, f"Inserito nel fascicolo {f.segnatura}.")
+        except OperazioneNonValida as e:
+            _errore(request, e)
+        return redirect(p)
+
+
+class _AzioneFascicoloView(PermessoMixin, _FascicoloMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request, pk, **kwargs):
+        f = self.fascicolo(pk)
+        try:
+            self.esegui(request, f, **kwargs)
+        except OperazioneNonValida as e:
+            _errore(request, e)
+        return redirect(self.ritorno(request, f))
+
+    def ritorno(self, request, f):
+        return f
+
+
+class TogliDaFascicoloView(_AzioneFascicoloView):
+    permission_required = "protocollo.change_fascicolo"
+
+    def esegui(self, request, f, protocollo):
+        p = get_object_or_404(Protocollo.objects.visibili_a(request.user), pk=protocollo)
+        fascicoli.togli(f, p, request.user)
+        messages.success(request, f"Protocollo {p.segnatura} tolto dal fascicolo.")
+
+
+class ChiudiFascicoloView(_AzioneFascicoloView):
+    permission_required = "protocollo.chiudi_fascicolo"
+
+    def esegui(self, request, f):
+        fascicoli.chiudi(f, request.user)
+        messages.success(request, f"Fascicolo {f.segnatura} chiuso.")
+
+
+class RiapriFascicoloView(_AzioneFascicoloView):
+    permission_required = "protocollo.chiudi_fascicolo"
+
+    def esegui(self, request, f):
+        fascicoli.riapri(f, request.user, request.POST.get("motivo", ""))
+        messages.success(request, f"Fascicolo {f.segnatura} riaperto.")
+
+
+class FascicoloIndiceView(PermessoMixin, _FascicoloMixin, View):
+    permission_required = "protocollo.view_fascicolo"
+
+    def get(self, request, pk):
+        f = self.fascicolo(pk)
+        pdf = fascicoli.pdf_indice(f, request.user)
+        risposta = HttpResponse(pdf, content_type="application/pdf")
+        risposta["Content-Disposition"] = f'inline; filename="{fascicoli.nome_base(f)}.pdf"'
+        return risposta
+
+
+class FascicoloZipView(PermessoMixin, _FascicoloMixin, View):
+    permission_required = "protocollo.view_fascicolo"
+
+    def get(self, request, pk):
+        f = self.fascicolo(pk)
+        risposta = FileResponse(
+            fascicoli.archivio_zip(f, request.user),
+            as_attachment=True,
+            filename=f"{fascicoli.nome_base(f)}.zip",
+            content_type="application/zip",
+        )
+        risposta["Content-Security-Policy"] = "default-src 'none'; sandbox"
+        risposta["X-Content-Type-Options"] = "nosniff"
+        return risposta

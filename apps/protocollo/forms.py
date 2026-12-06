@@ -21,6 +21,7 @@ from apps.core.forms import StileMixin
 from .models import (
     Classificazione,
     Corrispondente,
+    Fascicolo,
     ManualeGestione,
     ModelloProtocollo,
     Protocollo,
@@ -93,6 +94,52 @@ class _SceltaSoggetti(forms.ModelMultipleChoiceField):
         super().__init__(queryset=Soggetto.objects.all(), required=False, **kwargs)
 
 
+def campo_fascicolo():
+    """Fascicolo aperto in cui inserire il protocollo (il queryset lo imposta la vista con
+    `imposta_fascicoli`, che filtra i riservati)."""
+    return forms.ModelChoiceField(
+        label="Fascicolo",
+        queryset=Fascicolo.objects.none(),
+        required=False,
+        empty_label="— nessuno —",
+        help_text="Pratica a cui appartiene il documento; si può indicare anche dopo.",
+    )
+
+
+def imposta_fascicoli(form, utente):
+    form.fields["fascicolo"].queryset = (
+        Fascicolo.objects.visibili_a(utente).aperti().select_related("classificazione")
+    )
+    form.fields["fascicolo"].label_from_instance = lambda f: f"{f.segnatura} - {f.oggetto[:80]}"
+
+
+class FascicoloForm(StileMixin, forms.ModelForm):
+    class Meta:
+        model = Fascicolo
+        fields = ["classificazione", "oggetto", "descrizione", "responsabile", "riservato"]
+        widgets = {
+            "oggetto": forms.Textarea(attrs={"rows": 2, "maxlength": 500}),
+            "descrizione": forms.Textarea(attrs={"rows": 3}),
+        }
+        help_texts = {
+            "classificazione": "Voce del titolario: il numero del fascicolo è annuale per voce "
+            "(es. 01.02/2026/3) e non cambia più.",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from django.contrib.auth import get_user_model
+
+        self.fields["responsabile"].queryset = get_user_model().objects.filter(is_active=True)
+        if self.instance.pk:  # voce e numero non cambiano dopo l'apertura
+            del self.fields["classificazione"]
+        else:
+            self.fields["classificazione"].queryset = Classificazione.objects.filter(attiva=True)
+
+    def clean_oggetto(self):
+        return " ".join(self.cleaned_data["oggetto"].split())
+
+
 class ProtocolloForm(StileMixin, forms.ModelForm):
     mittenti = _SceltaSoggetti(label="Mittenti dall'anagrafica")
     mittenti_altri = forms.CharField(
@@ -119,6 +166,7 @@ class ProtocolloForm(StileMixin, forms.ModelForm):
     in_risposta_a = CampoSegnatura(
         label="In risposta al protocollo", required=False, help_text="Es. 2026-00012."
     )
+    fascicolo = campo_fascicolo()
     allegati = CampoFileMultiplo(
         label="Documenti", required=False, help_text="Il primo file è il documento principale."
     )
@@ -241,6 +289,7 @@ class ProtocollaMessaggioForm(StileMixin, forms.Form):
     )
     riservato = forms.BooleanField(required=False)
     note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}))
+    fascicolo = campo_fascicolo()
 
 
 class SpedizioneForm(StileMixin, forms.Form):

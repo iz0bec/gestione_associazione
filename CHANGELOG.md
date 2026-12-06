@@ -5,6 +5,15 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Fascicoli del protocollo**: i protocolli di una stessa pratica si raccolgono in un fascicolo numerato
+  per voce del titolario e anno, come nella pubblica amministrazione (es. `01.02/2026/3`). Si inseriscono
+  dalla scheda del protocollo, già alla registrazione o alla protocollazione di un'email, o con
+  «Protocolla nel fascicolo»; la risposta a un protocollo propone lo stesso fascicolo. Dalla scheda del
+  fascicolo: indice in PDF e tutti i documenti in un file ZIP; chiusura (poi immutabile) e riapertura con
+  motivo. Filtro per fascicolo nel registro; il manuale di gestione descrive la fascicolazione.
+
 ## [1.8.4] - 2026-12-05
 
 ### Migliorato

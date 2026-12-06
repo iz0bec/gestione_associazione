@@ -184,8 +184,38 @@ messaggi di conferma, eccezione e annullamento dell'Allegato 6.
 ## Cercare
 
 Il registro si filtra mentre si scrive: numero (`42` o `2026-42`), parole dell'oggetto o del testo, mittente,
-destinatario, email; poi direzione, classificazione, stato (validi/annullati), anno e periodo.
+destinatario, email; poi direzione, classificazione, stato (validi/annullati), anno, periodo e fascicolo.
 **Esporta CSV** scarica le registrazioni filtrate (operazione registrata).
+
+## Fascicoli
+
+Il **fascicolo** raccoglie i protocolli di una stessa pratica: la crisi di una sezione, la sede, un
+contributo, un evento. Si apre da **Protocollo → Fascicoli → Nuovo fascicolo** oppure, dalla scheda di
+un protocollo, con **Apri un nuovo fascicolo con questo protocollo**.
+
+- **Numero.** È legato alla voce del titolario e all'anno, come nella pubblica amministrazione:
+  `01.02/2026/3` è il terzo fascicolo del 2026 della voce 01.02. Per questo la **classificazione è
+  obbligatoria** e, dopo l'apertura, voce e numero non cambiano più.
+- **Dati.** Oggetto, descrizione, responsabile (chi segue la pratica) e *riservato*: un fascicolo
+  riservato lo vede solo chi è autorizzato ai documenti riservati.
+- **Inserire i documenti.** Dalla scheda del protocollo (riquadro *Fascicoli*, **Inserisci**); oppure
+  già alla registrazione, scegliendo il **Fascicolo** nel modulo o nella protocollazione di un'email;
+  oppure dal fascicolo con **Protocolla nel fascicolo** (entrata, uscita, interno). Rispondendo a un
+  protocollo, la risposta propone lo stesso fascicolo. Un protocollo senza classificazione prende quella
+  del fascicolo; un protocollo può stare in **più fascicoli**.
+- **Togliere** un documento inserito per errore: la ✕ nella riga del fascicolo (il protocollo non cambia).
+- **Scheda del fascicolo.** I protocolli in ordine di registrazione, con direzione, corrispondenti e
+  documenti; **Indice PDF** (l'elenco da stampare o allegare) e **Scarica tutto (ZIP)**: l'indice e i
+  documenti, una cartella per protocollo, comodo per trasmettere la pratica a un legale o alla sede
+  nazionale. I documenti riservati compaiono solo a chi li può vedere; agli altri viene indicato quanti
+  ne mancano.
+- **Chiudere** quando la pratica è conclusa (responsabile del protocollo): il fascicolo chiuso non accetta
+  più documenti e non si modifica. **Riapri** chiede un motivo, che resta nella storia. I fascicoli non si
+  cancellano.
+
+Nel registro di protocollo il filtro **Fascicolo** mostra solo i protocolli di quella pratica; la ricerca
+dei fascicoli accetta il numero (`01.02/2026/3`), parole dell'oggetto e anche l'oggetto o il corrispondente
+dei protocolli che contiene.
 
 ## Posta da protocollare
 

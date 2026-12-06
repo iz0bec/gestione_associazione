@@ -85,6 +85,10 @@ sezione e revisore; la bozza solo da chi accede al protocollo.
 | Revisore | consulta | - | - | - | sì | consulta il titolario |
 
 L'addetto protocolla ma non annulla: l'annullamento lo decide un responsabile (segretario).
+**Fascicoli**: li consulta chiunque accede al protocollo (anche presidente, revisore e progettista);
+li aprono, modificano e vi inseriscono i protocolli addetto, segretario e amministratore di sistema; li
+**chiudono e riaprono** solo segretario e amministratore di sistema. I fascicoli riservati li vede solo chi
+vede i protocolli riservati.
 Chi modifica titolario e modelli sceglie anche quali **caselle** usa il protocollo; la configurazione delle
 caselle e dei servizi di invio (server, password) spetta solo all'Amministratore di sistema
 (*Sistema → Servizi di posta*). L'eliminazione definitiva della posta scartata spetta a segretario e
