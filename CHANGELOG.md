@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.10.0] - 2026-12-06
+
 ### Aggiunto
 
 - **Firme digitali**: i PDF firmati (PAdES) e le buste `.p7m` (CAdES, anche annidate) si verificano
