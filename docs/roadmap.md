@@ -213,8 +213,9 @@ dalla **1.1.0**.
   ZIP), relazione finale guidata, archivio e riuso.
 
 Restano aperte, come manutenzione: API REST del protocollo (in parte coperte dalle API v1), prova di
-SMS e WhatsApp con un account reale, installazione su RHEL/Rocky, firma digitale dei verbali e
-votazioni elettroniche.
+SMS e WhatsApp con un account reale, installazione su RHEL/Rocky e votazioni elettroniche. La firma
+digitale c'è dalla 1.10.0 per le lettere protocollate (verifica, documenti da firmare, sigillo sui PDF):
+per i verbali resta da collegare il percorso «da firmare».
 
 Da fare (02/12/2026):
 
@@ -257,7 +258,7 @@ Sviluppo sul ramo `innovazioni` (CT 105), produzione solo con il via.
 
 ## Fase 2 - Dopo la RC (proposte)
 
-- **Archivio di deposito dei fascicoli** (*in sviluppo* su `innovazioni`): dopo gli anni di tenuta
+- ✅ **Archivio di deposito dei fascicoli** (1.11.0): dopo gli anni di tenuta
   (per voce del titolario, predefinito 2 anni dalla chiusura) i fascicoli chiusi passano, con un
   versamento annuale approvato e protocollato (elenco di versamento), dall'archivio corrente al deposito:
   fuori da elenchi e ricerche di tutti i giorni, consultabili in sola lettura, richiamabili con motivo.
