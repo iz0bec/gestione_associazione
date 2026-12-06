@@ -231,6 +231,28 @@ Da fare (02/12/2026):
   problema si scopre solo dagli errori: successo a Ruoti, Bernalda, Pisticci e Genzano, sistemati il
   04/12/2026). Con un solo servizio di invio, proporre di segnarlo come generale con un clic.
 
+## Innovazioni in analisi (dal 06/12/2026)
+
+Funzioni **facoltative, spente per default** (interruttore per installazione); analisi, norme e
+domande aperte in [`docs/analisi/servizio-civile-e-cinque-per-mille.md`](analisi/servizio-civile-e-cinque-per-mille.md).
+Sviluppo sul ramo `innovazioni` (CT 105), produzione solo con il via.
+
+- **Cinque per mille** (prima):
+  - 5M1 annualità, data di percezione, scadenze calcolate (12 mesi; per ≥ 20.000 €: +30, +60, +7 giorni; accantonamento 36 mesi);
+  - 5M2 spese di prima nota imputate per macrovoce con i controlli (periodo, tracciabilità, doppio
+    finanziamento, niente promozione del 5 per mille) e dicitura di annullamento dei giustificativi;
+  - 5M3 accantonamento con delibera e progetto pluriennale;
+  - 5M4 Mod. A / Mod. B, elenco dei giustificativi, relazione illustrativa guidata;
+  - 5M5 pagina pubblica di trasparenza;
+  - 5M6 voce 4.2: trasferimenti federazione → sezioni e rendiconto delle sezioni via API o file.
+- **Servizio civile universale** (dopo, quando una sezione ha un ente titolare):
+  - SC1 accreditamento come ente di accoglienza (titolare, sedi, OLP e formatori, adeguamenti);
+  - SC2 progetto come tipo di progetto del modulo Progetti (settori D ed E.12, formazione 30/50/80–150 ore);
+  - SC3 selezione (convocazioni, valutazioni, graduatoria);
+  - SC4 servizio (volontari, presenze anche dal terminale Presenze, permessi e malattia con contatori);
+  - SC5 formazione e monitoraggio con le scadenze;
+  - SC6 attestato specifico e area personale del volontario.
+
 ## Fase 2 - Dopo la RC (proposte)
 
 - **Allineamento fra installazioni** (federazione ↔ sezioni). ✅ *Fatto*: scambio con file Excel
