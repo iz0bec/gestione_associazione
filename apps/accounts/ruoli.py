@@ -61,6 +61,7 @@ PROTOCOLLO_LETTURA = [
     "protocollo.view_classificazione",
     "protocollo.view_modelloprotocollo",
     "protocollo.view_fascicolo",
+    "protocollo.view_versamentodeposito",
 ]
 PROTOCOLLO_OPERATIVO = [
     *PROTOCOLLO_LETTURA,
@@ -87,6 +88,7 @@ PROTOCOLLO_RESPONSABILE = [
     "protocollo.change_casellaposta",  # solo l'uso nel protocollo: si configura in Sistema
     "protocollo.ripulisci_posta",
     "protocollo.chiudi_fascicolo",
+    "protocollo.versa_deposito",
 ]
 
 ORGANI_LETTURA = [

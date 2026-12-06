@@ -37,7 +37,7 @@ from apps.core.models import EventoAudit, Organizzazione
 from apps.core.pdf import risposta_pdf
 from apps.core.views import PermessoMixin
 
-from . import buste, fascicoli, segnatura, servizi, spedizioni
+from . import buste, deposito, fascicoli, segnatura, servizi, spedizioni
 from .filtri import FascicoloFilter, ProtocolloFilter
 from .forms import (
     AllegatiForm,
@@ -1181,7 +1181,9 @@ class _FascicoloMixin:
 
     def fascicolo(self, pk):
         return get_object_or_404(
-            Fascicolo.objects.visibili_a(self.request.user).select_related("classificazione"),
+            Fascicolo.objects.visibili_a(self.request.user).select_related(
+                "classificazione", "versamento__protocollo"
+            ),
             pk=pk,
         )
 
@@ -1210,6 +1212,12 @@ class FascicoliView(PermessoMixin, FilterView):
             return ["protocollo/fascicoli.html#tabella"]
         return [self.template_name]
 
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if not (self.request.htmx and not self.request.htmx.boosted):
+            ctx["da_versare"] = len(deposito.da_versare(self.request.user))
+        return ctx
+
 
 class FascicoloView(PermessoMixin, _FascicoloMixin, DetailView):
     permission_required = "protocollo.view_fascicolo"
@@ -1227,6 +1235,7 @@ class FascicoloView(PermessoMixin, _FascicoloMixin, DetailView):
         f, utente = self.object, self.request.user
         ctx["documenti"] = fascicoli.documenti(f, utente)
         ctx["nascosti"] = fascicoli.nascosti(f, utente)
+        ctx["scadenza_tenuta"] = deposito.scadenza_tenuta(f)
         if utente.has_perm("core.view_eventoaudit"):
             ctx["storia"] = EventoAudit.objects.filter(
                 oggetto_tipo=ContentType.objects.get_for_model(Fascicolo), oggetto_id=str(f.pk)
@@ -1356,6 +1365,83 @@ class RiapriFascicoloView(_AzioneFascicoloView):
     def esegui(self, request, f):
         fascicoli.riapri(f, request.user, request.POST.get("motivo", ""))
         messages.success(request, f"Fascicolo {f.segnatura} riaperto.")
+
+
+class RichiamaFascicoloView(_AzioneFascicoloView):
+    permission_required = "protocollo.versa_deposito"
+
+    def esegui(self, request, f):
+        deposito.richiama(f, request.user, request.POST.get("motivo", ""))
+        messages.success(request, f"Fascicolo {f.segnatura} richiamato nell'archivio corrente.")
+
+
+# --- archivio di deposito --------------------------------------------------------------------
+
+
+class DepositoView(PermessoMixin, TemplateView):
+    """Fascicoli pronti per il deposito, prossime scadenze e versamenti fatti."""
+
+    permission_required = "protocollo.view_fascicolo"
+    template_name = "protocollo/deposito.html"
+
+    def get_context_data(self, **kwargs):
+        from .models import VersamentoDeposito
+
+        ctx = super().get_context_data(**kwargs)
+        utente = self.request.user
+        ctx.update(
+            da_versare=deposito.da_versare(utente),
+            prossimi=[(f, s) for f, s in deposito.prossimi()
+                      if Fascicolo.objects.visibili_a(utente).filter(pk=f.pk).exists()],
+            versamenti=VersamentoDeposito.objects.select_related("protocollo", "versato_da")[:20],
+            in_deposito=Fascicolo.objects.visibili_a(utente).in_deposito().count(),
+            organizzazione=Organizzazione.corrente(),
+            voci=Classificazione.objects.filter(anni_tenuta__isnull=False),
+        )  # fmt: skip
+        return ctx
+
+
+class VersaView(PermessoMixin, View):
+    permission_required = "protocollo.versa_deposito"
+    http_method_names = ["post"]
+
+    def post(self, request):
+        scelti = Fascicolo.objects.visibili_a(request.user).filter(
+            pk__in=[x for x in request.POST.getlist("fascicoli") if x.isdigit()]
+        )
+        try:
+            v = deposito.versa(list(scelti), request.user)
+        except OperazioneNonValida as e:
+            _errore(request, e)
+            return redirect("protocollo:deposito")
+        messages.success(
+            request,
+            f"{v}: {v.fascicoli_versati} fascicoli nell'archivio di deposito; elenco di "
+            f"versamento protocollato con il n. {v.protocollo.segnatura}.",
+        )
+        return redirect("protocollo:deposito")
+
+
+class TenutaView(PermessoMixin, View):
+    """Anni di tenuta generali (le voci del titolario possono indicarne altri)."""
+
+    permission_required = "protocollo.versa_deposito"
+    http_method_names = ["post"]
+
+    def post(self, request):
+        valore = request.POST.get("anni", "")
+        if not valore.isdigit() or not 0 <= int(valore) <= 100:
+            messages.error(request, "Indicare un numero di anni fra 0 e 100.")
+            return redirect("protocollo:deposito")
+        org = Organizzazione.corrente()
+        prima, org.anni_tenuta_fascicoli = org.anni_tenuta_fascicoli, int(valore)
+        if prima != org.anni_tenuta_fascicoli:
+            org.save(update_fields=["anni_tenuta_fascicoli"])
+            campi = {"anni_tenuta_fascicoli": [prima, org.anni_tenuta_fascicoli]}
+            registra(Azione.MODIFICA, org, utente=request.user,
+                     descrizione="Anni di tenuta dei fascicoli", campi=campi)  # fmt: skip
+        messages.success(request, f"Anni di tenuta: {org.anni_tenuta_fascicoli}.")
+        return redirect("protocollo:deposito")
 
 
 class FascicoloIndiceView(PermessoMixin, _FascicoloMixin, View):

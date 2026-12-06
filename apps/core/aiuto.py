@@ -45,6 +45,7 @@ PAGINE_PER_SEZIONE = {
     "protocollo:fascicolo": "protocollo#fascicoli",
     "protocollo:fascicolo_nuovo": "protocollo#fascicoli",
     "protocollo:fascicolo_modifica": "protocollo#fascicoli",
+    "protocollo:deposito": "protocollo#archivio-di-deposito",
     "protocollo:manuale": "protocollo#manuale-di-gestione",
     "protocollo:sigillo": "protocollo#segnatura-di-protocollo",
     "organi": "organi",

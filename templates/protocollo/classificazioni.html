@@ -8,7 +8,7 @@
   <div class="list-group list-group-flush">
     {% for v in voci %}
     <div class="list-group-item d-flex align-items-center{% if not v.attiva %} text-secondary{% endif %}">
-      <code class="me-3">{{ v.codice }}</code><span class="flex-fill">{{ v.descrizione }}{% if not v.attiva %} <span class="badge bg-secondary-lt">non attiva</span>{% endif %}</span>
+      <code class="me-3">{{ v.codice }}</code><span class="flex-fill">{{ v.descrizione }}{% if not v.attiva %} <span class="badge bg-secondary-lt">non attiva</span>{% endif %}{% if v.anni_tenuta is not None %} <span class="badge bg-azure-lt" title="Anni di tenuta nell'archivio corrente dopo la chiusura">tenuta {{ v.anni_tenuta }} ann{{ v.anni_tenuta|pluralize:"o,i" }}</span>{% endif %}</span>
       {% if perms.protocollo.change_classificazione %}<a class="btn btn-sm" href="{% url 'protocollo:classificazione_modifica' v.pk %}">Modifica</a>{% endif %}
     </div>
     {% endfor %}

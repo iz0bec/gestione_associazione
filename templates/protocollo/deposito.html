@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Archivio di deposito: fascicoli chiusi pronti per il versamento, prossime scadenze
+               della tenuta, versamenti fatti e anni di tenuta generali.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Archivio di deposito{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'protocollo:elenco' %}">Protocollo</a> · <a href="{% url 'protocollo:fascicoli' %}">Fascicoli</a></div>{% endblock %}
+{% block titolo_pagina %}Archivio di deposito{% endblock %}
+{% block azioni %}
+<a class="btn" href="{% url 'protocollo:fascicoli' %}?stato=deposito"><i class="ti ti-archive me-1"></i>Fascicoli nel deposito ({{ in_deposito }})</a>
+{% endblock %}
+{% block contenuto %}
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <form class="card" method="post" action="{% url 'protocollo:deposito_versa' %}" data-conferma="Versare i fascicoli scelti nell'archivio di deposito? L'elenco di versamento sarà protocollato.">{% csrf_token %}
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-archive me-2"></i>Pronti per il deposito ({{ da_versare|length }})</h2></div>
+      {% if da_versare %}
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+          <thead><tr>{% if perms.protocollo.versa_deposito %}<th class="w-1"></th>{% endif %}<th class="w-1">Fascicolo</th><th>Oggetto</th><th class="w-1">Chiuso</th></tr></thead>
+          <tbody>
+          {% for f in da_versare %}
+            <tr>
+              {% if perms.protocollo.versa_deposito %}<td><input class="form-check-input" type="checkbox" name="fascicoli" value="{{ f.pk }}" checked aria-label="Versa {{ f.segnatura }}"></td>{% endif %}
+              <td class="text-nowrap"><a href="{{ f.get_absolute_url }}">{{ f.segnatura }}</a></td>
+              <td>{{ f.oggetto|truncatechars:120 }}<div class="small text-secondary">{{ f.classificazione }}</div></td>
+              <td class="text-nowrap">{{ f.chiuso_il|date:"d/m/Y" }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if perms.protocollo.versa_deposito %}<div class="card-footer d-flex align-items-center"><span class="small text-secondary me-auto">Il versamento si numera e l'elenco si protocolla come documento interno.</span><button class="btn btn-primary" type="submit"><i class="ti ti-archive me-1"></i>Versa nel deposito</button></div>{% endif %}
+      {% else %}
+      <div class="card-body text-secondary">Nessun fascicolo chiuso ha ancora superato gli anni di tenuta nell'archivio corrente.</div>
+      {% endif %}
+    </form>
+
+    {% if prossimi %}
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-calendar-time me-2"></i>Nei prossimi dodici mesi</h2></div>
+      <div class="list-group list-group-flush small">
+        {% for f, s in prossimi %}<div class="list-group-item d-flex"><a class="me-2" href="{{ f.get_absolute_url }}">{{ f.segnatura }}</a><span class="flex-fill text-truncate">{{ f.oggetto }}</span><span class="text-secondary text-nowrap ms-2">dal {{ s|date:"d/m/Y" }}</span></div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-history me-2"></i>Versamenti</h2></div>
+      <div class="list-group list-group-flush">
+        {% for v in versamenti %}
+        <div class="list-group-item d-flex align-items-center">
+          <span class="flex-fill">{{ v }} · {{ v.versato_il|date:"d/m/Y" }} · {{ v.fascicoli_versati }} fascicol{{ v.fascicoli_versati|pluralize:"o,i" }}{% if v.versato_da %} <span class="text-secondary">· {{ v.versato_da.get_full_name|default:v.versato_da }}</span>{% endif %}</span>
+          {% if v.protocollo %}<a class="btn btn-sm" href="{{ v.protocollo.get_absolute_url }}"><i class="ti ti-file-text me-1"></i>Elenco, prot. {{ v.protocollo.segnatura }}</a>{% endif %}
+        </div>
+        {% empty %}<div class="list-group-item text-secondary">Nessun versamento.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-hourglass me-2"></i>Anni di tenuta</h2></div>
+      <div class="card-body small">
+        <p>Un fascicolo chiuso resta nell'archivio corrente per gli anni di tenuta, poi si può versare nel deposito: esce dagli elenchi e dalle ricerche di tutti i giorni, resta consultabile in sola lettura e si richiama quando serve. I documenti non si spostano e non si cancellano.</p>
+        {% if perms.protocollo.versa_deposito %}
+        <form method="post" action="{% url 'protocollo:deposito_tenuta' %}" class="d-flex gap-2 align-items-end mb-3">{% csrf_token %}
+          <div><label class="form-label" for="anni">Anni generali</label><input class="form-control" type="number" id="anni" name="anni" min="0" max="100" value="{{ organizzazione.anni_tenuta_fascicoli }}" required></div>
+          <button class="btn" type="submit">Salva</button>
+        </form>
+        {% else %}<p>Anni generali: <strong>{{ organizzazione.anni_tenuta_fascicoli }}</strong>.</p>{% endif %}
+        {% if voci %}<p class="mb-1">Voci del titolario con anni propri:</p><ul class="mb-2">{% for v in voci %}<li><code>{{ v.codice }}</code> {{ v.descrizione }}: {{ v.anni_tenuta }}</li>{% endfor %}</ul>{% endif %}
+        <p class="text-secondary mb-0">Gli anni di una voce si cambiano nel <a href="{% url 'protocollo:classificazioni' %}">titolario</a>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -9,6 +9,7 @@
 {% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'protocollo:elenco' %}">Protocollo</a> · <a href="{% url 'protocollo:fascicoli' %}">Fascicoli</a></div>{% endblock %}
 {% block titolo_pagina %}Fascicolo {{ fascicolo.segnatura }}
   {% if fascicolo.aperto %}<span class="badge bg-green-lt fs-5 align-middle">aperto</span>{% else %}<span class="badge bg-secondary-lt fs-5 align-middle">chiuso</span>{% endif %}
+  {% if fascicolo.in_deposito %}<span class="badge bg-azure-lt fs-5 align-middle"><i class="ti ti-archive me-1"></i>archivio di deposito</span>{% endif %}
   {% if fascicolo.riservato %}<span class="badge bg-dark-lt fs-5 align-middle"><i class="ti ti-lock me-1"></i>riservato</span>{% endif %}{% endblock %}
 {% block azioni %}
 <div class="btn-list">
@@ -27,6 +28,8 @@
     {% endif %}
     {% if perms.protocollo.chiudi_fascicolo %}<form method="post" action="{% url 'protocollo:fascicolo_chiudi' fascicolo.pk %}" data-conferma="Chiudere il fascicolo? Non si potranno più aggiungere né togliere documenti.">{% csrf_token %}<button class="btn" type="submit"><i class="ti ti-folder-check me-1"></i>Chiudi</button></form>{% endif %}
     {% if perms.protocollo.change_fascicolo %}<a class="btn btn-primary" href="{% url 'protocollo:fascicolo_modifica' fascicolo.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
+  {% elif fascicolo.in_deposito %}
+    {% if perms.protocollo.versa_deposito %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#richiama"><i class="ti ti-archive-off me-1"></i>Richiama nell'archivio corrente</button>{% endif %}
   {% elif perms.protocollo.chiudi_fascicolo %}
     <button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#riapri"><i class="ti ti-folder-open me-1"></i>Riapri</button>
   {% endif %}
@@ -81,6 +84,8 @@
           <div class="datagrid-item"><div class="datagrid-title">Responsabile</div><div class="datagrid-content">{{ fascicolo.responsabile.get_full_name|default:fascicolo.responsabile|default:"—" }}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Aperto il</div><div class="datagrid-content">{{ fascicolo.creato_il|date:"d/m/Y" }}{% if fascicolo.creato_da %} da {{ fascicolo.creato_da }}{% endif %}</div></div>
           {% if not fascicolo.aperto %}<div class="datagrid-item"><div class="datagrid-title">Chiuso il</div><div class="datagrid-content">{{ fascicolo.chiuso_il|date:"d/m/Y" }}{% if fascicolo.chiuso_da %} da {{ fascicolo.chiuso_da }}{% endif %}</div></div>{% endif %}
+          {% if fascicolo.in_deposito %}<div class="datagrid-item"><div class="datagrid-title">Nel deposito</div><div class="datagrid-content">dal {{ fascicolo.versamento.versato_il|date:"d/m/Y" }} · {{ fascicolo.versamento }}{% if fascicolo.versamento.protocollo %} (<a href="{{ fascicolo.versamento.protocollo.get_absolute_url }}">prot. {{ fascicolo.versamento.protocollo.segnatura }}</a>){% endif %}</div></div>
+          {% elif scadenza_tenuta %}<div class="datagrid-item"><div class="datagrid-title">Archivio corrente fino al</div><div class="datagrid-content">{{ scadenza_tenuta|date:"d/m/Y" }}</div></div>{% endif %}
         </div>
         {% if fascicolo.descrizione %}<hr><div class="text-secondary">{{ fascicolo.descrizione|linebreaksbr }}</div>{% endif %}
       </div>
@@ -88,7 +93,22 @@
   </div>
 </div>
 
-{% if not fascicolo.aperto and perms.protocollo.chiudi_fascicolo %}
+{% if fascicolo.in_deposito and perms.protocollo.versa_deposito %}
+<div class="modal fade" id="richiama" tabindex="-1" aria-labelledby="titolo-richiama" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="{% url 'protocollo:fascicolo_richiama' fascicolo.pk %}">{% csrf_token %}
+      <div class="modal-header"><h2 class="modal-title h3" id="titolo-richiama">Richiama il fascicolo {{ fascicolo.segnatura }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+      <div class="modal-body">
+        <label class="form-label required" for="motivo-richiamo">Motivo del richiamo</label>
+        <textarea class="form-control" id="motivo-richiamo" name="motivo" rows="3" minlength="5" maxlength="500" required></textarea>
+        <p class="text-secondary small mt-2 mb-0">Il fascicolo torna nell'archivio corrente, ancora chiuso; il richiamo resta nella storia con il motivo.</p>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Indietro</button><button type="submit" class="btn btn-primary">Richiama</button></div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% if not fascicolo.aperto and not fascicolo.in_deposito and perms.protocollo.chiudi_fascicolo %}
 <div class="modal fade" id="riapri" tabindex="-1" aria-labelledby="titolo-riapri" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <form class="modal-content" method="post" action="{% url 'protocollo:fascicolo_riapri' fascicolo.pk %}">{% csrf_token %}

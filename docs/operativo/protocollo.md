@@ -280,6 +280,28 @@ Nel registro di protocollo il filtro **Fascicolo** mostra solo i protocolli di q
 dei fascicoli accetta il numero (`01.02/2026/3`), parole dell'oggetto e anche l'oggetto o il corrispondente
 dei protocolli che contiene.
 
+## Archivio di deposito
+
+Le pratiche concluse non devono ingombrare il lavoro di tutti i giorni. Un fascicolo **chiuso** resta
+nell'**archivio corrente** per gli **anni di tenuta** (2 per tutte le voci, salvo diversa indicazione),
+poi si può **versare nell'archivio di deposito** (*Fascicoli → Archivio di deposito*):
+
+- la pagina elenca i fascicoli **pronti per il deposito** e quelli che lo diventeranno nei prossimi dodici
+  mesi; il pulsante *Archivio di deposito* nell'elenco dei fascicoli mostra quanti sono pronti;
+- **Versa nel deposito** (segretario e amministratore di sistema) numera il versamento (`1/2028`) e
+  **protocolla l'elenco di versamento** come documento interno, con il sigillo se attivo; conviene farlo
+  una volta l'anno, per esempio a gennaio;
+- i fascicoli versati **escono dagli elenchi**: nell'elenco dei fascicoli si vedono con lo stato
+  *Archivio di deposito*; nel registro di protocollo i loro protocolli si vedono con il filtro **Archivio**
+  (*Solo l'archivio di deposito* o *Anche il deposito*), oppure cercandoli per numero o per fascicolo;
+- restano **consultabili in sola lettura**, con indice e ZIP; **Richiama nell'archivio corrente** chiede
+  un motivo, che resta nella storia (il fascicolo torna chiuso; per aggiungere documenti si riapre).
+
+Gli anni generali si cambiano nella pagina del deposito; quelli di una voce nel **titolario** (campo
+*Anni di tenuta*, vuoto = generali). I documenti **non si spostano e non si cancellano**: cambia solo
+dove si vedono. Lo spazio su disco non ne risente perché i backup incrementali non ricopiano i
+documenti che non cambiano. Lo scarto definitivo non è gestito.
+
 ## Posta da protocollare
 
 ![La posta da protocollare, con la selezione per lo scarto in blocco](immagini/posta.jpg)

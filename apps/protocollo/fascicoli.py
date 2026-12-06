@@ -149,6 +149,10 @@ def riapri(fascicolo, utente, motivo):
     fascicolo = Fascicolo.objects.select_for_update().get(pk=fascicolo.pk)
     if fascicolo.aperto:
         raise OperazioneNonValida("Il fascicolo è già aperto.")
+    if fascicolo.in_deposito:
+        raise OperazioneNonValida(
+            "Il fascicolo è nell'archivio di deposito: va prima richiamato nell'archivio corrente."
+        )
     fascicolo.chiuso_il = None
     fascicolo.chiuso_da = None
     fascicolo.modificato_da = utente

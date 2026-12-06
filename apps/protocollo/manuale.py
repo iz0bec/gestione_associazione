@@ -91,6 +91,7 @@ def contesto(manuale=None, *, bozza=True, versione=None, giorno=None, pubblico=F
     registri = RegistroGiornaliero.objects.order_by("-data")
     return {
         "organizzazione": org,
+        "voci_tenuta": Classificazione.objects.filter(anni_tenuta__isnull=False, attiva=True),
         "manuale": manuale,
         "bozza": bozza,
         "pubblico": pubblico,

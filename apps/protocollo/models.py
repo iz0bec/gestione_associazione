@@ -31,6 +31,11 @@ class Classificazione(models.Model):
     codice = models.CharField(max_length=20, unique=True)
     descrizione = models.CharField(max_length=200)
     attiva = models.BooleanField(default=True)
+    anni_tenuta = models.PositiveSmallIntegerField(
+        "anni di tenuta", null=True, blank=True,
+        help_text="Anni dalla chiusura di un fascicolo prima del versamento nell'archivio di "
+        "deposito; vuoto: il valore generale.",
+    )  # fmt: skip
 
     class Meta:
         verbose_name = "classificazione"
@@ -167,6 +172,44 @@ class FascicoloQuerySet(models.QuerySet):
     def aperti(self):
         return self.filter(chiuso_il__isnull=True)
 
+    def correnti(self):
+        """Archivio corrente: aperti e chiusi non ancora versati nel deposito."""
+        return self.filter(versamento__isnull=True)
+
+    def in_deposito(self):
+        return self.filter(versamento__isnull=False)
+
+
+SEQ_VERSAMENTO = "versamento_deposito"
+
+
+class VersamentoDeposito(models.Model):
+    """Versamento di fascicoli chiusi dall'archivio corrente all'archivio di deposito, con
+    l'elenco di versamento protocollato (numerazione annuale `versamento_deposito`)."""
+
+    anno = models.PositiveIntegerField(editable=False)
+    numero = models.PositiveIntegerField(editable=False)
+    versato_il = models.DateTimeField(auto_now_add=True)
+    versato_da = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    protocollo = models.ForeignKey(
+        Protocollo, null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+        help_text="Protocollo interno con l'elenco di versamento.",
+    )  # fmt: skip
+    fascicoli_versati = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "versamento nell'archivio di deposito"
+        verbose_name_plural = "versamenti nell'archivio di deposito"
+        ordering = ["-anno", "-numero"]
+        constraints = [
+            models.UniqueConstraint(fields=["anno", "numero"], name="versamento_numero_unico")
+        ]
+
+    def __str__(self):
+        return f"Versamento {self.numero}/{self.anno}"
+
 
 class Fascicolo(ModelloBase):
     """Fascicolo: raccoglie i protocolli di una stessa pratica o affare. Numerato per voce del
@@ -203,6 +246,11 @@ class Fascicolo(ModelloBase):
     protocolli = models.ManyToManyField(
         Protocollo, through="DocumentoFascicolo", related_name="fascicoli", blank=True
     )
+    versamento = models.ForeignKey(
+        VersamentoDeposito, null=True, blank=True, on_delete=models.PROTECT,
+        related_name="fascicoli", editable=False,
+        help_text="Versamento con cui il fascicolo è passato nell'archivio di deposito.",
+    )  # fmt: skip
 
     objects = FascicoloQuerySet.as_manager()
 
@@ -210,7 +258,10 @@ class Fascicolo(ModelloBase):
         verbose_name = "fascicolo"
         verbose_name_plural = "fascicoli"
         ordering = ["-anno", "classificazione__codice", "-numero"]
-        permissions = [("chiudi_fascicolo", "Può chiudere e riaprire i fascicoli")]
+        permissions = [
+            ("chiudi_fascicolo", "Può chiudere e riaprire i fascicoli"),
+            ("versa_deposito", "Può versare i fascicoli nell'archivio di deposito e richiamarli"),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["classificazione", "anno", "numero"], name="fascicolo_numero_unico"
@@ -230,6 +281,10 @@ class Fascicolo(ModelloBase):
     @property
     def aperto(self):
         return self.chiuso_il is None
+
+    @property
+    def in_deposito(self):
+        return self.versamento_id is not None
 
 
 class DocumentoFascicolo(models.Model):

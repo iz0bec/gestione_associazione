@@ -5,6 +5,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Archivio di deposito dei fascicoli**: dopo gli anni di tenuta (2 per tutte le voci, o quelli indicati
+  per la voce del titolario) i fascicoli chiusi si versano nel deposito da *Fascicoli → Archivio di
+  deposito*, con un versamento numerato e l'elenco di versamento protocollato. Escono dagli elenchi e dal
+  registro di tutti i giorni (filtro *Archivio* per vederli, ricerca per numero sempre possibile), restano
+  consultabili in sola lettura e si richiamano con un motivo. I documenti non si spostano né si cancellano.
+
 ## [1.10.0] - 2026-12-06
 
 ### Aggiunto

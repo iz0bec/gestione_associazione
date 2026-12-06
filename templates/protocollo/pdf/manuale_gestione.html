@@ -196,6 +196,13 @@ inserito in più fascicoli; se non è classificato prende la voce del fascicolo.
 registrazione della pratica e si <strong>chiude</strong> quando la pratica è conclusa: da chiuso non accetta più documenti,
 non si cancella e si riapre solo con un motivo, che resta nella sua storia. Dal fascicolo si ottengono l'indice in PDF e
 la raccolta dei documenti. Il campo «in risposta a» collega inoltre ciascuna risposta al documento a cui risponde.</p>
+<p>Il fascicolo chiuso resta nell'<strong>archivio corrente</strong> per {{ organizzazione.anni_tenuta_fascicoli }}
+ann{{ organizzazione.anni_tenuta_fascicoli|pluralize:"o,i" }} dalla chiusura{% if voci_tenuta %}, salvo le voci del titolario
+che indicano tempi propri ({% for v in voci_tenuta %}{{ v.codice }}: {{ v.anni_tenuta }}{% if not forloop.last %}; {% endif %}{% endfor %}){% endif %}.
+Trascorso questo periodo è versato nell'<strong>archivio di deposito</strong> con un versamento numerato, il cui elenco
+è registrato a protocollo come documento interno. I fascicoli in deposito restano consultabili in sola lettura e si
+richiamano nell'archivio corrente con un motivo che resta nella loro storia; i documenti non sono spostati né eliminati.
+Lo scarto non è previsto.</p>
 
 <h2>8. Registro giornaliero di protocollo</h2>
 <p>Ogni notte il sistema produce, per il giorno concluso, il <strong>registro giornaliero</strong> in PDF con tutte le

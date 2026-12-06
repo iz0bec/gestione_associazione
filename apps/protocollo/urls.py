@@ -74,6 +74,14 @@ urlpatterns = [
         "<int:pk>/fascicolo/", views.InserisciInFascicoloView.as_view(), name="inserisci_fascicolo"
     ),
     path("fascicoli/", views.FascicoliView.as_view(), name="fascicoli"),
+    path("fascicoli/deposito/", views.DepositoView.as_view(), name="deposito"),
+    path("fascicoli/deposito/versa/", views.VersaView.as_view(), name="deposito_versa"),
+    path("fascicoli/deposito/tenuta/", views.TenutaView.as_view(), name="deposito_tenuta"),
+    path(
+        "fascicoli/<int:pk>/richiama/",
+        views.RichiamaFascicoloView.as_view(),
+        name="fascicolo_richiama",
+    ),  # fmt: skip
     path("fascicoli/nuovo/", views.FascicoloNuovoView.as_view(), name="fascicolo_nuovo"),
     path("fascicoli/<int:pk>/", views.FascicoloView.as_view(), name="fascicolo"),
     path(

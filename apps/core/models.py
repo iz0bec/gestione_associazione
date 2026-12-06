@@ -188,6 +188,11 @@ class Organizzazione(models.Model):
         validators=[RegexValidator(r"^[A-Za-z0-9_.\-]+$", "Solo lettere, cifre, _ . -")],
         help_text="Codice univoco dell'Area Organizzativa Omogenea nell'IPA; vuoto: «AOO».",
     )  # fmt: skip
+    anni_tenuta_fascicoli = models.PositiveSmallIntegerField(
+        "anni di tenuta dei fascicoli", default=2,
+        help_text="Anni dalla chiusura prima che un fascicolo passi nell'archivio di deposito "
+        "(ogni voce del titolario può indicarne altri).",
+    )  # fmt: skip
     sigilla_pdf = models.BooleanField(
         "sigillo sui PDF prodotti", default=False,
         help_text="Firma invisibile con il sigillo dell'ente su lettere, verbali, ricevute e "

@@ -12,10 +12,11 @@ import re
 import django_filters
 from django import forms
 from django.db.models import Q
+from django.http import QueryDict
 
 from apps.anagrafica.forms import CampoData
 
-from .models import Classificazione, Fascicolo, Protocollo
+from .models import Classificazione, DocumentoFascicolo, Fascicolo, Protocollo
 
 
 class ProtocolloFilter(django_filters.FilterSet):
@@ -41,13 +42,31 @@ class ProtocolloFilter(django_filters.FilterSet):
     fascicolo = django_filters.ModelChoiceFilter(
         field_name="fascicoli", queryset=Fascicolo.objects.none(), empty_label="Ogni fascicolo"
     )
+    archivio = django_filters.ChoiceFilter(
+        choices=[("deposito", "Solo l'archivio di deposito"), ("tutto", "Anche il deposito")],
+        method="filtra_archivio",
+        empty_label="Archivio corrente",
+    )
 
     class Meta:
         model = Protocollo
-        fields = ["q", "direzione", "anno", "classificazione", "dal", "al", "stato", "fascicolo"]
+        fields = ["q", "direzione", "anno", "classificazione", "dal", "al", "stato", "fascicolo",
+                  "archivio"]  # fmt: skip
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        dati = self.form.cleaned_data
+        # per numero o per fascicolo si cerca ovunque; altrimenti solo l'archivio corrente
+        if not dati.get("archivio") and not dati.get("fascicolo") and not _e_numero(dati.get("q")):
+            queryset = queryset.exclude(_solo_deposito())
+        return queryset
+
+    def filtra_archivio(self, queryset, name, value):
+        return queryset.filter(_solo_deposito()) if value == "deposito" else queryset
+
+    def __init__(self, data=None, *args, **kwargs):
+        # sempre «legato»: senza parametri vale comunque il filtro dell'archivio corrente
+        super().__init__(data if data is not None else QueryDict(), *args, **kwargs)
         for campo in self.form.fields.values():
             classe = "form-select" if isinstance(campo.widget, forms.Select) else "form-control"
             campo.widget.attrs["class"] = classe
@@ -87,6 +106,20 @@ class ProtocolloFilter(django_filters.FilterSet):
         return queryset.filter(annullato=(value == "annullati"))
 
 
+_RE_NUMERO = re.compile(r"\s*(?:(\d{4})\s*-\s*)?0*(\d{1,7})\s*")
+
+
+def _e_numero(valore):
+    return bool(valore) and _RE_NUMERO.fullmatch(valore) is not None
+
+
+def _solo_deposito():
+    """Protocolli che stanno solo in fascicoli versati nell'archivio di deposito."""
+    in_deposito = DocumentoFascicolo.objects.filter(fascicolo__versamento__isnull=False)
+    correnti = DocumentoFascicolo.objects.filter(fascicolo__versamento__isnull=True)
+    return Q(pk__in=in_deposito.values("protocollo")) & ~Q(pk__in=correnti.values("protocollo"))
+
+
 class FascicoloFilter(django_filters.FilterSet):
     q = django_filters.CharFilter(method="filtra_testo", label="Cerca")
     classificazione = django_filters.ModelChoiceFilter(
@@ -94,17 +127,23 @@ class FascicoloFilter(django_filters.FilterSet):
     )
     anno = django_filters.NumberFilter(label="Anno")
     stato = django_filters.ChoiceFilter(
-        choices=[("aperti", "Aperti"), ("chiusi", "Chiusi")],
+        choices=[
+            ("aperti", "Aperti"),
+            ("chiusi", "Chiusi"),
+            ("deposito", "Archivio di deposito"),
+            ("tutti", "Tutti, anche il deposito"),
+        ],  # fmt: skip
         method="filtra_stato",
-        empty_label="Aperti e chiusi",
+        empty_label="Archivio corrente",
     )
 
     class Meta:
         model = Fascicolo
         fields = ["q", "classificazione", "anno", "stato"]
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, data=None, *args, **kwargs):
+        # sempre «legato»: senza parametri vale comunque il filtro dell'archivio corrente
+        super().__init__(data if data is not None else QueryDict(), *args, **kwargs)
         for campo in self.form.fields.values():
             classe = "form-select" if isinstance(campo.widget, forms.Select) else "form-control"
             campo.widget.attrs["class"] = classe
@@ -126,5 +165,17 @@ class FascicoloFilter(django_filters.FilterSet):
             )
         return queryset.distinct()
 
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        stato = self.form.cleaned_data.get("stato")
+        cerca = self.form.cleaned_data.get("q") or ""
+        if stato not in ("deposito", "tutti") and not re.fullmatch(r"\s*\S+?/\d{4}/\d+\s*", cerca):
+            queryset = queryset.correnti()
+        return queryset
+
     def filtra_stato(self, queryset, name, value):
+        if value == "deposito":
+            return queryset.in_deposito()
+        if value == "tutti":
+            return queryset
         return queryset.filter(chiuso_il__isnull=(value == "aperti"))

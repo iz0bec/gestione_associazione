@@ -1,0 +1,38 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Elenco di versamento dei fascicoli dall'archivio corrente all'archivio di deposito.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Versamento {{ versamento.numero }}/{{ versamento.anno }}{% endblock %}
+{% block stile %}
+  .segnatura { border: 1.5pt solid #1d4e89; padding: 8pt 12pt; font-size: 12pt; margin-bottom: 8pt; }
+  .segnatura strong { font-size: 15pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-top: 10pt; }
+  th, td { border-bottom: .5pt solid #bbb; padding: 3pt 4pt; text-align: left; vertical-align: top; }
+  th { font-size: 8pt; color: #333; border-bottom: 1pt solid #555; }
+  .nowrap { white-space: nowrap; }
+  .tenue { color: #666; }
+{% endblock %}
+{% block contenuto %}
+<div class="segnatura">Elenco di versamento n. <strong>{{ versamento.numero }}/{{ versamento.anno }}</strong> · archivio di deposito</div>
+<p>Si versano dall'archivio corrente all'archivio di deposito i seguenti {{ fascicoli|length }} fascicol{{ fascicoli|length|pluralize:"o chiuso,i chiusi" }}, per i quali sono trascorsi gli anni di tenuta previsti per la voce del titolario. I fascicoli restano consultabili in sola lettura e si possono richiamare nell'archivio corrente indicandone il motivo; i documenti non sono spostati né eliminati.</p>
+<table>
+  <thead><tr><th>N.</th><th>Fascicolo</th><th>Oggetto</th><th>Classificazione</th><th>Aperto</th><th>Chiuso</th><th>Tenuta fino al</th><th>Doc.</th></tr></thead>
+  <tbody>
+  {% for f in fascicoli %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td class="nowrap">{{ f.segnatura }}{% if f.riservato %}<br><span class="tenue">riservato</span>{% endif %}</td>
+      <td>{% if f.riservato %}<span class="tenue">fascicolo riservato</span>{% else %}{{ f.oggetto }}{% endif %}</td>
+      <td>{{ f.classificazione }}</td>
+      <td class="nowrap">{{ f.creato_il|date:"d/m/Y" }}</td>
+      <td class="nowrap">{{ f.chiuso_il|date:"d/m/Y" }}</td>
+      <td class="nowrap">{{ f.scadenza|date:"d/m/Y" }}</td>
+      <td>{{ f.n_documenti }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="piccolo">Versamento disposto il {{ adesso|date:"d/m/Y H:i" }}{% if versamento.versato_da %} da {{ versamento.versato_da.get_full_name|default:versamento.versato_da }}{% endif %}.</p>
+{% endblock %}

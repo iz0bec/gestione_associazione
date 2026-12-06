@@ -364,7 +364,7 @@ class SpedizioneForm(StileMixin, forms.Form):
 class ClassificazioneForm(StileMixin, forms.ModelForm):
     class Meta:
         model = Classificazione
-        fields = ["codice", "descrizione", "attiva"]
+        fields = ["codice", "descrizione", "attiva", "anni_tenuta"]
 
 
 class ModelloProtocolloForm(StileMixin, forms.ModelForm):
