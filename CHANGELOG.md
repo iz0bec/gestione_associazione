@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.9.0] - 2026-12-06
+
 ### Aggiunto
 
 - **Fascicoli del protocollo**: i protocolli di una stessa pratica si raccolgono in un fascicolo numerato
