@@ -219,6 +219,11 @@ per i verbali resta da collegare il percorso «da firmare».
 
 Da fare (02/12/2026):
 
+- **Firma digitale dei verbali** (06/12/2026): alla chiusura del verbale l'opzione «Da firmare
+  digitalmente» (dicitura al posto delle righe per la penna), verbale protocollato in attesa della firma
+  di presidente e segretario (PAdES con due firme o .p7m doppio, anche scansione firmata a mano),
+  controllo che abbiano firmato proprio loro (codice fiscale), originale firmato collegato al verbale.
+
 - **Foto dei soci fra installazioni collegate**: oggi la *Verifica soci* e l'allineamento automatico
   (API v1) passano anagrafica, dati del socio e tessere, ma non la foto, che resta nell'installazione
   dove è stata caricata (tessera digitale e badge della controparte escono senza). Da aggiungere nel
