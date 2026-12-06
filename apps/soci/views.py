@@ -477,6 +477,7 @@ class RicevutaView(PermessoMixin, View):
             "soci/pdf/ricevuta.html",
             {"tessera": tessera, "organizzazione": Organizzazione.corrente(), "oggi": date.today()},
             f"ricevuta_{tessera.ricevuta_anno}_{tessera.ricevuta_numero:04d}.pdf",
+            sigilla=True,
         )
 
 

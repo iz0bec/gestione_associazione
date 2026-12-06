@@ -35,6 +35,7 @@ dependencies = [
     "markdown>=3.7",
     "pypdf>=6",
     "signxml>=4",
+    "pyhanko>=0.29",
 ]
 
 [dependency-groups]

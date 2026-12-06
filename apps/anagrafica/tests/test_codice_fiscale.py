@@ -171,7 +171,7 @@ class TestViste:
         Soggetto.objects.create(codice_fiscale="RSSMRA50C15A519X", **ROSSI)
         c = client_ruolo("Consigliere")
         visto = {}
-        monkeypatch.setattr(pdf, "genera_pdf", lambda t, ctx: visto.update(ctx) or b"%PDF")
+        monkeypatch.setattr(pdf, "genera_pdf", lambda t, ctx, **_: visto.update(ctx) or b"%PDF")
         c.get("/anagrafica/codici-fiscali/stampa.pdf", {"stato": "non_valido"})
         assert [len(r) for _, r in visto["gruppi"]] == [1]
         monkeypatch.undo()

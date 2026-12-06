@@ -95,6 +95,7 @@ class RicevutaIncassoView(PermessoMixin, View):
             "tesoreria/pdf/ricevuta_incasso.html",
             {"incasso": incasso, "organizzazione": Organizzazione.corrente()},
             f"ricevuta_{incasso.ricevuta_anno}_{incasso.ricevuta_numero:04d}.pdf",
+            sigilla=True,
         )
 
 

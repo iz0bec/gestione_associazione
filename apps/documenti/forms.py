@@ -60,6 +60,8 @@ class StampaForm(StileMixin, forms.Form):
         (Protocollo.Mezzo.POSTA, "Posta ordinaria"),
         (Protocollo.Mezzo.RACCOMANDATA, "Raccomandata"),
         (Protocollo.Mezzo.MANO, "Consegna a mano"),
+        (Protocollo.Mezzo.EMAIL, "Email"),
+        (Protocollo.Mezzo.PEC, "PEC"),
     ]
 
     modello = forms.ModelChoiceField(queryset=ModelloStampa.objects.filter(attivo=True))
@@ -76,6 +78,13 @@ class StampaForm(StileMixin, forms.Form):
         help_text="Il numero di protocollo viene stampato sul documento e il PDF allegato.",
     )
     mezzo = forms.ChoiceField(label="Mezzo di spedizione", choices=MEZZI, required=False)
+    firma_digitale = forms.BooleanField(
+        label="Da firmare digitalmente",
+        required=False,
+        help_text="Niente firma grafica né timbro: si firma con la CIE, la firma remota o la "
+        "smart card. Se protocollato, il documento firmato si carica dalla scheda del protocollo "
+        "prima di spedirlo.",
+    )
 
     def __init__(self, *args, soggetto=None, **kwargs):
         super().__init__(*args, **kwargs)

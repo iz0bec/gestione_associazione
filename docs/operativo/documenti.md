@@ -108,7 +108,13 @@ per la stampa e l'imbustamento. Le schede archiviate e le persone decedute sono 
 
 **Registra a protocollo in uscita** (solo per chi può protocollare): il documento riceve un numero
 di protocollo, stampato in alto su ogni pagina; la registrazione elenca i destinatari, ha il PDF
-come documento principale e indica il mezzo di spedizione (posta ordinaria, raccomandata, a mano).
-Un documento senza destinatari viene registrato come protocollo interno.
+come documento principale e indica il mezzo di spedizione (posta ordinaria, raccomandata, a mano,
+email o PEC). Un documento senza destinatari viene registrato come protocollo interno.
+
+**Da firmare digitalmente**: il PDF esce senza firma grafica né timbro, con la dicitura «Documento
+firmato digitalmente ai sensi del D.Lgs. 82/2005 (CAD)» sotto il nome di chi firma. Se è anche
+registrato a protocollo, il programma apre la scheda del protocollo, dove il documento resta **in
+attesa della firma**: lo si scarica, chi firma lo firma con la propria firma digitale e lo si ricarica
+(vedi [Protocollo](protocollo.md#firme-digitali)). Finché il firmato non c'è, il protocollo non si spedisce.
 
 Ogni stampa è annotata nel [registro attività](sistema.md#registro-attività).

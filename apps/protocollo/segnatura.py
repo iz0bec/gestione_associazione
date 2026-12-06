@@ -328,6 +328,28 @@ def righe_timbro(protocollo, org=None):
     ]
 
 
+def _togli_firme(scrittore):
+    """La copia con il timbro altera il PDF: le firme digitali dell'originale risulterebbero
+    «non valide». Si tolgono campi e riquadri di firma (l'originale firmato resta intatto)."""
+    from pypdf.generic import ArrayObject, NameObject
+
+    radice = scrittore._root_object
+    modulo = radice.get("/AcroForm")
+    if modulo is not None:
+        modulo = modulo.get_object()
+        campi = [c for c in modulo.get("/Fields", []) if c.get_object().get("/FT") != "/Sig"]
+        modulo[NameObject("/Fields")] = ArrayObject(campi)
+        for chiave in ("/SigFlags",):
+            modulo.pop(chiave, None)
+    radice.pop("/Perms", None)
+    for pagina in scrittore.pages:
+        annotazioni = pagina.get("/Annots")
+        if annotazioni is None:
+            continue
+        restanti = [a for a in annotazioni.get_object() if a.get_object().get("/FT") != "/Sig"]
+        pagina[NameObject("/Annots")] = ArrayObject(restanti)
+
+
 def copia_con_timbro(allegato: Allegato) -> bytes:
     """Copia del PDF con il timbro della segnatura in alto a destra della prima pagina."""
     from pypdf import PdfReader, PdfWriter
@@ -345,6 +367,7 @@ def copia_con_timbro(allegato: Allegato) -> bytes:
         scrittore = PdfWriter(clone_from=lettore)
     except (PdfReadError, ValueError, OSError) as e:
         raise OperazioneNonValida("Il PDF non è leggibile.") from e
+    _togli_firme(scrittore)
     pagina = scrittore.pages[0]
     if pagina.rotation:
         pagina.transfer_rotation_to_content()

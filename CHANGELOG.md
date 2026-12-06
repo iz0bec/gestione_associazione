@@ -5,6 +5,25 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Firme digitali**: i PDF firmati (PAdES) e le buste `.p7m` (CAdES, anche annidate) si verificano
+  appena caricati o protocollati: firmatario con codice fiscale, data, tipo (CIE, firma qualificata,
+  sigillo), documento alterato o certificato non valido alla data. Il contenuto dei `.p7m` si legge
+  senza programmi di firma.
+- **Documenti da firmare digitalmente**: la stampa dai modelli può preparare il PDF per la firma
+  digitale (con la dicitura e senza firma grafica); se protocollato, resta in attesa del documento
+  firmato con la CIE, la firma remota o la smart card, che si carica dalla scheda del protocollo
+  (controllo di firma e corrispondenza con la bozza; anche scansione firmata a mano). Senza il
+  firmato il protocollo non si spedisce. Mezzi email e PEC nella stampa protocollata.
+- **Sigillo sui PDF** (facoltativo, *Segnatura e sigillo*): firma invisibile con il sigillo dell'ente
+  su lettere, convocazioni, verbali, ricevute, rendiconto, registri, indice dei fascicoli e manuale.
+
+### Modificato
+
+- La copia con il timbro della segnatura toglie le firme digitali dell'originale (che il timbro
+  renderebbe non valide); l'originale firmato resta intatto.
+
 ## [1.9.0] - 2026-12-06
 
 ### Aggiunto

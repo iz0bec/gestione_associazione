@@ -47,6 +47,9 @@ soggette alle proprie licenze, tutte compatibili con l'uso e la ridistribuzione.
 | signxml (firma XAdES della segnatura di protocollo) | 5.3.0 | Apache-2.0 |
 | lxml (usata da signxml) | 6.1.3 | BSD-3-Clause |
 | certifi (usata da signxml) | 2026.10.23 | MPL-2.0 (usata come libreria, non modificata) |
+| pyHanko (verifica delle firme PAdES e CAdES, sigillo sui PDF) | 0.38.2 | MIT |
+| pyhanko-certvalidator, asn1crypto, oscrypto (usate da pyHanko) | 0.33.0, 1.5.1, 1.3.0 | MIT |
+| aiohttp e dipendenze (usate da pyHanko; nessun accesso alla rete) | 3.14.5 | Apache-2.0 / MIT / PSF-2.0 |
 
 Versioni esatte di tutte le dipendenze (anche indirette) in `uv.lock`.
 

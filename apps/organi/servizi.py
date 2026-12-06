@@ -308,6 +308,7 @@ def pdf_convocazione(riunione):
             "destinatari": [s for s, _, _ in aventi_diritto(riunione)],
             "organizzazione": Organizzazione.corrente(),
         },
+        sigilla=True,
     )
 
 
@@ -689,6 +690,7 @@ def pdf_verbale(verbale, q=None):
             "presenze": riunione.presenze.select_related("delegato").order_by("descrizione"),
             "organizzazione": Organizzazione.corrente(),
         },
+        sigilla=True,
     )
 
 

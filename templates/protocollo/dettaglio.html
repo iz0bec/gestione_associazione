@@ -56,6 +56,30 @@
       <div class="card-footer text-secondary small">Registrato da {{ protocollo.creato_da|default:"sistema" }}</div>
     </div>
 
+    {% if da_firmare and da_firmare.in_attesa and not protocollo.annullato %}
+    <div class="card mt-3 border-warning">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-signature me-2"></i>In attesa della firma</h2></div>
+      <div class="card-body">
+        <p class="mb-2">Il documento principale va firmato{% if da_firmare.firmatario %} da <strong>{{ da_firmare.firmatario }}</strong>{% endif %} prima della spedizione.</p>
+        <ol class="small mb-3">
+          <li><a href="{% url 'protocollo:da_firmare' protocollo.pk %}">Scarica il documento da firmare</a> (<a href="{% url 'protocollo:da_firmare' protocollo.pk %}?vedi=1" target="_blank" rel="noopener">vedi</a>).</li>
+          <li>Firmalo con la CIE (app CieSign), la firma remota o la smart card: va bene sia il PDF firmato (PAdES) sia la busta <code>.p7m</code> (CAdES).</li>
+          <li>Carica qui il file firmato: diventa il documento principale e il protocollo si può spedire.</li>
+        </ol>
+        {% if perms.protocollo.change_protocollo %}
+        <form method="post" action="{% url 'protocollo:carica_firmato' protocollo.pk %}" enctype="multipart/form-data">{% csrf_token %}
+          <div class="d-flex gap-2 mb-2">
+            <input class="form-control" type="file" name="firmato" accept=".pdf,.p7m" required aria-label="Documento firmato">
+            <button class="btn btn-primary" type="submit"><i class="ti ti-upload me-1"></i>Carica il firmato</button>
+          </div>
+          <label class="form-check small mb-1"><input class="form-check-input" type="checkbox" name="autografa" value="1"><span class="form-check-label">È la scansione del documento firmato a mano (nessuna firma digitale da verificare)</span></label>
+          <label class="form-check small mb-0"><input class="form-check-input" type="checkbox" name="diverso" value="1"><span class="form-check-label">Il documento firmato è stato corretto e non è identico a quello scaricato</span></label>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
     <div class="card mt-3">
       <div class="card-header"><h2 class="card-title"><i class="ti ti-paperclip me-2"></i>Documenti</h2></div>
       <div class="list-group list-group-flush">
@@ -64,9 +88,12 @@
           <i class="ti ti-file{% if a.tipo == 'application/pdf' %}-type-pdf{% endif %} me-2 fs-2 text-secondary"></i>
           <div class="flex-fill text-truncate">
             <a href="{% url 'protocollo:allegato' a.pk %}">{{ a.nome }}</a>{% if a.principale %} <span class="badge bg-blue-lt">principale</span>{% endif %}
+            {% if a.firma %}{% include "protocollo/_firma.html" %}{% endif %}
             <div class="small text-secondary">{{ a.dimensione|filesizeformat }} · {{ a.caricato_il|date:"d/m/Y H:i" }} · <span title="Impronta SHA-256: {{ a.impronta }}">SHA-256 {{ a.impronta|slice:":12" }}…</span></div>
           </div>
-          {% if a.tipo == "application/pdf" %}<div class="btn-list flex-nowrap"><a class="btn btn-sm" href="{% url 'protocollo:allegato' a.pk %}?vedi=1" target="_blank" rel="noopener">Apri</a>
+          {% if a.e_p7m %}<div class="btn-list flex-nowrap"><a class="btn btn-sm" href="{% url 'protocollo:contenuto_p7m' a.pk %}?vedi=1" target="_blank" rel="noopener" title="Il documento contenuto nella busta firmata"><i class="ti ti-file-search me-1"></i>Leggi il contenuto</a></div>{% endif %}
+          {% if a.e_p7m or a.tipo == "application/pdf" %}<form method="post" action="{% url 'protocollo:verifica_firma' a.pk %}" class="ms-1">{% csrf_token %}<button class="btn btn-sm btn-ghost-secondary" type="submit" title="Verifica la firma digitale"><i class="ti ti-shield-check"></i></button></form>{% endif %}
+          {% if a.tipo == "application/pdf" %}<div class="btn-list flex-nowrap ms-1"><a class="btn btn-sm" href="{% url 'protocollo:allegato' a.pk %}?vedi=1" target="_blank" rel="noopener">Apri</a>
           {% if not protocollo.annullato %}<a class="btn btn-sm" href="{% url 'protocollo:copia_timbro' a.pk %}?vedi=1" target="_blank" rel="noopener" title="Copia con il timbro della segnatura in alto a destra: l'originale non cambia"><i class="ti ti-stamp me-1"></i>Con segnatura</a>{% endif %}</div>{% endif %}
         </div>
         {% empty %}<div class="list-group-item text-secondary">Nessun documento allegato.</div>{% endfor %}

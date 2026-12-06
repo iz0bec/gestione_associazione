@@ -178,6 +178,13 @@ certificato emesso dall'installazione alla prima segnatura{% endif %}. {% if seg
 <strong>sigillo elettronico qualificato</strong> (Regolamento UE 910/2014, sezione 5).{% else %}Non è un sigillo
 elettronico qualificato: garantisce l'integrità della segnatura e dei documenti che vi sono indicati, ma non ha il valore
 legale che le Linee guida richiedono alle pubbliche amministrazioni.{% endif %}</p>
+<p><strong>Documenti firmati digitalmente.</strong> Il sistema verifica i documenti firmati digitalmente (PDF firmati
+PAdES e buste .p7m CAdES) al momento dell'acquisizione e ne conserva l'esito: integrità, firmatario, data della firma,
+validità del certificato a quella data e tipo di firma dichiarato dal certificato. La verifica è svolta senza collegamento
+alla rete: non consulta l'elenco dei prestatori di fiducia né la revoca dei certificati. I documenti in uscita da
+firmare digitalmente si registrano in attesa della firma: la spedizione è consentita solo dopo l'acquisizione del
+documento firmato, che diventa il documento principale della registrazione.{% if organizzazione.sigilla_pdf %} I documenti
+prodotti dal sistema (lettere, verbali, ricevute, registri) recano il sigillo elettronico dell'ente in formato PAdES.{% endif %}</p>
 
 <h2>7. Classificazione e fascicolazione</h2>
 <p>I documenti si classificano secondo il <strong>titolario</strong> dell'ente, riportato {% if pubblico %}in allegato{% else %}nell'allegato B{% endif %}; il titolario si
@@ -221,7 +228,8 @@ operazioni e accessi personali. Non realizza invece, e l'ente ne tiene conto nei
   <li>lo scambio automatico tra sistemi di protocollo di AOO diverse in cooperazione applicativa e la gestione dei
   messaggi di conferma, eccezione e annullamento (la segnatura XML si produce e si spedisce, capitolo 6.1){% if not segnatura.sigillo.qualificato %}, e il sigillo elettronico qualificato della segnatura{% endif %};</li>
   <li>l'invio automatico del registro giornaliero al sistema di conservazione: va trasmesso dall'ente come indicato al capitolo 9;</li>
-  <li>la conservazione digitale, la firma digitale e la marca temporale dei documenti, che si apportano con strumenti esterni.</li>
+  <li>la conservazione digitale e la marca temporale dei documenti, che si apportano con strumenti esterni; la firma
+  digitale si appone con gli strumenti del firmatario (CIE, firma remota, smart card) e il sistema la verifica.</li>
 </ul>
 
 {% if integrazioni %}

@@ -26,8 +26,9 @@ dell'associazione e di ogni sezione.
 
 - La firma stampata è una **riproduzione grafica**, non una firma digitale né una firma autografa:
   non dà al documento un valore legale che senza non avrebbe. Per gli atti che richiedono la firma
-  autografa si stampa e si firma a penna; per quelli da inviare con valore legale si usa la firma
-  digitale (CAdES/PAdES) fuori dal programma.
+  autografa si stampa e si firma a penna; per quelli da inviare con valore legale si stampa con
+  **Da firmare digitalmente** e si firma con la CIE, la firma remota o la smart card: il programma
+  verifica il file firmato quando lo si carica (vedi [Protocollo](protocollo.md#firme-digitali)).
 - Si carica **solo con l'autorizzazione della persona**: chiedetela per iscritto (meglio se
   protocollata) e annotatela nel campo *Autorizzazione*. Chi lascia la carica può chiedere di
   toglierla: basta **Togli**.

@@ -188,6 +188,12 @@ class Organizzazione(models.Model):
         validators=[RegexValidator(r"^[A-Za-z0-9_.\-]+$", "Solo lettere, cifre, _ . -")],
         help_text="Codice univoco dell'Area Organizzativa Omogenea nell'IPA; vuoto: «AOO».",
     )  # fmt: skip
+    sigilla_pdf = models.BooleanField(
+        "sigillo sui PDF prodotti", default=False,
+        help_text="Firma invisibile con il sigillo dell'ente su lettere, verbali, ricevute e "
+        "registri: ogni modifica successiva si rileva. Con un certificato autoemesso i lettori PDF "
+        "segnalano «identità del firmatario sconosciuta».",
+    )  # fmt: skip
     # modulo di richiesta di adesione (Allegato A) e consenso al trattamento dei dati
     federazione = models.CharField(
         max_length=100,

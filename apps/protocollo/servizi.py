@@ -29,10 +29,12 @@ from apps.core.audit import Azione, campi_modificati, registra
 from apps.core.models import Organizzazione, Sequenza
 from apps.core.numerazione import prossimo_numero
 
+from . import firme_digitali
 from .models import (
     SEQ_PROTOCOLLO,
     Allegato,
     Corrispondente,
+    DocumentoDaFirmare,
     MessaggioRicevuto,
     Protocollo,
     RegistroGiornaliero,
@@ -104,8 +106,112 @@ def aggiungi_allegato(protocollo, file, utente, *, nome=None, principale=False, 
         principale=principale,
         caricato_da=utente,
     )
+    allegato.firma = firme_digitali.verifica_file(file, nome)
     allegato.file.save(nome, file if isinstance(file, File) else File(file), save=False)
     allegato.save()
+    return allegato
+
+
+def _inizio(file):
+    """Primi byte del file per riconoscere un PDF firmato senza leggerlo tutto due volte."""
+    file.seek(0)
+    dati = file.read()
+    file.seek(0)
+    return dati
+
+
+def verifica_firma(allegato, utente):
+    """Ripete la verifica della firma digitale di un allegato (per i file caricati prima)."""
+    with allegato.file.open("rb") as f:
+        dati = f.read()
+    esito = firme_digitali.verifica(dati, allegato.nome)
+    Allegato.objects.filter(pk=allegato.pk).update(firma=esito)
+    allegato.firma = esito
+    registra(Azione.MODIFICA, allegato.protocollo, utente=utente,
+             descrizione=f"Verificata la firma digitale di «{allegato.nome}»",
+             esito=(esito or {}).get("esito", "non firmato"))  # fmt: skip
+    return esito
+
+
+def contenuto_p7m(allegato):
+    """(nome, byte) del documento dentro un allegato .p7m."""
+    with allegato.file.open("rb") as f:
+        dati = f.read()
+    try:
+        contenuto = firme_digitali.estrai_contenuto(dati)
+    except firme_digitali.FirmaNonLeggibile as e:
+        raise OperazioneNonValida(str(e)) from e
+    return nome_file_sicuro(firme_digitali.nome_contenuto(allegato.nome)), contenuto
+
+
+# --- documenti da firmare ------------------------------------------------------------------
+
+
+@transaction.atomic
+def prepara_da_firmare(protocollo, pdf, nome, utente, *, firmatario=""):
+    """Conserva la bozza da firmare: il protocollo resta senza documento principale (e non si
+    spedisce) finché non si carica il documento firmato."""
+    if protocollo.annullato:
+        raise OperazioneNonValida("Il protocollo è annullato.")
+    if DocumentoDaFirmare.objects.filter(protocollo=protocollo).exists():
+        raise OperazioneNonValida("Il protocollo ha già un documento da firmare.")
+    contenuto = ContentFile(pdf, name=nome)
+    doc = DocumentoDaFirmare(
+        protocollo=protocollo, nome=nome_file_sicuro(nome), impronta=impronta_file(contenuto),
+        firmatario=firmatario[:200], creato_da=utente,
+    )  # fmt: skip
+    doc.file.save(nome, contenuto, save=False)
+    doc.save()
+    registra(Azione.MODIFICA, protocollo, utente=utente,
+             descrizione="Documento in attesa della firma", firmatario=firmatario)  # fmt: skip
+    return doc
+
+
+@transaction.atomic
+def carica_firmato(protocollo, file, utente, *, autografa=False, diverso=False):
+    """Il documento firmato diventa il documento principale del protocollo.
+
+    Firma digitale (PDF firmato o .p7m): la firma deve essere integra e il documento deve essere
+    la bozza preparata, salvo `diverso` (confermato da chi carica). Con `autografa` è la
+    scansione del documento firmato a mano: nessun controllo della firma."""
+    doc = (
+        DocumentoDaFirmare.objects.select_for_update()
+        .filter(protocollo=protocollo, firmato_il__isnull=True)
+        .first()
+    )
+    if doc is None:
+        raise OperazioneNonValida("Il protocollo non ha documenti in attesa di firma.")
+    if protocollo.annullato:
+        raise OperazioneNonValida("Il protocollo è annullato.")
+    nome = nome_file_sicuro(getattr(file, "name", "") or doc.nome)
+    controlla_file(nome, file.size)
+    dati = _inizio(file)
+    esito = None
+    if not autografa:
+        esito = firme_digitali.verifica(dati, nome)
+        if not esito or esito["esito"] == firme_digitali.ILLEGGIBILE:
+            raise OperazioneNonValida(
+                (esito or {}).get("messaggio")
+                or "Il file non porta una firma digitale (PDF firmato o .p7m)."
+            )
+        if any(not f["integra"] for f in esito["firme"]):
+            raise OperazioneNonValida(esito["messaggio"])
+        with doc.file.open("rb") as f:
+            bozza = f.read()
+        if not diverso and not firme_digitali.corrisponde_alla_bozza(dati, nome, bozza):
+            raise OperazioneNonValida(
+                "Il documento firmato non corrisponde alla bozza preparata dal gestionale. "
+                "Se è voluto (ad esempio corretto prima di firmarlo), conferma e ricarica."
+            )
+    allegato = aggiungi_allegato(protocollo, file, utente, nome=nome, principale=True)
+    doc.firmato_il = timezone.now()
+    doc.firmato = allegato
+    doc.save(update_fields=["firmato_il", "firmato"])
+    registra(
+        Azione.MODIFICA, protocollo, utente=utente,
+        descrizione="Caricato il documento firmato" + (" (firma autografa)" if autografa else ""),
+        documento=allegato.nome, firmatari=firme_digitali.firmatari(esito),
+    )  # fmt: skip
     return allegato
 
 
@@ -324,6 +430,7 @@ def genera_registro_giornaliero(giorno):
             "organizzazione": Organizzazione.corrente(),
             "generato_il": timezone.localtime(),
         },
+        sigilla=True,
     )
     registro = RegistroGiornaliero(
         data=giorno,

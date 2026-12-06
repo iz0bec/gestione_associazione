@@ -306,6 +306,10 @@ class Allegato(models.Model):
     caricato_da = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
     )
+    firma = models.JSONField(
+        "verifica della firma digitale", null=True, blank=True, editable=False,
+        help_text="Esito della verifica (firme_digitali.verifica); vuoto se il file non è firmato.",
+    )  # fmt: skip
 
     class Meta:
         verbose_name = "allegato"
@@ -314,6 +318,69 @@ class Allegato(models.Model):
 
     def __str__(self):
         return self.nome
+
+    @property
+    def firmato(self):
+        return bool(self.firma) and self.firma.get("esito") != "illeggibile"
+
+    @property
+    def firma_valida(self):
+        return bool(self.firma) and self.firma.get("esito") == "valida"
+
+    @property
+    def e_p7m(self):
+        return self.nome.lower().endswith(".p7m")
+
+    @property
+    def firme(self):
+        """Le firme verificate, con le date pronte per i template."""
+        from datetime import datetime
+
+        def data(valore):
+            return datetime.fromisoformat(valore) if valore else None
+
+        return [
+            f | {"data": data(f.get("data")), "valido_al": data(f.get("valido_al"))}
+            for f in (self.firma or {}).get("firme", [])
+        ]
+
+
+def percorso_da_firmare(istanza, nome):
+    p = istanza.protocollo
+    return f"protocollo/{p.anno}/{p.numero:05d}/da_firmare_{istanza.impronta[:20]}.pdf"
+
+
+class DocumentoDaFirmare(models.Model):
+    """Bozza del documento principale preparata dal gestionale e in attesa della firma digitale
+    (o autografa): il protocollo non si spedisce finché non arriva il documento firmato."""
+
+    protocollo = models.OneToOneField(
+        Protocollo, on_delete=models.PROTECT, related_name="da_firmare"
+    )
+    file = models.FileField(upload_to=percorso_da_firmare, max_length=255)
+    nome = models.CharField("nome del file", max_length=255)
+    impronta = models.CharField("impronta SHA-256", max_length=64)
+    firmatario = models.CharField(max_length=200, blank=True)
+    creato_il = models.DateTimeField(auto_now_add=True)
+    creato_da = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    firmato_il = models.DateTimeField(null=True, blank=True)
+    firmato = models.ForeignKey(
+        Allegato, null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+        help_text="Il documento firmato, diventato documento principale del protocollo.",
+    )  # fmt: skip
+
+    class Meta:
+        verbose_name = "documento da firmare"
+        verbose_name_plural = "documenti da firmare"
+
+    def __str__(self):
+        return f"{self.nome} ({self.protocollo.segnatura})"
+
+    @property
+    def in_attesa(self):
+        return self.firmato_il is None
 
 
 class RegistroGiornaliero(models.Model):

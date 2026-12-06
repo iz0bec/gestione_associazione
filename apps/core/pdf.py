@@ -60,16 +60,24 @@ def _fetcher_locale():
     return FetcherLocale()
 
 
-def genera_pdf(template, contesto):
-    """Restituisce i byte del PDF. Nei modelli: src="risorsa:static/..." o "risorsa:media/..."."""
+def genera_pdf(template, contesto, *, sigilla=False):
+    """Restituisce i byte del PDF. Nei modelli: src="risorsa:static/..." o "risorsa:media/...".
+    Con `sigilla` (documenti ufficiali) vi appone il sigillo dell'ente, se attivato."""
     from weasyprint import HTML
 
     html = render_to_string(template, contesto)
-    return HTML(string=html, url_fetcher=_fetcher_locale(), base_url=None).write_pdf()
+    pdf = HTML(string=html, url_fetcher=_fetcher_locale(), base_url=None).write_pdf()
+    if sigilla:
+        from apps.protocollo.firme_digitali import sigilla_pdf
+
+        pdf = sigilla_pdf(pdf)
+    return pdf
 
 
-def risposta_pdf(template, contesto, nome_file, *, scarica=False):
-    risposta = HttpResponse(genera_pdf(template, contesto), content_type="application/pdf")
+def risposta_pdf(template, contesto, nome_file, *, scarica=False, sigilla=False):
+    risposta = HttpResponse(
+        genera_pdf(template, contesto, sigilla=sigilla), content_type="application/pdf"
+    )
     modo = "attachment" if scarica else "inline"
     risposta["Content-Disposition"] = f'{modo}; filename="{nome_file}"'
     return risposta

@@ -133,7 +133,7 @@ def contesto(manuale=None, *, bozza=True, versione=None, giorno=None, pubblico=F
 def pdf(manuale=None, **opzioni):
     from apps.core.pdf import genera_pdf
 
-    return genera_pdf(TEMPLATE, contesto(manuale, **opzioni))
+    return genera_pdf(TEMPLATE, contesto(manuale, **opzioni), sigilla=True)
 
 
 def versioni():

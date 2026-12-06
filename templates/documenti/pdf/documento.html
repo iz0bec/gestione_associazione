@@ -21,6 +21,7 @@
   .chiusura { display: flex; justify-content: flex-end; align-items: center; gap: 10mm; margin-top: 26pt; page-break-inside: avoid; }
   .firma { width: 65mm; text-align: center; }
   .firma .spazio { height: 16mm; display: flex; align-items: flex-end; justify-content: center; }
+  .firma .digitale { font-size: 7.5pt; font-style: italic; color: #555; padding-bottom: 2mm; }
 {% endblock %}
 {% block contenuto %}
 {% for p in pagine %}
@@ -45,7 +46,7 @@
     {% if modello.tipo == "attestato" %}<div class="luogo-data">{{ luogo_data }}</div>{% endif %}
   {% endif %}
   {% if firma_ruolo or firma_nome %}
-  <div class="chiusura">{% include "pdf/_timbro.html" %}<div class="firma">{{ firma_ruolo }}<div class="spazio">{% include "pdf/_firma_grafica.html" with f=firma_grafica %}</div>{{ firma_nome }}</div></div>
+  <div class="chiusura">{% include "pdf/_timbro.html" %}<div class="firma">{{ firma_ruolo }}<div class="spazio">{% if firma_digitale %}<span class="digitale">Documento firmato digitalmente ai sensi del D.Lgs. 82/2005 (CAD)</span>{% else %}{% include "pdf/_firma_grafica.html" with f=firma_grafica %}{% endif %}</div>{{ firma_nome }}</div></div>
   {% endif %}
 </div>
 {% endfor %}

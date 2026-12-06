@@ -20,6 +20,7 @@
       <div class="col-md-4">{{ form.categoria.as_field_group }}</div>
     </div>
     <p class="small text-secondary">Con una lista o una categoria si ottiene un unico PDF con una pagina per destinatario; le schede archiviate e le persone decedute sono escluse.</p>
+    {{ form.firma_digitale.as_field_group }}
     {% if perms.protocollo.add_protocollo %}
     <div class="row">
       <div class="col-md-6">{{ form.protocolla.as_field_group }}</div>

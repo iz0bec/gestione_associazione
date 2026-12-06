@@ -26,7 +26,7 @@ from apps.core.audit import Azione, registra
 from apps.core.models import Organizzazione
 
 from . import segnatura
-from .models import DestinatarioSpedizione, Protocollo, Spedizione
+from .models import DestinatarioSpedizione, DocumentoDaFirmare, Protocollo, Spedizione
 from .servizi import OperazioneNonValida, aggiungi_allegato
 
 log = logging.getLogger(__name__)
@@ -174,6 +174,10 @@ def prepara_spedizione(
         raise OperazioneNonValida("Il protocollo è annullato.")
     if protocollo.direzione != Protocollo.Direzione.USCITA:
         raise OperazioneNonValida("Si spediscono solo i protocolli in uscita.")
+    if DocumentoDaFirmare.objects.filter(protocollo=protocollo, firmato_il__isnull=True).exists():
+        raise OperazioneNonValida(
+            "Il documento è in attesa della firma: carica prima il documento firmato."
+        )
     if servizio is None:
         servizio = invio.servizio_generale()
     elif not servizio.attivo:

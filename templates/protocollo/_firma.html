@@ -1,0 +1,18 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Esito della verifica della firma digitale di un documento (PAdES o .p7m) con i firmatari.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}{% with e=a.firma %}
+{% if e.esito == "valida" %}<span class="badge bg-green-lt"><i class="ti ti-signature me-1"></i>firmato digitalmente</span>
+{% elif e.esito == "non_valida" %}<span class="badge bg-red-lt" title="{{ e.messaggio }}"><i class="ti ti-alert-triangle me-1"></i>firma non valida</span>
+{% else %}<span class="badge bg-secondary-lt" title="{{ e.messaggio }}">firma non verificabile</span>{% endif %}
+<span class="badge bg-secondary-lt">{{ e.formato }}</span>
+<div class="small mt-1">
+  {% for f in a.firme %}<div>
+    <i class="ti ti-user-check me-1 text-secondary"></i><strong>{{ f.firmatario }}</strong>{% if f.codice_fiscale %} <span class="text-secondary">({{ f.codice_fiscale }})</span>{% endif %}
+    {% if f.data %}<span class="text-secondary">· {{ f.data|date:"d/m/Y H:i" }}</span>{% endif %}
+    · {% if f.cie %}CIE{% elif f.sigillo %}sigillo elettronico{% elif f.qualificata %}firma qualificata{% elif f.autoemesso %}certificato autoemesso{% else %}firma non qualificata{% endif %}{% if f.emittente and not f.autoemesso %} <span class="text-secondary">di {{ f.emittente }}</span>{% endif %}
+    {% if not f.integra %}<span class="badge bg-red-lt">documento alterato</span>{% elif not f.certificato_valido %}<span class="badge bg-yellow-lt">certificato non valido alla data</span>{% elif f.modificato_dopo %}<span class="badge bg-yellow-lt">modificato dopo la firma</span>{% endif %}
+  </div>{% endfor %}
+  {% if e.messaggio %}<div class="text-secondary">{{ e.messaggio }}</div>{% endif %}
+</div>{% endwith %}

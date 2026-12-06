@@ -432,7 +432,10 @@ class RendicontoView(PermessoMixin, TemplateView):
                 descrizione=f"Rendiconto {ctx['esercizio'].anno} PDF",
             )
             return risposta_pdf(
-                "tesoreria/pdf/rendiconto.html", ctx, f"rendiconto_{ctx['esercizio'].anno}.pdf"
+                "tesoreria/pdf/rendiconto.html",
+                ctx,
+                f"rendiconto_{ctx['esercizio'].anno}.pdf",
+                sigilla=True,
             )
         if formato == "csv":
             return self._csv(self.get_context_data(**kwargs))

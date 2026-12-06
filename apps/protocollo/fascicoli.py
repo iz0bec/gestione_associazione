@@ -193,7 +193,9 @@ def pdf_indice(fascicolo, utente):
     registra(
         Azione.ESPORTAZIONE, fascicolo, utente=utente, descrizione="Indice del fascicolo (PDF)"
     )
-    return genera_pdf("protocollo/pdf/fascicolo.html", _contesto_indice(fascicolo, utente))
+    return genera_pdf(
+        "protocollo/pdf/fascicolo.html", _contesto_indice(fascicolo, utente), sigilla=True
+    )
 
 
 def archivio_zip(fascicolo, utente):
@@ -203,7 +205,8 @@ def archivio_zip(fascicolo, utente):
     contesto = _contesto_indice(fascicolo, utente) | {"documenti": elenco}
     temporaneo = tempfile.SpooledTemporaryFile(max_size=20 * 1024 * 1024)  # noqa: SIM115 - lo chiude la risposta
     with zipfile.ZipFile(temporaneo, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("00_indice.pdf", genera_pdf("protocollo/pdf/fascicolo.html", contesto))
+        indice = genera_pdf("protocollo/pdf/fascicolo.html", contesto, sigilla=True)
+        z.writestr("00_indice.pdf", indice)
         for p in elenco:
             cartella = nome_file_sicuro(f"{p.segnatura} - {p.oggetto[:60]}")
             usati = set()

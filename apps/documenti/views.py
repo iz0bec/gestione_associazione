@@ -134,10 +134,18 @@ class StampaView(PermessoMixin, FormView):
                 modello, destinatari, self.request.user,
                 protocolla=form.cleaned_data["protocolla"],
                 mezzo=form.cleaned_data.get("mezzo") or "posta",
+                firma_digitale=form.cleaned_data["firma_digitale"],
             )  # fmt: skip
         except servizi.OperazioneNonValida as e:
             form.add_error(None, e)
             return self.form_invalid(form)
+        if protocollo and form.cleaned_data["firma_digitale"]:
+            messages.info(
+                self.request,
+                f"Protocollo {protocollo.segnatura} registrato: scarica il documento, firmalo e "
+                "carica qui il file firmato.",
+            )
+            return redirect(protocollo.get_absolute_url())
         nome = servizi.nome_file(modello)
         if protocollo:
             nome = f"{protocollo.segnatura}_{nome}"

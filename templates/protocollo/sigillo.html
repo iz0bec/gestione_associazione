@@ -48,6 +48,15 @@
         <button class="btn btn-sm" type="submit"{% if not cifratura %} disabled{% endif %}><i class="ti ti-refresh me-1"></i>Genera un nuovo certificato dell'installazione</button>
       </form>
     </div>
+    <form method="post" class="card mt-3">{% csrf_token %}<input type="hidden" name="azione" value="sigilla_pdf">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-file-certificate me-1"></i>Sigillo sui PDF prodotti</h3>
+        <div class="card-actions">{% if organizzazione.sigilla_pdf %}<span class="badge bg-green-lt">attivo</span>{% else %}<span class="badge bg-secondary-lt">spento</span>{% endif %}</div></div>
+      <div class="card-body small">
+        <p>Con il sigillo attivo il gestionale firma in modo invisibile, con il sigillo in uso, i documenti ufficiali che produce: lettere e documenti dai modelli, convocazioni e verbali, ricevute delle quote e degli incassi, rendiconto, ricevute e registro giornaliero di protocollo, indice dei fascicoli, manuale di gestione. Qualsiasi modifica successiva al PDF si rileva.</p>
+        <p class="mb-0 text-secondary">Il sigillo non sostituisce la firma di chi rappresenta l'ente: per le lettere da firmare si sceglie «Da firmare digitalmente» nella stampa. {% if not sigillo.qualificato %}Con un certificato non qualificato i lettori PDF mostrano «identità del firmatario sconosciuta»: l'integrità resta verificabile, ma il messaggio può confondere chi riceve.{% endif %}</p>
+      </div>
+      <div class="card-footer">{% if organizzazione.sigilla_pdf %}<input type="hidden" name="attivo" value="0"><button class="btn btn-sm" type="submit"{% if not cifratura %} disabled{% endif %}><i class="ti ti-player-pause me-1"></i>Disattiva</button>{% else %}<input type="hidden" name="attivo" value="1"><button class="btn btn-sm" type="submit"{% if not cifratura %} disabled{% endif %}><i class="ti ti-player-play me-1"></i>Attiva</button>{% endif %}</div>
+    </form>
     <form method="post" enctype="multipart/form-data" class="card mt-3" novalidate>{% csrf_token %}
       <div class="card-header"><h3 class="card-title"><i class="ti ti-upload me-1"></i>Carica un sigillo</h3></div>
       <div class="card-body">

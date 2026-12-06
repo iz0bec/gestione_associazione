@@ -56,6 +56,7 @@ from .models import (
     Allegato,
     CasellaPosta,
     Classificazione,
+    DocumentoDaFirmare,
     Fascicolo,
     ManualeGestione,
     MessaggioRicevuto,
@@ -136,6 +137,7 @@ class DettaglioView(PermessoMixin, _ProtocolloVisibileMixin, DetailView):
                 .select_related("classificazione")
             )  # fmt: skip
         ctx["form_allegati"] = AllegatiForm()
+        ctx["da_firmare"] = DocumentoDaFirmare.objects.filter(protocollo=p).first()
         if buste.con_buste(p):
             righe = buste.righe_destinatari(p)
             ctx["spedizione"] = [r for r in righe if r["Avviso"]]
@@ -333,6 +335,76 @@ class ScaricaAllegatoView(PermessoMixin, View):
         return _scarica(a.file, a.nome, a.tipo, in_linea=in_linea)
 
 
+def _allegato_visibile(request, pk):
+    return get_object_or_404(
+        Allegato.objects.select_related("protocollo"),
+        pk=pk,
+        protocollo__in=Protocollo.objects.visibili_a(request.user),
+    )
+
+
+class ContenutoP7mView(PermessoMixin, View):
+    """Il documento contenuto in una busta firmata .p7m, da leggere senza programmi di firma."""
+
+    permission_required = "protocollo.view_protocollo"
+
+    def get(self, request, pk):
+        a = _allegato_visibile(request, pk)
+        try:
+            nome, dati = servizi.contenuto_p7m(a)
+        except OperazioneNonValida as e:
+            _errore(request, e)
+            return redirect(a.protocollo)
+        if a.protocollo.riservato:
+            registra(Azione.CONSULTAZIONE, a.protocollo, descrizione=f"Contenuto di «{a.nome}»")
+        tipo = servizi.tipo_file(nome)
+        in_linea = request.GET.get("vedi") == "1" and tipo == "application/pdf"
+        return _scarica_dati(dati, nome, tipo or "application/octet-stream", in_linea=in_linea)
+
+
+class VerificaFirmaView(PermessoMixin, View):
+    permission_required = "protocollo.view_protocollo"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        a = _allegato_visibile(request, pk)
+        esito = servizi.verifica_firma(a, request.user)
+        if esito is None:
+            messages.info(request, f"«{a.nome}» non porta firme digitali.")
+        elif esito["esito"] == "valida":
+            messages.success(request, f"«{a.nome}»: firma valida.")
+        else:
+            messages.warning(request, f"«{a.nome}»: {esito.get('messaggio') or 'firma non valida'}")
+        return redirect(a.protocollo)
+
+
+class DaFirmareView(PermessoMixin, _ProtocolloVisibileMixin, View):
+    """La bozza da firmare digitalmente."""
+
+    permission_required = "protocollo.view_protocollo"
+
+    def get(self, request, pk):
+        p = self.protocollo(pk)
+        doc = get_object_or_404(DocumentoDaFirmare, protocollo=p)
+        return _scarica(doc.file, doc.nome, "application/pdf",
+                        in_linea=request.GET.get("vedi") == "1")  # fmt: skip
+
+
+class CaricaFirmatoView(_AzioneView):
+    permission_required = "protocollo.change_protocollo"
+
+    def esegui(self, request, p):
+        file = request.FILES.get("firmato")
+        if file is None:
+            raise OperazioneNonValida("Scegliere il file firmato.")
+        a = servizi.carica_firmato(
+            p, file, request.user,
+            autografa=request.POST.get("autografa") == "1",
+            diverso=request.POST.get("diverso") == "1",
+        )  # fmt: skip
+        messages.success(request, f"Documento firmato caricato: {a.nome}.")
+
+
 class RicevutaView(PermessoMixin, _ProtocolloVisibileMixin, View):
     """Ricevuta di protocollazione (es. per chi consegna un documento a mano)."""
 
@@ -344,6 +416,7 @@ class RicevutaView(PermessoMixin, _ProtocolloVisibileMixin, View):
             "protocollo/pdf/ricevuta.html",
             {"p": p, "organizzazione": Organizzazione.corrente()},
             f"protocollo_{p.anno}_{p.numero:05d}.pdf",
+            sigilla=True,
         )
 
 
@@ -1062,6 +1135,19 @@ class SigilloView(PermessoMixin, FormView):
         if request.POST.get("azione") == "genera":
             segnatura.genera_sigillo(request.user)
             messages.success(request, "Generato un nuovo certificato dell'installazione.")
+            return redirect(self.success_url)
+        if request.POST.get("azione") == "sigilla_pdf":
+            org = Organizzazione.corrente()
+            attivo = request.POST.get("attivo") == "1"
+            if org.sigilla_pdf != attivo:
+                org.sigilla_pdf = attivo
+                org.save(update_fields=["sigilla_pdf"])
+                registra(Azione.MODIFICA, org, utente=request.user,
+                         descrizione="Sigillo sui PDF " + ("attivato" if attivo else "disattivato"),
+                         campi={"sigilla_pdf": [not attivo, attivo]})  # fmt: skip
+            messages.success(
+                request, "Sigillo sui PDF " + ("attivo." if attivo else "disattivato.")
+            )
             return redirect(self.success_url)
         return super().post(request, *args, **kwargs)
 

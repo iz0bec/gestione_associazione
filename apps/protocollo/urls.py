@@ -36,6 +36,14 @@ urlpatterns = [
         name="riprova_spedizione",
     ),
     path("allegati/<int:pk>/", views.ScaricaAllegatoView.as_view(), name="allegato"),
+    path("allegati/<int:pk>/contenuto/", views.ContenutoP7mView.as_view(), name="contenuto_p7m"),
+    path(
+        "allegati/<int:pk>/verifica-firma/",
+        views.VerificaFirmaView.as_view(),
+        name="verifica_firma",
+    ),  # fmt: skip
+    path("<int:pk>/da-firmare/", views.DaFirmareView.as_view(), name="da_firmare"),
+    path("<int:pk>/firmato/", views.CaricaFirmatoView.as_view(), name="carica_firmato"),
     path(
         "allegati/<int:pk>/segnatura.pdf", views.CopiaConTimbroView.as_view(), name="copia_timbro"
     ),

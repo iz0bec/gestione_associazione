@@ -181,6 +181,69 @@ valide anche cambiando sigillo. Il manuale di gestione riporta codici e sigillo 
 Non sono gestiti lo scambio automatico in cooperazione applicativa fra protocolli di AOO diverse e i
 messaggi di conferma, eccezione e annullamento dell'Allegato 6.
 
+## Firme digitali
+
+Il programma **riconosce e verifica** i documenti firmati digitalmente, sia **PDF firmati** (PAdES)
+sia **buste `.p7m`** (CAdES, anche annidate, cioè firmate più volte): appena caricati, protocollati
+da un'email o da una PEC. Accanto al documento compaiono:
+
+- *firmato digitalmente* (verde) se ogni firma è integra e il certificato era valido alla data
+  della firma; *firma non valida* (rosso) se il documento è stato **alterato** dopo la firma, se il
+  certificato era scaduto o se il PDF è stato modificato dopo la firma; *non verificabile* se il
+  file non si riesce a leggere (per esempio una firma separata dal documento);
+- per ogni firma: **chi ha firmato** (con il codice fiscale, se il certificato lo riporta), quando, e
+  il tipo: **CIE** (carta d'identità elettronica), **firma qualificata** (il certificato dichiara di
+  essere qualificato), sigillo elettronico, firma non qualificata o certificato autoemesso.
+
+Per una busta `.p7m` il pulsante **Leggi il contenuto** apre il documento che contiene (di solito un
+PDF), senza bisogno di programmi di firma. Il pulsante con lo scudo **ripete la verifica**: serve per i
+documenti caricati prima di questa funzione.
+
+**Cosa non controlla.** La verifica avviene sul server, senza collegarsi a Internet: non consulta
+l'elenco europeo dei prestatori di fiducia né la revoca dei certificati. «Qualificata» è quanto
+dichiara il certificato stesso. Per una verifica con valore legale si usano i verificatori ufficiali
+(per esempio quello dell'AgID o i programmi dei prestatori).
+
+### Documenti da firmare
+
+Una lettera stampata dai *Modelli di stampa* con **Da firmare digitalmente** e **Registra a
+protocollo** (vedi [Documenti](documenti.md#stampare)) resta **in attesa della firma**. Nella scheda
+del protocollo un riquadro guida i passi:
+
+1. **Scarica il documento da firmare**.
+2. Chi firma lo firma con la **CIE** (app CieSign del Ministero dell'Interno), con la **firma remota**
+   (anche quelle gratuite che alcune Regioni, come la Basilicata, danno ai cittadini) o con la
+   **smart card**. Vanno bene sia il PDF firmato sia la busta `.p7m`.
+3. **Carica il firmato**: il programma controlla che la firma sia integra e che il documento sia
+   proprio quello scaricato; il firmato diventa il **documento principale** e il protocollo si può
+   spedire.
+
+Se il documento è stato corretto prima di firmarlo, si spunta *non è identico a quello scaricato*. Se
+invece è stato firmato **a penna**, si carica la scansione spuntando *firmato a mano*: nessuna firma
+digitale da verificare. Finché il documento firmato non c'è, la spedizione per email o PEC è bloccata.
+
+### Sigillo sui PDF
+
+In *Protocollo → Altro → Segnatura e sigillo* l'amministratore può attivare il **sigillo sui PDF
+prodotti**. Il programma firma in modo invisibile, con il sigillo dell'ente, i documenti ufficiali
+che produce:
+
+- lettere e documenti dai modelli;
+- convocazioni e verbali;
+- ricevute delle quote e degli incassi;
+- rendiconto;
+- ricevute e registro giornaliero di protocollo;
+- indice dei fascicoli e manuale di gestione.
+
+Qualsiasi modifica successiva al PDF si rileva. Il sigillo non sostituisce la firma di chi rappresenta
+l'ente, e una firma digitale aggiunta dopo non lo invalida. Con il certificato generato
+dall'installazione (non qualificato) i lettori PDF avvisano che l'identità del firmatario è
+**sconosciuta**: l'integrità resta verificabile, ma chi riceve può restare perplesso. Per questo
+l'interruttore è spento all'inizio.
+
+La **copia con il timbro** della segnatura non riporta le firme dell'originale: è una copia,
+e il timbro le renderebbe «non valide». Fa fede il documento firmato, che resta intatto.
+
 ## Cercare
 
 Il registro si filtra mentre si scrive: numero (`42` o `2026-42`), parole dell'oggetto o del testo, mittente,

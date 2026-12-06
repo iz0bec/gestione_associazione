@@ -252,9 +252,14 @@ def anteprima(modello, soggetto=None):
 
 
 @transaction.atomic
-def stampa(modello, soggetti, utente, *, protocolla=False, mezzo="posta", extra=None):
+def stampa(
+    modello, soggetti, utente, *, protocolla=False, mezzo="posta", extra=None, firma_digitale=False
+):
     """PDF con una pagina per destinatario. Con `protocolla` registra un protocollo in uscita
-    (numero stampato sul documento) e vi allega il PDF. Restituisce (pdf, protocollo)."""
+    (numero stampato sul documento) e vi allega il PDF. Restituisce (pdf, protocollo).
+
+    Con `firma_digitale` il PDF non ha firma grafica né timbro ma la dicitura della firma
+    digitale; se protocollato resta in attesa del documento firmato (non si allega la bozza)."""
     if not modello.attivo:
         raise OperazioneNonValida(f"Il modello «{modello}» non è attivo.")
     soggetti = list(soggetti)
@@ -284,8 +289,16 @@ def stampa(modello, soggetti, utente, *, protocolla=False, mezzo="posta", extra=
             corrispondenti,
             utente,
         )
-    pdf = genera_pdf(template_di(modello), _contesto_pdf(modello, soggetti, protocollo, extra))
-    if protocollo:
+    contesto = _contesto_pdf(modello, soggetti, protocollo, extra)
+    if firma_digitale:
+        contesto |= {"firma_digitale": True, "firma_grafica": None, "seconda_grafica": None,
+                     "timbro": None}  # fmt: skip
+    # la bozza da firmare non porta il sigillo: la firma della persona basta
+    pdf = genera_pdf(template_di(modello), contesto, sigilla=not firma_digitale)
+    if protocollo and firma_digitale:
+        prot.prepara_da_firmare(protocollo, pdf, nome_file(modello), utente,
+                                firmatario=contesto["firma_nome"] or "")  # fmt: skip
+    elif protocollo:
         prot.aggiungi_allegato(
             protocollo, ContentFile(pdf, name=nome_file(modello)), utente, principale=True,
             controlla=False,
@@ -296,5 +309,6 @@ def stampa(modello, soggetti, utente, *, protocolla=False, mezzo="posta", extra=
         utente=utente,
         destinatari=len(soggetti),
         protocollo=protocollo.segnatura if protocollo else None,
+        **({"firma_digitale": True} if firma_digitale else {}),
     )
     return pdf, protocollo
