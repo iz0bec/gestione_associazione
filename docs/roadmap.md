@@ -257,6 +257,18 @@ Sviluppo sul ramo `innovazioni` (CT 105), produzione solo con il via.
 
 ## Fase 2 - Dopo la RC (proposte)
 
+- **Dematerializzazione dei fascicoli** (*da fare*, da analizzare). I fascicoli del protocollo (1.9.0)
+  raccolgono oggi solo protocolli. Per il fascicolo informatico secondo le Linee guida AgID sulla
+  formazione, gestione e conservazione dei documenti informatici (2021):
+  - **documenti non protocollati** nel fascicolo: documenti di lavoro, appunti, relazioni; collegamento
+    con riunioni, verbali e delibere degli organi sociali che riguardano la pratica;
+  - **copie per immagine** dei documenti cartacei (scansione) con attestazione di conformità (CAD, art. 22)
+    e dati di chi l'ha acquisita, così l'originale su carta resta solo da archiviare;
+  - **metadati** del fascicolo e dei documenti (Allegato 5 delle Linee guida) e indice del fascicolo
+    sigillato come la segnatura;
+  - **versamento in conservazione** dei fascicoli chiusi (pacchetto di versamento con indice e impronte);
+  - sottofascicoli, tempi di conservazione e scarto per voce del titolario (massimario).
+
 - **Allineamento fra installazioni** (federazione ↔ sezioni). ✅ *Fatto*: scambio con file Excel
   nei due sensi. *Da fare*:
   - ✅ opzione **«aggiorna anche i dati diversi»** e passaggio della sospensione (scambio simmetrico);
