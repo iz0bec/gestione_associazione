@@ -32,7 +32,7 @@ from apps.anagrafica.models import Soggetto
 from apps.core.audit import Azione, campi_modificati, registra
 from apps.core.views import PermessoMixin
 
-from . import anniversari, carta, scambio_liste, servizi
+from . import anniversari, carta, rubrica_condivisa, scambio_liste, servizi
 from .forms import (
     AutomazioneForm,
     ImportaListaForm,
@@ -42,6 +42,7 @@ from .forms import (
     OnomasticoForm,
     PromemoriaRinnovoForm,
     RicorrenzaForm,
+    RubricaCondivisaForm,
 )
 from .models import (
     Automazione,
@@ -545,6 +546,11 @@ class ListaView(PermessoMixin, DetailView):
         ctx["membri"] = servizi.soggetti_lista(self.object).order_by(
             "cognome", "denominazione", "nome"
         )
+        if self.object.condivisa and not self.object.ricevuta:
+            ctx["condivisione"] = {
+                "schede": rubrica_condivisa.membri(self.object).count(),
+                "soci_esclusi": rubrica_condivisa.soci_esclusi(self.object),
+            }
         return ctx
 
 
@@ -569,6 +575,14 @@ class ListaNuovaView(PermessoMixin, _ListaMixin, CreateView):
 class ListaModificaView(PermessoMixin, _ListaMixin, UpdateView):
     permission_required = "comunicazioni.change_lista"
     model = Lista
+
+    def dispatch(self, request, *args, **kwargs):
+        lista = get_object_or_404(Lista, pk=kwargs["pk"])
+        if lista.ricevuta and request.user.is_authenticated and self.has_permission():
+            messages.error(request, f"La lista è ricevuta da {lista.fonte_nome}: il contenuto lo "
+                                    "decide chi la condivide.")  # fmt: skip
+            return redirect(lista)
+        return super().dispatch(request, *args, **kwargs)
 
 
 class ListaEsportaView(PermessoMixin, View):
@@ -728,6 +742,82 @@ class ListaImportaView(PermessoMixin, FormView):
             testo += f" {creati} schede nuove in anagrafica."
         messages.success(request, testo)
         return redirect(lista)
+
+
+class RubricaCondivisaView(PermessoMixin, FormView):
+    """Rubrica condivisa: le liste che condividiamo (file per le sezioni non collegate) e
+    quelle ricevute, con l'importazione del file della federazione (anteprima e conferma)."""
+
+    permission_required = "comunicazioni.view_lista"
+    form_class = RubricaCondivisaForm
+    template_name = "comunicazioni/rubrica_condivisa.html"
+    CHIAVE = "rubrica_condivisa"
+
+    def get_context_data(self, **kwargs):
+        from apps.api.models import ClienteApi
+
+        condivise = list(rubrica_condivisa.liste_condivise())
+        for lista in condivise:
+            lista.n_schede = rubrica_condivisa.membri(lista).count()
+            lista.n_soci_esclusi = rubrica_condivisa.soci_esclusi(lista)
+        sezioni = ClienteApi.objects.filter(ruolo=ClienteApi.Ruolo.SEZIONE).order_by("nome")
+        return super().get_context_data(
+            condivise=condivise,
+            sezioni_collegate=[(c, "rubrica:lettura" in c.ambiti) for c in sezioni],
+            ricevute=rubrica_condivisa.fonti_ricevute(),
+            **kwargs,
+        )
+
+    def _puo_importare(self):
+        u = self.request.user
+        return u.has_perm("comunicazioni.change_lista") and u.has_perm("comunicazioni.add_lista") \
+            and u.has_perm("anagrafica.add_soggetto")  # fmt: skip
+
+    def form_valid(self, form):
+        if not self._puo_importare():
+            raise PermissionDenied
+        contenuto = form.cleaned_data["file"].read()
+        try:
+            dati = rubrica_condivisa.leggi_file(contenuto)
+            esito = rubrica_condivisa.anteprima(dati, self.request.user)
+        except ValidationError as e:
+            form.add_error("file", " ".join(e.messages))
+            return self.form_invalid(form)
+        self.request.session[self.CHIAVE] = base64.b64encode(contenuto).decode("ascii")
+        return self.render_to_response(self.get_context_data(form=form, esito=esito,
+                                                             fonte=dati["fonte"]))  # fmt: skip
+
+    def post(self, request, *args, **kwargs):
+        if request.POST.get("azione") != "esegui":
+            return super().post(request, *args, **kwargs)
+        if not self._puo_importare():
+            raise PermissionDenied
+        contenuto = request.session.pop(self.CHIAVE, None)
+        if not contenuto:
+            messages.error(request, "Anteprima scaduta: caricare di nuovo il file.")
+            return redirect("comunicazioni:rubrica_condivisa")
+        try:
+            dati = rubrica_condivisa.leggi_file(base64.b64decode(contenuto))
+            esito = rubrica_condivisa.ricevi(dati, utente=request.user)
+        except ValidationError as e:
+            _errore(request, e)
+            return redirect("comunicazioni:rubrica_condivisa")
+        messages.success(request, f"Rubrica condivisa da {esito.fonte_nome}: {esito.riepilogo()}.")
+        return redirect("comunicazioni:rubrica_condivisa")
+
+
+class RubricaCondivisaFileView(PermessoMixin, View):
+    """Il file delle liste condivise, per le sezioni senza collegamento."""
+
+    permission_required = "comunicazioni.change_lista"
+
+    def get(self, request):
+        contenuto = rubrica_condivisa.esporta(request.user)
+        risposta = HttpResponse(contenuto, content_type="application/json")
+        nome = f"rubrica_condivisa_{date.today():%Y%m%d}.json"
+        risposta["Content-Disposition"] = f'attachment; filename="{nome}"'
+        risposta["Content-Security-Policy"] = "default-src 'none'; sandbox"
+        return risposta
 
 
 # --- anniversari -------------------------------------------------------------------------------

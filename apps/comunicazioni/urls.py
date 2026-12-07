@@ -39,6 +39,14 @@ urlpatterns = [
     path("liste/", views.ListeView.as_view(), name="liste"),
     path("liste/nuova/", views.ListaNuovaView.as_view(), name="lista_nuova"),
     path("liste/importa/", views.ListaImportaView.as_view(), name="lista_importa"),
+    path(
+        "liste/rubrica-condivisa/", views.RubricaCondivisaView.as_view(), name="rubrica_condivisa"
+    ),
+    path(
+        "liste/rubrica-condivisa.json",
+        views.RubricaCondivisaFileView.as_view(),
+        name="rubrica_condivisa_file",
+    ),
     path("liste/<int:pk>/esporta/", views.ListaEsportaView.as_view(), name="lista_esporta"),
     path("liste/<int:pk>/etichette/", views.ListaEtichetteView.as_view(), name="lista_etichette"),
     path("telegram/<int:pk>/", views.TelegramInvitoView.as_view(), name="telegram_invito"),

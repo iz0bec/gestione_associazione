@@ -177,6 +177,12 @@ class ModelloForm(StileMixin, forms.ModelForm):
         return dati
 
 
+def _ha_sezioni_collegate():
+    from apps.api.models import ClienteApi
+
+    return ClienteApi.objects.filter(ruolo=ClienteApi.Ruolo.SEZIONE).exists()
+
+
 class ListaForm(StileMixin, forms.ModelForm):
     soggetti = _SceltaSoggetti(label="Persone ed enti")
 
@@ -191,6 +197,7 @@ class ListaForm(StileMixin, forms.ModelForm):
             "sezioni",
             "organo",
             "soggetti",
+            "condivisa",
         ]
         widgets = {
             "categorie": forms.CheckboxSelectMultiple,
@@ -212,6 +219,8 @@ class ListaForm(StileMixin, forms.ModelForm):
         )
         if not sezioni.multisezione() and not gia:
             del self.fields["sezioni"]
+        if not (sezioni.multisezione() or self.instance.condivisa or _ha_sezioni_collegate()):
+            del self.fields["condivisa"]  # niente sezioni a cui condividerla
 
     def clean(self):
         dati = super().clean()
@@ -355,3 +364,12 @@ class ModificaBozzaForm(StileMixin, forms.Form):
         if errati:
             raise forms.ValidationError(f"Indirizzi non validi: {', '.join(errati)}")
         return validi
+
+
+class RubricaCondivisaForm(StileMixin, forms.Form):
+    file = forms.FileField(
+        label="File della rubrica condivisa",
+        help_text="Il file .json esportato dalla federazione (Comunicazioni → Liste → Rubrica "
+        "condivisa).",
+        widget=forms.ClearableFileInput(attrs={"accept": ".json,application/json"}),
+    )

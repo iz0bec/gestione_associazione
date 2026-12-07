@@ -132,14 +132,31 @@ def aggiorna_eventi(cliente):
     return len(letti)
 
 
+def aggiorna_rubrica(cliente):
+    """Rubrica condivisa dalla nostra federazione (liste e schede non di soci)."""
+    from apps.comunicazioni import rubrica_condivisa
+
+    dati = _leggi(cliente, "/rubrica")
+    try:
+        return rubrica_condivisa.ricevi(dati, fonte=cliente.istanza, fonte_nome=cliente.nome)
+    except rubrica_condivisa.FileNonValido as e:
+        raise OperazioneNonValida(" ".join(e.messages)) from e
+
+
 def aggiorna(cliente):
-    """Un giro di lettura: cariche, numeri ed eventi. Restituisce un riepilogo testuale."""
+    """Un giro di lettura: cariche, numeri, eventi e (dalla federazione) rubrica condivisa.
+    Restituisce un riepilogo testuale."""
     aggiorna_dati(cliente)
     try:
-        n = aggiorna_eventi(cliente)
-        return f"{n} eventi condivisi"
+        testo = f"{aggiorna_eventi(cliente)} eventi condivisi"
     except OperazioneNonValida as e:
-        return f"eventi: {e}"
+        testo = f"eventi: {e}"
+    if cliente.ruolo == ClienteApi.Ruolo.FEDERAZIONE and cliente.istanza:
+        try:
+            testo += f"; rubrica: {aggiorna_rubrica(cliente).riepilogo()}"
+        except OperazioneNonValida as e:
+            testo += f"; rubrica: {e}"
+    return testo
 
 
 def aggiorna_tutti():

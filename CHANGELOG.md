@@ -5,6 +5,15 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Rubrica condivisa federazione → sezioni** (*Comunicazioni → Liste → Rubrica condivisa*): la
+  federazione segna le liste «condivise» e le sezioni le ricevono in sola lettura con le schede dei
+  componenti, via API (nuovo ambito «Rubrica condivisa: lettura», `GET /api/v1/rubrica`) o con il
+  file importato con anteprima. Mai schede di soci, note, dati di nascita o consensi. La federazione
+  decide il contenuto: le correzioni locali sono segnalate e sostituite al giro successivo; alla
+  prima ricezione le schede e le liste già presenti uguali vengono collegate, senza doppioni.
+
 ## [1.12.1] - 2026-12-07
 
 ### Aggiunto

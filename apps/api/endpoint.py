@@ -447,6 +447,18 @@ def evento(request, uuid_risorsa):
     return risposta
 
 
+@endpoint(metodi=("GET",), ambito="rubrica:lettura")
+def rubrica(request):
+    """Rubrica condivisa: le liste che segniamo «condivise», con le schede dei componenti che
+    non sono soci. Solo alle nostre sezioni (la federazione decide il contenuto). Cifrata."""
+    from apps.comunicazioni import rubrica_condivisa
+
+    if request.cliente_api.ruolo != request.cliente_api.Ruolo.SEZIONE:
+        raise Problema("operazione-non-valida", 403,
+                       "La rubrica condivisa va solo alle sezioni della federazione.")  # fmt: skip
+    return risposta_cifrata(request, rubrica_condivisa.pacchetto())
+
+
 @endpoint(metodi=("GET",), ambito="sezioni:lettura")
 def sezioni(request):
     righe = rappresentazioni.sezioni_visibili(request.cliente_api).order_by("ordine", "nome")

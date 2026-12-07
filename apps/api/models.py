@@ -33,8 +33,10 @@ AMBITI = {
     "presenze:lettori": "Presenze: invio delle letture dei badge (lettori e dispositivi)",
     "riunioni:presenze": "Riunioni: foglio presenze, deleghe e convalida (nomi degli aventi "
     "diritto)",
+    "rubrica:lettura": "Rubrica condivisa: liste e schede che non sono di soci (federazione → "
+    "sezioni)",
 }
-AMBITI_DATI_PERSONALI = {"soci:lettura", "riunioni:presenze"}
+AMBITI_DATI_PERSONALI = {"soci:lettura", "riunioni:presenze", "rubrica:lettura"}
 
 
 class Istanza(models.Model):

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Rubrica condivisa fra federazione e sezioni: liste condivise, file per le sezioni,
+               liste ricevute e importazione del file con anteprima
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Rubrica condivisa{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'comunicazioni:liste' %}">Liste</a></div>{% endblock %}
+{% block titolo_pagina %}Rubrica condivisa{% endblock %}
+{% block contenuto %}
+<p class="text-secondary">La federazione condivide con le sezioni le liste che decide (autorità, cariche, enti), con le schede dei componenti. Non viaggiano mai le schede dei soci, né note, date di nascita o consensi. Le sezioni le ricevono in sola lettura: via API se sono collegate, altrimenti con il file.</p>
+{% if esito %}
+<div class="card mb-3 border-primary">
+  <div class="card-header"><h2 class="card-title">Anteprima: file di {{ fonte.denominazione }}</h2></div>
+  <div class="card-body">
+    <p>Importando il file: <strong>{{ esito.riepilogo }}</strong>. Nulla è stato ancora salvato.</p>
+    {% if esito.liste_nuove %}<p class="mb-1">Liste nuove: {{ esito.liste_nuove|join:", " }}</p>{% endif %}
+    {% if esito.liste_aggiornate %}<p class="mb-1">Liste aggiornate: {{ esito.liste_aggiornate|join:", " }}</p>{% endif %}
+    {% if esito.liste_staccate %}<p class="mb-1">Non più condivise (restano come liste locali): {{ esito.liste_staccate|join:", " }}</p>{% endif %}
+    {% if esito.correzioni_sostituite %}<div class="alert alert-warning mt-2 mb-1">Correzioni fatte qui che saranno sostituite dai dati della federazione: {{ esito.correzioni_sostituite|join:", " }}.</div>{% endif %}
+    {% if esito.avvisi %}<p class="small text-orange mt-2 mb-0">{{ esito.avvisi|join:"; " }}.</p>{% endif %}
+    {% if esito.saltate %}<p class="small text-secondary mt-2 mb-0">Non importate: {{ esito.saltate|join:"; " }}.</p>{% endif %}
+  </div>
+  <form class="card-footer d-flex" method="post">{% csrf_token %}<input type="hidden" name="azione" value="esegui"><a class="btn btn-link" href="{% url 'comunicazioni:rubrica_condivisa' %}">Annulla</a><button class="btn btn-primary ms-auto" type="submit">Importa</button></form>
+</div>
+{% endif %}
+<div class="row row-cards">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-share me-2"></i>Liste che condividiamo</h2></div>
+      <div class="list-group list-group-flush">
+        {% for l in condivise %}<a class="list-group-item list-group-item-action d-flex" href="{{ l.get_absolute_url }}"><span class="flex-fill">{{ l.nome }}{% if l.n_soci_esclusi %}<div class="small text-secondary">{{ l.n_soci_esclusi }} schede di soci escluse</div>{% endif %}</span><span class="badge bg-green-lt">{{ l.n_schede }} schede</span></a>
+        {% empty %}<div class="list-group-item text-secondary">Nessuna. Si condivide una lista con la casella «Condivisa con le sezioni» nel suo modulo.</div>{% endfor %}
+      </div>
+      {% if condivise %}
+      <div class="card-body border-top">
+        {% if sezioni_collegate %}<p class="small mb-2">Sezioni collegate via API (le ricevono da sole):</p>
+        <ul class="small">{% for c, concesso in sezioni_collegate %}<li>{{ c.nome }}{% if not concesso %} <span class="text-orange">- manca l'ambito «Rubrica condivisa: lettura» nel collegamento</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+        {% if perms.comunicazioni.change_lista %}<a class="btn w-100" href="{% url 'comunicazioni:rubrica_condivisa_file' %}"><i class="ti ti-download me-1"></i>Scarica il file per le sezioni non collegate</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-inbox me-2"></i>Liste ricevute</h2></div>
+      <div class="list-group list-group-flush">
+        {% for nome, quando, liste in ricevute %}<div class="list-group-item"><div class="fw-medium">Da {{ nome }}</div><div class="small text-secondary mb-1">aggiornate il {{ quando|date:"d/m/Y H:i" }}</div>{% for l in liste %}<a class="badge bg-azure-lt me-1" href="{{ l.get_absolute_url }}">{{ l.nome }}</a>{% endfor %}</div>
+        {% empty %}<div class="list-group-item text-secondary">Nessuna lista ricevuta.</div>{% endfor %}
+      </div>
+      {% if perms.comunicazioni.change_lista and perms.comunicazioni.add_lista and perms.anagrafica.add_soggetto %}
+      <form class="card-body border-top" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+        {{ form }}
+        <button class="btn btn-primary" type="submit"><i class="ti ti-eye me-1"></i>Anteprima</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
