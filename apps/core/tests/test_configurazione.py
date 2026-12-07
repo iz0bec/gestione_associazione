@@ -235,3 +235,20 @@ class TestModuliFacoltativi:
 
         domani = timezone.localdate() + timedelta(days=1)
         assert legale_rappresentante(domani, ambito="privacy").nome == "Mario Rossi"
+
+
+def test_articolazione_territoriale_dalla_configurazione(admin_client):
+    r = admin_client.post(passo("organi"), {
+        "presidente_cognome": "Rossi", "presidente_nome": "Mario",
+        "rappresentante": "nazionale", "naz_denominazione": "Associazione nazionale di prova",
+        "naz_cf": "80000000000", "rl_cognome": "Verdi", "rl_nome": "Luigi",
+        "rl_qualifica": "Il Presidente nazionale",
+        "qualifica_presidente": "Il Presidente della Federazione",
+    })  # fmt: skip
+    assert r.status_code == 302
+    org = Organizzazione.corrente()
+    assert org.articolazione and org.ente_nazionale == "Associazione nazionale di prova"
+    firma = legale_rappresentante(ambito="privacy")
+    assert (firma.qualifica, firma.nome) == ("Il Presidente della Federazione", "Mario Rossi")
+    html = admin_client.get(passo("riepilogo")).content.decode()
+    assert "Luigi Verdi" in html and "soggetto designato" in html

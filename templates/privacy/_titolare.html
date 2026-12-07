@@ -1,0 +1,11 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Titolare del trattamento nel registro (pagina e PDF): l'ente o, per un'articolazione
+               territoriale, l'associazione nazionale con l'ente che tratta i dati e il soggetto designato.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}{% if titolare.articolazione %}<p>{{ titolare.denominazione|default:da_indicare }}{% if titolare.codice_fiscale %}, C.F. {{ titolare.codice_fiscale }}{% endif %}{% if titolare.sede %} · sede legale {{ titolare.sede }}{% endif %}<br>
+Rappresentante legale: {{ rappresentante }}.</p>
+<p>I trattamenti di questo registro sono svolti dall'articolazione territoriale <strong>{{ org.denominazione|default:da_indicare }}</strong> · {{ org.indirizzo|default:"" }} {{ org.cap|default:"" }} {{ org.comune|default:"" }} · {{ org.email|default:"" }}{% if org.pec %} · PEC {{ org.pec }}{% endif %}<br>
+Soggetto designato (art. 2-quaterdecies D.Lgs. 196/2003): {% if titolare.designato %}{{ titolare.designato.nome }}, {{ titolare.designato.qualifica|lower }}{% else %}{{ da_indicare }}{% endif %} · Responsabile della protezione dei dati (DPO): {{ da_indicare }} (se nominato dal titolare).</p>
+{% else %}<p>{{ org.denominazione|default:da_indicare }}{% if org.codice_fiscale %}, C.F. {{ org.codice_fiscale }}{% endif %}{% if org.iscrizione_runts %}, RUNTS {{ org.iscrizione_runts }}{% endif %} · {{ org.indirizzo|default:"" }} {{ org.cap|default:"" }} {{ org.comune|default:"" }} · {{ org.email|default:"" }}{% if org.pec %} · PEC {{ org.pec }}{% endif %}<br>
+Rappresentante legale: {{ rappresentante }} · Responsabile della protezione dei dati (DPO): {{ da_indicare }} (non obbligatorio per la maggior parte delle associazioni).</p>{% endif %}

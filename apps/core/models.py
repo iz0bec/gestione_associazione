@@ -106,6 +106,29 @@ class Organizzazione(models.Model):
     stile_menu = models.CharField(
         "menu laterale", max_length=10, choices=StileMenu.choices, default=StileMenu.SCURO
     )
+    # articolazione territoriale (federazione, sezione…) di un'associazione nazionale che ha un solo
+    # rappresentante legale: titolare del trattamento è l'associazione nazionale, il presidente
+    # locale firma gli atti privacy come soggetto designato (organi/firme.py)
+    articolazione = models.BooleanField(
+        "articolazione territoriale di un'associazione nazionale",
+        default=False,
+        help_text="L'ente non ha un proprio rappresentante legale: lo è il presidente "
+        "dell'associazione nazionale, titolare del trattamento dei dati.",
+    )
+    ente_nazionale = models.CharField(
+        "associazione nazionale", max_length=200, blank=True,
+        help_text="Denominazione dell'associazione nazionale (titolare del trattamento).",
+    )  # fmt: skip
+    ente_nazionale_cf = models.CharField(
+        "codice fiscale dell'associazione nazionale", max_length=16, blank=True
+    )
+    ente_nazionale_sede = models.CharField(
+        "sede legale dell'associazione nazionale", max_length=200, blank=True
+    )
+    qualifica_presidente = models.CharField(
+        "qualifica del presidente nei documenti", max_length=100, blank=True,
+        help_text="Es. «Il Presidente della Federazione». Vuoto: «Il Presidente».",
+    )  # fmt: skip
     moduli_spenti = models.JSONField(
         "moduli spenti",
         default=list,

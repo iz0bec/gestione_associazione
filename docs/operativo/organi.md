@@ -129,6 +129,30 @@ dati personali); tutte le altre stampe restano firmate dal presidente come nella
 modelli di *Documenti* sono disponibili i segnaposto `{{ rappresentante_legale }}` e
 `{{ qualifica_rappresentante }}` (es. per un'informativa o una nomina a incaricato del trattamento).
 
+### Articolazione territoriale di un'associazione nazionale
+
+In alcune associazioni nazionali il rappresentante legale è **uno solo**, quello nazionale:
+federazioni, coordinamenti regionali e sezioni sono articolazioni senza personalità giuridica, e i
+loro presidenti **non sono rappresentanti legali** (impegnano l'associazione verso terzi solo con
+una procura). In questo caso, in *Sistema → Organizzazione* (riquadro **Presidente e
+rappresentanza legale**) o nella configurazione guidata (passo *Cariche e firme*), si indica che l'ente
+è un'**articolazione territoriale** e si inseriscono denominazione, codice fiscale e sede
+dell'associazione nazionale. Da quel momento:
+
+- il **titolare del trattamento** nel registro dei trattamenti, nel riepilogo dei dati personali e
+  nel segnaposto `{{ titolare_trattamento }}` è l'associazione nazionale, rappresentata dal
+  rappresentante legale nazionale indicato in *Organi sociali → Rappresentanza* (nomina
+  dell'associazione, «per tutta la struttura», con la qualifica, es. «Il Presidente nazionale»);
+- gli atti privacy li firma il **presidente dell'ente** (o di sezione, o chi lo sostituisce) con la
+  dicitura «per il titolare del trattamento, soggetto designato (art. 2-quaterdecies D.Lgs. 196/2003)»;
+- il presidente locale **non compare mai come legale rappresentante**; senza la nomina nazionale il
+  gestionale lo segnala invece di usare il presidente;
+- la delega del rappresentante legale diventa la **procura** ricevuta dal rappresentante legale
+  nazionale («su procura speciale del Legale rappresentante»).
+
+La **qualifica del presidente nei documenti** (es. «Il Presidente della Federazione») si imposta
+nello stesso riquadro; i presidenti di sezione firmano «Il Presidente della Sezione».
+
 **Organigramma PDF** (pulsante in alto nella pagina dell'organo): i componenti in carica alla data
 di oggi, su carta intestata e in orizzontale. In alto il presidente; sotto vicepresidente, segretario
 e tesoriere; poi i consiglieri, i componenti e i supplenti. Ogni scheda riporta la foto dell'anagrafica

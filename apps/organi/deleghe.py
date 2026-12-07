@@ -33,6 +33,8 @@ def titolare(ruolo, giorno=None, sezione=None):
         nomina = firme.rappresentante_legale_al(giorno, sezione)
         if nomina:
             return nomina.soggetto
+        if firme._organizzazione().articolazione:
+            return None  # il presidente locale non è il rappresentante legale
         return firme.in_carica_al("presidente", giorno, sezione) or firme.in_carica_al(
             "commissario", giorno, sezione
         )
@@ -153,6 +155,11 @@ def registra_delega(dati, utente):
             raise OperazioneNonValida("La delega del rappresentante legale deve avere un termine.")
         protocolla = True
     delegante = titolare(ruolo, dal, sezione)
+    if ruolo == RL and delegante is None and firme._organizzazione().articolazione:
+        raise OperazioneNonValida(
+            "Indicare prima il rappresentante legale dell'associazione nazionale (Organi sociali → "
+            "Rappresentanza): la procura la conferisce lui."
+        )
     if delegante is not None and delegante.pk == delegato.pk:
         raise OperazioneNonValida(f"{delegato.nome_completo} è già il titolare della carica.")
     if delegante is None and tipo == Delega.Tipo.DELEGA:

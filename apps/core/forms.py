@@ -42,6 +42,8 @@ CAMPI_ENTE = [
 # dati dell'ente che la configurazione guidata non chiede (solo in Sistema → Organizzazione)
 CAMPI_NON_GUIDATI = {"federazione_email", "nazionale_email", "archivio_centrale",
                      "codice_amministrazione", "codice_aoo"}  # fmt: skip
+CAMPI_RAPPRESENTANZA = ["qualifica_presidente", "articolazione", "ente_nazionale",
+                        "ente_nazionale_cf", "ente_nazionale_sede"]  # fmt: skip
 CAMPI_MODULO = [
     "modulo_intestazione", "modulo_articoli_statuto", "modulo_dichiarazione", "modulo_piede",
 ]  # fmt: skip
@@ -57,7 +59,7 @@ class OrganizzazioneForm(StileMixin, forms.ModelForm):
                   "consensi_impliciti_rubrica",
                   "iscrizioni_online",
                   "area_soci", "pagina_pubblica", "presentazione",
-                  "recapiti_pubblici"]  # fmt: skip
+                  "recapiti_pubblici", *CAMPI_RAPPRESENTANZA]  # fmt: skip
         widgets = {
             "informativa_privacy": forms.Textarea(attrs={"rows": 10}),
             "modulo_intestazione": forms.Textarea(attrs={"rows": 3}),

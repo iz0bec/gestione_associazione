@@ -764,6 +764,10 @@ class Delega(ModelloBase):
     def descrizione(self):
         carica = self.get_ruolo_display().lower()
         if self.ruolo == self.Ruolo.RAPPRESENTANTE_LEGALE:
+            from apps.core.models import Organizzazione
+
+            if Organizzazione.corrente().articolazione:
+                return "Procura del rappresentante legale"
             return "Delega del rappresentante legale"
         if self.tipo == self.Tipo.SOSTITUZIONE:
             return f"Facente funzione di {carica}"

@@ -12,6 +12,17 @@
 {% if form %}<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#nuovo-rappresentante"><i class="ti ti-plus me-1"></i>Indica il rappresentante</button>{% endif %}
 {% endblock %}
 {% block contenuto %}
+{% if organizzazione.articolazione %}
+<div class="alert alert-info">
+  L'ente è un'<strong>articolazione territoriale</strong> di {{ organizzazione.ente_nazionale|default:"un'associazione nazionale" }}:
+  il <strong>rappresentante legale</strong> è uno solo, quello dell'associazione nazionale, titolare del trattamento dei dati.
+  Il presidente dell'ente (e quello di ogni sezione) <strong>non è rappresentante legale</strong>: firma gli atti ufficiali nei
+  limiti dei compiti dell'ente e gli atti privacy come <strong>soggetto designato</strong> dal titolare (art. 2-quaterdecies
+  D.Lgs. 196/2003). Per impegnare l'associazione verso terzi serve una <strong>procura</strong> del rappresentante legale
+  (<a href="{% url 'organi:deleghe' %}">Deleghe e sostituzioni</a>). Il rappresentante legale nazionale va indicato qui sotto
+  (persona prima inserita in Anagrafica), con la qualifica, es. «Il Presidente nazionale».
+</div>
+{% else %}
 <div class="alert alert-info">
   Il rappresentante legale firma i documenti del <strong>titolare del trattamento</strong> (privacy, GDPR), come il riepilogo
   dei dati personali. Se non ne è indicato uno vale il <strong>presidente in carica</strong>. Può essere una persona esterna
@@ -19,33 +30,34 @@
   «per tutta la struttura» vale anche per le sezioni che non ne hanno una propria, mentre i presidenti locali
   continuano a firmare gli altri documenti.
 </div>
+{% endif %}
 <div class="row row-cards">
   <div class="col-12">
     <div class="card">
-      <div class="card-header"><h2 class="card-title"><i class="ti ti-scale me-2"></i>Chi firma oggi</h2></div>
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-scale me-2"></i>{% if organizzazione.articolazione %}Chi firma oggi gli atti privacy{% else %}Chi firma oggi{% endif %}</h2></div>
       <div class="table-responsive"><table class="table card-table table-vcenter">
         <thead><tr><th>Ente</th><th>Firma</th><th>Perché</th></tr></thead>
         <tbody>{% for r in situazione %}<tr>
           <td>{% if r.sezione %}Sezione di {{ r.sezione.nome }}{% else %}<strong>Associazione</strong>{% endif %}</td>
           <td>{% if r.firma %}{{ r.firma.qualifica }} · <span class="fw-medium">{{ r.firma.nome }}</span>{% else %}<span class="text-secondary">nessuno</span>{% endif %}</td>
-          <td class="text-secondary">{% if r.origine == "nomina" %}nomina propria{% elif r.origine == "struttura" %}nomina dell'associazione per tutta la struttura{% elif r.origine == "presidente" %}presidente in carica{% elif r.origine == "commissario" %}commissario (organi decaduti){% elif r.origine == "associazione" %}nessuna nomina né presidente: vale l'associazione{% else %}<span class="text-warning">da indicare</span>{% endif %}</td>
+          <td class="text-secondary">{% if r.origine == "designato" %}soggetto designato dal titolare (presidente o chi lo sostituisce){% elif r.origine == "nomina" %}nomina propria{% elif r.origine == "struttura" %}nomina dell'associazione per tutta la struttura{% elif r.origine == "presidente" %}presidente in carica{% elif r.origine == "commissario" %}commissario (organi decaduti){% elif r.origine == "associazione" %}nessuna nomina né presidente: vale l'associazione{% else %}<span class="text-warning">da indicare</span>{% endif %}</td>
         </tr>{% endfor %}</tbody>
       </table></div>
     </div>
   </div>
   <div class="col-12">
     <div class="card">
-      <div class="card-header"><h2 class="card-title">Nomine</h2></div>
+      <div class="card-header"><h2 class="card-title">{% if organizzazione.articolazione %}Rappresentante legale (nazionale){% else %}Nomine{% endif %}</h2></div>
       <div class="table-responsive"><table class="table table-sm card-table">
         <thead><tr><th>Ente</th><th>Persona</th><th>Qualifica</th><th>Periodo</th><th>Atto</th>{% if moduli %}<th></th>{% endif %}</tr></thead>
         <tbody>{% for n in nomine %}<tr{% if not n.in_carica %} class="text-secondary"{% endif %}>
-          <td>{{ n.ambito|capfirst }}</td>
+          <td>{% if organizzazione.articolazione and not n.sezione_id %}Associazione nazionale{% if organizzazione.ente_nazionale %} ({{ organizzazione.ente_nazionale }}){% endif %}{% else %}{{ n.ambito|capfirst }}{% endif %}</td>
           <td>{% if perms.anagrafica.view_soggetto %}<a href="{{ n.soggetto.get_absolute_url }}">{{ n.soggetto.nome_completo }}</a>{% else %}{{ n.soggetto.nome_completo }}{% endif %}</td>
           <td>{{ n.qualifica }}</td>
           <td>{{ n.dal|date:"d/m/Y" }} – {{ n.al|date:"d/m/Y"|default:"in carica" }}</td>
           <td>{{ n.nomina }}</td>
           {% if moduli %}<td class="text-end"><button class="btn btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#modifica-rapp-{{ n.pk }}" title="Modifica qualifica, date, atto e note"><i class="ti ti-pencil"></i></button></td>{% endif %}
-        </tr>{% empty %}<tr><td colspan="6" class="text-secondary">Nessuna nomina: firma il presidente in carica.</td></tr>{% endfor %}</tbody>
+        </tr>{% empty %}<tr><td colspan="6" class="text-secondary">{% if organizzazione.articolazione %}<span class="text-warning">Indicare il rappresentante legale dell'associazione nazionale.</span>{% else %}Nessuna nomina: firma il presidente in carica.{% endif %}</td></tr>{% endfor %}</tbody>
       </table></div>
     </div>
   </div>

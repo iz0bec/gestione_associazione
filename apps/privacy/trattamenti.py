@@ -37,14 +37,8 @@ def contesto():
     from apps.organi import firme
 
     org = Organizzazione.corrente()
-    rl = firme.rappresentante_legale_al()
-    rappresentante = (
-        f"{rl.soggetto.nome_completo} ({rl.qualifica})"
-        if rl and getattr(rl, "qualifica", "")
-        else rl.soggetto.nome_completo
-        if rl
-        else "il presidente in carica"
-    )
+    titolare = firme.titolare_trattamento()
+    rappresentante = titolare["rappresentante"] or DA_INDICARE
     posta, extra = _destinatari_posta()
     anni = org.conservazione_anni
     conservazione_soci = (
@@ -157,6 +151,7 @@ def contesto():
     return {
         "org": org,
         "rappresentante": rappresentante,
+        "titolare": titolare,
         "trattamenti": trattamenti,
         "misure": misure,
         "oggi": date.today(),

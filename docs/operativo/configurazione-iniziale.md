@@ -106,7 +106,8 @@ Ricevute, convocazioni, attestati e lettere portano in calce le firme di chi ric
 | Dato | Note |
 |---|---|
 | Presidente, vicepresidente, segretario, tesoriere | cognome, nome e data di inizio; vuoto se la carica non c'è. Una persona già in anagrafica con lo stesso nome viene riutilizzata |
-| Rappresentante legale | **il presidente** (caso più comune, nessun dato in più) oppure **una persona diversa**: cognome, nome, data, qualifica sopra la firma (es. «Il Presidente nazionale») |
+| Rappresentante legale | **il presidente** (caso più comune, nessun dato in più), **una persona diversa** (cognome, nome, data, qualifica sopra la firma) oppure, se l'ente è un'**articolazione territoriale** di un'associazione nazionale, il **rappresentante legale nazionale** con denominazione, codice fiscale e sede dell'associazione nazionale (vedi [Articolazione territoriale](organi.md#articolazione-territoriale-di-unassociazione-nazionale)) |
+| Qualifica del presidente | come compare sopra la firma, es. «Il Presidente della Federazione»; vuoto = «Il Presidente» |
 
 Il rappresentante legale firma gli **atti del titolare del trattamento** (privacy): riepiloghi
 dei dati personali, informative, nomine. Se è una persona diversa dal presidente, in una

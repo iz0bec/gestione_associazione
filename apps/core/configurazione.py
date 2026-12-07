@@ -187,11 +187,26 @@ class OrganiForm(StileMixin, forms.Form):
         label="Chi rappresenta legalmente l'ente?",
         choices=[
             ("presidente", "Il presidente in carica, come prevede lo statuto (il caso più comune)"),
-            ("altra", "Una persona diversa (es. il presidente nazionale, un commissario)"),
+            ("altra", "Una persona diversa (es. un commissario)"),
+            (
+                "nazionale",
+                "L'ente è un'articolazione territoriale (federazione, sezione…) di "
+                "un'associazione nazionale: il rappresentante legale è solo quello nazionale",
+            ),
         ],
         widget=forms.RadioSelect,
         initial="presidente",
     )
+    naz_denominazione = forms.CharField(
+        label="Associazione nazionale", max_length=200, required=False,
+        help_text="Titolare del trattamento dei dati.",
+    )  # fmt: skip
+    naz_cf = forms.CharField(label="Codice fiscale", max_length=16, required=False)
+    naz_sede = forms.CharField(label="Sede legale", max_length=200, required=False)
+    qualifica_presidente = forms.CharField(
+        label="Qualifica del presidente dell'ente nei documenti", max_length=100, required=False,
+        help_text="Es. «Il Presidente della Federazione». Vuoto: «Il Presidente».",
+    )  # fmt: skip
     rl_cognome = forms.CharField(label="Cognome", max_length=100, required=False)
     rl_nome = forms.CharField(label="Nome", max_length=100, required=False)
     rl_qualifica = forms.CharField(
@@ -227,13 +242,23 @@ class OrganiForm(StileMixin, forms.Form):
                 label="In carica dal", required=False,
                 widget=CampoData,
             )  # fmt: skip
+        org = Organizzazione.corrente()
         nomina = firme.rappresentante_legale_al()
+        if not self.is_bound:
+            self.initial.update(
+                qualifica_presidente=org.qualifica_presidente, naz_denominazione=org.ente_nazionale,
+                naz_cf=org.ente_nazionale_cf, naz_sede=org.ente_nazionale_sede,
+            )  # fmt: skip
+            if org.articolazione:
+                self.initial["rappresentante"] = "nazionale"
         if nomina and not self.is_bound:
             self.initial.update(
-                rappresentante="altra", rl_cognome=nomina.soggetto.cognome,
-                rl_nome=nomina.soggetto.nome, rl_qualifica=nomina.qualifica,
-                rl_tutta=nomina.tutta_la_struttura,
+                rl_cognome=nomina.soggetto.cognome, rl_nome=nomina.soggetto.nome,
+                rl_qualifica=nomina.qualifica, rl_tutta=nomina.tutta_la_struttura,
             )  # fmt: skip
+            self.initial.setdefault("rappresentante", "altra")
+            if self.initial["rappresentante"] == "presidente":
+                self.initial["rappresentante"] = "altra"
         from apps.soci.sezioni import multisezione
 
         if not multisezione():
@@ -250,8 +275,12 @@ class OrganiForm(StileMixin, forms.Form):
         for ruolo, nome in RUOLI_PRINCIPALI:
             if bool(d.get(f"{ruolo}_cognome")) != bool(d.get(f"{ruolo}_nome")):
                 self.add_error(f"{ruolo}_cognome", f"{nome}: indicare cognome e nome.")
-        if d.get("rappresentante") == "altra" and not (d.get("rl_cognome") and d.get("rl_nome")):
+        if d.get("rappresentante") in ("altra", "nazionale") and not (
+            d.get("rl_cognome") and d.get("rl_nome")
+        ):
             self.add_error("rl_cognome", "Indicare cognome e nome del rappresentante legale.")
+        if d.get("rappresentante") == "nazionale" and not d.get("naz_denominazione"):
+            self.add_error("naz_denominazione", "Indicare l'associazione nazionale.")
         return d
 
 
@@ -294,14 +323,26 @@ def _salva_organi(form, utente):
                               atto="configurazione guidata")  # fmt: skip
             except organi.OperazioneNonValida as e:
                 raise ValidationError(e.messages) from e
-        if d["rappresentante"] == "altra":
+        org = Organizzazione.corrente()
+        org.qualifica_presidente = d.get("qualifica_presidente") or ""
+        org.articolazione = d["rappresentante"] == "nazionale"
+        if org.articolazione:
+            org.ente_nazionale = d.get("naz_denominazione") or ""
+            org.ente_nazionale_cf = (d.get("naz_cf") or "").strip().upper()
+            org.ente_nazionale_sede = d.get("naz_sede") or ""
+        org.save(
+            update_fields=["qualifica_presidente", "articolazione", "ente_nazionale",
+                           "ente_nazionale_cf", "ente_nazionale_sede", "modificato_il"]
+        )  # fmt: skip
+        if d["rappresentante"] in ("altra", "nazionale"):
+            nazionale = d["rappresentante"] == "nazionale"
             persona = _persona(d["rl_cognome"], d["rl_nome"])
             attuale = rappresentante_legale_al()
             if attuale is None or attuale.soggetto_id != persona.pk:
                 try:
                     organi.nomina_rappresentante(
                         persona, d.get("rl_dal") or oggi, utente,
-                        tutta_la_struttura=d.get("rl_tutta", False),
+                        tutta_la_struttura=nazionale or d.get("rl_tutta", False),
                         qualifica=d.get("rl_qualifica") or "", atto="configurazione guidata",
                     )  # fmt: skip
                 except organi.OperazioneNonValida as e:
@@ -561,5 +602,6 @@ def _riepilogo():
         "moduli": moduli.elenco(),
         "cariche": [(n, firme.in_carica_al(r)) for r, n in RUOLI_PRINCIPALI],
         "rappresentante": firme.legale_rappresentante(ambito="privacy"),
+        "titolare": firme.titolare_trattamento(),
         "url_pubblico": settings.URL_PUBBLICO,
     }

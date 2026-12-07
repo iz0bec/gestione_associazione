@@ -31,6 +31,9 @@ QUALIFICHE = {
 }
 RAPPRESENTANTE = "rappresentante_legale"
 AMBITO_PREDEFINITO = "atti"  # deleghe di firma: atti, contabili, organi, privacy
+NOTA_DESIGNATO = (
+    "per il titolare del trattamento, soggetto designato (art. 2-quaterdecies D.Lgs. 196/2003)"
+)
 
 
 @dataclass(frozen=True)
@@ -126,10 +129,66 @@ def rappresentante_legale_al(giorno=None, sezione=None):
     return validi.filter(sezione__isnull=True).first()
 
 
+def _organizzazione():
+    from apps.core.models import Organizzazione
+
+    return Organizzazione.corrente()
+
+
+def qualifica_presidente(sezione=None):
+    org = _organizzazione()
+    if sezione is None:
+        return org.qualifica_presidente or QUALIFICHE["presidente"]
+    return "Il Presidente della Sezione" if org.articolazione else QUALIFICHE["presidente"]
+
+
+def _designato(giorno, sezione, ambito):
+    """Articolazione territoriale: firma gli atti del titolare il presidente locale (o chi lo
+    sostituisce) come soggetto designato; con una procura del rappresentante legale, il
+    procuratore. Mai con la qualifica di legale rappresentante."""
+    nomina = rappresentante_legale_al(giorno, sezione)
+    ente = nomina.sezione if nomina else sezione
+    procura = delega_al(RAPPRESENTANTE, giorno, ente, ambito)
+    if procura is not None:
+        return firma_delegato(procura, giorno)
+    firma = _firma("presidente", giorno, sezione, ambito)
+    if firma is None:
+        return _designato(giorno, None, ambito) if sezione is not None else None
+    return replace(firma, nota=f"{firma.nota} · {NOTA_DESIGNATO}" if firma.nota else NOTA_DESIGNATO)
+
+
+def titolare_trattamento(giorno=None):
+    """Chi è il titolare del trattamento e chi lo rappresenta legalmente: l'ente stesso o, per
+    un'articolazione territoriale, l'associazione nazionale."""
+    org = _organizzazione()
+    nomina = rappresentante_legale_al(giorno)
+    if nomina:
+        rappresentante = nomina.soggetto.intestazione + (
+            f" ({nomina.qualifica})" if nomina.qualifica else ""
+        )
+    elif not org.articolazione and (presidente := in_carica_al("presidente", giorno)):
+        rappresentante = f"{presidente.intestazione} (presidente in carica)"
+    else:
+        rappresentante = ""
+    if org.articolazione:
+        return {
+            "articolazione": True, "denominazione": org.ente_nazionale,
+            "codice_fiscale": org.ente_nazionale_cf, "sede": org.ente_nazionale_sede,
+            "rappresentante": rappresentante, "designato": _designato(giorno, None, "privacy"),
+        }  # fmt: skip
+    sede = " ".join(x for x in (org.indirizzo, org.cap, org.comune) if x)
+    return {"articolazione": False, "denominazione": org.denominazione,
+            "codice_fiscale": org.codice_fiscale, "sede": sede,
+            "rappresentante": rappresentante, "designato": None}  # fmt: skip
+
+
 def legale_rappresentante(giorno=None, sezione=None, ambito=AMBITO_PREDEFINITO):
     """Firma del rappresentante legale: la persona indicata con la sua qualifica oppure, se non
     è indicato nessuno, il presidente in carica (che di solito lo è per statuto); per una
-    sezione senza l'uno né l'altro, quello dell'associazione. None se manca anche quello."""
+    sezione senza l'uno né l'altro, quello dell'associazione. None se manca anche quello.
+    Per un'articolazione territoriale firma il soggetto designato (vedi _designato)."""
+    if _organizzazione().articolazione:
+        return _designato(giorno, sezione, ambito)
     nomina = rappresentante_legale_al(giorno, sezione)
     ente = nomina.sezione if nomina else sezione
     delega = delega_al(RAPPRESENTANTE, giorno, ente, ambito)
@@ -146,7 +205,7 @@ def legale_rappresentante(giorno=None, sezione=None, ambito=AMBITO_PREDEFINITO):
         return firma_delegato(delega, giorno)
     presidente = in_carica_al("presidente", giorno, sezione)
     if presidente:
-        return Firma(QUALIFICHE["presidente"], presidente.intestazione, presidente.pk)
+        return Firma(qualifica_presidente(sezione), presidente.intestazione, presidente.pk)
     commissario = commissario_al(giorno, sezione)
     if commissario:  # organi decaduti: rappresenta l'ente il commissario
         return commissario
@@ -161,7 +220,13 @@ def situazione_rappresentanza(giorno=None):
     from apps.soci.models import Sezione
 
     righe = []
+    articolazione = _organizzazione().articolazione
     for sezione in [None, *Sezione.objects.filter(attiva=True)]:
+        if articolazione:
+            firma = legale_rappresentante(giorno, sezione, "privacy")
+            righe.append({"sezione": sezione, "firma": firma,
+                          "origine": "designato" if firma else "vacante"})  # fmt: skip
+            continue
         nomina = rappresentante_legale_al(giorno, sezione)
         if nomina:
             propria = nomina.sezione_id == (sezione.pk if sezione else None)
@@ -226,6 +291,8 @@ def firma_delegato(delega, giorno=None):
         carica = "Legale rappresentante"
     if delega.tipo == delega.Tipo.SOSTITUZIONE:
         nota = f"facente funzione di {carica}"
+    elif delega.ruolo == delega.Ruolo.RAPPRESENTANTE_LEGALE and _organizzazione().articolazione:
+        nota = f"su procura speciale del {carica}"
     else:
         nota = f"per delega del {carica}"
     qualifica = (
@@ -248,7 +315,12 @@ def _firma(ruolo, giorno, sezione, ambito=AMBITO_PREDEFINITO):
             return commissario
     if persona is None:
         return None
-    return Firma(QUALIFICHE.get(ruolo, ruolo.capitalize()), persona.intestazione, persona.pk)
+    qualifica = (
+        qualifica_presidente(sezione)
+        if ruolo == "presidente"
+        else QUALIFICHE.get(ruolo, ruolo.capitalize())
+    )
+    return Firma(qualifica, persona.intestazione, persona.pk)
 
 
 def firme(*ruoli, giorno=None, sezione=None, immagini=True, ambito=AMBITO_PREDEFINITO):

@@ -5,6 +5,17 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Articolazione territoriale di un'associazione nazionale** (*Sistema → Organizzazione* e
+  configurazione guidata): per gli enti senza un proprio rappresentante legale (federazioni,
+  coordinamenti, sezioni di un'associazione nazionale) il titolare del trattamento è l'associazione
+  nazionale con il suo rappresentante legale; il presidente locale firma gli atti privacy come
+  **soggetto designato** (art. 2-quaterdecies) e non compare più come legale rappresentante; la delega
+  del rappresentante legale diventa la procura del nazionale. Nuovo segnaposto
+  `{{ titolare_trattamento }}`. Spenta di base: per gli enti autonomi non cambia nulla.
+- **Qualifica del presidente nei documenti** (es. «Il Presidente della Federazione»).
+
 ## [1.12.0] - 2026-12-07
 
 ### Aggiunto

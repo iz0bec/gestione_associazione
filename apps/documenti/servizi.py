@@ -42,6 +42,8 @@ SEGNAPOSTO_STAMPA = {
     "pec_ente": "PEC dell'associazione",
     "rappresentante_legale": "nome del rappresentante legale (titolare del trattamento)",
     "qualifica_rappresentante": "qualifica del rappresentante legale",
+    "titolare_trattamento": "titolare del trattamento (l'associazione nazionale, per "
+    "un'articolazione territoriale)",
 }
 _RE_SEGNAPOSTO = re.compile(r"\{\{\s*([a-z_]+)\s*\}\}")
 
@@ -166,10 +168,21 @@ def _contesto(soggetto, firma):
         email_ente=org.email,
         pec_ente=org.pec,
     )
-    from apps.organi.firme import legale_rappresentante
+    from apps.organi.firme import (
+        legale_rappresentante,
+        rappresentante_legale_al,
+        titolare_trattamento,
+    )
 
+    c["titolare_trattamento"] = titolare_trattamento()["denominazione"]
     rappresentante = legale_rappresentante(ambito="privacy")
-    if rappresentante:
+    if org.articolazione:  # il rappresentante legale è quello nazionale, non chi firma qui
+        nomina = rappresentante_legale_al()
+        c.update(
+            rappresentante_legale=nomina.soggetto.intestazione if nomina else "",
+            qualifica_rappresentante=nomina.qualifica if nomina else "",
+        )
+    elif rappresentante:
         c.update(
             rappresentante_legale=rappresentante.nome,
             qualifica_rappresentante=rappresentante.qualifica,

@@ -15,7 +15,7 @@
 {% endblock %}
 {% block contenuto %}
 <h1>Dati personali di {{ soggetto.nome_completo }}</h1>
-<p class="piccolo">Estratto il {{ adesso|date:"d/m/Y H:i" }} da {{ organizzazione.denominazione }}, titolare del trattamento.
+<p class="piccolo">Estratto il {{ adesso|date:"d/m/Y H:i" }} da {{ organizzazione.denominazione }}{% if organizzazione.articolazione %}, articolazione territoriale di {{ organizzazione.ente_nazionale|default:"associazione nazionale" }}, titolare del trattamento{% else %}, titolare del trattamento{% endif %}.
 Comprende tutti i dati riferiti alla persona conservati nel programma; lo stesso contenuto, in formato elaborabile, è nel file <em>dati-personali.json</em>.</p>
 {% for sezione, valore in dati.items %}
 <h2>{{ sezione|capfirst|cut:"_"|default:sezione }}</h2>
