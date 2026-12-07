@@ -31,6 +31,7 @@ urlpatterns = [
     path("documenti/<int:pk>/file", endpoint.documento_file, name="documento_file"),
     path("organigramma", endpoint.organigramma, name="organigramma"),
     path("soci", endpoint.soci, name="soci"),
+    path("soci/foto", endpoint.soci_foto, name="soci_foto"),
     path("consegne", endpoint.consegne, name="consegne"),
     path("tesseramento", endpoint.tesseramento, name="tesseramento"),
     path("trasferimenti", endpoint.trasferimenti, name="trasferimenti"),

@@ -309,6 +309,30 @@ def soci(request):
 
 
 @endpoint(metodi=("GET",), ambito="soci:lettura")
+def soci_foto(request):
+    """Foto dei soci della sezione visibile alla controparte, per impronta (?impronte=a,b,…,
+    al massimo 20): JPEG ripuliti in base64. Sempre cifrato."""
+    from apps.collegamenti import foto
+    from apps.soci.models import Socio
+
+    from . import tessere
+
+    sezione = tessere.sezione_per(request.cliente_api)
+    if sezione is None:
+        dettaglio = "La controparte non è collegata come federazione o come sezione."
+        raise Problema("operazione-non-valida", 403, dettaglio)
+    chieste = [i for i in request.GET.get("impronte", "").split(",") if foto.valida(i)]
+    if len(chieste) > foto.PER_RICHIESTA:
+        raise Problema("operazione-non-valida", 400, f"Al massimo {foto.PER_RICHIESTA} foto.")
+    visibili = set(
+        Socio.objects.filter(sezione=sezione, soggetto__foto_impronta__in=chieste).values_list(
+            "soggetto__foto_impronta", flat=True
+        )
+    )
+    return risposta_cifrata(request, {"foto": foto.da_codificare(visibili)})
+
+
+@endpoint(metodi=("GET",), ambito="soci:lettura")
 def tesseramento(request):
     """Numeri del tesseramento della sezione legata alla controparte (solo conteggi)."""
     from apps.soci import allineamento

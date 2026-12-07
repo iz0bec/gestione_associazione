@@ -147,6 +147,8 @@ class Soggetto(ModelloBase):
         editable=False,
         help_text="Foto della persona o logo dell'ente; visibile solo a chi accede all'anagrafica.",
     )
+    # SHA-256 del file della foto: fra installazioni collegate viaggia solo quando cambia
+    foto_impronta = models.CharField(max_length=64, blank=True, editable=False, db_index=True)
     note = models.TextField(blank=True)
     attivo = models.BooleanField(
         default=True, help_text="I soggetti archiviati restano nei documenti ma non nelle liste."

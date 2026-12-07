@@ -400,3 +400,24 @@ class VerificaSociView(PermessoMixin, DetailView):
             testo += f"; errori: {errori}." if errori else "."
             (messages.warning if errori else messages.success)(request, testo)
         return redirect("api:verifica_soci", pk=pk)
+
+
+class VerificaSociFotoView(VerificaSociView):
+    """Foto ricevuta dalla controparte per una voce della verifica (per il confronto)."""
+
+    def get(self, request, pk, impronta):
+        from django.http import HttpResponse
+
+        from apps.collegamenti import foto
+
+        verifica = get_object_or_404(self.get_queryset(), pk=pk)
+        voci = verifica.proposta.get("voci", [])
+        if not any(v.get("foto") == impronta for v in voci) or not foto.disponibile(impronta):
+            raise Http404
+        risposta = HttpResponse(foto.leggi(impronta), content_type="image/jpeg")
+        risposta["Cache-Control"] = "private, max-age=3600"
+        risposta["X-Content-Type-Options"] = "nosniff"
+        return risposta
+
+    def post(self, request, *args, **kwargs):
+        raise Http404

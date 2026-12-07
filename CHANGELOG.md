@@ -15,6 +15,17 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   Atto di delega in PDF, protocollabile in attesa della firma; revoca motivata. La delega del
   **rappresentante legale** ha le formalità di una procura: poteri e termine obbligatori, atto
   sempre protocollato, efficace solo con l'atto firmato.
+- **Foto dei soci fra installazioni collegate**: la *Verifica soci* e l'allineamento automatico
+  passano anche la foto (impronta SHA-256 nell'elenco, foto cifrate chieste solo se mancano con
+  `GET /api/v1/soci/foto`, allegate alla consegna a spinta solo se nuove); nella verifica la
+  modifica «foto» mostra le due immagini affiancate. La foto ricevuta si conserva così com'è, senza
+  rielaborarla, perché l'impronta resti la stessa da tutte e due le parti.
+- **Configurazione guidata** con due passi nuovi: **Moduli** (moduli facoltativi da spegnere se
+  non usati: rinnovo degli organi, modelli di stampa, eventi, patrimonio, progetti, volontari,
+  presenze, bacheca, chat; servizi al pubblico) e **Cariche e firme** (presidente, vicepresidente,
+  segretario, tesoriere e rappresentante legale: il presidente o una persona diversa, anche per
+  tutte le sezioni). Un modulo spento sparisce per tutti (menu, pagine, cruscotto, lavori
+  automatici) senza perdere i dati; di base restano tutti accesi.
 - **Verbali firmati digitalmente**: alla chiusura l'opzione *Da firmare digitalmente da presidente
   e segretario* (dicitura della firma digitale al posto delle righe per la penna); il verbale si
   protocolla in attesa della firma, il PDF con le due firme (PAdES o .p7m, anche CIE) si carica nel

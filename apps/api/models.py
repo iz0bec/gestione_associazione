@@ -187,6 +187,8 @@ class ClienteApi(models.Model):
     )
     allineamento_errore = models.TextField(blank=True, editable=False)
     spinta_impronta = models.CharField(max_length=64, blank=True, editable=False)
+    # impronte delle foto dei soci già consegnate a spinta (si mandano solo le nuove)
+    spinta_foto = models.JSONField(default=list, blank=True, editable=False)
     spinta_inviata_il = models.DateTimeField(null=True, blank=True, editable=False)
     note = models.TextField(blank=True)
     creata_il = models.DateTimeField(auto_now_add=True)

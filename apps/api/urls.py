@@ -27,6 +27,11 @@ urlpatterns = [
     ),
     path("verifiche-soci/<int:pk>/", views.VerificaSociView.as_view(), name="verifica_soci"),
     path(
+        "verifiche-soci/<int:pk>/foto/<str:impronta>/",
+        views.VerificaSociFotoView.as_view(),
+        name="verifica_soci_foto",
+    ),
+    path(
         "<int:pk>/allineamento/<str:azione>/",
         views.AllineamentoView.as_view(),
         name="allineamento",

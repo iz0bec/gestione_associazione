@@ -61,6 +61,7 @@ def riga(socio, tessere, trasferito_da=""):
         ],
         "modificato_il": max(momenti).isoformat(),
         "trasferito_da": trasferito_da,
+        "foto": p.foto_impronta if p.foto else "",  # solo l'impronta: la foto si chiede a parte
     }  # fmt: skip
 
 
@@ -114,7 +115,7 @@ def numeri(sezione, anno=None):
 
 def _pulita(remota):
     dati = {k: v for k, v in remota.items()
-            if k not in ("tessere", "modificato_il", "trasferito_da")}  # fmt: skip
+            if k not in ("tessere", "modificato_il", "trasferito_da", "foto")}  # fmt: skip
     return imp._pulisci(dati)
 
 
@@ -161,7 +162,7 @@ def _mostra(valore):
     return imp._mostra(valore)
 
 
-def _modifiche_anagrafica(socio, d):
+def _modifiche_anagrafica(socio, d, remota_foto=""):
     p = socio.soggetto
     modifiche = []
     noti = {c for _, c in imp.numeri_telefono(p.telefono, p.cellulare)}
@@ -177,7 +178,32 @@ def _modifiche_anagrafica(socio, d):
             modifiche.append([ETICHETTE[c], _mostra(getattr(p, c)), _mostra(d[c])])
     if d.get("matricola") and d["matricola"] != socio.matricola:
         modifiche.append([ETICHETTE["matricola"], _mostra(socio.matricola), d["matricola"]])
+    if foto := _foto_nuova(p, remota_foto):
+        modifiche.append([FOTO, "presente" if p.foto else "—", "foto diversa" if p.foto else foto])
     return modifiche
+
+
+FOTO = "foto"
+
+
+def _foto_nuova(soggetto, impronta):
+    """L'impronta della foto ricevuta se è diversa da quella di qui e la foto è arrivata."""
+    from apps.collegamenti import foto
+
+    if not impronta or impronta == soggetto.foto_impronta or not foto.disponibile(impronta):
+        return ""
+    return "nuova foto"
+
+
+def _applica_foto(soggetto, impronta):
+    from apps.anagrafica.servizi import imposta_foto_ricevuta
+    from apps.collegamenti import foto
+
+    if not _foto_nuova(soggetto, impronta):
+        return []
+    imposta_foto_ricevuta(soggetto, foto.leggi(impronta), impronta)
+    soggetto.save(update_fields=["foto", "foto_impronta", "modificato_il"])
+    return ["foto aggiornata"]
 
 
 CAUSA_TRASFERIMENTO = "Trasferimento ad altra sezione"
@@ -231,6 +257,8 @@ def confronta(righe_remote, sezione, *, da_sezione):
         voce = {"indice": i, "nome": nome, "codice_fiscale": d["codice_fiscale"],
                 "modifiche": [], "motivo": "", "piu_recente": "",
                 "remoto_il": remota.get("modificato_il") or "", "locale_il": ""}  # fmt: skip
+        if foto_remota := remota.get("foto"):
+            voce["foto"] = foto_remota  # per mostrare le due foto affiancate
         try:
             soggetto = trova(d, sezione, remota.get("tessere") or []) if d["cognome"] else None
         except Omonimi as e:
@@ -247,6 +275,7 @@ def confronta(righe_remote, sezione, *, da_sezione):
             voce.update(stato="escluso", motivo="cognome mancante")
         elif socio is None:
             voce["stato"] = "nuovo"
+            voce["soggetto"] = soggetto.pk if soggetto is not None else None
             if soggetto is not None:
                 voce["motivo"] = "già in anagrafica: si iscrive al libro soci"
         elif socio.sezione_id != sezione.pk:
@@ -256,7 +285,7 @@ def confronta(righe_remote, sezione, *, da_sezione):
                     and socio.stato != Socio.Stato.CESSATO:  # fmt: skip
                 # arrivato per trasferimento dalla sezione in cui è qui: si sposta
                 modifiche = [["sezione", str(socio.sezione), str(sezione)]]
-                modifiche += _modifiche_anagrafica(socio, d)
+                modifiche += _modifiche_anagrafica(socio, d, remota.get("foto"))
                 voce.update(stato="differenze", modifiche=modifiche, trasferimento=origine,
                             locale_il=socio.modificato_il.isoformat())  # fmt: skip
             elif _per_trasferimento(d):
@@ -265,7 +294,8 @@ def confronta(righe_remote, sezione, *, da_sezione):
                 voce.update(stato="escluso", motivo=f"qui è socio della sezione «{socio.sezione}»")
         else:
             trovati.add(socio.pk)
-            modifiche = _modifiche_anagrafica(socio, d)
+            voce["soggetto"] = socio.soggetto_id
+            modifiche = _modifiche_anagrafica(socio, d, remota.get("foto"))
             if da_sezione:
                 modifiche += _modifiche_sezione(socio, d, remota.get("tessere") or [],
                                                 tessere.get(socio.pk, []))  # fmt: skip
@@ -333,6 +363,7 @@ def _applica_voce(remota, voce, sezione, opzioni, utente, *, da_sezione):
         # popolamento: tutto quello che la controparte sa del socio, storia delle tessere compresa
         _, note, socio = imp._riga(d, sezione, opzioni, utente, soggetto=soggetto)
         note += _applica_tessere(socio, tessere_remote, opzioni, utente)
+        note += _applica_foto(socio.soggetto, remota.get("foto"))
         return note + _sospendi_se_serve(socio, d, utente)
     socio = getattr(soggetto, "socio", None) if soggetto else None
     if socio is not None and voce.get("trasferimento") and socio.sezione_id != sezione.pk:
@@ -351,7 +382,7 @@ def _applica_voce(remota, voce, sezione, opzioni, utente, *, da_sezione):
                                soggetto=soggetto)  # fmt: skip
     if da_sezione:
         note += _applica_tessere(socio, tessere_remote, opzioni, utente)
-    return note
+    return note + _applica_foto(socio.soggetto, remota.get("foto"))
 
 
 def applica(righe_remote, proposta, scelti, sezione, utente, *, da_sezione, controparte=""):

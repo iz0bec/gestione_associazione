@@ -8,6 +8,7 @@
 # ******************************************************
 
 import csv
+import hashlib
 
 from django.db import transaction
 
@@ -29,11 +30,25 @@ def imposta_foto(soggetto, foto=None, *, togli=False):
 
     if foto:
         nuova = ripulisci(foto, lato=FOTO_LATO)
+        impronta = hashlib.sha256(nuova.file.getvalue()).hexdigest()
         if soggetto.foto:
             soggetto.foto.delete(save=False)
         soggetto.foto.save("foto.jpg", nuova, save=False)
+        soggetto.foto_impronta = impronta
     elif togli and soggetto.foto:
         soggetto.foto.delete(save=False)
+        soggetto.foto_impronta = ""
+
+
+def imposta_foto_ricevuta(soggetto, dati, impronta):
+    """Foto arrivata da un'installazione collegata: già ripulita e controllata (JPEG integro con
+    quell'impronta), si conserva così com'è perché l'impronta resti la stessa. Non salva."""
+    from django.core.files.base import ContentFile
+
+    if soggetto.foto:
+        soggetto.foto.delete(save=False)
+    soggetto.foto.save("foto.jpg", ContentFile(dati), save=False)
+    soggetto.foto_impronta = impronta
 
 
 @transaction.atomic

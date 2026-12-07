@@ -29,7 +29,7 @@ from apps.api.models import ClienteApi, VerificaSoci
 from apps.core.audit import Azione, registra
 from apps.soci import allineamento
 
-from . import client
+from . import client, foto
 from .trasporto import ErroreTrasporto
 
 log = logging.getLogger(__name__)
@@ -101,6 +101,7 @@ def verifica(cliente: ClienteApi, utente):
             "la sezione dell'elenco."
         )
     righe = scarica(cliente)
+    foto.scarica(cliente, righe)
     da_sezione = cliente.ruolo == ClienteApi.Ruolo.SEZIONE
     proposta = allineamento.confronta(righe, sezione, da_sezione=da_sezione)
     v = VerificaSoci.objects.create(cliente=cliente, sezione=sezione, da_sezione=da_sezione,
@@ -193,6 +194,7 @@ def allinea(cliente: ClienteApi, righe=None, *, origine="lettura"):
         raise OperazioneNonValida("Indicare il ruolo della controparte (federazione o sezione).")
     if righe is None:
         righe = scarica(cliente)
+        foto.scarica(cliente, righe)
     controlla_righe(righe)
     da_sezione = cliente.ruolo == ClienteApi.Ruolo.SEZIONE
     riferimento = cliente.allineato_il
@@ -270,6 +272,7 @@ def allinea_tutti():
                     risultati[cliente.nome + " (spinta)"] = "inviato"
             except OperazioneNonValida as e:
                 risultati[cliente.nome + " (spinta)"] = f"errore: {e}"
+    foto.pulizia()
     return risultati
 
 
@@ -292,8 +295,9 @@ def spingi(cliente: ClienteApi, *, sempre=False):
     impronta = _impronta(elenco)
     if impronta == cliente.spinta_impronta and not sempre:
         return None
+    allegate = foto.per_spinta(cliente, elenco)
     corpo = {"flusso": "soci", "sezione": {"codice": sezione.codice, "nome": sezione.nome},
-             "soci": elenco}  # fmt: skip
+             "soci": elenco, "foto": allegate}  # fmt: skip
     try:
         risposta, _, _ = client.chiama(cliente, "POST", "/consegne", corpo, cifra=True,
                                        extra={"Idempotency-Key": uuid.uuid4().hex})  # fmt: skip
@@ -308,9 +312,13 @@ def spingi(cliente: ClienteApi, *, sempre=False):
         cliente.allineamento_errore = f"Spinta non riuscita: {e}"[:1000]
         cliente.save(update_fields=["allineamento_errore"])
         raise
+    cliente.spinta_foto = sorted(set(cliente.spinta_foto or []) | set(allegate))
+    if len(allegate) >= foto.MAX_PER_GIRO:
+        impronta = ""  # altre foto da mandare: si rispedisce al giro successivo
     cliente.spinta_impronta, cliente.spinta_inviata_il = impronta, timezone.now()
     cliente.allineamento_errore = ""
-    cliente.save(update_fields=["spinta_impronta", "spinta_inviata_il", "allineamento_errore"])
+    cliente.save(update_fields=["spinta_impronta", "spinta_inviata_il", "allineamento_errore",
+                                "spinta_foto"])  # fmt: skip
     return esito
 
 
@@ -322,6 +330,7 @@ def ricevi_consegna(cliente: ClienteApi, dati):
     if cliente.ruolo != ClienteApi.Ruolo.SEZIONE or tessere.sezione_per(cliente) is None:
         raise OperazioneNonValida("Solo una sezione collegata può consegnare i propri soci.")
     righe = controlla_righe(dati.get("soci"))
+    foto.ricevi(dati.get("foto"))
     if cliente.allineamento_automatico:
         v = allinea(cliente, righe, origine="spinta")
         conteggi = v.proposta["conteggi"] if v else {}

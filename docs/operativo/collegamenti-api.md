@@ -159,6 +159,14 @@ Chi aggiorna cosa:
   vuoto della controparte non cancella il dato qui; una tessera con numero diverso si segnala e
   si corregge a mano.
 
+**Foto dei soci.** Anche la foto passa fra le due installazioni, con le stesse regole delle
+anagrafiche (da tutte e due le parti, vale la più recente): l'elenco porta solo l'**impronta** della
+foto e il gestionale chiede, cifrate, solo le foto che qui non ha. Nella verifica una foto diversa
+compare come modifica **«foto»** con le **due immagini affiancate** (qui → controparte); applicata,
+la foto ricevuta sostituisce quella di qui e finisce su tessera digitale e badge. Una foto tolta
+dalla controparte non cancella quella di qui. Con la consegna *a spinta* la sezione allega le sole
+foto non ancora inviate. Le foto ricevute e non applicate si cancellano dopo 30 giorni.
+
 La pagina della verifica resta consultabile con gli esiti. I dati ricevuti si cancellano appena la
 verifica è applicata (o dopo 30 giorni se non lo è).
 
