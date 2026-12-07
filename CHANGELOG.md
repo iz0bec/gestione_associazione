@@ -15,10 +15,10 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   Atto di delega in PDF, protocollabile in attesa della firma; revoca motivata. La delega del
   **rappresentante legale** ha le formalità di una procura: poteri e termine obbligatori, atto
   sempre protocollato, efficace solo con l'atto firmato.
-- **Avviso «Le email non partono»** nel cruscotto dell'amministratore e in *Sistema → Servizi di
-  posta* quando l'invio è acceso ma non c'è un server generale né un server di riserva nel file
-  `.env`; con un solo servizio di invio, un pulsante lo indica come generale. Nell'elenco dei
-  servizi, **Rendi generale** sposta il server generale con un clic.
+- **Verbali firmati digitalmente**: alla chiusura l'opzione *Da firmare digitalmente da presidente
+  e segretario* (dicitura della firma digitale al posto delle righe per la penna); il verbale si
+  protocolla in attesa della firma, il PDF con le due firme (PAdES o .p7m, anche CIE) si carica nel
+  protocollo e la pagina del verbale mostra chi l'ha firmato, con un avviso se manca uno dei due.
 - **Avviso «Le email non partono»** nel cruscotto dell'amministratore e in *Sistema → Servizi di
   posta* quando l'invio è acceso ma non c'è un server generale né un server di riserva nel file
   `.env`; con un solo servizio di invio, un pulsante lo indica come generale. Nell'elenco dei

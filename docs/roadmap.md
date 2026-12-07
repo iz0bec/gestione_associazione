@@ -219,11 +219,11 @@ per i verbali resta da collegare il percorso «da firmare».
 
 Da fare (02/12/2026):
 
-- **Registro delle deleghe e sostituzioni** (07/12/2026, *in sviluppo* su `innovazioni`): deleghe e
+- **Registro delle deleghe e sostituzioni** (07/12/2026, *fatto* su `innovazioni`): deleghe e
   facenti funzione di presidente, segretario e tesoriere, deleghe del rappresentante legale con le
   formalità della procura; firme dei PDF al delegato nel periodo e nell'ambito.
 
-- **Firma digitale dei verbali** (06/12/2026): alla chiusura del verbale l'opzione «Da firmare
+- **Firma digitale dei verbali** (06/12/2026, *fatto* su `innovazioni`): alla chiusura del verbale l'opzione «Da firmare
   digitalmente» (dicitura al posto delle righe per la penna), verbale protocollato in attesa della firma
   di presidente e segretario (PAdES con due firme o .p7m doppio, anche scansione firmata a mano),
   controllo che abbiano firmato proprio loro (codice fiscale), originale firmato collegato al verbale.
@@ -235,7 +235,7 @@ Da fare (02/12/2026):
   dati, con l'impronta SHA-256 per trasmetterla solo quando cambia; stesse regole delle anagrafiche
   (sezione e federazione la aggiornano, vale la più recente, incongruenze per email), nella verifica
   come «foto diversa» con le due immagini affiancate.
-- **Avviso «nessun server generale: le email non partono»**: in *Sistema → Servizi di posta* e nel
+- **Avviso «nessun server generale: le email non partono»** (*fatto* su `innovazioni`): in *Sistema → Servizi di posta* e nel
   cruscotto dell'amministratore, quando non c'è un servizio di invio segnato come server generale e il
   file `.env` non ha un server di riserva (oggi gli invii falliscono con «Connection refused» e il
   problema si scopre solo dagli errori: successo a Ruoti, Bernalda, Pisticci e Genzano, sistemati il
