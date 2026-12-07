@@ -771,6 +771,7 @@ class VerbaleView(PermessoMixin, TemplateView):
         ctx = super().get_context_data(**kwargs)
         v = ctx["verbale"]
         ctx["riunione"] = self.riunione
+        ctx["firma"] = servizi.firma_verbale(v) if v.chiuso else None
         ctx.setdefault("form", VerbaleForm(instance=v))
         ctx["punti"] = self.riunione.punti.prefetch_related("delibere")
         ctx["delibere_senza_punto"] = v.delibere.filter(punto__isnull=True)
@@ -819,11 +820,23 @@ class ChiudiVerbaleView(PermessoMixin, View):
     def post(self, request, pk):
         v = get_object_or_404(Verbale, riunione_id=pk)
         protocolla = request.POST.get("protocolla") == "on"
+        firma_digitale = request.POST.get("firma_digitale") == "on"
         try:
-            if protocolla and not request.user.has_perm("protocollo.add_protocollo"):
+            if (protocolla or firma_digitale) and not request.user.has_perm(
+                "protocollo.add_protocollo"
+            ):
                 raise OperazioneNonValida("Non si ha il permesso di protocollare.")
-            v = servizi.chiudi_verbale(v, request.user, protocolla=protocolla)
-            messages.success(request, f"Verbale n. {v.numero} chiuso.")
+            v = servizi.chiudi_verbale(
+                v, request.user, protocolla=protocolla, firma_digitale=firma_digitale
+            )
+            if firma_digitale:
+                messages.success(
+                    request,
+                    f"Verbale n. {v.numero} chiuso e protocollato ({v.protocollo.segnatura}) in "
+                    "attesa della firma digitale di presidente e segretario.",
+                )
+            else:
+                messages.success(request, f"Verbale n. {v.numero} chiuso.")
         except OperazioneNonValida as e:
             _errore(request, e)
         return redirect("organi:verbale", pk=pk)

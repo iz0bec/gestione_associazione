@@ -203,6 +203,36 @@ class TestVerbale:
         with v.file.open("rb") as f:
             assert hashlib.sha256(f.read()).hexdigest() == v.impronta
         assert Protocollo.objects.get(direzione="interno").allegati.count() == 1
+
+    def test_firma_digitale_di_presidente_e_segretario(
+        self, client, consiglio, consiglieri, segretario, settings, tmp_path
+    ):
+        settings.MEDIA_ROOT = tmp_path
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from apps.protocollo import servizi as protocollo
+        from apps.protocollo.tests.test_firme_digitali import Firmatario
+
+        r, v = self._seduta(consiglio, segretario)
+        v = servizi.chiudi_verbale(v, segretario, firma_digitale=True)
+        assert v.protocollo.da_firmare.in_attesa and not v.protocollo.allegati.exists()
+        assert servizi.firma_verbale(v)["in_attesa"]
+        with v.protocollo.da_firmare.file.open("rb") as f:
+            bozza = f.read()
+        firmato = Firmatario(cn="C1 Prova", cf="PRVCNO80A01H501X").pades(
+            Firmatario(cn="Prova C0").pades(bozza, campo="Presidente"), campo="Segretario"
+        )
+        protocollo.carica_firmato(
+            v.protocollo, SimpleUploadedFile("verbale.pdf", firmato), segretario
+        )
+        v.protocollo.refresh_from_db()
+        stato = servizi.firma_verbale(v)
+        assert not stato["in_attesa"] and stato["mancanti"] == []
+        assert set(stato["firmatari"]) == {"Prova C0", "C1 Prova"}
+        assert servizi._stessa_persona({"firmatario": "C0 Prova"}, "C1 Prova") is False
+        client.force_login(segretario)
+        pagina = client.get(reverse("organi:verbale", args=[r.pk])).content.decode()
+        assert "Firmato digitalmente" in pagina
         r.refresh_from_db()
         assert r.stato == "verbalizzata"
         with pytest.raises(OperazioneNonValida):

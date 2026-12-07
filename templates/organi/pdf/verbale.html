@@ -1,6 +1,7 @@
 {% extends "pdf/base.html" %}
 {% block titolo %}Verbale {{ r.titolo }}{% endblock %}
 {% block stile %}
+  .dicitura-firma { text-align: center; margin-top: 8pt; }
   h2 { font-size: 11pt; margin: 12pt 0 4pt; }
   .delibera { border-left: 2pt solid #1d4e89; padding: 3pt 8pt; margin: 6pt 0; }
   .firme { margin-top: 30pt; display: flex; justify-content: space-between; }
@@ -27,7 +28,8 @@ la seduta {% if q.valido %}è <strong>validamente costituita</strong>{% else %}<
 {% endfor %}
 {% if v.varie or delibere_senza_punto %}<h2>Varie ed eventuali</h2>{% if v.varie %}<p>{{ v.varie|linebreaksbr }}</p>{% endif %}{% for d in delibere_senza_punto %}{% include "organi/pdf/_delibera.html" %}{% endfor %}{% endif %}
 <p>Esaurita la trattazione, la seduta è chiusa alle ore {{ v.fine|date:"H:i"|default:"____" }}.</p>
-<div class="firme"><div>Il Presidente<br><br>{{ v.presidente }}<br>______________________</div><div>Il Segretario<br><br>{{ v.segretario }}<br>______________________</div></div>
+{% if firma_digitale %}<div class="firme"><div>Il Presidente<br><br>{{ v.presidente }}</div><div>Il Segretario<br><br>{{ v.segretario }}</div></div>
+<p class="piccolo dicitura-firma">Documento sottoscritto con firma digitale dal presidente e dal segretario della seduta (art. 20 e 24 del D.Lgs. 82/2005, Codice dell'amministrazione digitale).</p>{% else %}<div class="firme"><div>Il Presidente<br><br>{{ v.presidente }}<br>______________________</div><div>Il Segretario<br><br>{{ v.segretario }}<br>______________________</div></div>{% endif %}
 <h2>Foglio presenze</h2>
 <table class="presenze"><thead><tr><th>Avente diritto</th><th>Qualifica</th><th>Presenza</th></tr></thead><tbody>
 {% for p in presenze %}<tr><td>{{ p.descrizione }}</td><td>{{ p.qualifica }}{% if not p.vota %} (senza voto){% endif %}</td><td>{{ p.get_stato_display }}{% if p.delegato %} a {{ p.delegato.descrizione }}{% endif %}</td></tr>{% endfor %}

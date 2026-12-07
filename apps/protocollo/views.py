@@ -403,6 +403,16 @@ class CaricaFirmatoView(_AzioneView):
             diverso=request.POST.get("diverso") == "1",
         )  # fmt: skip
         messages.success(request, f"Documento firmato caricato: {a.nome}.")
+        from apps.organi.models import Verbale
+        from apps.organi.servizi import firma_verbale
+
+        verbale = Verbale.objects.filter(protocollo=p).first()
+        stato = firma_verbale(verbale) if verbale else None
+        if stato and stato["mancanti"]:
+            messages.warning(
+                request,
+                f"Verbale n. {verbale.numero}: manca la firma di {' e '.join(stato['mancanti'])}.",
+            )
 
 
 class RicevutaView(PermessoMixin, _ProtocolloVisibileMixin, View):

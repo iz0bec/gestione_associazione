@@ -12,6 +12,9 @@
 {% with puo=perms.organi.verbalizza %}
 {% if verbale.chiuso %}
 <div class="alert alert-success">Chiuso il {{ verbale.chiuso_il|date:"d/m/Y H:i" }}{% if verbale.chiuso_da %} da {{ verbale.chiuso_da }}{% endif %}. Impronta SHA-256 del PDF: <code class="small">{{ verbale.impronta }}</code>{% if verbale.protocollo %} · <a href="{{ verbale.protocollo.get_absolute_url }}">prot. {{ verbale.protocollo.segnatura }}</a>{% endif %}</div>
+{% if firma %}{% if firma.in_attesa %}<div class="alert alert-warning"><i class="ti ti-signature me-1"></i><strong>In attesa della firma</strong> di {{ verbale.presidente }} e {{ verbale.segretario }}: scaricare il PDF dal <a href="{{ verbale.protocollo.get_absolute_url }}">protocollo {{ verbale.protocollo.segnatura }}</a>, farlo firmare a entrambi (il secondo firma il file già firmato dal primo) e caricarlo lì.</div>
+{% elif firma.autografa %}<div class="alert alert-info"><i class="ti ti-signature me-1"></i>Originale firmato a mano caricato nel <a href="{{ verbale.protocollo.get_absolute_url }}">protocollo {{ verbale.protocollo.segnatura }}</a>.</div>
+{% else %}<div class="alert {% if firma.mancanti %}alert-warning{% else %}alert-success{% endif %}"><i class="ti ti-rosette-discount-check me-1"></i><strong>Firmato digitalmente</strong> da {{ firma.firmatari|join:", " }}{% if firma.allegato %} · <a href="{{ verbale.protocollo.get_absolute_url }}">originale nel protocollo {{ verbale.protocollo.segnatura }}</a>{% endif %}.{% if firma.mancanti %}<div class="mt-1">Manca la firma di {{ firma.mancanti|join:" e " }} (o il nome nel certificato è diverso da quello del verbale): controllare.</div>{% endif %}</div>{% endif %}{% endif %}
 {% endif %}
 <div class="row row-cards">
   <div class="col-lg-8">
@@ -91,7 +94,8 @@
       <div class="modal-body">
         <p>Il verbale riceve il numero del libro dei verbali di {{ riunione.organo }}, le delibere vengono numerate e il PDF viene conservato con la sua impronta. <strong>Dopo la chiusura non si potrà più modificare.</strong></p>
         <p class="text-secondary small">Salvare prima le ultime modifiche. Controllare l'anteprima PDF.</p>
-        {% if perms.protocollo.add_protocollo %}<label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="protocolla" checked><span class="form-check-label">Protocolla il verbale (protocollo interno con il PDF)</span></label>{% endif %}
+        {% if perms.protocollo.add_protocollo %}<label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="protocolla" checked><span class="form-check-label">Protocolla il verbale (protocollo interno con il PDF)</span></label>
+        <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="firma_digitale"><span class="form-check-label">Da firmare digitalmente da presidente e segretario</span><span class="form-hint">Al posto delle righe per la penna il PDF porta la dicitura della firma digitale; il verbale si protocolla in attesa del PDF firmato (PAdES con le due firme o .p7m), da caricare nel protocollo. Va bene anche la scansione del verbale firmato a mano.</span></label>{% endif %}
       </div>
       <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-primary">Chiudi il verbale</button></div>
     </form>

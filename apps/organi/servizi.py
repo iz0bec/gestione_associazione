@@ -619,8 +619,11 @@ def elimina_delibera(delibera):
 
 
 @transaction.atomic
-def chiudi_verbale(verbale, utente, *, protocolla=False):
-    """Chiude il verbale: numero nel libro, numeri delle delibere, PDF con impronta."""
+def chiudi_verbale(verbale, utente, *, protocolla=False, firma_digitale=False):
+    """Chiude il verbale: numero nel libro, numeri delle delibere, PDF con impronta.
+
+    Con `firma_digitale` il PDF porta la dicitura della firma digitale al posto delle righe per
+    la penna e si protocolla in attesa della firma di presidente e segretario della seduta."""
     verbale = (
         Verbale.objects.select_for_update().select_related("riunione__organo").get(pk=verbale.pk)
     )
@@ -652,7 +655,7 @@ def chiudi_verbale(verbale, utente, *, protocolla=False):
     verbale.chiuso_il = adesso
     verbale.chiuso_da = utente
     verbale.modificato_da = utente
-    pdf = pdf_verbale(verbale, q)
+    pdf = pdf_verbale(verbale, q, firma_digitale=firma_digitale)
     verbale.impronta = hashlib.sha256(pdf).hexdigest()
     verbale.file.save(
         f"verbale_{organo.sigla.lower()}_{verbale.numero:04d}.pdf", ContentFile(pdf), save=False
@@ -660,8 +663,8 @@ def chiudi_verbale(verbale, utente, *, protocolla=False):
     verbale.save()
     riunione.stato = Riunione.Stato.VERBALIZZATA
     riunione.save(update_fields=["stato"])
-    if protocolla:
-        verbale.protocollo = _protocolla_verbale(verbale, pdf, utente)
+    if protocolla or firma_digitale:
+        verbale.protocollo = _protocolla_verbale(verbale, pdf, utente, da_firmare=firma_digitale)
         verbale.save(update_fields=["protocollo"])
     registra(
         Azione.MODIFICA,
@@ -675,7 +678,7 @@ def chiudi_verbale(verbale, utente, *, protocolla=False):
     return verbale
 
 
-def pdf_verbale(verbale, q=None):
+def pdf_verbale(verbale, q=None, *, firma_digitale=False):
     from apps.core.pdf import genera_pdf
 
     riunione = verbale.riunione
@@ -689,12 +692,13 @@ def pdf_verbale(verbale, q=None):
             "delibere_senza_punto": verbale.delibere.filter(punto__isnull=True),
             "presenze": riunione.presenze.select_related("delegato").order_by("descrizione"),
             "organizzazione": Organizzazione.corrente(),
+            "firma_digitale": firma_digitale,
         },
         sigilla=True,
     )
 
 
-def _protocolla_verbale(verbale, pdf, utente):
+def _protocolla_verbale(verbale, pdf, utente, *, da_firmare=False):
     from apps.protocollo import servizi as protocollo
     from apps.protocollo.models import Protocollo
 
@@ -708,10 +712,70 @@ def _protocolla_verbale(verbale, pdf, utente):
         [],
         utente,
     )
-    protocollo.aggiungi_allegato(
-        p, ContentFile(pdf, name="verbale.pdf"), utente, principale=True, controlla=False
-    )
+    if da_firmare:
+        firmatari = " e ".join(n for n in (verbale.presidente, verbale.segretario) if n)
+        protocollo.prepara_da_firmare(p, pdf, "verbale.pdf", utente, firmatario=firmatari)
+    else:
+        protocollo.aggiungi_allegato(
+            p, ContentFile(pdf, name="verbale.pdf"), utente, principale=True, controlla=False
+        )
     return p
+
+
+def _parole(nome):
+    import unicodedata
+
+    testo = unicodedata.normalize("NFKD", nome or "").encode("ascii", "ignore").decode().lower()
+    return {p for p in testo.replace("'", " ").replace(".", " ").split() if len(p) > 1}
+
+
+def _stessa_persona(firma, nome):
+    """La firma digitale è di chi è indicato nel verbale: stesse parole del nome (in qualsiasi
+    ordine) oppure codice fiscale di una persona dell'anagrafica con quel nome."""
+    attese = _parole(nome)
+    if len(attese) < 2:
+        return False
+    trovate = _parole(firma.get("firmatario"))
+    if len(trovate) >= 2 and (trovate <= attese or attese <= trovate):
+        return True
+    cf = firma.get("codice_fiscale")
+    if cf:
+        from apps.anagrafica.models import Soggetto
+
+        persona = Soggetto.objects.filter(codice_fiscale=cf).first()
+        if persona and attese <= _parole(f"{persona.nome} {persona.cognome}"):
+            return True
+    return False
+
+
+def firma_verbale(verbale):
+    """Stato della firma digitale del verbale protocollato «da firmare», o None.
+
+    {in_attesa, allegato, firmatari (nomi), mancanti (qualifiche con il nome), autografa}."""
+    if not verbale.protocollo_id:
+        return None
+    doc = getattr(verbale.protocollo, "da_firmare", None)
+    if doc is None:
+        return None
+    if doc.in_attesa:
+        return {"in_attesa": True, "allegato": None, "firmatari": [], "mancanti": [],
+                "autografa": False}  # fmt: skip
+    allegato = doc.firmato
+    firme = [f for f in (allegato.firme if allegato else []) if not f.get("sigillo")]
+    attesi = [("il presidente della seduta", verbale.presidente),
+              ("il segretario", verbale.segretario)]  # fmt: skip
+    mancanti = [
+        f"{qualifica} {nome}"
+        for qualifica, nome in attesi
+        if nome and firme and not any(_stessa_persona(f, nome) for f in firme)
+    ]
+    return {
+        "in_attesa": False,
+        "allegato": allegato,
+        "firmatari": list(dict.fromkeys(f["firmatario"] for f in firme)),
+        "mancanti": mancanti,
+        "autografa": allegato is not None and not firme,
+    }
 
 
 def delibere_registro():

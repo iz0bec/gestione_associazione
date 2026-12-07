@@ -243,6 +243,26 @@ Dalla riunione, **Inizia il verbale**:
 
 Un verbale **senza numero legale** si può chiudere (seduta deserta) ma non può contenere delibere.
 
+### Verbale firmato digitalmente
+
+Alla chiusura, **Da firmare digitalmente da presidente e segretario** cambia il percorso:
+
+1. il PDF porta i nomi di presidente e segretario della seduta con la dicitura della **firma
+   digitale** al posto delle righe per la penna; il verbale si protocolla come documento interno
+   **in attesa della firma** (riquadro giallo nel protocollo e nel verbale);
+2. si scarica il PDF dal protocollo e lo **firmano entrambi**, per esempio con la **CIE** o con la
+   firma remota: il primo firma il PDF, il secondo firma **il file già firmato dal primo** (PDF con due
+   firme PAdES, oppure un .p7m con due firme);
+3. si carica il file firmato nel protocollo (*Carica il documento firmato*): il gestionale controlla
+   che le firme siano integre e che il documento sia proprio il verbale chiuso;
+4. la pagina del verbale mostra **«Firmato digitalmente da…»** con il collegamento all'originale. Se
+   uno dei due nomi non corrisponde a nessuna firma (anche tramite il codice fiscale dell'anagrafica)
+   compare un avviso da controllare.
+
+Si può caricare anche la **scansione del verbale firmato a mano**: è l'originale cartaceo che entra nel
+gestionale. Numerazione, impronta e libro dei verbali non cambiano: il libro raccoglie i PDF per la
+consultazione, l'originale firmato sta nel protocollo.
+
 ## Libri e registri
 
 - **Libro dei verbali**: nella pagina di ogni organo, l'elenco dei verbali chiusi con il PDF.
