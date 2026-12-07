@@ -285,8 +285,10 @@ def paga(mandato, utente, *, data, giustificativo=None):
 def annulla(mandato, utente, motivo):
     if not (motivo or "").strip():
         raise OperazioneNonValida("Indicare il motivo dell'annullamento.")
-    m = Mandato.objects.select_for_update(of=("self",)).select_related("movimento").get(
-        pk=mandato.pk
+    m = (
+        Mandato.objects.select_for_update(of=("self",))
+        .select_related("movimento")
+        .get(pk=mandato.pk)
     )
     if m.annullato:
         raise OperazioneNonValida("Il mandato è già annullato.")
