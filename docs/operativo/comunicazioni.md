@@ -225,6 +225,36 @@ Gli **indirizzi postali** servono per le buste di chi non ha l'email. Delle sche
 nell'anteprima e resta com'è (si corregge nella scheda). Un CAP o una provincia non validi sono
 segnalati e ignorati; un CAP a cui Excel ha tolto lo zero iniziale viene ricomposto.
 
+## Rubrica condivisa (federazione → sezioni)
+
+La federazione può condividere con le sezioni le liste che decide lei (autorità, cariche, enti,
+sezioni consorelle): le sezioni le ricevono **in sola lettura**, con le schede dei componenti, e non
+devono più caricarle da sé.
+
+**Nella federazione.** Nel modulo della lista si spunta **Condivisa con le sezioni** (la casella c'è
+nelle installazioni con più sezioni o con sezioni collegate). Viaggiano solo le schede che **non sono
+di soci** (né ex soci), non archiviate: tipo, titolo, nome e cognome o denominazione, qualifica,
+email, PEC, telefoni e indirizzo postale; per gli enti anche codice fiscale e partita IVA. Non
+viaggiano mai note, data e luogo di nascita, consensi, foto. Le categorie della lista arrivano come
+categorie. La pagina della lista indica quante schede si condividono e quante schede di soci restano
+escluse. **Liste → Rubrica condivisa** riepiloga le liste condivise, le sezioni collegate (con
+l'avviso se nel collegamento manca l'ambito) e scarica il **file per le sezioni non collegate**.
+
+**Nella sezione.** Le sezioni collegate via API ricevono le liste da sole a ogni giro dei dati
+condivisi (vedi [Collegamenti](collegamenti-api.md)). Le altre, in **Liste → Rubrica condivisa**,
+caricano il file della federazione: l'**anteprima** dice cosa cambia (liste nuove, aggiornate o non
+più condivise, schede nuove, collegate o aggiornate) e nulla si salva finché non si conferma.
+
+- Le liste ricevute portano la scritta **«da …»** e non si modificano: si usano per scrivere,
+  esportare e stampare le etichette come le altre. Le sezioni restano libere di avere le proprie.
+- Le schede ricevute si possono correggere, ma **la federazione decide**: al giro successivo la
+  correzione è sostituita (e segnalata nell'anteprima e nel registro). La scheda mostra da chi arriva.
+- Alla prima ricezione una scheda già presente e uguale (stesso nome e qualifica, o stessa
+  denominazione per gli enti) viene **collegata** invece di creare un doppione; mai la scheda di un
+  socio. Così una lista locale con lo stesso nome e senza regole sui soci diventa quella ricevuta.
+- La scheda che rappresenta la sezione stessa (stessa email o PEC dell'ente) non viene importata.
+- Liste e schede che la federazione smette di condividere **restano** come locali.
+
 ## Dagli altri moduli
 
 - **Riunione convocata** → *Invia per email*: la lettera di convocazione in PDF a tutti gli aventi diritto.

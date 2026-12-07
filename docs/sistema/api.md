@@ -54,6 +54,7 @@ decisioni sono nell'[ADR-030](../architettura/decisioni.md), il contratto in
 | `/api/v1/tessere/{codice}` | firma + `tessere:verifica` | validità, anno e sezione di una tessera (nient'altro) |
 | `/api/v1/soci` | firma + `soci:lettura` + ruolo | soci della sezione della controparte (cifrati), per la *Verifica soci* e l'allineamento automatico |
 | `/api/v1/soci/foto?impronte=…` | firma + `soci:lettura` + ruolo | foto dei soci della sezione per impronta SHA-256 (al massimo 20, JPEG in base64, cifrate): l'elenco dei soci porta solo l'impronta e si chiedono solo le foto che mancano; nella consegna a spinta viaggiano nel campo `foto` le sole foto non ancora inviate |
+| `/api/v1/rubrica` | firma + `rubrica:lettura` + ruolo «sezione» | rubrica condivisa (cifrata): le liste segnate «condivise» con le schede dei componenti che non sono soci (solo dati di contatto); formato `gestione-associazione/rubrica-condivisa` v1, lo stesso del file esportato per le sezioni non collegate |
 | `/api/v1/trasferimenti` (POST), `/api/v1/trasferimenti/{uuid}/esito` (POST) | firma + `trasferimenti:scrittura`, **cifrato** | trasferimento di un socio fra installazioni collegate, con il consenso (F5) |
 | `/api/v1/tesseramento` | firma + `soci:lettura` + ruolo | numeri del tesseramento della sezione (solo conteggi) |
 | `/api/v1/consegne` (POST) | firma + `consegne:scrittura` + ruolo «sezione», **cifrato** | modalità a spinta: la sezione invia l'elenco dei suoi soci (flusso `soci`) |

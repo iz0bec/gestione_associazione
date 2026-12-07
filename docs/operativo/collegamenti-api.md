@@ -214,6 +214,11 @@ eventi: scrittura»** concesso dalla controparte): partono solo cognome e nome, 
 l'organizzatore l'adesione riporta il nome dell'installazione che l'ha inviata. Un'iscrizione si
 annulla dalla stessa scheda.
 
+Dalla **federazione** la sezione riceve anche la **rubrica condivisa** (le liste che la
+federazione segna «condivise», con le schede che non sono di soci: vedi
+[Comunicazioni](comunicazioni.md#rubrica-condivisa-federazione-sezioni)), se la federazione le ha
+concesso l'ambito **«Rubrica condivisa: lettura»**. La federazione la dà solo alle proprie sezioni.
+
 ### Fra sezioni: trasferimenti, eventi e verifica della tessera
 
 Due sezioni con il proprio gestionale si collegano fra loro come **installazioni pari** (stesso invito,

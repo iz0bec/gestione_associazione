@@ -90,17 +90,61 @@ class Lista(models.Model):
         related_name="+",
         verbose_name="componenti in carica dell'organo",
     )
+    # rubrica condivisa (apps/comunicazioni/rubrica_condivisa.py)
+    condivisa = models.BooleanField(
+        "condivisa con le sezioni", default=False,
+        help_text="Le sezioni la ricevono in sola lettura, con le schede che non sono di soci "
+        "(via API o con il file della rubrica condivisa).",
+    )  # fmt: skip
+    fonte = models.CharField(max_length=36, blank=True, db_index=True, editable=False)
+    fonte_nome = models.CharField(max_length=255, blank=True, editable=False)
+    chiave_fonte = models.CharField(max_length=40, blank=True, editable=False)
+    ricevuta_il = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = "lista di destinatari"
         verbose_name_plural = "liste di destinatari"
         ordering = ["nome"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["fonte", "chiave_fonte"], condition=~models.Q(fonte=""),
+                name="lista_ricevuta_unica",
+            ),
+        ]  # fmt: skip
 
     def __str__(self):
         return self.nome
 
     def get_absolute_url(self):
         return reverse("comunicazioni:lista", args=[self.pk])
+
+    @property
+    def ricevuta(self):
+        """Lista ricevuta da un'altra installazione (la federazione): non si modifica qui."""
+        return bool(self.fonte)
+
+
+class SchedaRicevuta(models.Model):
+    """Scheda dell'anagrafica ricevuta con la rubrica condivisa: lega la scheda della fonte
+    (la federazione) a quella locale. `impronta` = dati dell'ultimo aggiornamento, per
+    accorgersi delle correzioni fatte qui (che il giro successivo sostituisce)."""
+
+    fonte = models.CharField(max_length=36, db_index=True)
+    fonte_nome = models.CharField(max_length=255, blank=True)
+    chiave = models.CharField(max_length=40)
+    soggetto = models.ForeignKey(Soggetto, on_delete=models.CASCADE, related_name="ricevuta_da")
+    impronta = models.CharField(max_length=64)
+    ricevuta_il = models.DateTimeField()
+
+    class Meta:
+        verbose_name = "scheda ricevuta"
+        verbose_name_plural = "schede ricevute"
+        constraints = [
+            models.UniqueConstraint(fields=["fonte", "chiave"], name="scheda_ricevuta_unica"),
+        ]
+
+    def __str__(self):
+        return f"{self.soggetto} (da {self.fonte_nome})"
 
 
 class Invio(ModelloBase):

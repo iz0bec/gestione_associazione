@@ -16,6 +16,7 @@
 </div>
 {% endblock %}
 {% block contenuto %}
+{% for r in soggetto.ricevuta_da.all %}<div class="alert alert-info">Scheda ricevuta con la rubrica condivisa da <strong>{{ r.fonte_nome }}</strong> (aggiornata il {{ r.ricevuta_il|date:"d/m/Y" }}): le correzioni fatte qui vengono sostituite al prossimo aggiornamento. Per correggerla, chiedere a chi la condivide.</div>{% endfor %}
 <div class="row row-cards">
   <div class="col-lg-8">
     <div class="card">

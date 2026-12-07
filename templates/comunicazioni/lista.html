@@ -10,11 +10,13 @@
     <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="ti ti-tags me-1"></i>Etichette</button>
     <div class="dropdown-menu dropdown-menu-end">{% url 'comunicazioni:lista_etichette' lista.pk as url_etichette %}{% modulo_etichette url_etichette nel_menu=True %}</div>
   </div>
-  {% if perms.comunicazioni.change_lista %}<a class="btn" href="{% url 'comunicazioni:lista_modifica' lista.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
+  {% if perms.comunicazioni.change_lista and not lista.ricevuta %}<a class="btn" href="{% url 'comunicazioni:lista_modifica' lista.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
   {% if perms.comunicazioni.add_invio %}<a class="btn btn-primary" href="{% url 'comunicazioni:nuovo' %}?lista={{ lista.pk }}"><i class="ti ti-mail me-1"></i>Scrivi alla lista</a>{% endif %}
 </div>
 {% endblock %}
 {% block contenuto %}
+{% if lista.ricevuta %}<div class="alert alert-info">Lista ricevuta da <strong>{{ lista.fonte_nome }}</strong>{% if lista.ricevuta_il %}, aggiornata il {{ lista.ricevuta_il|date:"d/m/Y H:i" }}{% endif %}: il contenuto lo decide chi la condivide. Si usa per scrivere, esportare e stampare le etichette come le altre liste.</div>
+{% elif condivisione %}<div class="alert alert-success">Lista condivisa con le sezioni: {{ condivisione.schede }} schede{% if condivisione.soci_esclusi %}; {{ condivisione.soci_esclusi }} schede di soci restano escluse{% endif %}. <a href="{% url 'comunicazioni:rubrica_condivisa' %}">Rubrica condivisa</a></div>{% endif %}
 <div class="card">
   <div class="card-body text-secondary">{{ lista.descrizione }}
     <div class="mt-1">{% if lista.soci_in_regola %}Soci in regola con la quota{% elif lista.soci_attivi %}Tutti i soci attivi{% endif %}{% if lista.soci_in_regola or lista.soci_attivi %}{% with sezioni=lista.sezioni.all %}{% if sezioni %} di {% for s in sezioni %}{{ s.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %} · {% endif %}{% for c in lista.categorie.all %}<span class="badge bg-{{ c.colore }}-lt me-1">{{ c.nome }}</span>{% endfor %}{% if lista.organo %} Componenti di {{ lista.organo }}{% endif %}</div>
