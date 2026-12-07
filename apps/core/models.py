@@ -129,6 +129,27 @@ class Organizzazione(models.Model):
         "qualifica del presidente nei documenti", max_length=100, blank=True,
         help_text="Es. «Il Presidente della Federazione». Vuoto: «Il Presidente».",
     )  # fmt: skip
+    # mandati di pagamento con doppia firma congiunta (apps/tesoreria/mandati.py)
+    mandati_pagamento = models.BooleanField(
+        "mandati di pagamento con doppia firma",
+        default=False,
+        help_text="Ogni pagamento si autorizza con un mandato firmato da due persone prima di "
+        "pagarlo (o, per le spese fuori sede, a posteriori).",
+    )
+    mandato_firma_1 = models.CharField(
+        "prima firma del mandato", max_length=40, default="presidente",
+        choices=[("presidente", "Presidente"), ("tesoriere", "Tesoriere")],
+    )  # fmt: skip
+    mandato_firma_2 = models.CharField(
+        "seconda firma del mandato", max_length=40, default="tesoriere|segretario",
+        choices=[
+            ("tesoriere|segretario", "Tesoriere (se manca, il segretario)"),
+            ("tesoriere", "Tesoriere"),
+            ("segretario", "Segretario"),
+            ("vicepresidente", "Vicepresidente"),
+            ("presidente", "Presidente"),
+        ],
+    )  # fmt: skip
     moduli_spenti = models.JSONField(
         "moduli spenti",
         default=list,

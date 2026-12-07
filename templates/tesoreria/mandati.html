@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Elenco dei mandati di pagamento e uscite dell'esercizio senza mandato
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Mandati di pagamento{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'tesoreria:cruscotto' %}">Tesoreria</a></div>{% endblock %}
+{% block titolo_pagina %}Mandati di pagamento{% endblock %}
+{% block azioni %}{% if perms.tesoreria.add_mandato %}<a class="btn btn-primary" href="{% url 'tesoreria:mandato_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo mandato</a>{% endif %}{% endblock %}
+{% block contenuto %}
+{% if not attivi %}<div class="alert alert-info">I mandati con doppia firma non sono attivi per l'associazione: si attivano in <a href="{% url 'core:organizzazione' %}">Sistema → Organizzazione</a>, sezione Tesoreria.</div>{% endif %}
+{% for a in avvisi %}<div class="alert alert-warning py-2">{{ a }}</div>{% endfor %}
+<div class="btn-list mb-3">
+  <a class="btn btn-sm{% if not stato %} active{% endif %}" href="{% url 'tesoreria:mandati' %}">Tutti</a>
+  {% for chiave, nome in stati %}<a class="btn btn-sm{% if stato == chiave %} active{% endif %}" href="?stato={{ chiave }}">{{ nome }}</a>{% endfor %}
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table table-hover">
+      <thead><tr><th>Mandato</th><th>Data</th><th>Beneficiario</th><th>Stato</th><th class="text-end">Importo</th></tr></thead>
+      <tbody>
+      {% for m in mandati %}
+        <tr>
+          <td><a href="{{ m.get_absolute_url }}">{{ m.codice }}</a>{% if m.a_posteriori %} <span class="badge bg-secondary-lt">a posteriori</span>{% endif %}</td>
+          <td>{{ m.data|date:"d/m/Y" }}</td>
+          <td>{{ m.nominativo }}<div class="small text-secondary">{{ m.causale|truncatechars:70 }}</div></td>
+          <td><span class="badge {% if m.stato == 'annullato' %}bg-red-lt{% elif m.stato == 'pagato' %}bg-green-lt{% else %}bg-yellow-lt{% endif %}">{{ m.nome_stato }}</span></td>
+          <td class="text-end text-nowrap">{{ m.importo|floatformat:"2g" }} €</td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="text-secondary py-4 text-center">Nessun mandato.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/paginazione.html" %}
+</div>
+{% if attivi and senza_mandato %}
+<div class="card mt-3">
+  <div class="card-header"><h2 class="card-title">Uscite {{ esercizio.anno }} senza mandato</h2></div>
+  <div class="card-body pb-0"><p class="small text-secondary">Pagamenti registrati in prima nota senza un mandato (es. spese fuori sede o del fondo cassa). Se serve, si emette il mandato a posteriori dalla scheda del movimento.</p></div>
+  <div class="list-group list-group-flush">
+    {% for mov in senza_mandato %}<a class="list-group-item list-group-item-action d-flex" href="{{ mov.get_absolute_url }}"><span class="flex-fill">{{ mov.codice }} · {{ mov.data|date:"d/m/Y" }} · {{ mov.descrizione }}<div class="small text-secondary">{{ mov.controparte_testo }}</div></span><strong>{{ mov.importo|floatformat:"2g" }} €</strong></a>{% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

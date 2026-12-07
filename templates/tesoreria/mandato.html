@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scheda del mandato di pagamento: PDF da firmare, copia firmata, pagamento, annullamento
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Mandato {{ mandato.codice }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'tesoreria:mandati' %}">Mandati di pagamento</a></div>{% endblock %}
+{% block titolo_pagina %}Mandato n. {{ mandato.codice }} <span class="badge {% if mandato.stato == 'annullato' %}bg-red-lt{% elif mandato.stato == 'pagato' %}bg-green-lt{% else %}bg-yellow-lt{% endif %} fs-5 align-middle">{{ mandato.nome_stato }}</span>{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <a class="btn" href="{% url 'tesoreria:mandato_pdf' mandato.pk %}" target="_blank" rel="noopener"><i class="ti ti-printer me-1"></i>Mandato da firmare</a>
+  {% if mandato.firmato %}<a class="btn" href="{% url 'tesoreria:mandato_firmato' mandato.pk %}"><i class="ti ti-signature me-1"></i>Mandato firmato</a>{% endif %}
+  {% if not mandato.annullato and perms.tesoreria.change_mandato %}<button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#annulla"><i class="ti ti-ban me-1"></i>Annulla</button>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+{% if mandato.annullato %}<div class="alert alert-danger">Annullato: {{ mandato.motivo_annullamento }}</div>{% endif %}
+<div class="row row-cards">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body">
+        <div class="h2 text-red">−{{ mandato.importo|floatformat:"2g" }} €</div>
+        <div class="h3">{{ mandato.causale }}</div>
+        <div class="datagrid">
+          <div class="datagrid-item"><div class="datagrid-title">Beneficiario</div><div class="datagrid-content">{% if mandato.beneficiario %}<a href="{{ mandato.beneficiario.get_absolute_url }}">{{ mandato.nominativo }}</a>{% else %}{{ mandato.nominativo }}{% endif %}{% if mandato.codice_fiscale %}<div class="small text-secondary">{{ mandato.codice_fiscale }}</div>{% endif %}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Data</div><div class="datagrid-content">{{ mandato.data|date:"d/m/Y" }}{% if mandato.a_posteriori %} <span class="badge bg-secondary-lt">a posteriori</span>{% endif %}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Modalità</div><div class="datagrid-content">{{ mandato.get_modalita_display }}{% if mandato.riferimento %}<div class="small text-secondary">{{ mandato.riferimento }}</div>{% endif %}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Conto</div><div class="datagrid-content">{{ mandato.conto }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Voce del rendiconto</div><div class="datagrid-content">{{ mandato.voce }}</div></div>
+          {% if mandato.documento %}<div class="datagrid-item"><div class="datagrid-title">Documento di spesa</div><div class="datagrid-content">{{ mandato.documento }}</div></div>{% endif %}
+          <div class="datagrid-item"><div class="datagrid-title">Firmano</div><div class="datagrid-content">{{ mandato.firmatari|default:"—" }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Prima nota</div><div class="datagrid-content">{% if mandato.movimento %}<a href="{{ mandato.movimento.get_absolute_url }}">movimento n. {{ mandato.movimento.codice }}</a> del {{ mandato.movimento.data|date:"d/m/Y" }}{% if mandato.movimento.annullato %} <span class="badge bg-red-lt">annullato</span>{% endif %}{% else %}non ancora pagato{% endif %}</div></div>
+        </div>
+      </div>
+      <div class="card-footer small text-secondary">Emesso il {{ mandato.creato_il|date:"d/m/Y H:i" }}{% if mandato.creato_da %} da {{ mandato.creato_da }}{% endif %}</div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-signature me-2"></i>Doppia firma</h2></div>
+      <div class="card-body">
+        {% if mandato.firmato_il %}
+          <p class="mb-1">Firmato, caricato il {{ mandato.firmato_il|date:"d/m/Y H:i" }}.</p>
+          {% if mandato.firma.autografa %}<p class="small text-secondary mb-0">Scansione del mandato firmato a mano.</p>{% elif firmatari_digitali %}<p class="small text-secondary mb-0">Firme digitali: {{ firmatari_digitali }}.</p>{% endif %}
+        {% elif mandato.annullato %}
+          <p class="text-secondary mb-0">Non firmato.</p>
+        {% else %}
+          <ol class="small ps-3"><li>Stampa il <a href="{% url 'tesoreria:mandato_pdf' mandato.pk %}" target="_blank" rel="noopener">mandato da firmare</a>.</li><li>Lo firmano entrambi: a mano, oppure con la firma digitale (PAdES) sul PDF.</li><li>Carica qui la copia firmata.</li></ol>
+          {% if perms.tesoreria.change_mandato %}
+          <form method="post" enctype="multipart/form-data" action="{% url 'tesoreria:mandato_firmato' mandato.pk %}">{% csrf_token %}
+            {{ firmato_form }}
+            <button class="btn btn-primary w-100" type="submit"><i class="ti ti-upload me-1"></i>Carica il mandato firmato</button>
+          </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    {% if mandato.stato == "firmato" and perms.tesoreria.change_mandato and perms.tesoreria.add_movimento %}
+    <div class="card">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-cash me-2"></i>Pagamento</h2></div>
+      <form class="card-body" method="post" enctype="multipart/form-data" action="{% url 'tesoreria:mandato_paga' mandato.pk %}">{% csrf_token %}
+        {{ pagamento_form }}
+        <p class="small text-secondary">L'uscita va in prima nota sul conto «{{ mandato.conto }}» con il numero del mandato.</p>
+        <button class="btn btn-primary w-100" type="submit">Registra il pagamento</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% if not mandato.annullato and perms.tesoreria.change_mandato %}
+<div class="modal fade" id="annulla" tabindex="-1" aria-labelledby="titolo-annulla" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="{% url 'tesoreria:mandato_annulla' mandato.pk %}">{% csrf_token %}
+      <div class="modal-header"><h2 class="modal-title h3" id="titolo-annulla">Annulla il mandato {{ mandato.codice }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+      <div class="modal-body"><label class="form-label required" for="motivo">Motivo</label><input class="form-control" id="motivo" name="motivo" maxlength="255" required><p class="small text-secondary mt-2 mb-0">Il numero resta usato. Un mandato pagato si annulla dopo aver annullato il movimento in prima nota{% if mandato.a_posteriori %}; per un mandato a posteriori l'uscita torna fra quelle senza mandato{% endif %}.</p></div>
+      <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Indietro</button><button class="btn btn-danger" type="submit">Annulla il mandato</button></div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

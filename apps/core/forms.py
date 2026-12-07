@@ -44,6 +44,7 @@ CAMPI_NON_GUIDATI = {"federazione_email", "nazionale_email", "archivio_centrale"
                      "codice_amministrazione", "codice_aoo"}  # fmt: skip
 CAMPI_RAPPRESENTANZA = ["qualifica_presidente", "articolazione", "ente_nazionale",
                         "ente_nazionale_cf", "ente_nazionale_sede"]  # fmt: skip
+CAMPI_MANDATI = ["mandati_pagamento", "mandato_firma_1", "mandato_firma_2"]
 CAMPI_MODULO = [
     "modulo_intestazione", "modulo_articoli_statuto", "modulo_dichiarazione", "modulo_piede",
 ]  # fmt: skip
@@ -59,13 +60,25 @@ class OrganizzazioneForm(StileMixin, forms.ModelForm):
                   "consensi_impliciti_rubrica",
                   "iscrizioni_online",
                   "area_soci", "pagina_pubblica", "presentazione",
-                  "recapiti_pubblici", *CAMPI_RAPPRESENTANZA]  # fmt: skip
+                  "recapiti_pubblici", *CAMPI_RAPPRESENTANZA, *CAMPI_MANDATI]  # fmt: skip
         widgets = {
             "informativa_privacy": forms.Textarea(attrs={"rows": 10}),
             "modulo_intestazione": forms.Textarea(attrs={"rows": 3}),
             "modulo_piede": forms.Textarea(attrs={"rows": 3}),
             "provincia": forms.TextInput(attrs={"maxlength": 2, "class": "text-uppercase"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nome in ("mandato_firma_1", "mandato_firma_2"):
+            if nome in self.fields:  # assenti dal modulo inviato: restano quelli salvati
+                self.fields[nome].required = False
+
+    def clean_mandato_firma_1(self):
+        return self.cleaned_data.get("mandato_firma_1") or self.instance.mandato_firma_1
+
+    def clean_mandato_firma_2(self):
+        return self.cleaned_data.get("mandato_firma_2") or self.instance.mandato_firma_2
 
     def clean_provincia(self):
         return self.cleaned_data["provincia"].strip().upper()

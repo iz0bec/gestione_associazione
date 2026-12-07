@@ -68,6 +68,14 @@ class CruscottoView(PermessoMixin, TemplateView):
             ctx["quote"] = servizi.quote_da_registrare(e).count() if e.aperto else 0
             ctx["confronto"] = servizi.confronto_preventivo(e)
             ctx["saldi_modificabili"] = servizi.saldi_iniziali_modificabili(e)
+        from . import mandati
+
+        if mandati.attivi():
+            ctx["mandati"] = {
+                "da_firmare": mandati.da_firmare().count(),
+                "da_pagare": mandati.da_pagare().count(),
+                "senza": mandati.uscite_senza_mandato(e).count() if e else 0,
+            }
         return ctx
 
 
@@ -267,6 +275,11 @@ class MovimentoView(PermessoMixin, DetailView):
     model = Movimento
     template_name = "tesoreria/movimento.html"
     context_object_name = "movimento"
+
+    def get_context_data(self, **kwargs):
+        from . import mandati
+
+        return super().get_context_data(mandati_attivi=mandati.attivi(), **kwargs)
 
 
 class MovimentoModificaView(PermessoMixin, UpdateView):

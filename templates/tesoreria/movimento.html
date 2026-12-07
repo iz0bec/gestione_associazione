@@ -5,6 +5,7 @@
 {% block azioni %}
 {% if movimento.esercizio.aperto and not movimento.annullato %}
 <div class="btn-list">
+  {% if mandati_attivi and movimento.tipo == "uscita" and not movimento.mandato and perms.tesoreria.add_mandato %}<form method="post" action="{% url 'tesoreria:mandato_posteriori' movimento.pk %}" data-conferma="Emettere il mandato di pagamento a posteriori per questa uscita?">{% csrf_token %}<button class="btn" type="submit"><i class="ti ti-file-dollar me-1"></i>Mandato a posteriori</button></form>{% endif %}
   {% if perms.tesoreria.annulla_movimento %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#annulla"><i class="ti ti-ban me-1"></i>Annulla</button>{% endif %}
   {% if perms.tesoreria.change_movimento %}<a class="btn btn-primary" href="{% url 'tesoreria:movimento_modifica' movimento.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
 </div>
@@ -23,6 +24,7 @@
       {% if movimento.controparte_testo %}<div class="datagrid-item"><div class="datagrid-title">Controparte</div><div class="datagrid-content">{% if movimento.controparte %}<a href="{{ movimento.controparte.get_absolute_url }}">{{ movimento.controparte_testo }}</a>{% else %}{{ movimento.controparte_testo }}{% endif %}</div></div>{% endif %}
       {% if movimento.documento %}<div class="datagrid-item"><div class="datagrid-title">Documento</div><div class="datagrid-content">{{ movimento.documento }}</div></div>{% endif %}
       {% if movimento.tessera %}<div class="datagrid-item"><div class="datagrid-title">Quota</div><div class="datagrid-content"><a href="{{ movimento.tessera.socio.get_absolute_url }}">tesseramento {{ movimento.tessera.anno }}</a></div></div>{% endif %}
+      {% with mandato=movimento.mandato %}{% if mandato %}<div class="datagrid-item"><div class="datagrid-title">Mandato</div><div class="datagrid-content"><a href="{{ mandato.get_absolute_url }}">n. {{ mandato.codice }}</a> · {{ mandato.nome_stato }}</div></div>{% endif %}{% endwith %}
       {% if movimento.giustificativo %}<div class="datagrid-item"><div class="datagrid-title">Giustificativo</div><div class="datagrid-content"><a href="{% url 'tesoreria:giustificativo' movimento.pk %}">{{ movimento.giustificativo_nome }}</a></div></div>{% endif %}
     </div>
   </div>

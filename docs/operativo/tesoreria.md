@@ -82,6 +82,38 @@ Per una quota si può anche **annullare il tesseramento**. La ricevuta originale
 i **totali per metodo** e **per conto** da confrontare con la cassa contata e con l'estratto conto; gli
 storni sono in negativo. Si scarica in PDF (con la firma del tesoriere) ed Excel.
 
+## Mandati di pagamento (doppia firma)
+
+Se lo statuto o il regolamento chiedono che ogni pagamento sia autorizzato con la **doppia firma
+congiunta**, si attiva l'opzione in **Sistema → Organizzazione → Tesoreria** (o nel passo *Tesoreria*
+della configurazione guidata), scegliendo chi firma: di norma il **presidente** e il **tesoriere** (se
+manca, il segretario). Le deleghe di firma per gli atti contabili (*Organi sociali → Deleghe e
+sostituzioni*) valgono anche per i mandati. Spenta, la tesoreria funziona come prima.
+
+**Tesoreria → Mandati di pagamento → Nuovo mandato**: beneficiario (con codice fiscale o partita IVA),
+importo, modalità (bonifico, assegno, contanti, carta), IBAN o riferimento, causale, documento di spesa,
+voce di uscita e conto da cui pagare. Il mandato prende il numero successivo dell'anno e passa per
+questi stati:
+
+1. **da firmare**: si stampa il *mandato da firmare* (con l'importo anche in lettere) e lo firmano
+   entrambi, a mano oppure con la **firma digitale** sul PDF;
+2. si carica la **copia firmata**: un PDF (o .p7m) con **due firme digitali** integre di due persone
+   diverse, oppure la **scansione** del mandato firmato a mano (va dichiarato). Con una sola firma
+   digitale il programma lo rifiuta;
+3. **firmato, da pagare**: *Registra il pagamento* indica la data (non prima del mandato) e,
+   facoltativo, il giustificativo; l'uscita va in prima nota sul conto del mandato, con il documento
+   «mandato n. …». Il pagamento materiale si esegue anche a firma singola;
+4. **pagato**.
+
+**Mandato a posteriori**: per le spese già pagate (fuori sede, urgenze), dalla scheda del movimento di
+uscita si emette il mandato con gli stessi dati; si stampa, si firma e si carica come gli altri.
+L'elenco dei mandati mostra anche le **uscite dell'esercizio senza mandato** (per esempio le piccole
+spese del fondo cassa).
+
+**Annullamento** (con il motivo): il numero resta usato. Un mandato pagato si annulla solo dopo aver
+annullato il movimento in prima nota; annullando un mandato a posteriori, l'uscita torna fra quelle
+senza mandato e se ne può emettere uno corretto.
+
 ## Piano dei conti
 
 Le voci sono quelle ufficiali del Modello D, divise in sezioni: **A** attività di interesse generale,

@@ -133,12 +133,15 @@ poter scrivere comunicazioni.
 
 ### Tesoreria
 
-| Ruolo | Rendiconti | Prima nota, saldi, preventivo, incassi e registro incassi | Registra e annulla movimenti, incassi e storni, chiude gli esercizi, conti e piano dei conti |
+| Ruolo | Rendiconti | Prima nota, saldi, preventivo, incassi, registro incassi e mandati | Registra e annulla movimenti, incassi e storni, emette, carica firmati e paga i mandati, chiude gli esercizi, conti e piano dei conti |
 |---|---|---|---|
 | Amministratore di sistema, Tesoriere | sì | sì | sì |
 | Presidente, Revisore | sì | consulta | - |
 | Segretario, Consigliere | sì | - | - |
 | Addetto protocollo | - | - | - |
+
+I mandati li firmano le persone indicate in *Sistema → Organizzazione → Tesoreria* (di norma presidente
+e tesoriere), anche se non hanno accesso al gestionale: il programma ne registra la copia firmata.
 
 ### Eventi
 

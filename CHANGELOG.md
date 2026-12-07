@@ -5,6 +5,16 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Mandati di pagamento con doppia firma congiunta** (*Tesoreria → Mandati di pagamento*, opzione
+  in *Sistema → Organizzazione → Tesoreria* e nella configurazione guidata, spenta di base): mandato
+  numerato per anno con beneficiario, importo (anche in lettere), modalità, causale, voce e conto; PDF
+  da firmare; copia firmata con **due firme digitali** verificate (o scansione firmata a mano);
+  pagamento registrato in prima nota solo dopo la firma; **mandato a posteriori** per le spese già
+  pagate (es. fuori sede); elenco delle uscite senza mandato; annullamento motivato. Firmano i ruoli
+  scelti (di norma presidente e tesoriere), con le deleghe di firma contabili.
+
 ## [1.12.1] - 2026-12-07
 
 ### Aggiunto

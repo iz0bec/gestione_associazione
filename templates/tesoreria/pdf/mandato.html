@@ -1,0 +1,40 @@
+{% extends "pdf/base.html" %}
+{% load firme %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Mandato di pagamento da firmare con doppia firma congiunta (A4)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Mandato di pagamento {{ mandato.codice }}{% endblock %}
+{% block stile %}
+  h1 { font-size: 15pt; margin: 0 0 4pt; }
+  .sottotitolo { margin: 0 0 12pt; color: #444; }
+  table.dati { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; }
+  table.dati th { text-align: left; width: 32%; font-weight: normal; color: #444; vertical-align: top; padding: 4pt 6pt; border-bottom: .5pt solid #bbb; }
+  table.dati td { padding: 4pt 6pt; border-bottom: .5pt solid #bbb; }
+  .importo { font-size: 14pt; font-weight: bold; }
+  .nota { font-size: 9pt; color: #444; margin-top: 10pt; }
+  .chiusura { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18pt; }
+  .quietanza { margin-top: 26pt; border-top: .6pt solid #333; padding-top: 6pt; font-size: 9.5pt; }
+{% endblock %}
+{% block contenuto %}
+<h1>Mandato di pagamento n. {{ mandato.codice }}{% if mandato.annullato %} - ANNULLATO{% endif %}</h1>
+<p class="sottotitolo">{% if mandato.a_posteriori %}Emesso a posteriori il {{ mandato.data|date:"d/m/Y" }} per un pagamento già eseguito{% if mandato.movimento %} il {{ mandato.movimento.data|date:"d/m/Y" }} (prima nota n. {{ mandato.movimento.codice }}){% endif %}.{% else %}Si autorizza il pagamento alle condizioni seguenti.{% endif %}</p>
+<table class="dati">
+  <tr><th>Beneficiario</th><td><strong>{{ mandato.nominativo }}</strong>{% if mandato.codice_fiscale %}<br>C.F./P.IVA {{ mandato.codice_fiscale }}{% endif %}</td></tr>
+  <tr><th>Importo</th><td><span class="importo">€ {{ mandato.importo|floatformat:"2g" }}</span><br>(euro {{ in_lettere }})</td></tr>
+  <tr><th>Causale</th><td>{{ mandato.causale }}</td></tr>
+  {% if mandato.documento %}<tr><th>Documento di spesa</th><td>{{ mandato.documento }}</td></tr>{% endif %}
+  <tr><th>Modalità di pagamento</th><td>{{ mandato.get_modalita_display }}{% if mandato.riferimento %} - {{ mandato.riferimento }}{% endif %}</td></tr>
+  <tr><th>Conto di addebito</th><td>{{ mandato.conto }}</td></tr>
+  <tr><th>Voce del rendiconto</th><td>{{ mandato.voce }}</td></tr>
+</table>
+<p class="nota">Mandato con doppia firma congiunta. Firmato da entrambi, il pagamento si esegue anche a firma singola e si registra in prima nota con il numero del mandato.</p>
+<div class="chiusura">
+  <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{{ mandato.data|date:"d/m/Y" }}</div>
+  {% firme ruoli.0 ruoli.1 giorno=mandato.data ambito="contabili" immagini=False timbro=False %}
+</div>
+{% if not mandato.a_posteriori %}
+<div class="quietanza">Pagamento eseguito il ____/____/________ con {{ mandato.get_modalita_display|lower }}{% if mandato.modalita == "bonifico" %} (CRO/TRN ______________________){% elif mandato.modalita == "assegno" %} n. ______________________{% endif %} &nbsp; Firma ______________________</div>
+{% endif %}
+{% endblock %}

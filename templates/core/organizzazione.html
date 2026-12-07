@@ -39,6 +39,16 @@
         <p class="form-hint">Il presidente nazionale si indica in <a href="{% url 'organi:rappresentanti' %}">Organi sociali → Rappresentanza</a>. Gli atti privacy li firma il presidente dell'ente come soggetto designato dal titolare.</p>
       </div>
     </fieldset>
+    <fieldset class="mt-3" data-mostra-secondo="mandati_pagamento"><legend class="h3">Tesoreria</legend>
+      <div class="row">
+        <div class="col-12">{{ form.mandati_pagamento.as_field_group }}</div>
+      </div>
+      <div class="row" data-valori="on">
+        <div class="col-md-6">{{ form.mandato_firma_1.as_field_group }}</div>
+        <div class="col-md-6">{{ form.mandato_firma_2.as_field_group }}</div>
+        <p class="form-hint">Le deleghe di firma per gli atti contabili (Organi sociali → Deleghe) valgono anche per i mandati.</p>
+      </div>
+    </fieldset>
     <fieldset class="mt-3"><legend class="h3">Segnatura di protocollo</legend>
       <p class="text-secondary small">Identificano il registro nella segnatura AgID (<em>Segnatura.xml</em>) e nel timbro dei documenti. Un'associazione di norma non è iscritta all'Indice PA: lasciando vuoto si usano il codice fiscale e «AOO». <a href="{% url 'protocollo:sigillo' %}">Sigillo della segnatura</a></p>
       <div class="row">
