@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.12.0] - 2026-12-07
+
 ### Aggiunto
 
 - **Deleghe e sostituzioni** (*Organi sociali → Deleghe e sostituzioni*): registro delle deleghe
