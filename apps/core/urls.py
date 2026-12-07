@@ -114,6 +114,11 @@ urlpatterns = [
         name="servizio_attivo",
     ),
     path(
+        "sistema/posta/invio/<int:pk>/generale/",
+        views.ServizioInvioGeneraleView.as_view(),
+        name="servizio_generale",
+    ),
+    path(
         "sistema/posta/invio/<int:pk>/elimina/",
         views.ServizioInvioEliminaView.as_view(),
         name="servizio_elimina",

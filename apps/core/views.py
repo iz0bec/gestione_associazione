@@ -101,6 +101,8 @@ class CruscottoView(LoginRequiredMixin, TemplateView):
             ctx["rinnovi_in_corso"] = rinnovi
         if self.request.user.has_perm("protocollo.view_protocollo"):
             ctx["protocollo"] = _riepilogo_protocollo(self.request.user)
+        if self.request.user.has_perm("core.gestisci_servizi_posta"):
+            ctx["senza_server"] = invio.senza_server()
         if self.request.user.has_perm("bacheca.view_avviso"):
             from apps.bacheca import servizi as bacheca
 
@@ -280,6 +282,7 @@ class ServiziPostaView(PermessoMixin, UpdateView):
             fornitori_personalizzati=FornitorePosta.objects.all(),
             fornitori_predefiniti=fornitori_posta.predefiniti(),
             generale=invio.servizio_generale(),
+            senza_server=invio.senza_server(),
             cifratura=cifratura_disponibile(),
             **_comandi_chiave(),
             **_stato_telegram(),
@@ -494,6 +497,27 @@ class ServizioInvioAttivoView(PermessoMixin, View):
         stato = "attivo" if attivo else "disattivato: non si può più scegliere per spedire"
         messages.success(request, f"Servizio di invio «{servizio}» {stato}.")
         return redirect("core:servizi_posta")
+
+
+class ServizioInvioGeneraleView(PermessoMixin, View):
+    """Indica un servizio come server generale (anche dall'avviso del cruscotto)."""
+
+    permission_required = "core.gestisci_servizi_posta"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        from django.shortcuts import get_object_or_404
+
+        from .models import ServizioInvio
+
+        servizio = invio.rendi_generale(get_object_or_404(ServizioInvio, pk=pk), request.user)
+        messages.success(
+            request, f"«{servizio}» è ora il server generale: le email partono da qui."
+        )
+        torna = (
+            "core:cruscotto" if request.POST.get("torna") == "cruscotto" else "core:servizi_posta"
+        )
+        return redirect(torna)
 
 
 class ServizioInvioEliminaView(PermessoMixin, View):

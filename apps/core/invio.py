@@ -143,3 +143,36 @@ def stato_env():
 def configurato():
     """C'è un server reale per le email (servizio generale o .env)."""
     return invio_reale() and (servizio_generale() is not None or stato_env()["configurato"])
+
+
+def senza_server():
+    """Avviso «le email non partono»: invio acceso, nessun servizio generale e nessun server di
+    riserva nel .env. Restituisce None se va tutto bene, altrimenti {"unico": il solo servizio
+    attivo da proporre come generale, o None; "servizi": quanti servizi attivi}."""
+    from .models import Organizzazione
+
+    if not invio_reale() or not Organizzazione.corrente().invio_email:
+        return None
+    if servizio_generale() is not None or stato_env()["configurato"]:
+        return None
+    email = [s for s in servizi_attivi() if not s.pec]  # una PEC non può essere il generale
+    return {"unico": email[0] if len(email) == 1 else None, "servizi": len(email)}
+
+
+def rendi_generale(servizio, utente=None):
+    """Indica il servizio come server generale (e lo attiva); il precedente non lo è più."""
+    from django.db import transaction
+
+    from .audit import Azione, registra
+    from .models import ServizioInvio
+
+    if servizio.pec:
+        raise ValueError("Il server generale dev'essere un servizio email, non una PEC.")
+    with transaction.atomic():
+        ServizioInvio.objects.filter(generale=True).exclude(pk=servizio.pk).update(generale=False)
+        servizio.generale = True
+        servizio.attivo = True
+        servizio.save(update_fields=["generale", "attivo"])
+        registra(Azione.MODIFICA, servizio, utente=utente,
+                 descrizione=f"Server generale: {servizio}")  # fmt: skip
+    return servizio

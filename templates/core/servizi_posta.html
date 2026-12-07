@@ -7,6 +7,7 @@
 {% block titolo %}Servizi di posta{% endblock %}
 {% block titolo_pagina %}Servizi di posta{% endblock %}
 {% block contenuto %}
+{% include "core/_avviso_invio.html" %}
 {% if not cifratura %}<div class="alert alert-warning">
   <div class="mb-2"><i class="ti ti-key me-1"></i><strong>Manca la chiave di cifratura</strong> (<code>CHIAVE_CIFRATURA</code>): senza non si possono salvare caselle né servizi di invio, perché le password si conservano cifrate.</div>
   <div class="small mb-1">1. Sul server, da terminale, crea la chiave e la aggiunge al file <code>.env</code> (clic sul campo per copiarlo):</div>
@@ -60,7 +61,7 @@
     </div>
   </div>
   <div class="col-12">
-    <div class="card">
+    <div class="card" id="servizi-invio">
       <div class="card-header">
         <h3 class="card-title"><i class="ti ti-send me-1"></i>Servizi di invio (SMTP)</h3>
         <div class="card-actions d-flex align-items-center gap-2">
@@ -77,6 +78,7 @@
             </form>
             <strong class="flex-fill">{{ s.nome }} <span class="badge {% if s.pec %}bg-blue-lt{% else %}bg-secondary-lt{% endif %}">{{ s.get_tipo_display }}</span>{% if s.generale %} <span class="badge bg-green-lt" title="Comunicazioni, email dell'accesso, protocolli per email">server generale</span>{% endif %}{% if not s.attivo %} <span class="badge bg-secondary-lt">disattivato</span>{% endif %}</strong>
             <form method="post" action="{% url 'core:verifica_servizio' s.pk %}" data-modale-invio="#modale-verifica">{% csrf_token %}<button class="btn btn-sm" type="submit" title="Prova di accesso: nessun messaggio spedito"><i class="ti ti-plug-connected me-1"></i>Verifica</button></form>
+            {% if not s.generale and not s.pec %}<form method="post" action="{% url 'core:servizio_generale' s.pk %}" data-conferma="Spedire comunicazioni ed email dell'accesso da «{{ s.nome }}»?">{% csrf_token %}<button class="btn btn-sm" type="submit" title="Comunicazioni, email dell'accesso, protocolli per email"><i class="ti ti-star me-1"></i>Rendi generale</button></form>{% endif %}
             <a class="btn btn-sm" href="{% url 'core:servizio_modifica' s.pk %}">Modifica</a>
             <form method="post" action="{% url 'core:servizio_elimina' s.pk %}" data-conferma="Eliminare il servizio «{{ s.nome }}»?">{% csrf_token %}<button class="btn btn-sm btn-ghost-danger" type="submit" title="Elimina (solo se non è mai stato usato)" aria-label="Elimina"><i class="ti ti-trash"></i></button></form>
           </div>

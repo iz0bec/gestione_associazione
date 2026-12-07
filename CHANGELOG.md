@@ -15,6 +15,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   Atto di delega in PDF, protocollabile in attesa della firma; revoca motivata. La delega del
   **rappresentante legale** ha le formalità di una procura: poteri e termine obbligatori, atto
   sempre protocollato, efficace solo con l'atto firmato.
+- **Avviso «Le email non partono»** nel cruscotto dell'amministratore e in *Sistema → Servizi di
+  posta* quando l'invio è acceso ma non c'è un server generale né un server di riserva nel file
+  `.env`; con un solo servizio di invio, un pulsante lo indica come generale. Nell'elenco dei
+  servizi, **Rendi generale** sposta il server generale con un clic.
+- **Avviso «Le email non partono»** nel cruscotto dell'amministratore e in *Sistema → Servizi di
+  posta* quando l'invio è acceso ma non c'è un server generale né un server di riserva nel file
+  `.env`; con un solo servizio di invio, un pulsante lo indica come generale. Nell'elenco dei
+  servizi, **Rendi generale** sposta il server generale con un clic.
 
 ## [1.11.0] - 2026-12-06
 

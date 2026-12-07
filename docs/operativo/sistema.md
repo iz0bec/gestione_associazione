@@ -170,6 +170,10 @@ SSL, nome utente (vuoto: l'indirizzo) e password, conservata **cifrata** e mai m
 - Il servizio segnato come **server generale** (uno solo, di tipo email) spedisce le
   **comunicazioni**, le **email dell'accesso** (recupero della password) e i protocolli per email.
   Finché nessun servizio è generale vale il server indicato nel file `.env` (riga «riserva»).
+  **Rendi generale** accanto a un servizio email lo indica come server generale al posto del precedente.
+- Se l'invio è acceso ma non c'è né un server generale né un server di riserva nel `.env`, qui e nel
+  cruscotto dell'amministratore compare l'avviso rosso **«Le email non partono»**: con un solo
+  servizio di invio il pulsante lo rende generale con un clic, altrimenti si sceglie quale.
 - Gli altri servizi, come la **PEC**, si scelgono in *Spedisci* dalla scheda di un protocollo in uscita.
 - L'**interruttore** accanto a ogni servizio lo attiva o lo disattiva: un servizio disattivato non si
   può scegliere per spedire. Il server generale non si disattiva (prima se ne indica un altro).

@@ -3,6 +3,7 @@
 {% block sopratitolo %}<div class="page-pretitle">{% now "l j F Y" %}</div>{% endblock %}
 {% block titolo_pagina %}Buongiorno{% if user.first_name %}, {{ user.first_name }}{% endif %}{% endblock %}
 {% block contenuto %}
+{% include "core/_avviso_invio.html" with torna_avviso="cruscotto" %}
 <div class="row row-deck row-cards">
   {% if perms.anagrafica.view_soggetto %}
   <div class="col-sm-4">

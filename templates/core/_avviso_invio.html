@@ -1,0 +1,9 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Avviso «le email non partono» (nessun server generale né di riserva), con il
+               pulsante per indicare come generale l'unico servizio di invio attivo.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}{% if senza_server %}<div class="alert alert-danger">
+  <div class="d-flex align-items-center"><i class="ti ti-mail-off me-2 fs-2"></i><div class="flex-fill"><strong>Le email non partono.</strong> Nessun servizio di invio è indicato come <strong>server generale</strong> e il file <code>.env</code> non ha un server di riserva: comunicazioni, ricevute, email dell'accesso e protocolli per email restano in coda con l'errore «Connection refused».</div></div>
+  <div class="mt-2">{% if senza_server.unico %}<form method="post" action="{% url 'core:servizio_generale' senza_server.unico.pk %}" class="d-inline">{% csrf_token %}<input type="hidden" name="torna" value="{{ torna_avviso|default:'' }}"><button class="btn btn-sm btn-danger" type="submit"><i class="ti ti-check me-1"></i>Usa «{{ senza_server.unico.nome }}» come server generale</button></form>{% elif senza_server.servizi %}<a class="btn btn-sm" href="{% url 'core:servizi_posta' %}#servizi-invio">Scegli il server generale fra i {{ senza_server.servizi }} servizi di invio</a>{% else %}<a class="btn btn-sm" href="{% url 'core:servizio_nuovo' %}"><i class="ti ti-plus me-1"></i>Aggiungi un servizio di invio</a>{% endif %}</div>
+</div>{% endif %}
