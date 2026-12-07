@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.13.0] - 2026-12-07
+
 ### Aggiunto
 
 - **Rubrica condivisa federazione → sezioni** (*Comunicazioni → Liste → Rubrica condivisa*): la
