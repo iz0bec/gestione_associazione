@@ -7,7 +7,7 @@
 <div class="card">
   <div class="list-group list-group-flush">
     {% for l in liste %}
-    <a class="list-group-item list-group-item-action d-flex align-items-center" href="{{ l.get_absolute_url }}"><div class="flex-fill"><div class="fw-medium">{{ l.nome }}{% if l.ricevuta %} <span class="badge bg-azure-lt">da {{ l.fonte_nome }}</span>{% elif l.condivisa %} <span class="badge bg-green-lt">condivisa</span>{% endif %}</div><div class="small text-secondary">{{ l.descrizione }}</div></div><span class="badge bg-blue-lt">{{ l.n_membri }}</span></a>
+    <a class="list-group-item list-group-item-action d-flex align-items-center" href="{{ l.get_absolute_url }}"><div class="flex-fill"><div class="fw-medium">{{ l.nome }}{% if l.ricevuta %} <span class="badge bg-azure-lt">da {{ l.fonte_nome }}</span>{% elif l.resa_locale %} <span class="badge bg-secondary-lt">resa locale</span>{% elif l.condivisa %} <span class="badge bg-green-lt">condivisa</span>{% endif %}</div><div class="small text-secondary">{{ l.descrizione }}</div></div><span class="badge bg-blue-lt">{{ l.n_membri }}</span></a>
     {% empty %}<div class="list-group-item text-secondary">Nessuna lista. Una lista può contenere persone scelte, categorie dell'anagrafica, tutti i soci (o solo quelli in regola) e i componenti di un organo: si aggiorna da sola.</div>{% endfor %}
   </div>
 </div>

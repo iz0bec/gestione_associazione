@@ -17,6 +17,8 @@
     <p>Importando il file: <strong>{{ esito.riepilogo }}</strong>. Nulla è stato ancora salvato.</p>
     {% if esito.liste_nuove %}<p class="mb-1">Liste nuove: {{ esito.liste_nuove|join:", " }}</p>{% endif %}
     {% if esito.liste_aggiornate %}<p class="mb-1">Liste aggiornate: {{ esito.liste_aggiornate|join:", " }}</p>{% endif %}
+    {% if esito.liste_prese_in_carico %}<div class="alert alert-warning mt-2 mb-1">Liste locali con lo stesso nome prese in carico (nessuno ne esce; da ora le aggiorna {{ fonte.denominazione }} e non si modificano qui): {{ esito.liste_prese_in_carico|join:", " }}.</div>{% endif %}
+    {% if esito.liste_affiancate %}<p class="mb-1">Arrivano accanto alle liste locali con lo stesso nome, che restano intatte perché qualcuno ne uscirebbe: {{ esito.liste_affiancate|join:", " }}</p>{% endif %}
     {% if esito.liste_staccate %}<p class="mb-1">Non più condivise (restano come liste locali): {{ esito.liste_staccate|join:", " }}</p>{% endif %}
     {% if esito.correzioni_sostituite %}<div class="alert alert-warning mt-2 mb-1">Correzioni fatte qui che saranno sostituite dai dati della federazione: {{ esito.correzioni_sostituite|join:", " }}.</div>{% endif %}
     {% if esito.avvisi %}<p class="small text-orange mt-2 mb-0">{{ esito.avvisi|join:"; " }}.</p>{% endif %}
@@ -46,7 +48,7 @@
     <div class="card">
       <div class="card-header"><h2 class="card-title"><i class="ti ti-inbox me-2"></i>Liste ricevute</h2></div>
       <div class="list-group list-group-flush">
-        {% for nome, quando, liste in ricevute %}<div class="list-group-item"><div class="fw-medium">Da {{ nome }}</div><div class="small text-secondary mb-1">aggiornate il {{ quando|date:"d/m/Y H:i" }}</div>{% for l in liste %}<a class="badge bg-azure-lt me-1" href="{{ l.get_absolute_url }}">{{ l.nome }}</a>{% endfor %}</div>
+        {% for nome, quando, liste in ricevute %}<div class="list-group-item"><div class="fw-medium">Da {{ nome }}</div><div class="small text-secondary mb-1">aggiornate il {{ quando|date:"d/m/Y H:i" }}</div>{% for l in liste %}<a class="badge {% if l.resa_locale %}bg-secondary-lt{% else %}bg-azure-lt{% endif %} me-1" href="{{ l.get_absolute_url }}">{{ l.nome }}{% if l.resa_locale %} (resa locale){% endif %}</a>{% endfor %}</div>
         {% empty %}<div class="list-group-item text-secondary">Nessuna lista ricevuta.</div>{% endfor %}
       </div>
       {% if perms.comunicazioni.change_lista and perms.comunicazioni.add_lista and perms.anagrafica.add_soggetto %}

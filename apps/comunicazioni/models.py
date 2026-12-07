@@ -100,6 +100,10 @@ class Lista(models.Model):
     fonte_nome = models.CharField(max_length=255, blank=True, editable=False)
     chiave_fonte = models.CharField(max_length=40, blank=True, editable=False)
     ricevuta_il = models.DateTimeField(null=True, blank=True, editable=False)
+    resa_locale = models.BooleanField(
+        default=False, editable=False,
+        help_text="Lista ricevuta che la sezione ha reso locale: la fonte non la aggiorna più.",
+    )  # fmt: skip
 
     class Meta:
         verbose_name = "lista di destinatari"
@@ -121,7 +125,7 @@ class Lista(models.Model):
     @property
     def ricevuta(self):
         """Lista ricevuta da un'altra installazione (la federazione): non si modifica qui."""
-        return bool(self.fonte)
+        return bool(self.fonte) and not self.resa_locale
 
 
 class SchedaRicevuta(models.Model):
