@@ -14,6 +14,11 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   pagamento registrato in prima nota solo dopo la firma; **mandato a posteriori** per le spese già
   pagate (es. fuori sede); elenco delle uscite senza mandato; annullamento motivato. Firmano i ruoli
   scelti (di norma presidente e tesoriere), con le deleghe di firma contabili.
+
+## [1.13.0] - 2026-12-07
+
+### Aggiunto
+
 - **Rubrica condivisa federazione → sezioni** (*Comunicazioni → Liste → Rubrica condivisa*): la
   federazione segna le liste «condivise» e le sezioni le ricevono in sola lettura con le schede dei
   componenti, via API (nuovo ambito «Rubrica condivisa: lettura», `GET /api/v1/rubrica`) o con il
@@ -271,7 +276,6 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   calendario, conferma delle presenze e ore; ore libere; ore dei progetti comprese; riepilogo annuale
   (soci/non soci, occasionali, valore delle ore) e attestato in PDF; iscrizione ai servizi e proprie
   ore dall'area personale, se attivata.
-
 
 ## [1.2.0] - 2026-11-29
 
@@ -2051,7 +2055,6 @@ ancora verificata.
   di ogni aggiornamento).
 - `scripts/proxmox/crea-lxc.sh`: crea su Proxmox VE un container LXC Debian non privilegiato con
   l'applicazione installata; `--aggiorna` per gli aggiornamenti.
-
 
 ### Aggiunto - Backup e ripristino
 - Backup completi (database e file caricati) in un unico file con manifesto e impronte; creazione,
