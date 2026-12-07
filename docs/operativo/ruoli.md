@@ -98,7 +98,7 @@ può scegliere per sé gli **avvisi** dei messaggi nuovi su Telegram, SMS o What
 
 ### Organi sociali
 
-| Ruolo | Consulta organi, riunioni, verbali, delibere | Prepara e convoca riunioni | Presenze e verbali | Cariche, rappresentante legale, modelli di convocazione | Regole degli organi | Firme e timbri |
+| Ruolo | Consulta organi, riunioni, verbali, delibere | Prepara e convoca riunioni | Presenze e verbali | Cariche, rappresentante legale, deleghe e sostituzioni, modelli di convocazione | Regole degli organi | Firme e timbri |
 |---|---|---|---|---|---|---|
 | Amministratore di sistema | sì | sì | sì | sì | sì | sì |
 | Presidente | sì | sì | sì | - | - | firme |

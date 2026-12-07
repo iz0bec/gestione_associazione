@@ -33,6 +33,6 @@
     {% if incasso.storno %}<div class="piccolo"><strong>Stornata con la nota n. {{ incasso.storno.codice }} del {{ incasso.storno.data|date:"d/m/Y" }}.</strong></div>{% endif %}
     <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{{ incasso.data|date:"d/m/Y" }}</div>
   </div>
-  {% firme "tesoriere|presidente" giorno=incasso.data %}
+  {% firme "tesoriere|presidente" giorno=incasso.data ambito="contabili" %}
 </div>
 {% endblock %}

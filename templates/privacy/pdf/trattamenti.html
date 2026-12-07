@@ -30,5 +30,5 @@ Rappresentante legale: {{ rappresentante }} · Responsabile della protezione dei
 <ul>{% for m in misure %}<li>{{ m }}</li>{% endfor %}<li>Formazione e istruzioni agli incaricati: {{ da_indicare }}.</li></ul>
 <h2>Trasferimenti fuori dall'Unione europea</h2>
 <p>Nessuno, salvo i fornitori indicati nei destinatari con sede fuori dall'UE (verificare le garanzie: decisione di adeguatezza o clausole contrattuali tipo).</p>
-<div class="chiusura"><div>{{ org.comune|default:"" }}{% if org.comune %}, {% endif %}{{ oggi|date:"d/m/Y" }}</div>{% firme "rappresentante_legale" giorno=oggi %}</div>
+<div class="chiusura"><div>{{ org.comune|default:"" }}{% if org.comune %}, {% endif %}{{ oggi|date:"d/m/Y" }}</div>{% firme "rappresentante_legale" giorno=oggi ambito="privacy" %}</div>
 {% endblock %}

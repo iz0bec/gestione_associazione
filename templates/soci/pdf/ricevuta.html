@@ -34,6 +34,6 @@
     <div class="piccolo">Quota associativa non soggetta a IVA.{% if tessera.annullata %} <strong>Tessera annullata: {{ tessera.motivo_annullamento }}</strong>{% endif %}</div>
     <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{{ tessera.pagata_il|date:"d/m/Y" }}</div>
   </div>
-  {% firme "tesoriere|presidente" giorno=tessera.pagata_il %}
+  {% firme "tesoriere|presidente" giorno=tessera.pagata_il ambito="contabili" %}
 </div>
 {% endblock %}

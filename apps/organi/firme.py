@@ -7,6 +7,8 @@
 # *              Una carica vacante lascia lo spazio per la firma senza nome: mai nomi inventati.
 # *              Durante un commissariamento il commissario firma al posto del presidente.
 # *              «rappresentante_legale»: quello indicato (anche esterno), altrimenti il presidente.
+# *              Deleghe e sostituzioni (Delega): nel periodo e per l'ambito del documento firma il
+# *              delegato, con la dicitura «per delega del…» o «facente funzione di…».
 # *              Immagini: firma della persona e timbro dell'ente se caricati e attivi; altrimenti,
 # *              se richiesto in Organizzazione, firma generica (nome in corsivo) e timbro tondo.
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
@@ -28,6 +30,7 @@ QUALIFICHE = {
     "commissario": "Il Commissario",
 }
 RAPPRESENTANTE = "rappresentante_legale"
+AMBITO_PREDEFINITO = "atti"  # deleghe di firma: atti, contabili, organi, privacy
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,7 @@ class Firma:
     soggetto_id: int | None = field(default=None, compare=False)
     immagine: str = field(default="", compare=False)  # percorso in MEDIA_ROOT della firma
     generica: bool = field(default=False, compare=False)  # nome in corsivo al posto della firma
+    nota: str = ""  # «per delega del Presidente», «facente funzione di Presidente»
 
 
 @dataclass(frozen=True)
@@ -122,17 +126,24 @@ def rappresentante_legale_al(giorno=None, sezione=None):
     return validi.filter(sezione__isnull=True).first()
 
 
-def legale_rappresentante(giorno=None, sezione=None):
+def legale_rappresentante(giorno=None, sezione=None, ambito=AMBITO_PREDEFINITO):
     """Firma del rappresentante legale: la persona indicata con la sua qualifica oppure, se non
     è indicato nessuno, il presidente in carica (che di solito lo è per statuto); per una
     sezione senza l'uno né l'altro, quello dell'associazione. None se manca anche quello."""
     nomina = rappresentante_legale_al(giorno, sezione)
+    ente = nomina.sezione if nomina else sezione
+    delega = delega_al(RAPPRESENTANTE, giorno, ente, ambito)
+    if delega is not None:  # delega (procura) del rappresentante legale
+        return firma_delegato(delega, giorno)
     if nomina:
         return Firma(
             nomina.qualifica or QUALIFICHE[RAPPRESENTANTE],
             nomina.soggetto.intestazione,
             nomina.soggetto_id,
         )
+    delega = delega_al("presidente", giorno, sezione, ambito)
+    if delega is not None:  # il presidente rappresenta l'ente: firma chi lo sostituisce
+        return firma_delegato(delega, giorno)
     presidente = in_carica_al("presidente", giorno, sezione)
     if presidente:
         return Firma(QUALIFICHE["presidente"], presidente.intestazione, presidente.pk)
@@ -140,7 +151,7 @@ def legale_rappresentante(giorno=None, sezione=None):
     if commissario:  # organi decaduti: rappresenta l'ente il commissario
         return commissario
     if sezione is not None:  # sezione senza nomina né presidente: vale quello dell'associazione
-        return legale_rappresentante(giorno, None)
+        return legale_rappresentante(giorno, None, ambito)
     return None
 
 
@@ -168,9 +179,68 @@ def situazione_rappresentanza(giorno=None):
     return righe
 
 
-def _firma(ruolo, giorno, sezione):
+def delega_al(ruolo, giorno=None, sezione=None, ambito=AMBITO_PREDEFINITO):
+    """Delega o sostituzione della carica valida alla data per l'ambito, o None. Una
+    sostituzione (facente funzione) vale per tutti gli ambiti e prevale su una delega."""
+    from .models import Delega
+
+    giorno = _giorno(giorno)
+    candidate = (
+        Delega.objects.filter(ruolo=ruolo, sezione=sezione, dal__lte=giorno)
+        .filter(Q(al__isnull=True) | Q(al__gte=giorno))
+        .filter(Q(revocata_dal__isnull=True) | Q(revocata_dal__gt=giorno))
+        .filter(Q(tipo=Delega.Tipo.SOSTITUZIONE) | Q(ambiti__contains=[ambito]))
+        .select_related("delegato", "protocollo__da_firmare")
+        .annotate(
+            priorita=Case(
+                When(tipo=Delega.Tipo.SOSTITUZIONE, then=Value(0)),
+                default=Value(1),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by("priorita", "-dal", "-pk")
+    )
+    # la delega del rappresentante legale vale solo con l'atto firmato
+    return next((d for d in candidate if d.efficace), None)
+
+
+def qualifica_di(soggetto, giorno=None, sezione=None):
+    """Qualifica della carica che la persona ricopre alla data («Il Vicepresidente»), o ""."""
+    from .models import Carica
+
+    giorno = _giorno(giorno)
+    ruoli = list(
+        Carica.objects.filter(soggetto=soggetto, organo__sezione=sezione, dal__lte=giorno)
+        .filter(Q(al__isnull=True) | Q(al__gt=giorno))
+        .values_list("ruolo", flat=True)
+    )
+    for ruolo in ("presidente", "vicepresidente", "segretario", "tesoriere", "consigliere"):
+        if ruolo in ruoli:
+            return QUALIFICHE.get(ruolo, "Il Consigliere")
+    return ""
+
+
+def firma_delegato(delega, giorno=None):
+    carica = delega.get_ruolo_display()
+    if delega.ruolo == delega.Ruolo.RAPPRESENTANTE_LEGALE:
+        carica = "Legale rappresentante"
+    if delega.tipo == delega.Tipo.SOSTITUZIONE:
+        nota = f"facente funzione di {carica}"
+    else:
+        nota = f"per delega del {carica}"
+    qualifica = (
+        delega.qualifica or qualifica_di(delega.delegato, giorno, delega.sezione) or "Il Delegato"
+    )
+    return Firma(qualifica, delega.delegato.intestazione, delega.delegato_id, nota=nota)
+
+
+def _firma(ruolo, giorno, sezione, ambito=AMBITO_PREDEFINITO):
     if ruolo == RAPPRESENTANTE:
-        return legale_rappresentante(giorno, sezione)
+        return legale_rappresentante(giorno, sezione, ambito)
+    if ruolo in ("presidente", "segretario", "tesoriere"):
+        delega = delega_al(ruolo, giorno, sezione, ambito)
+        if delega is not None:
+            return firma_delegato(delega, giorno)
     persona = in_carica_al(ruolo, giorno, sezione)
     if persona is None and ruolo == "presidente":  # commissariamento: firma il commissario
         commissario = commissario_al(giorno, sezione)
@@ -181,18 +251,19 @@ def _firma(ruolo, giorno, sezione):
     return Firma(QUALIFICHE.get(ruolo, ruolo.capitalize()), persona.intestazione, persona.pk)
 
 
-def firme(*ruoli, giorno=None, sezione=None, immagini=True):
+def firme(*ruoli, giorno=None, sezione=None, immagini=True, ambito=AMBITO_PREDEFINITO):
     """Firme per i ruoli indicati. «tesoriere|presidente» = il primo in carica fra i due
     (es. ricevute del tesoriere, firmate dal presidente se il tesoriere non c'è);
     «rappresentante_legale» = chi rappresenta l'ente (vedi legale_rappresentante);
-    «tesoriere?» = solo se la carica è coperta (altrimenti nessuna firma)."""
+    «tesoriere?» = solo se la carica è coperta (altrimenti nessuna firma).
+    `ambito` (atti, contabili, organi): quale delega di firma vale per il documento."""
     risultato = []
     for voce in ruoli:
         facoltativa = voce.endswith("?")
         alternative = [r.strip() for r in voce.rstrip("?").split("|") if r.strip()]
         firma = None
         for ruolo in alternative:
-            firma = _firma(ruolo, giorno, sezione)
+            firma = _firma(ruolo, giorno, sezione, ambito)
             if firma:
                 break
         if firma is None and facoltativa:

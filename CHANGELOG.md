@@ -5,6 +5,17 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Deleghe e sostituzioni** (*Organi sociali → Deleghe e sostituzioni*): registro delle deleghe
+  di presidente, segretario e tesoriere, come sostituzione (facente funzione, anche per carica
+  vacante) o delega di funzioni (atti, documenti contabili, convocazioni, rappresentanza, privacy).
+  Nel periodo indicato le firme dei PDF passano al delegato con la dicitura «per delega del…» o
+  «facente funzione di…». Il delegato può essere un socio di una sezione o una persona esterna.
+  Atto di delega in PDF, protocollabile in attesa della firma; revoca motivata. La delega del
+  **rappresentante legale** ha le formalità di una procura: poteri e termine obbligatori, atto
+  sempre protocollato, efficace solo con l'atto firmato.
+
 ## [1.11.0] - 2026-12-06
 
 ### Aggiunto

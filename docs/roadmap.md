@@ -219,6 +219,10 @@ per i verbali resta da collegare il percorso «da firmare».
 
 Da fare (02/12/2026):
 
+- **Registro delle deleghe e sostituzioni** (07/12/2026, *in sviluppo* su `innovazioni`): deleghe e
+  facenti funzione di presidente, segretario e tesoriere, deleghe del rappresentante legale con le
+  formalità della procura; firme dei PDF al delegato nel periodo e nell'ambito.
+
 - **Firma digitale dei verbali** (06/12/2026): alla chiusura del verbale l'opzione «Da firmare
   digitalmente» (dicitura al posto delle righe per la penna), verbale protocollato in attesa della firma
   di presidente e segretario (PAdES con due firme o .p7m doppio, anche scansione firmata a mano),

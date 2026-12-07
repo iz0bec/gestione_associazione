@@ -1,0 +1,55 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Atto di delega o di sostituzione di una carica (e del rappresentante legale), o la
+               sua revoca: da firmare dal delegante e, per accettazione, dal delegato.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{% if revoca %}Revoca della delega{% else %}{{ d.descrizione }}{% endif %}{% endblock %}
+{% block stile %}
+  .data { text-align: right; margin-bottom: 14pt; }
+  h1 { font-size: 14pt; text-align: center; margin: 6pt 0 14pt; text-transform: uppercase; letter-spacing: 1pt; }
+  .verbo { text-align: center; font-weight: bold; margin: 10pt 0; letter-spacing: 2pt; }
+  ul li { margin-bottom: 3pt; }
+  .poteri { border-left: 2pt solid #999; padding-left: 8pt; margin: 6pt 0 10pt; }
+  .clausole { font-size: 9pt; color: #333; }
+  .firme-atto { display: flex; justify-content: space-between; margin-top: 30pt; }
+  .firme-atto > div { width: 45%; text-align: center; font-size: 9.5pt; }
+  .firme-atto .riga { border-bottom: .6pt solid #333; height: 16mm; margin: 0 4mm 2pt; }
+{% endblock %}
+{% block contenuto %}
+<div class="data">{{ organizzazione.comune }}{% if organizzazione.comune %}, {% endif %}{{ oggi|date:"j F Y" }}{% if protocollo %}<br>Prot. n. {{ protocollo.segnatura }}{% endif %}</div>
+<h1>{% if revoca %}Revoca della delega{% elif d.tipo == "sostituzione" %}Atto di sostituzione{% else %}Atto di delega{% endif %}</h1>
+{% if d.delegante %}
+<p>Il/La sottoscritto/a <strong>{{ d.delegante.nome_completo }}</strong>, in qualità di {{ carica_delegante }} {% if d.sezione %}della sezione di {{ d.sezione.nome }} di{% else %}di{% endif %} «{{ organizzazione.denominazione }}»,</p>
+{% else %}
+<p>Considerata la vacanza della carica di {{ d.get_ruolo_display|lower }} {% if d.sezione %}della sezione di {{ d.sezione.nome }} {% endif %}di «{{ organizzazione.denominazione }}»{% if d.atto %}, visto {{ d.atto }}{% endif %},</p>
+{% endif %}
+{% if revoca %}
+<div class="verbo">REVOCA</div>
+<p>con effetto dal <strong>{{ d.revocata_dal|date:"j F Y" }}</strong> la {{ d.descrizione|lower }} conferita a <strong>{{ d.delegato.nome_completo }}</strong>{% if d.protocollo %} con atto prot. n. {{ d.protocollo.segnatura }}{% endif %} ({{ d.dal|date:"d/m/Y" }}{% if d.al %} – {{ d.al|date:"d/m/Y" }}{% endif %}).</p>
+<p>Motivo: {{ d.motivo_revoca }}</p>
+<p class="clausole">Dalla data indicata il delegato non può più compiere atti in nome e per conto {% if d.ruolo == "rappresentante_legale" %}dell'ente{% else %}del {{ d.get_ruolo_display|lower }}{% endif %}; gli atti compiuti prima restano validi.</p>
+{% else %}
+<div class="verbo">{% if d.tipo == "sostituzione" %}{% if d.delegante %}DISPONE{% else %}SI ATTESTA{% endif %}{% else %}DELEGA{% endif %}</div>
+<p>{% if d.tipo == "sostituzione" and not d.delegante %}che {% endif %}<strong>{{ d.delegato.nome_completo }}</strong>{% if d.delegato.data_nascita %}, nato/a{% if d.delegato.luogo_nascita %} a {{ d.delegato.luogo_nascita }}{% endif %} il {{ d.delegato.data_nascita|date:"d/m/Y" }}{% endif %}{% if d.delegato.codice_fiscale %}, C.F. {{ d.delegato.codice_fiscale }}{% endif %}{% if d.qualifica %}, {{ d.qualifica|lower }}{% endif %},
+{% if d.tipo == "sostituzione" %}
+{% if d.delegante %}a sostituirlo/a{% else %}esercita{% endif %} nelle funzioni di <strong>{{ d.get_ruolo_display|lower }}</strong> in qualità di facente funzione, con tutti i poteri della carica,
+{% else %}
+a compiere in suo nome e per suo conto, {% if d.ruolo == "rappresentante_legale" %}in rappresentanza dell'ente, {% endif %}i seguenti atti:
+{% endif %}
+dal <strong>{{ d.dal|date:"j F Y" }}</strong>{% if d.al %} al <strong>{{ d.al|date:"j F Y" }}</strong> compreso{% else %} fino a revoca{% endif %}.</p>
+{% if d.tipo == "delega" %}<ul>{% for a in d.nomi_ambiti %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+{% if d.poteri %}<p><strong>Poteri e limiti</strong></p><div class="poteri">{{ d.poteri|linebreaksbr }}</div>{% endif %}
+{% if d.atto and d.delegante %}<p>Riferimento: {{ d.atto }}.</p>{% endif %}
+<div class="clausole">
+<p>La delega è personale, non può essere subdelegata e può essere revocata in ogni momento; il delegato agisce nei limiti indicati e riferisce al delegante sugli atti compiuti. Sui documenti firmati il delegato riporta la propria qualifica con la dicitura «{% if d.tipo == "sostituzione" %}facente funzione di {{ d.get_ruolo_display }}{% elif d.ruolo == "rappresentante_legale" %}per delega del Legale rappresentante{% else %}per delega del {{ d.get_ruolo_display }}{% endif %}».</p>
+{% if d.ruolo == "rappresentante_legale" %}<p>Gli atti compiuti dal delegato entro i poteri conferiti impegnano l'ente come se compiuti dal legale rappresentante. L'atto ha effetto dalla sottoscrizione di entrambe le parti ed è conservato agli atti con il numero di protocollo indicato.</p>{% endif %}
+{% if "privacy" in d.ambiti %}<p>Per gli atti del titolare del trattamento il delegato opera come persona designata ai sensi dell'art. 2-quaterdecies del D.Lgs. 196/2003, nel rispetto delle istruzioni del titolare.</p>{% endif %}
+</div>
+{% endif %}
+<div class="firme-atto">
+  <div>{% if d.delegante %}{{ qualifica_delegante }}<div class="riga"></div>{{ d.delegante.nome_completo }}{% else %}Per l'ente<div class="riga"></div>&nbsp;{% endif %}</div>
+  {% if not revoca %}<div>Per accettazione, il delegato<div class="riga"></div>{{ d.delegato.nome_completo }}</div>{% endif %}
+</div>
+{% endblock %}

@@ -109,7 +109,7 @@ def firma_legale(modello):
         return None
     from apps.organi.firme import QUALIFICHE, RAPPRESENTANTE, Firma, legale_rappresentante
 
-    return legale_rappresentante() or Firma(QUALIFICHE[RAPPRESENTANTE])
+    return legale_rappresentante(ambito="privacy") or Firma(QUALIFICHE[RAPPRESENTANTE])
 
 
 def firmatario(modello):
@@ -168,7 +168,7 @@ def _contesto(soggetto, firma):
     )
     from apps.organi.firme import legale_rappresentante
 
-    rappresentante = legale_rappresentante()
+    rappresentante = legale_rappresentante(ambito="privacy")
     if rappresentante:
         c.update(
             rappresentante_legale=rappresentante.nome,

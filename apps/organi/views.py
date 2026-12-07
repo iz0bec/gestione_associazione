@@ -29,11 +29,12 @@ from django.views.generic import (
 from apps.core.audit import Azione, campi_modificati, registra
 from apps.core.views import PermessoMixin
 
-from . import servizi
+from . import deleghe, servizi
 from .firme import situazione_rappresentanza
 from .forms import (
     CaricaForm,
     ContrassegnoForm,
+    DelegaForm,
     DeliberaForm,
     FineCaricaForm,
     ModelloConvocazioneForm,
@@ -41,11 +42,13 @@ from .forms import (
     ModificaRappresentanteForm,
     OrganoForm,
     RappresentanteForm,
+    RevocaDelegaForm,
     RiunioneForm,
     VerbaleForm,
 )
 from .models import (
     Carica,
+    Delega,
     Delibera,
     FirmaGrafica,
     ModelloConvocazione,
@@ -353,6 +356,90 @@ class RappresentanteModificaView(PermessoMixin, View):
             errori = "; ".join(e for lista in form.errors.values() for e in lista)
             messages.error(request, f"Nomina non modificata: {errori}")
         return redirect("organi:rappresentanti")
+
+
+# --- deleghe e sostituzioni ----------------------------------------------------------------------
+
+
+class DelegheView(PermessoMixin, TemplateView):
+    """Registro delle deleghe e sostituzioni: in vigore oggi e storico."""
+
+    permission_required = "organi.view_delega"
+    template_name = "organi/deleghe.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        elenco = list(deleghe.visibili_a(self.request.user))
+        ctx["deleghe"] = elenco
+        ctx["in_vigore"] = [d for d in elenco if d.stato == "in_vigore"]
+        if self.request.user.has_perm("organi.gestisci_cariche"):
+            ctx["form"] = DelegaForm()
+            ctx["revocabili"] = [
+                (d, RevocaDelegaForm(prefix=f"rev{d.pk}"))
+                for d in elenco
+                if d.stato in ("in_vigore", "futura", "da_firmare")
+            ]
+        return ctx
+
+
+class DelegaNuovaView(PermessoMixin, View):
+    permission_required = "organi.gestisci_cariche"
+    http_method_names = ["post"]
+
+    def post(self, request):
+        form = DelegaForm(request.POST)
+        if not form.is_valid():
+            errori = "; ".join(e for lista in form.errors.values() for e in lista)
+            messages.error(request, f"Delega non registrata: {errori}")
+            return redirect("organi:deleghe")
+        try:
+            d = deleghe.registra_delega(form.cleaned_data, request.user)
+        except OperazioneNonValida as e:
+            _errore(request, e)
+            return redirect("organi:deleghe")
+        if d.protocollo_id:
+            messages.success(
+                request,
+                f"{d.descrizione} registrata; atto protocollato con il n. "
+                f"{d.protocollo.segnatura}: stampalo, fallo firmare e carica il firmato nel "
+                "protocollo.",
+            )
+        else:
+            messages.success(request, f"{d.descrizione} a {d.delegato.nome_completo} registrata.")
+        return redirect("organi:deleghe")
+
+
+class DelegaRevocaView(PermessoMixin, View):
+    permission_required = "organi.gestisci_cariche"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        delega = get_object_or_404(Delega, pk=pk)
+        form = RevocaDelegaForm(request.POST, prefix=f"rev{pk}")
+        if form.is_valid():
+            try:
+                deleghe.revoca(delega, request.user, dal=form.cleaned_data["dal"],
+                               motivo=form.cleaned_data["motivo"])  # fmt: skip
+                messages.success(request, f"Delega a {delega.delegato.nome_completo} revocata.")
+            except OperazioneNonValida as e:
+                _errore(request, e)
+        else:
+            errori = "; ".join(e for lista in form.errors.values() for e in lista)
+            messages.error(request, f"Revoca non registrata: {errori}")
+        return redirect("organi:deleghe")
+
+
+class DelegaAttoView(PermessoMixin, View):
+    """L'atto di delega in PDF (per la stampa; quello protocollato è nel protocollo)."""
+
+    permission_required = "organi.view_delega"
+
+    def get(self, request, pk):
+        from apps.core.pdf import risposta_pdf
+
+        delega = get_object_or_404(deleghe.visibili_a(request.user), pk=pk)
+        return risposta_pdf("organi/pdf/delega.html", deleghe.contesto_atto(delega),
+                            f"delega_{delega.pk}.pdf")  # fmt: skip
 
 
 # --- modelli di convocazione ---------------------------------------------------------------------

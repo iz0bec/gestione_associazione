@@ -32,6 +32,6 @@
 </div>
 <div class="chiusura">
   <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{{ storno.data|date:"d/m/Y" }}</div>
-  {% firme "tesoriere|presidente" giorno=storno.data %}
+  {% firme "tesoriere|presidente" giorno=storno.data ambito="contabili" %}
 </div>
 {% endblock %}

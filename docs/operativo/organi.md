@@ -134,6 +134,55 @@ di oggi, su carta intestata e in orizzontale. In alto il presidente; sotto vicep
 e tesoriere; poi i consiglieri, i componenti e i supplenti. Ogni scheda riporta la foto dell'anagrafica
 (o le iniziali), il ruolo, il nome e la data di inizio della carica.
 
+## Deleghe e sostituzioni
+
+Quando il presidente, il segretario o il tesoriere è assente, impedito o vuole affidare una parte
+delle sue funzioni, la delega si registra in *Organi sociali → Deleghe e sostituzioni* (chi gestisce
+le cariche). Due tipi:
+
+- **Sostituzione (facente funzione)**: il delegato esercita **tutte** le funzioni della carica, per
+  assenza o impedimento del titolare oppure perché la carica è vacante (in questo caso è l'unica
+  possibile, perché non c'è nessuno che possa delegare);
+- **Delega di funzioni**: solo quelle scelte, cioè firma di atti, lettere e attestati; firma di
+  ricevute e documenti contabili; convocazioni degli organi; rappresentanza esterna; atti del
+  titolare del trattamento (privacy).
+
+Nel periodo indicato (dal… al… compresi, oppure fino a revoca) le **firme dei documenti** di
+quell'ambito passano al delegato: sopra la firma compare la sua qualifica (quella della sua carica,
+per esempio «Il Vicepresidente», o quella scritta nella delega) e sotto la dicitura *«per delega del
+Presidente»* o *«facente funzione di Presidente»*. Le firme si calcolano alla data del documento, quindi
+una ricevuta ristampata dopo resta firmata da chi era delegato quel giorno.
+
+Il **delegato può essere chiunque**: un componente degli organi, un **socio di una sezione** (per
+esempio il presidente della federazione delega un socio della sezione a rappresentarla in una
+cerimonia locale, o a firmare gli atti di una sezione commissariata) oppure una persona esterna,
+da inserire prima in Anagrafica. Chi lavora per una sola sezione vede le deleghe della sezione e
+quelle ricevute dai suoi soci, anche dalla federazione.
+
+Con **Protocolla l'atto di delega** il gestionale prepara l'atto in PDF (firma del delegante e, per
+accettazione, del delegato) e lo registra a protocollo come documento interno **in attesa della
+firma**: firmato a mano o digitalmente, si carica nel protocollo. L'atto si può anche solo stampare
+con il pulsante PDF. Due deleghe della stessa carica non possono sovrapporsi per periodo e funzioni.
+**Revoca** chiede la data e il motivo, che restano nel registro; dal giorno della revoca firma di nuovo
+il titolare.
+
+### Delega del rappresentante legale
+
+Il rappresentante legale (la persona nominata o, se manca, il presidente) può delegare funzioni
+determinate con le **formalità di una procura**:
+
+- solo **delega di funzioni**, mai una sostituzione: chi rappresenta l'ente cambia con una nuova
+  nomina, secondo lo statuto;
+- **poteri e limiti** descritti per esteso e un **termine** obbligatorio;
+- l'atto si **protocolla sempre** e la delega **ha effetto solo quando si carica l'atto firmato** da
+  entrambi (stato «da firmare» nel registro); fino ad allora firma il rappresentante legale;
+- per gli atti del titolare del trattamento l'atto designa il delegato ai sensi dell'art.
+  2-quaterdecies del Codice privacy;
+- anche la **revoca** si protocolla, con l'atto di revoca da far firmare.
+
+Per atti che la legge vuole in forma pubblica (per esempio compravendite di immobili) serve comunque
+una procura notarile: il registro ne tiene solo traccia.
+
 ## Riunioni
 
 1. **Nuova riunione**: organo, ordinaria o straordinaria, data, ora e luogo della **prima** e (facoltativa)

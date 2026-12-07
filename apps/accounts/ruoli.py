@@ -95,6 +95,7 @@ ORGANI_LETTURA = [
     "organi.view_organo",
     "organi.view_carica",
     "organi.view_rappresentantelegale",
+    "organi.view_delega",
     "organi.view_modelloconvocazione",
     "organi.view_riunione",
     "organi.view_verbale",

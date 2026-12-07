@@ -632,3 +632,174 @@ class Timbro(_Contrassegno):
         if self.sezione_id:
             return f"Timbro della sezione di {self.sezione.nome}"
         return "Timbro dell'associazione"
+
+
+class Delega(ModelloBase):
+    """Delega o sostituzione di una carica apicale (presidente, segretario, tesoriere) o
+    delega del rappresentante legale.
+
+    - **sostituzione** (facente funzione): il delegato esercita tutte le funzioni del titolare
+      impedito o assente, o della carica vacante;
+    - **delega di funzioni**: solo gli ambiti indicati (es. la firma delle ricevute).
+
+    Vale dal giorno `dal` al giorno `al` compresi (vuoto = fino a revoca); la revoca vale dal
+    giorno `revocata_dal`. Le firme dei documenti di quel periodo e ambito passano al delegato
+    (apps/organi/firme.py), con la dicitura «per delega del…» o «facente funzione di…».
+
+    Il delegato può essere chiunque: un componente degli organi, un socio di una sezione (es. il
+    presidente della federazione delega un socio della sezione a rappresentarla in una cerimonia
+    locale) o una persona esterna. La delega del **rappresentante legale** ha le formalità di una
+    procura: solo delega di funzioni, poteri descritti, termine, atto protocollato e firmato dal
+    rappresentante legale (con l'accettazione del delegato) prima di avere effetto.
+    """
+
+    class Ruolo(models.TextChoices):
+        PRESIDENTE = "presidente", "Presidente"
+        SEGRETARIO = "segretario", "Segretario"
+        TESORIERE = "tesoriere", "Tesoriere"
+        RAPPRESENTANTE_LEGALE = "rappresentante_legale", "Rappresentante legale"
+
+    class Tipo(models.TextChoices):
+        SOSTITUZIONE = "sostituzione", "Sostituzione (facente funzione)"
+        DELEGA = "delega", "Delega di funzioni"
+
+    class Ambito(models.TextChoices):
+        ATTI = "atti", "Firma di atti, lettere e attestati"
+        CONTABILI = "contabili", "Firma di ricevute e documenti contabili"
+        ORGANI = "organi", "Convocazioni degli organi"
+        RAPPRESENTANZA = "rappresentanza", "Rappresentanza esterna (enti, cerimonie)"
+        PRIVACY = "privacy", "Atti del titolare del trattamento (privacy)"
+
+    sezione = models.ForeignKey(
+        "soci.Sezione",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="deleghe",
+        help_text="Vuota = l'associazione (federazione).",
+    )
+    ruolo = models.CharField("carica delegata", max_length=24, choices=Ruolo.choices)
+    tipo = models.CharField(max_length=12, choices=Tipo.choices, default=Tipo.DELEGA)
+    ambiti = models.JSONField(default=list, blank=True)
+    delegante = models.ForeignKey(
+        Soggetto,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="deleghe_conferite",
+        help_text="Il titolare della carica al primo giorno (vuoto se la carica era vacante).",
+    )
+    delegato = models.ForeignKey(
+        Soggetto,
+        on_delete=models.PROTECT,
+        related_name="deleghe_ricevute",
+        limit_choices_to={"tipo": "persona"},
+    )
+    qualifica = models.CharField(
+        "qualifica del delegato",
+        max_length=100,
+        blank=True,
+        help_text="Come compare sopra la firma, es. «Il Vicepresidente». Vuota = la sua carica.",
+    )
+    dal = models.DateField()
+    al = models.DateField(
+        "fino al", null=True, blank=True, help_text="Compreso. Vuoto = fino a revoca."
+    )
+    poteri = models.TextField(
+        "poteri e limiti",
+        blank=True,
+        help_text="Gli atti che il delegato può compiere e i limiti (obbligatori per il "
+        "rappresentante legale).",
+    )
+    atto = models.CharField(
+        max_length=200, blank=True, help_text="Es. delibera n. 3/2026, lettera prot. 2026-00045."
+    )
+    protocollo = models.ForeignKey(
+        "protocollo.Protocollo",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="deleghe",
+        editable=False,
+        help_text="Atto di delega protocollato.",
+    )
+    note = models.CharField(max_length=255, blank=True)
+    revocata_dal = models.DateField(null=True, blank=True, editable=False)
+    motivo_revoca = models.CharField(max_length=255, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = "delega"
+        verbose_name_plural = "deleghe e sostituzioni"
+        ordering = ["-dal", "-pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(al__isnull=True) | Q(al__gte=models.F("dal")),
+                name="delega_date_coerenti",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.descrizione} - {self.delegato.nome_completo}"
+
+    @property
+    def firmata(self):
+        """L'atto protocollato non è più in attesa della firma (o non serviva firmarlo)."""
+        if self.protocollo_id is None:
+            return True
+        da_firmare = getattr(self.protocollo, "da_firmare", None)
+        return da_firmare is None or not da_firmare.in_attesa
+
+    @property
+    def efficace(self):
+        """La delega del rappresentante legale ha effetto solo con l'atto firmato."""
+        return self.ruolo != self.Ruolo.RAPPRESENTANTE_LEGALE or (
+            self.protocollo_id is not None and self.firmata
+        )
+
+    @property
+    def ente(self):
+        return f"sezione di {self.sezione.nome}" if self.sezione_id else "associazione"
+
+    @property
+    def descrizione(self):
+        carica = self.get_ruolo_display().lower()
+        if self.ruolo == self.Ruolo.RAPPRESENTANTE_LEGALE:
+            return "Delega del rappresentante legale"
+        if self.tipo == self.Tipo.SOSTITUZIONE:
+            return f"Facente funzione di {carica}"
+        return f"Delega del {carica}"
+
+    @property
+    def nomi_ambiti(self):
+        if self.tipo == self.Tipo.SOSTITUZIONE:
+            return ["tutte le funzioni"]
+        nomi = dict(self.Ambito.choices)
+        return [nomi.get(a, a) for a in self.ambiti]
+
+    @property
+    def fine(self):
+        """Ultimo giorno di validità (None = fino a revoca)."""
+        from datetime import timedelta
+
+        fine_revoca = self.revocata_dal - timedelta(days=1) if self.revocata_dal else None
+        if self.al and fine_revoca:
+            return min(self.al, fine_revoca)
+        return self.al or fine_revoca
+
+    def valida_il(self, giorno):
+        return self.efficace and self.dal <= giorno and (self.fine is None or giorno <= self.fine)
+
+    @property
+    def in_vigore(self):
+        return self.valida_il(date.today())
+
+    @property
+    def stato(self):
+        oggi = date.today()
+        if self.revocata_dal and self.revocata_dal <= oggi:
+            return "revocata"
+        if not self.efficace:
+            return "da_firmare"
+        if self.dal > oggi:
+            return "futura"
+        return "in_vigore" if self.valida_il(oggi) else "scaduta"

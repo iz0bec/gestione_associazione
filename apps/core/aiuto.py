@@ -51,6 +51,7 @@ PAGINE_PER_SEZIONE = {
     "organi": "organi",
     "elezioni": "rinnovo-organi",
     "organi:firme": "firme-e-timbri",
+    "organi:deleghe": "organi#deleghe-e-sostituzioni",
     "comunicazioni": "comunicazioni",
     "tesoreria": "tesoreria",
     "patrimonio": "patrimonio",

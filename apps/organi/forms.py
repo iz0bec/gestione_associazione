@@ -18,6 +18,7 @@ from apps.core.forms import StileMixin
 
 from .models import (
     Carica,
+    Delega,
     Delibera,
     ModelloConvocazione,
     Organo,
@@ -302,3 +303,79 @@ class ContrassegnoForm(forms.Form):
     )
     sfondo_trasparente = forms.BooleanField(required=False, initial=True)
     autorizzazione = forms.CharField(max_length=200, required=False)
+
+
+class DelegaForm(StileMixin, forms.Form):
+    """Nuova delega o sostituzione di una carica (o delega del rappresentante legale)."""
+
+    sezione = forms.ModelChoiceField(
+        label="Ente", queryset=None, required=False, empty_label="— l'associazione (federazione) —"
+    )
+    ruolo = forms.ChoiceField(label="Carica delegata", choices=Delega.Ruolo.choices)
+    tipo = forms.ChoiceField(
+        choices=Delega.Tipo.choices,
+        initial=Delega.Tipo.DELEGA,
+        widget=forms.RadioSelect,
+        help_text="Sostituzione: tutte le funzioni, per assenza o impedimento del titolare o "
+        "carica vacante. Delega: solo le funzioni indicate.",
+    )
+    ambiti = forms.MultipleChoiceField(
+        label="Funzioni delegate",
+        choices=Delega.Ambito.choices,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        help_text="Solo per la delega: le firme di questi documenti passano al delegato.",
+    )
+    delegato = forms.ModelChoiceField(
+        label="Delegato",
+        queryset=Soggetto.objects.attivi().filter(
+            tipo=Soggetto.Tipo.PERSONA, data_decesso__isnull=True
+        ),
+        help_text="Anche un socio di una sezione o una persona esterna (va prima inserita in "
+        "Anagrafica).",
+    )
+    qualifica = forms.CharField(
+        label="Qualifica del delegato",
+        max_length=100,
+        required=False,
+        help_text="Sopra la firma, es. «Il Vicepresidente». Vuota = la sua carica, se ne ha una.",
+    )
+    dal = forms.DateField(widget=CampoData, initial=date.today)
+    al = forms.DateField(
+        label="Fino al",
+        widget=CampoData,
+        required=False,
+        help_text="Compreso. Vuoto = fino a revoca.",
+    )
+    poteri = forms.CharField(
+        label="Poteri e limiti",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text="Obbligatori per la delega del rappresentante legale.",
+    )
+    atto = forms.CharField(
+        label="Atto di riferimento", required=False, max_length=200,
+        help_text="Es. delibera del consiglio n. 3/2026, art. 12 dello statuto.",
+    )  # fmt: skip
+    note = forms.CharField(required=False, max_length=255)
+    protocolla = forms.BooleanField(
+        label="Protocolla l'atto di delega (da firmare)",
+        required=False,
+        initial=True,
+        help_text="Sempre per il rappresentante legale: la delega ha effetto quando si carica "
+        "l'atto firmato da entrambi.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        from apps.soci.models import Sezione
+
+        super().__init__(*args, **kwargs)
+        self.fields["sezione"].queryset = Sezione.objects.filter(attiva=True)
+        self.fields["delegato"].queryset = self.fields["delegato"].queryset.order_by(
+            "cognome", "nome"
+        )
+
+
+class RevocaDelegaForm(StileMixin, forms.Form):
+    dal = forms.DateField(label="Revocata dal", widget=CampoData, initial=date.today)
+    motivo = forms.CharField(max_length=255, min_length=5)

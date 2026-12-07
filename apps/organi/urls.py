@@ -34,6 +34,10 @@ urlpatterns = [
         views.RappresentanteModificaView.as_view(),
         name="rappresentante_modifica",
     ),
+    path("deleghe/", views.DelegheView.as_view(), name="deleghe"),
+    path("deleghe/nuova/", views.DelegaNuovaView.as_view(), name="delega_nuova"),
+    path("deleghe/<int:pk>/revoca/", views.DelegaRevocaView.as_view(), name="delega_revoca"),
+    path("deleghe/<int:pk>/atto.pdf", views.DelegaAttoView.as_view(), name="delega_atto"),
     path(
         "modelli-convocazione/",
         views.ModelliConvocazioneView.as_view(),

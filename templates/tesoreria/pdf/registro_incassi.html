@@ -23,5 +23,5 @@
   <table><thead><tr><th>Per conto</th><th class="n">€</th></tr></thead><tbody>{% for nome, v in r.per_conto.items %}<tr><td>{{ nome }}</td><td class="n">{{ v|floatformat:"2g" }}</td></tr>{% endfor %}<tr><td><strong>Totale</strong></td><td class="n"><strong>{{ r.totale|floatformat:"2g" }}</strong></td></tr></tbody></table>
 </div>
 <p class="piccolo">{{ r.ricevute }} ricevute{% if r.storni %} e {{ r.storni }} note di storno{% endif %}. Le note di storno sono in negativo.</p>
-{% firme "tesoriere|presidente" %}
+{% firme "tesoriere|presidente" ambito="contabili" %}
 {% endblock %}

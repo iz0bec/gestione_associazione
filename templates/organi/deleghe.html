@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro delle deleghe e sostituzioni delle cariche (presidente, segretario,
+               tesoriere) e delle deleghe del rappresentante legale: in vigore e storico.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Deleghe e sostituzioni{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'organi:organi' %}">Organi sociali</a></div>{% endblock %}
+{% block titolo_pagina %}Deleghe e sostituzioni{% endblock %}
+{% block azioni %}
+{% if form %}<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#nuova-delega"><i class="ti ti-plus me-1"></i>Nuova delega</button>{% endif %}
+{% endblock %}
+{% block contenuto %}
+<div class="alert alert-info">
+  Nel periodo indicato le firme dei documenti passano al delegato, con la dicitura <em>«per delega del Presidente»</em>
+  o <em>«facente funzione di Presidente»</em>: la <strong>sostituzione</strong> vale per tutte le funzioni (assenza,
+  impedimento o carica vacante), la <strong>delega</strong> solo per quelle scelte. Il delegato può essere anche un socio
+  di una sezione o una persona esterna. La delega del <strong>rappresentante legale</strong> ha le formalità di una
+  procura: poteri descritti, termine, atto protocollato e firmato da entrambi prima di avere effetto.
+</div>
+<div class="row row-cards">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-arrows-exchange me-2"></i>In vigore oggi</h2></div>
+      <div class="list-group list-group-flush">
+        {% for d in in_vigore %}
+        <div class="list-group-item">
+          <div class="fw-medium">{{ d.descrizione }} · {{ d.ente }}</div>
+          <div><span class="fw-medium">{{ d.delegato.nome_completo }}</span>{% if d.delegante %} <span class="text-secondary">per {{ d.delegante.nome_completo }}</span>{% endif %} · {{ d.nomi_ambiti|join:", " }}</div>
+          <div class="small text-secondary">dal {{ d.dal|date:"d/m/Y" }}{% if d.fine %} al {{ d.fine|date:"d/m/Y" }}{% else %}, fino a revoca{% endif %}</div>
+        </div>
+        {% empty %}<div class="list-group-item text-secondary">Nessuna delega in vigore: firmano i titolari delle cariche.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Registro</h2></div>
+      <div class="table-responsive"><table class="table table-sm card-table table-vcenter">
+        <thead><tr><th>Stato</th><th>Ente</th><th>Delega</th><th>Delegato</th><th>Delegante</th><th>Periodo</th><th>Atto</th><th></th></tr></thead>
+        <tbody>{% for d in deleghe %}<tr{% if d.stato == "scaduta" or d.stato == "revocata" %} class="text-secondary"{% endif %}>
+          <td>{% if d.stato == "in_vigore" %}<span class="badge bg-green-lt">in vigore</span>{% elif d.stato == "futura" %}<span class="badge bg-azure-lt">dal {{ d.dal|date:"d/m" }}</span>{% elif d.stato == "da_firmare" %}<span class="badge bg-yellow-lt" title="Ha effetto quando si carica nel protocollo l'atto firmato">da firmare</span>{% elif d.stato == "revocata" %}<span class="badge bg-red-lt" title="{{ d.motivo_revoca }}">revocata</span>{% else %}<span class="badge bg-secondary-lt">scaduta</span>{% endif %}</td>
+          <td>{{ d.ente|capfirst }}</td>
+          <td>{{ d.descrizione }}<div class="small text-secondary">{{ d.nomi_ambiti|join:", " }}</div></td>
+          <td>{% if perms.anagrafica.view_soggetto %}<a href="{{ d.delegato.get_absolute_url }}">{{ d.delegato.nome_completo }}</a>{% else %}{{ d.delegato.nome_completo }}{% endif %}{% if d.qualifica %}<div class="small text-secondary">{{ d.qualifica }}</div>{% endif %}</td>
+          <td>{{ d.delegante.nome_completo|default:"carica vacante" }}</td>
+          <td class="text-nowrap">{{ d.dal|date:"d/m/Y" }} – {% if d.fine %}{{ d.fine|date:"d/m/Y" }}{% else %}revoca{% endif %}</td>
+          <td>{% if d.protocollo and perms.protocollo.view_protocollo %}<a href="{{ d.protocollo.get_absolute_url }}">prot. {{ d.protocollo.segnatura }}</a>{% else %}{{ d.atto }}{% endif %}</td>
+          <td class="text-end text-nowrap"><a class="btn btn-sm" href="{% url 'organi:delega_atto' d.pk %}" title="Atto di delega (PDF)"><i class="ti ti-file-type-pdf"></i></a>{% if form and d.stato != "scaduta" and d.stato != "revocata" %} <button class="btn btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#revoca-{{ d.pk }}" title="Revoca"><i class="ti ti-ban"></i></button>{% endif %}</td>
+        </tr>{% empty %}<tr><td colspan="8" class="text-secondary">Nessuna delega registrata.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+{% if form %}
+<div class="modal fade" id="nuova-delega" tabindex="-1" aria-labelledby="titolo-nuova-delega" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <form class="modal-content" method="post" action="{% url 'organi:delega_nuova' %}" novalidate>{% csrf_token %}
+      <div class="modal-header"><h2 class="modal-title h3" id="titolo-nuova-delega">Nuova delega o sostituzione</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+      <div class="modal-body">{{ form }}</div>
+      <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-primary">Registra</button></div>
+    </form>
+  </div>
+</div>
+{% for d, modulo in revocabili %}
+<div class="modal fade" id="revoca-{{ d.pk }}" tabindex="-1" aria-labelledby="titolo-revoca-{{ d.pk }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="{% url 'organi:delega_revoca' d.pk %}" novalidate>{% csrf_token %}
+      <div class="modal-header"><h2 class="modal-title h3" id="titolo-revoca-{{ d.pk }}">Revoca: {{ d.descrizione|lower }} a {{ d.delegato.nome_completo }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+      <div class="modal-body">{{ modulo }}{% if d.protocollo %}<p class="small text-secondary mb-0">Si protocolla anche l'atto di revoca, da far firmare al delegante.</p>{% endif %}</div>
+      <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Annulla</button><button type="submit" class="btn btn-danger">Revoca</button></div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

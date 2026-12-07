@@ -16,10 +16,13 @@ register = template.Library()
 
 
 @register.inclusion_tag("pdf/_firme.html")
-def firme(*ruoli, giorno=None, sezione=None, timbro=True, immagini=True):
+def firme(*ruoli, giorno=None, sezione=None, timbro=True, immagini=True, ambito="atti"):
     """`timbro=False` / `immagini=False`: senza timbro o senza le immagini delle firme (es. un
-    documento da firmare a mano)."""
-    elenco = servizio.firme(*ruoli, giorno=giorno, sezione=sezione, immagini=immagini)
+    documento da firmare a mano). `ambito` (atti, contabili, organi): quali deleghe di firma
+    valgono per il documento."""
+    elenco = servizio.firme(
+        *ruoli, giorno=giorno, sezione=sezione, immagini=immagini, ambito=ambito
+    )
     return {
         "firme": elenco,
         "timbro": servizio.timbro(sezione) if (timbro and immagini and elenco) else None,
