@@ -157,6 +157,8 @@ class Esito:
     liste_nuove: list = field(default_factory=list)
     liste_aggiornate: list = field(default_factory=list)
     liste_staccate: list = field(default_factory=list)
+    liste_prese_in_carico: list = field(default_factory=list)
+    liste_affiancate: list = field(default_factory=list)
     schede_nuove: int = 0
     schede_adottate: int = 0
     schede_aggiornate: int = 0
@@ -171,6 +173,7 @@ class Esito:
             self.liste_nuove
             or self.liste_aggiornate
             or self.liste_staccate
+            or self.liste_prese_in_carico
             or self.schede_nuove
             or self.schede_adottate
             or self.schede_aggiornate
@@ -181,6 +184,13 @@ class Esito:
         parti = []
         if self.liste_nuove:
             parti.append(f"{len(self.liste_nuove)} liste nuove")
+        if self.liste_affiancate:
+            parti.append(
+                f"{len(self.liste_affiancate)} accanto a liste locali con lo stesso nome "
+                "(lasciate intatte)"
+            )
+        if self.liste_prese_in_carico:
+            parti.append(f"{len(self.liste_prese_in_carico)} liste locali prese in carico")
         if self.liste_aggiornate:
             parti.append(f"{len(self.liste_aggiornate)} liste aggiornate")
         if self.liste_staccate:
@@ -440,25 +450,46 @@ def ricevi(dati, *, utente=None, fonte=None, fonte_nome=None):
 
 def _nome_libero(nome, fonte_nome, lista=None):
     altre = Lista.objects.exclude(pk=lista.pk) if lista else Lista.objects.all()
-    if not altre.filter(nome=nome).exists():
-        return nome
-    return f"{nome} ({fonte_nome})"[:100]
+    proposte = [nome, f"{nome} ({fonte_nome})"[:100]]
+    proposte += [f"{nome[:80]} ({fonte_nome[:10]}) {n}" for n in range(2, 100)]
+    return next(p for p in proposte if not altre.filter(nome=p).exists())
+
+
+def _senza_perdite(locale, soggetti_dopo, categorie_dopo):
+    """Una lista locale con lo stesso nome si prende in carico solo se non perde nessuno: niente
+    regole sui soci o sull'organo, nessuna categoria in più e ogni componente di oggi ancora
+    presente in quella ricevuta."""
+    from .servizi import soggetti_lista
+
+    if locale.soci_attivi or locale.soci_in_regola or locale.organo_id:
+        return False
+    if set(locale.categorie.values_list("pk", flat=True)) - categorie_dopo:
+        return False
+    oggi = set(soggetti_lista(locale).values_list("pk", flat=True))
+    dopo = soggetti_dopo | set(
+        Soggetto.objects.filter(categorie__in=categorie_dopo).values_list("pk", flat=True)
+    )
+    return oggi <= dopo
 
 
 def _ricevi_liste(righe, per_chiave, fonte, fonte_nome, esito, utente, adesso, cache):
-    da_staccare = {x.chiave_fonte: x for x in Lista.objects.filter(fonte=fonte)}
+    gia = {x.chiave_fonte: x for x in Lista.objects.filter(fonte=fonte)}
     for r in righe:
         chiave, nome = str(r["chiave"])[:40], str(r["nome"]).strip()[:100]
-        lista = da_staccare.pop(chiave, None)
-        nuova = lista is None
-        if nuova:
-            # una lista locale con lo stesso nome e senza regole sui soci (es. caricata a mano
-            # prima della condivisione) diventa quella ricevuta, senza doppioni
-            lista = Lista.objects.filter(
-                nome=nome, fonte="", soci_attivi=False, soci_in_regola=False, organo__isnull=True
-            ).first()
+        categorie = [_categoria(str(n)[:100], cache) for n in r.get("categorie") or []]
+        soggetti = [per_chiave[str(k)] for k in r.get("membri") or [] if str(k) in per_chiave]
+        lista = gia.pop(chiave, None)
+        if lista is not None and lista.resa_locale:
+            continue  # la sezione l'ha resa locale: non si tocca finché non la chiede di nuovo
+        stato = "aggiornata"
         if lista is None:
-            lista = Lista(nome=_nome_libero(nome, fonte_nome))
+            locale = Lista.objects.filter(nome=nome, fonte="").first()
+            if locale and _senza_perdite(
+                locale, {x.pk for x in soggetti}, {c.pk for c in categorie}
+            ):
+                lista, stato = locale, "presa"
+            else:
+                lista, stato = Lista(nome=_nome_libero(nome, fonte_nome)), "nuova"
         elif lista.nome != nome:
             lista.nome = _nome_libero(nome, fonte_nome, lista)
         lista.descrizione = str(r.get("descrizione") or "")[:255]
@@ -472,28 +503,43 @@ def _ricevi_liste(righe, per_chiave, fonte, fonte_nome, esito, utente, adesso, c
             set(lista.categorie.values_list("pk", flat=True)),
             set(lista.soggetti.values_list("pk", flat=True)),
         )
-        lista.categorie.set([_categoria(str(n)[:100], cache) for n in r.get("categorie") or []])
-        lista.soggetti.set(
-            [per_chiave[str(k)] for k in r.get("membri") or [] if str(k) in per_chiave]
-        )
-        dopo = (
-            set(lista.categorie.values_list("pk", flat=True)),
-            set(lista.soggetti.values_list("pk", flat=True)),
-        )
-        if nuova:
+        lista.categorie.set(categorie)
+        lista.soggetti.set(soggetti)
+        if stato == "presa":
+            esito.liste_prese_in_carico.append(lista.nome)
+            registra(
+                Azione.MODIFICA,
+                lista,
+                utente=utente,
+                descrizione=f"Lista locale presa in carico dalla rubrica condivisa di "
+                f"{fonte_nome}: da ora il contenuto lo decide {fonte_nome}",
+            )
+        elif stato == "nuova":
             esito.liste_nuove.append(lista.nome)
+            if lista.nome != nome:
+                esito.liste_affiancate.append(lista.nome)
             registra(
                 Azione.CREAZIONE,
                 lista,
                 utente=utente,
-                descrizione=f"Lista ricevuta da {fonte_nome}",
+                descrizione=f"Lista ricevuta da {fonte_nome}"
+                + (
+                    f" (accanto alla lista locale «{nome}», lasciata intatta)"
+                    if lista.nome != nome
+                    else ""
+                ),
             )
-        elif prima != dopo:
+        elif prima != ({c.pk for c in categorie}, {x.pk for x in soggetti}):
             esito.liste_aggiornate.append(lista.nome)
-    for lista in da_staccare.values():
+    for lista in gia.values():
+        era_locale = lista.resa_locale
         lista.fonte = lista.fonte_nome = lista.chiave_fonte = ""
-        lista.ricevuta_il = None
-        lista.save(update_fields=["fonte", "fonte_nome", "chiave_fonte", "ricevuta_il"])
+        lista.ricevuta_il, lista.resa_locale = None, False
+        lista.save(
+            update_fields=["fonte", "fonte_nome", "chiave_fonte", "ricevuta_il", "resa_locale"]
+        )
+        if era_locale:
+            continue
         esito.liste_staccate.append(lista.nome)
         registra(
             Azione.MODIFICA,
@@ -501,6 +547,42 @@ def _ricevi_liste(righe, per_chiave, fonte, fonte_nome, esito, utente, adesso, c
             utente=utente,
             descrizione=f"Non più condivisa da {fonte_nome}: resta come lista locale",
         )
+
+
+@transaction.atomic
+def rendi_locale(lista, utente):
+    """La sezione stacca una lista ricevuta: diventa modificabile e la fonte non la aggiorna più
+    (le schede restano collegate: i loro dati li decide sempre la fonte)."""
+    lista = Lista.objects.select_for_update().get(pk=lista.pk)
+    if not lista.ricevuta:
+        raise ValidationError("La lista non è ricevuta da un'altra installazione.")
+    lista.resa_locale = True
+    lista.save(update_fields=["resa_locale"])
+    registra(
+        Azione.MODIFICA,
+        lista,
+        utente=utente,
+        descrizione=f"Resa locale: {lista.fonte_nome} non la aggiorna più",
+    )
+    return lista
+
+
+@transaction.atomic
+def ricevi_di_nuovo(lista, utente):
+    """Annulla «Rendi locale»: al prossimo aggiornamento il contenuto torna quello della fonte."""
+    lista = Lista.objects.select_for_update().get(pk=lista.pk)
+    if not lista.resa_locale:
+        raise ValidationError("La lista non è stata resa locale.")
+    lista.resa_locale = False
+    lista.save(update_fields=["resa_locale"])
+    registra(
+        Azione.MODIFICA,
+        lista,
+        utente=utente,
+        descrizione=f"Di nuovo ricevuta da {lista.fonte_nome}: il contenuto sarà sostituito al "
+        "prossimo aggiornamento",
+    )
+    return lista
 
 
 def anteprima(dati, utente=None):
@@ -521,7 +603,8 @@ def leggi_file(contenuto):
 
 
 def fonti_ricevute():
-    """Da chi abbiamo ricevuto liste: [(fonte_nome, ultima ricezione, liste)]."""
+    """Da chi abbiamo ricevuto liste: [(fonte_nome, ultima ricezione, liste)], comprese quelle
+    rese locali (che la fonte non aggiorna più)."""
     elenco = {}
     for lista in Lista.objects.exclude(fonte="").order_by("nome"):
         voce = elenco.setdefault(lista.fonte, [lista.fonte_nome, lista.ricevuta_il, []])

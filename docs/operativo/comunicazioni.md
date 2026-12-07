@@ -247,11 +247,20 @@ più condivise, schede nuove, collegate o aggiornate) e nulla si salva finché n
 
 - Le liste ricevute portano la scritta **«da …»** e non si modificano: si usano per scrivere,
   esportare e stampare le etichette come le altre. Le sezioni restano libere di avere le proprie.
+- **Rendi locale** (nella pagina della lista ricevuta) la stacca: diventa modificabile e la
+  federazione non la aggiorna più, anche se continua a condividerla; le sue schede restano
+  aggiornate dalla federazione. **Ricevi di nuovo** annulla la scelta: al prossimo aggiornamento il
+  contenuto torna quello della federazione.
 - Le schede ricevute si possono correggere, ma **la federazione decide**: al giro successivo la
   correzione è sostituita (e segnalata nell'anteprima e nel registro). La scheda mostra da chi arriva.
-- Alla prima ricezione una scheda già presente e uguale (stesso nome e qualifica, o stessa
-  denominazione per gli enti) viene **collegata** invece di creare un doppione; mai la scheda di un
-  socio. Così una lista locale con lo stesso nome e senza regole sui soci diventa quella ricevuta.
+- Alla prima ricezione una scheda già presente e uguale (stesso nome e qualifica, o per gli enti
+  stesso codice fiscale o stessa denominazione) viene **collegata** invece di creare un doppione;
+  mai la scheda di un socio né una archiviata.
+- Una **lista locale con lo stesso nome** viene **presa in carico** (diventa quella ricevuta) solo
+  se **nessuno ne esce**: niente soci o organo, nessuna categoria in più e ogni componente di oggi
+  presente anche nella lista della federazione. Altrimenti resta intatta e la lista ricevuta arriva
+  accanto, come «Nome (federazione)». L'anteprima e il registro attività dicono quali liste locali
+  sono state prese in carico.
 - La scheda che rappresenta la sezione stessa (stessa email o PEC dell'ente) non viene importata.
 - Liste e schede che la federazione smette di condividere **restano** come locali.
 

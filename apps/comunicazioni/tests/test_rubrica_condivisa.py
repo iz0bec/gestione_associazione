@@ -155,6 +155,8 @@ def test_adozione_senza_doppioni_mai_soci_ne_se_stessi(admin):
     esito = rc.ricevi(_pacchetto(schede, liste))
     assert esito.schede_adottate == 1 and esito.schede_nuove == 1
     assert any("questa installazione" in s for s in esito.saltate)
+    assert esito.liste_prese_in_carico == ["Organi centrali"]
+    assert esito.liste_affiancate == ["Autorità (Federazione di Prova)"]
     landi.refresh_from_db()
     assert landi.cognome == "LANDI" and landi.email == "p@example.org"
     assert Soggetto.objects.filter(cognome__iexact="landi").count() == 1
@@ -180,6 +182,16 @@ def test_lista_ricevuta_in_sola_lettura_e_pagine(admin, client):
     assert "rubrica condivisa" in client.get(scheda.get_absolute_url()).content.decode()
     pagina = client.get(reverse("comunicazioni:rubrica_condivisa")).content.decode()
     assert "Da Federazione di Prova" in pagina
+    pagina = client.get(lista.get_absolute_url()).content.decode()
+    assert "Rendi locale" in pagina
+    client.post(reverse("comunicazioni:lista_ricezione", args=[lista.pk]), {"azione": "locale"})
+    lista.refresh_from_db()
+    assert lista.resa_locale and not lista.ricevuta
+    assert client.get(reverse("comunicazioni:lista_modifica", args=[lista.pk])).status_code == 200
+    assert "Ricevi di nuovo" in client.get(lista.get_absolute_url()).content.decode()
+    client.post(reverse("comunicazioni:lista_ricezione", args=[lista.pk]), {"azione": "ricevi"})
+    lista.refresh_from_db()
+    assert lista.ricevuta
     assert "da Federazione di Prova" in client.get(reverse("comunicazioni:liste")).content.decode()
 
 
@@ -269,3 +281,55 @@ def test_ente_per_codice_fiscale_senza_violare_l_unicita():
     assert prefettura != altro and prefettura.codice_fiscale is None
     assert any("96000000000" in a for a in esito.avvisi)
     assert not rc.ricevi(_pacchetto(schede)).correzioni_sostituite  # stabile ai giri successivi
+
+
+def test_lista_locale_presa_in_carico_solo_senza_perdite():
+    prefetto = Soggetto.objects.create(cognome="Verdi", nome="Anna", qualifica="Prefetto")
+    sindaco = Soggetto.objects.create(cognome="Neri", nome="Luca", qualifica="Sindaco")
+    vicini = Categoria.objects.create(nome="Vicini")
+    autorita = Lista.objects.create(nome="Autorità")  # ha anche il sindaco del paese
+    autorita.soggetti.add(prefetto, sindaco)
+    enti = Lista.objects.create(nome="Enti")  # una categoria che la federazione non ha
+    enti.categorie.add(vicini)
+    prefetti = Lista.objects.create(nome="Prefetti")  # nessuno ne uscirebbe
+    prefetti.soggetti.add(prefetto)
+    righe = [{"chiave": str(i), "nome": n, "descrizione": "", "categorie": [], "membri": ["1"]}
+             for i, n in enumerate(["Autorità", "Enti", "Prefetti"])]  # fmt: skip
+    pacchetto = _pacchetto([_scheda(1, "Verdi", "Anna", qualifica="Prefetto")], righe)
+    anteprima = rc.anteprima(pacchetto)
+    assert anteprima.liste_prese_in_carico == ["Prefetti"]
+    assert not Lista.objects.exclude(fonte="").exists()  # l'anteprima non salva
+    esito = rc.ricevi(pacchetto)
+    assert esito.liste_prese_in_carico == ["Prefetti"]
+    assert sorted(esito.liste_affiancate) == ["Autorità (Federazione di Prova)",
+                                              "Enti (Federazione di Prova)"]  # fmt: skip
+    autorita.refresh_from_db()
+    assert not autorita.ricevuta and set(autorita.soggetti.all()) == {prefetto, sindaco}
+    assert list(enti.categorie.all()) == [vicini]
+    assert Lista.objects.get(nome="Prefetti").ricevuta
+    # un altro giro non cambia nulla e non crea altri doppioni
+    assert not rc.ricevi(pacchetto).cambiamenti
+    assert Lista.objects.filter(nome__startswith="Autorità").count() == 2
+
+
+def test_rendi_locale_e_ricevi_di_nuovo():
+    schede = [_scheda(1, "Verdi", "Anna"), _scheda(2, "Neri", "Luca")]
+    righe = [
+        {"chiave": "7", "nome": "Autorità", "descrizione": "", "categorie": [], "membri": ["1"]}
+    ]
+    rc.ricevi(_pacchetto(schede, righe))
+    lista = rc.rendi_locale(Lista.objects.get(nome="Autorità"), None)
+    locale = Soggetto.objects.create(cognome="Bianchi", nome="Ugo")
+    lista.soggetti.add(locale)
+    righe[0]["membri"] = ["1", "2"]
+    esito = rc.ricevi(_pacchetto(schede, righe))
+    assert not esito.liste_aggiornate and not esito.liste_nuove
+    assert {s.cognome for s in lista.soggetti.all()} == {"Verdi", "Bianchi"}
+    rc.ricevi_di_nuovo(lista, None)
+    assert rc.ricevi(_pacchetto(schede, righe)).liste_aggiornate == ["Autorità"]
+    assert {s.cognome for s in lista.soggetti.all()} == {"Verdi", "Neri"}
+    # resa locale e poi non più condivisa: si stacca senza avvisi
+    rc.rendi_locale(lista, None)
+    esito = rc.ricevi(_pacchetto(schede, []))
+    lista.refresh_from_db()
+    assert not esito.liste_staccate and lista.fonte == "" and not lista.resa_locale

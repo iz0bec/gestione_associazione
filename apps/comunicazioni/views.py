@@ -806,6 +806,28 @@ class RubricaCondivisaView(PermessoMixin, FormView):
         return redirect("comunicazioni:rubrica_condivisa")
 
 
+class ListaRicezioneView(PermessoMixin, View):
+    """«Rendi locale» una lista ricevuta, o «Ricevi di nuovo» quella resa locale."""
+
+    permission_required = "comunicazioni.change_lista"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        lista = get_object_or_404(Lista, pk=pk)
+        try:
+            if request.POST.get("azione") == "ricevi":
+                rubrica_condivisa.ricevi_di_nuovo(lista, request.user)
+                messages.success(request, f"Al prossimo aggiornamento il contenuto tornerà quello "
+                                          f"di {lista.fonte_nome}.")  # fmt: skip
+            else:
+                rubrica_condivisa.rendi_locale(lista, request.user)
+                messages.success(request, f"Lista resa locale: ora si modifica qui e "
+                                          f"{lista.fonte_nome} non la aggiorna più.")  # fmt: skip
+        except ValidationError as e:
+            _errore(request, e)
+        return redirect(lista)
+
+
 class RubricaCondivisaFileView(PermessoMixin, View):
     """Il file delle liste condivise, per le sezioni senza collegamento."""
 

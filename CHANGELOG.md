@@ -12,7 +12,10 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   componenti, via API (nuovo ambito «Rubrica condivisa: lettura», `GET /api/v1/rubrica`) o con il
   file importato con anteprima. Mai schede di soci, note, dati di nascita o consensi. La federazione
   decide il contenuto: le correzioni locali sono segnalate e sostituite al giro successivo; alla
-  prima ricezione le schede e le liste già presenti uguali vengono collegate, senza doppioni.
+  prima ricezione le schede già presenti uguali vengono collegate, senza doppioni. Una lista locale
+  con lo stesso nome è presa in carico solo se nessuno ne esce (altrimenti resta intatta e quella
+  ricevuta arriva accanto); **Rendi locale** stacca una lista ricevuta, **Ricevi di nuovo** la
+  riaggancia.
 
 ## [1.12.1] - 2026-12-07
 

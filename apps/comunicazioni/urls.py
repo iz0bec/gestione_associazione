@@ -47,6 +47,7 @@ urlpatterns = [
         views.RubricaCondivisaFileView.as_view(),
         name="rubrica_condivisa_file",
     ),
+    path("liste/<int:pk>/ricezione/", views.ListaRicezioneView.as_view(), name="lista_ricezione"),
     path("liste/<int:pk>/esporta/", views.ListaEsportaView.as_view(), name="lista_esporta"),
     path("liste/<int:pk>/etichette/", views.ListaEtichetteView.as_view(), name="lista_etichette"),
     path("telegram/<int:pk>/", views.TelegramInvitoView.as_view(), name="telegram_invito"),
