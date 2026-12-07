@@ -106,6 +106,12 @@ class Organizzazione(models.Model):
     stile_menu = models.CharField(
         "menu laterale", max_length=10, choices=StileMenu.choices, default=StileMenu.SCURO
     )
+    moduli_spenti = models.JSONField(
+        "moduli spenti",
+        default=list,
+        blank=True,
+        help_text="Moduli facoltativi non usati dall'ente (apps/core/moduli.py).",
+    )
     configurata = models.BooleanField(
         "configurazione iniziale completata", default=False, editable=False
     )

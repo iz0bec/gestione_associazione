@@ -25,6 +25,9 @@
           <div class="datagrid-item"><div class="datagrid-title">Contatti</div><div class="datagrid-content">{{ org.email|default:"—" }}{% if org.pec %}<div class="small">PEC {{ org.pec }}</div>{% endif %}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Aspetto</div><div class="datagrid-content">{% include "includes/marchio.html" %} <span class="campione-colore ms-1"></span> {{ org.colore_primario }} · menu {{ org.get_stile_menu_display|lower }}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Sezioni</div><div class="datagrid-content">{% for s in sezioni %}{{ s.codice }} {{ s.nome }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Cariche</div><div class="datagrid-content">{% for nome, persona in cariche %}{{ nome }}: {% if persona %}{{ persona.nome_completo }}{% else %}<span class="text-warning">non indicato</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Rappresentante legale</div><div class="datagrid-content">{% if rappresentante %}{{ rappresentante.nome }}<div class="small text-secondary">{{ rappresentante.qualifica }}</div>{% else %}<span class="text-warning">nessuno: indicare il presidente</span>{% endif %}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Moduli facoltativi</div><div class="datagrid-content">{% for e, nome, d, acceso in moduli %}<span class="badge {% if acceso %}bg-green-lt{% else %}bg-secondary-lt{% endif %} me-1 mb-1">{{ nome }}{% if not acceso %} · spento{% endif %}</span>{% endfor %}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Tesseramento</div><div class="datagrid-content">{% if listino %}{{ listino.anno }}: acquisto {{ listino.costo_acquisto|floatformat:"2g" }} €<div class="small">{% for q in listino.quote.all %}{{ q.tipologia.nome }} {{ q.importo|floatformat:"2g" }} €{% if not forloop.last %} · {% endif %}{% endfor %}</div>{% else %}<span class="text-warning">listino non fissato</span>{% endif %}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Tesoreria</div><div class="datagrid-content">{% if esercizio %}Esercizio {{ esercizio.anno }}<div class="small">{% for s in esercizio.saldi.all %}{{ s.conto.nome }} {{ s.iniziale|floatformat:"2g" }} €{% if not forloop.last %} · {% endif %}{% endfor %}</div>{% else %}<span class="text-warning">nessun esercizio aperto</span>{% endif %}</div></div>
         </div>
@@ -85,6 +88,38 @@
           <p class="form-hint">Ogni utente potrà essere limitato ai soci e alle tessere delle proprie sezioni.</p>
         </div>
       </div>
+    {% elif passo == "moduli" %}
+      <p class="text-secondary">Anagrafica, soci, protocollo, organi sociali, comunicazioni, tesoreria e calendario ci sono sempre. Questi moduli si possono spegnere se l'ente non li usa: spariscono dal menu e dal cruscotto per tutti. I dati non si perdono e si riaccendono quando servono, ripetendo questo passo.</p>
+      <fieldset class="mb-3"><legend class="h3">Moduli facoltativi</legend>
+        <div class="row">{% for campo in form.campi_moduli %}<div class="col-md-6">{{ campo.as_field_group }}</div>{% endfor %}</div>
+      </fieldset>
+      <fieldset><legend class="h3">Servizi al pubblico e ai soci</legend>
+        {% for campo in form.campi_pubblici %}{{ campo.as_field_group }}{% endfor %}
+      </fieldset>
+    {% elif passo == "organi" %}
+      <p class="text-secondary">Ricevute, convocazioni, attestati e lettere portano in calce le firme di chi ricopre le cariche alla data del documento. Indicare chi è in carica oggi nel consiglio direttivo (le altre cariche e gli altri organi si gestiscono in Organi sociali). Lasciare vuoto ciò che non c'è.</p>
+      <fieldset class="mb-3"><legend class="h3">Cariche principali</legend>
+        {% for nome, cognome, nome_proprio, dal in form.righe_cariche %}
+        <div class="row">
+          <div class="col-md-5">{{ cognome.as_field_group }}</div>
+          <div class="col-md-4">{{ nome_proprio.as_field_group }}</div>
+          <div class="col-md-3">{{ dal.as_field_group }}</div>
+        </div>
+        {% endfor %}
+        <p class="form-hint">Una persona già in anagrafica con lo stesso nome viene riutilizzata. Se si indica una persona diversa da quella in carica, la carica precedente termina dalla data indicata.</p>
+      </fieldset>
+      <fieldset data-mostra-secondo="rappresentante"><legend class="h3">Rappresentante legale</legend>
+        <p class="form-hint">Firma gli atti del titolare del trattamento dei dati (privacy): riepiloghi dei dati personali, informative, nomine. Di solito è il presidente; in un'associazione nazionale può essere il presidente nazionale anche per le sezioni.</p>
+        {{ form.rappresentante.as_field_group }}
+        <div class="row" data-valori="altra">
+          <div class="col-md-4">{{ form.rl_cognome.as_field_group }}</div>
+          <div class="col-md-4">{{ form.rl_nome.as_field_group }}</div>
+          <div class="col-md-4">{{ form.rl_dal.as_field_group }}</div>
+          <div class="col-md-8">{{ form.rl_qualifica.as_field_group }}</div>
+          {% if form.rl_tutta %}<div class="col-12">{{ form.rl_tutta.as_field_group }}</div>{% endif %}
+        </div>
+        <p class="form-hint">Deleghe e sostituzioni (vicepresidente facente funzione, deleghe di firma) si registrano in Organi sociali → Deleghe e sostituzioni.</p>
+      </fieldset>
     {% elif passo == "tesseramento" %}
       <p class="text-secondary">Il costo d'acquisto è quanto si paga alla sede centrale per ogni tessera; la quota è il prezzo chiesto al socio, per tipologia. Si rivedono ogni anno all'apertura dell'esercizio (Tesseramento › Listino).</p>
       <div class="row">

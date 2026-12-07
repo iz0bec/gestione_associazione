@@ -17,7 +17,9 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from PIL import Image
 
+from apps.core import moduli
 from apps.core.models import Organizzazione
+from apps.organi.firme import in_carica_al, legale_rappresentante
 from apps.soci import servizi as soci
 from apps.soci.models import Sezione, TipologiaSocio
 from apps.tesoreria.models import Conto, Esercizio
@@ -57,7 +59,8 @@ class TestConfigurazione:
 
     def test_percorso_completo(self, admin_client):
         Organizzazione.objects.update(configurata=False)
-        for p in ["ente", "aspetto", "sezioni", "tesseramento", "tesoreria", "riepilogo"]:
+        for p in ["ente", "aspetto", "sezioni", "moduli", "organi", "tesseramento", "tesoreria",
+                  "riepilogo"]:  # fmt: skip
             assert admin_client.get(passo(p)).status_code == 200, p
         r = admin_client.post(passo("ente"), {"denominazione": "ANCR Sezione di Prova",
                                                "provincia": "pz", "comune": "Avigliano"})  # fmt: skip
@@ -67,7 +70,20 @@ class TestConfigurazione:
         assert r.url == passo("sezioni")
         r = admin_client.post(passo("sezioni"), {"struttura": "federazione",
                                                   "elenco": "085; Avigliano; Avigliano; pz\n086; Potenza"})  # fmt: skip
+        assert r.url == passo("moduli")
+        moduli_scelti = {f"mod_{e}": "on" for e in moduli.ETICHETTE if e != "patrimonio"}
+        r = admin_client.post(passo("moduli"), {**moduli_scelti, "iscrizioni_online": "on"})
+        assert r.url == passo("organi")
+        assert Organizzazione.corrente().moduli_spenti == ["patrimonio"]
+        r = admin_client.post(passo("organi"), {
+            "presidente_cognome": "Rossi", "presidente_nome": "Mario",
+            "segretario_cognome": "Bianchi", "segretario_nome": "Anna",
+            "rappresentante": "altra", "rl_cognome": "Verdi", "rl_nome": "Luigi",
+            "rl_qualifica": "Il Presidente nazionale", "rl_tutta": "on",
+        })  # fmt: skip
         assert r.url == passo("tesseramento")
+        assert in_carica_al("presidente").cognome == "Rossi"
+        assert legale_rappresentante(ambito="privacy").nome == "Luigi Verdi"
         assert list(Sezione.objects.values_list("codice", "nome", "provincia")) == [
             ("085", "Avigliano", "PZ"), ("086", "Potenza", ""),
         ]  # fmt: skip
@@ -85,7 +101,8 @@ class TestConfigurazione:
         e = Esercizio.objects.get(anno=ANNO)
         assert sorted(s.iniziale for s in e.saldi.all()) == [Decimal("100"), Decimal("1500")]
         html = admin_client.get(passo("riepilogo")).content.decode()
-        assert "ANCR Sezione di Prova" in html and "Potenza" in html
+        assert "ANCR Sezione di Prova" in html and "Potenza" in html and "Luigi Verdi" in html
+        assert "Patrimonio · spento" in html
         assert admin_client.post(passo("riepilogo")).url == reverse("core:cruscotto")
         org = Organizzazione.corrente()
         assert org.configurata and org.provincia == "PZ" and org.colore_primario == "#aa3300"
@@ -177,3 +194,44 @@ class TestInizializza:
         with pytest.raises(CommandError, match="pg_dump"):
             call_command("inizializza", conferma=nome, stdout=io.StringIO())
         assert Soggetto.objects.filter(cognome="Resta").exists()
+
+
+class TestModuliFacoltativi:
+    def test_modulo_spento_niente_permessi_ne_menu(self, admin_client):
+        assert admin_client.get(reverse("patrimonio:inventario")).status_code == 200
+        Organizzazione.objects.update(moduli_spenti=["patrimonio", "chat"])
+        assert admin_client.get(reverse("patrimonio:inventario")).status_code == 403
+        html = admin_client.get(reverse("core:cruscotto")).content.decode()
+        assert reverse("patrimonio:inventario") not in html and 'id="pannello-chat"' not in html
+        assert reverse("protocollo:elenco") in html  # i moduli di base restano
+
+    def test_predefinito_tutti_accesi_e_lavori(self, monkeypatch):
+        assert moduli.spenti() == set()
+        from apps.core.management.commands.pianificatore import Command
+
+        eseguiti = []
+        monkeypatch.setattr(
+            "apps.core.management.commands.pianificatore.call_command",
+            lambda nome, **k: eseguiti.append(nome),
+        )
+        monkeypatch.setattr(
+            "apps.core.management.commands.pianificatore.close_old_connections", lambda: None
+        )
+        Organizzazione.objects.update(moduli_spenti=["progetti"])
+        comando = Command()
+        comando._esegui("raccogli_bandi")
+        comando._esegui("invia_coda")
+        assert eseguiti == ["invia_coda"]
+
+    def test_rappresentante_torna_al_presidente(self, admin_client):
+        dati = {"presidente_cognome": "Rossi", "presidente_nome": "Mario",
+                "rappresentante": "altra", "rl_cognome": "Verdi", "rl_nome": "Luigi"}  # fmt: skip
+        admin_client.post(passo("organi"), dati)
+        assert legale_rappresentante(ambito="privacy").nome == "Luigi Verdi"
+        admin_client.post(passo("organi"), {**dati, "rappresentante": "presidente"})
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        domani = timezone.localdate() + timedelta(days=1)
+        assert legale_rappresentante(domani, ambito="privacy").nome == "Mario Rossi"

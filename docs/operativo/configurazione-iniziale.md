@@ -11,7 +11,7 @@
 
 # Configurazione iniziale
 
-Al primo accesso l'amministratore viene accompagnato dalla **configurazione guidata**. Sono sei
+Al primo accesso l'amministratore viene accompagnato dalla **configurazione guidata**. Sono otto
 passi; ognuno salva subito i dati, quindi si può interrompere e riprendere. Ogni passo si può
 anche **saltare** e completare dopo. La configurazione si può rifare quando serve da
 **Sistema → Configurazione guidata**: i dati già inseriti compaiono già compilati.
@@ -73,7 +73,52 @@ In una federazione soci e tessere fisiche appartengono a una sezione. A ogni ute
 assegnare una o più sezioni: vedrà e gestirà solo quelle. Protocollo, organi, tesoreria e
 patrimonio restano unici dell'ente che usa l'applicazione.
 
-### 4. Tesseramento
+### 4. Moduli
+
+Anagrafica, soci e tesseramento, protocollo, organi sociali, comunicazioni, tesoreria e calendario
+ci sono sempre. Gli altri moduli sono **facoltativi** e, se l'ente non li usa, si possono spegnere:
+
+| Modulo | A cosa serve |
+|---|---|
+| Rinnovo degli organi | procedura elettorale: liste, votanti, esiti, nomine, commissariamento |
+| Modelli di stampa | lettere, attestati e moduli con segnaposto, firme e timbri |
+| Eventi e adesioni | cerimonie, gite e iniziative con le adesioni |
+| Patrimonio | inventario dei beni, prestiti, schede pubbliche con QR |
+| Progetti e bandi | idee, bandi con raccolta automatica, progetti e rendiconti |
+| Volontari e servizi | registro dei volontari, servizi e turni, ore e attestati |
+| Presenze | entrate e uscite con badge e lettori |
+| Bacheca | avvisi interni agli operatori con conferma di lettura |
+| Chat interna | discussioni fra gli operatori |
+
+**Di base sono tutti accesi**, come nelle installazioni esistenti. Un modulo spento sparisce per
+tutti, amministratore compreso: menu, pagine, riquadri del cruscotto, ricerca; i suoi lavori
+automatici (raccolta dei bandi, chiusura delle presenze, promemoria) non girano. **I dati non si
+cancellano**: riaccendendolo si ritrova tutto com'era.
+
+Nello stesso passo si scelgono i **servizi al pubblico**: domanda di iscrizione online, area
+personale dei soci, pagina pubblica dell'ente (si cambiano anche in *Sistema → Organizzazione*).
+
+### 5. Cariche e firme
+
+Ricevute, convocazioni, attestati e lettere portano in calce le firme di chi ricopre le cariche
+**alla data del documento**. Qui si indicano, per il consiglio direttivo dell'ente:
+
+| Dato | Note |
+|---|---|
+| Presidente, vicepresidente, segretario, tesoriere | cognome, nome e data di inizio; vuoto se la carica non c'è. Una persona già in anagrafica con lo stesso nome viene riutilizzata |
+| Rappresentante legale | **il presidente** (caso più comune, nessun dato in più) oppure **una persona diversa**: cognome, nome, data, qualifica sopra la firma (es. «Il Presidente nazionale») |
+
+Il rappresentante legale firma gli **atti del titolare del trattamento** (privacy): riepiloghi
+dei dati personali, informative, nomine. Se è una persona diversa dal presidente, in una
+federazione si può indicare che vale **per tutte le sezioni** che non ne hanno uno proprio. Se
+in seguito torna a essere il presidente, la nomina della persona diversa cessa dal giorno stesso.
+
+Se si cambia un nome già in carica, la carica precedente termina dalla data indicata. Gli altri
+organi (assemblea, collegio dei revisori) e le altre cariche si gestiscono in **Organi sociali**;
+sostituzioni e deleghe di firma in **Organi sociali → Deleghe e sostituzioni** (vedi
+[Deleghe e sostituzioni](organi.md#deleghe-e-sostituzioni)).
+
+### 6. Tesseramento
 
 | Dato | Esempio | Note |
 |---|---|---|
@@ -86,7 +131,7 @@ Le tipologie predefinite si possono rinominare o integrare da **Tesseramento →
 e quote si rivedono ogni anno: all'apertura di un nuovo esercizio il listino viene copiato
 dall'anno precedente e va confermato (vedi [Listino del tesseramento](soci.md#listino-del-tesseramento)).
 
-### 5. Tesoreria
+### 7. Tesoreria
 
 | Dato | Note |
 |---|---|
@@ -98,9 +143,9 @@ dall'anno precedente e va confermato (vedi [Listino del tesseramento](soci.md#li
 Altri conti (postale, carta prepagata) si aggiungono in **Tesoreria → Conti**. Dal secondo esercizio
 i saldi iniziali si riportano da soli alla chiusura.
 
-### 6. Riepilogo
+### 8. Riepilogo
 
-Mostra tutto ciò che è stato inserito e segnala cosa manca. Con **Concludi la configurazione** si
+Mostra tutto ciò che è stato inserito (anche cariche, rappresentante legale e moduli spenti) e segnala cosa manca. Con **Concludi la configurazione** si
 arriva al cruscotto. Il riepilogo ricorda anche le attività successive.
 
 ## Dopo la configurazione

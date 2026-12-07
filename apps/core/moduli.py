@@ -1,0 +1,60 @@
+# ******************************************************
+# * Progetto:    Gestione Associazione
+# * Autore:      Bartolomeo Santoro aka IZ0BEC
+# * Email:       info@iz0bec.info
+# * Descrizione: Moduli facoltativi che l'ente può spegnere (configurazione guidata, passo
+# *              «Moduli»). Un modulo spento non dà permessi a nessuno, nemmeno al superutente
+# *              (Utente.has_perm): spariscono menu, pagine, riquadri del cruscotto e ricerca; i
+# *              suoi lavori periodici non girano. I dati restano: riaccendendolo si ritrovano.
+# * Licenza:     CC0 1.0 Universal (pubblico dominio)
+# * SPDX-License-Identifier: CC0-1.0
+# ******************************************************
+
+# app_label, nome, descrizione (in ordine di presentazione)
+FACOLTATIVI = [
+    ("elezioni", "Rinnovo degli organi",
+     "Procedura elettorale: liste, votanti e deleghe, esiti, nomine, commissariamento."),
+    ("documenti", "Modelli di stampa",
+     "Lettere, attestati e moduli con segnaposto, firme e timbri, stampati o protocollati."),
+    ("eventi", "Eventi e adesioni",
+     "Cerimonie, gite e iniziative con adesioni anche dal sito e dall'area personale."),
+    ("patrimonio", "Patrimonio",
+     "Inventario dei beni, prestiti, schede pubbliche con QR, passaggio di consegne."),
+    ("progetti", "Progetti e bandi",
+     "Idee e necessità, bandi con raccolta automatica, progettazione, esecuzione e rendiconto."),
+    ("volontariato", "Volontari e servizi",
+     "Registro dei volontari (Codice del Terzo settore), servizi e turni, ore e attestati."),
+    ("presenze", "Presenze",
+     "Entrate e uscite con badge, lettori collegati, terminale da parete o app."),
+    ("bacheca", "Bacheca",
+     "Avvisi interni per gli operatori, con la conferma di lettura."),
+    ("chat", "Chat interna",
+     "Discussioni fra gli operatori, anche legate alla scheda che si ha davanti."),
+]  # fmt: skip
+ETICHETTE = [m[0] for m in FACOLTATIVI]
+
+# lavori periodici (manage.py pianificatore) che appartengono a un modulo facoltativo
+LAVORI = {
+    "raccogli_bandi": "progetti",
+    "promemoria_bandi": "progetti",
+    "chiudi_presenze": "presenze",
+    "promemoria_servizi": "volontariato",
+}
+
+
+def spenti():
+    """Le etichette dei moduli spenti (lettura dal database: in una richiesta conviene la
+    cache sull'utente, vedi Utente.has_perm)."""
+    from .models import Organizzazione
+
+    return set(Organizzazione.corrente().moduli_spenti or []) & set(ETICHETTE)
+
+
+def attivo(app_label):
+    return app_label not in spenti()
+
+
+def elenco():
+    """Per i template: [(etichetta, nome, descrizione, attivo)]."""
+    off = spenti()
+    return [(e, n, d, e not in off) for e, n, d in FACOLTATIVI]

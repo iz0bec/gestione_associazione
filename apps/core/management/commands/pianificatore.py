@@ -115,6 +115,11 @@ class Command(BaseCommand):
 
     def _esegui(self, comando, **opzioni):
         close_old_connections()
+        from apps.core import moduli
+
+        modulo = moduli.LAVORI.get(comando)
+        if modulo and not moduli.attivo(modulo):
+            return  # modulo facoltativo spento: il lavoro non serve
         try:
             call_command(comando, stdout=self.stdout, stderr=self.stderr, **opzioni)
         except Exception as e:  # noqa: BLE001 - un lavoro in errore non ferma il pianificatore

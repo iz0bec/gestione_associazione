@@ -3,8 +3,9 @@
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
 # * Descrizione: Configurazione iniziale guidata (wizard): dati dell'ente, aspetto, sezioni,
-# *              tesseramento (listino), tesoreria (esercizio e saldi), riepilogo. Ogni passo
-# *              salva subito; si può ripetere in seguito per rivedere le impostazioni.
+# *              moduli facoltativi e servizi al pubblico, cariche principali e rappresentante
+# *              legale, tesseramento (listino), tesoreria (esercizio e saldi), riepilogo. Ogni
+# *              passo salva subito; si può ripetere in seguito per rivedere le impostazioni.
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
@@ -22,6 +23,8 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views import View
 
+from apps.anagrafica.forms import CampoData
+
 from . import invio
 from .audit import Azione, registra
 from .forms import AspettoForm, EnteForm, StileMixin
@@ -32,6 +35,8 @@ PASSI = [
     ("ente", "Dati dell'ente", "building"),
     ("aspetto", "Logo e colori", "palette"),
     ("sezioni", "Sezioni", "map-pin"),
+    ("moduli", "Moduli", "puzzle"),
+    ("organi", "Cariche e firme", "users-group"),
     ("tesseramento", "Tesseramento", "id-badge-2"),
     ("tesoreria", "Tesoreria", "cash"),
     ("riepilogo", "Riepilogo", "checklist"),
@@ -105,6 +110,210 @@ class SezioniForm(StileMixin, forms.Form):
                     f"Ogni comune può avere una sola sezione: ripetuto {', '.join(doppi)}."
                 )
         return d
+
+
+SERVIZI_PUBBLICI = ["iscrizioni_online", "area_soci", "pagina_pubblica"]
+
+
+class ModuliForm(StileMixin, forms.Form):
+    """Moduli facoltativi da usare e servizi al pubblico (si cambiano anche in seguito)."""
+
+    def __init__(self, *args, **kwargs):
+        from . import moduli
+
+        super().__init__(*args, **kwargs)
+        org = Organizzazione.corrente()
+        for etichetta, nome, descrizione, acceso in moduli.elenco():
+            self.fields[f"mod_{etichetta}"] = forms.BooleanField(
+                label=nome, help_text=descrizione, required=False, initial=acceso
+            )
+        for campo in SERVIZI_PUBBLICI:
+            modello = Organizzazione._meta.get_field(campo)
+            self.fields[campo] = forms.BooleanField(
+                label=str(modello.verbose_name).capitalize(), help_text=modello.help_text,
+                required=False, initial=getattr(org, campo),
+            )  # fmt: skip
+
+    def campi_moduli(self):
+        return [self[n] for n in self.fields if n.startswith("mod_")]
+
+    def campi_pubblici(self):
+        return [self[n] for n in SERVIZI_PUBBLICI]
+
+
+def _salva_moduli(form, utente):
+    from . import moduli
+
+    org = Organizzazione.corrente()
+    prima = {"spenti": sorted(org.moduli_spenti or []),
+             **{c: getattr(org, c) for c in SERVIZI_PUBBLICI}}  # fmt: skip
+    org.moduli_spenti = [e for e in moduli.ETICHETTE if not form.cleaned_data[f"mod_{e}"]]
+    for campo in SERVIZI_PUBBLICI:
+        setattr(org, campo, form.cleaned_data[campo])
+    dopo = {"spenti": sorted(org.moduli_spenti),
+            **{c: getattr(org, c) for c in SERVIZI_PUBBLICI}}  # fmt: skip
+    if prima != dopo:
+        org.save(update_fields=["moduli_spenti", *SERVIZI_PUBBLICI, "modificato_il"])
+        registra(Azione.MODIFICA, org, utente=utente, descrizione="Moduli e servizi al pubblico",
+                 prima=prima, dopo=dopo)  # fmt: skip
+
+
+RUOLI_PRINCIPALI = [
+    ("presidente", "Presidente"),
+    ("vicepresidente", "Vicepresidente"),
+    ("segretario", "Segretario"),
+    ("tesoriere", "Tesoriere"),
+]
+
+
+def _consiglio():
+    """L'organo di amministrazione dell'associazione (lo crea se manca)."""
+    from apps.organi.models import Organo
+
+    organo = (
+        Organo.objects.filter(sezione__isnull=True, tipo=Organo.Tipo.CONSIGLIO)
+        .order_by("pk")
+        .first()
+    )
+    return organo or Organo.objects.create(
+        nome="Consiglio direttivo", sigla="CD", tipo=Organo.Tipo.CONSIGLIO
+    )
+
+
+class OrganiForm(StileMixin, forms.Form):
+    """Chi firma i documenti: cariche principali del consiglio e rappresentante legale."""
+
+    rappresentante = forms.ChoiceField(
+        label="Chi rappresenta legalmente l'ente?",
+        choices=[
+            ("presidente", "Il presidente in carica, come prevede lo statuto (il caso più comune)"),
+            ("altra", "Una persona diversa (es. il presidente nazionale, un commissario)"),
+        ],
+        widget=forms.RadioSelect,
+        initial="presidente",
+    )
+    rl_cognome = forms.CharField(label="Cognome", max_length=100, required=False)
+    rl_nome = forms.CharField(label="Nome", max_length=100, required=False)
+    rl_qualifica = forms.CharField(
+        label="Qualifica sopra la firma", max_length=100, required=False,
+        initial="Il Legale rappresentante", help_text="Es. «Il Presidente nazionale».",
+    )  # fmt: skip
+    rl_dal = forms.DateField(label="Dal", required=False, widget=CampoData)
+    rl_tutta = forms.BooleanField(
+        label="Vale anche per tutte le sezioni",
+        required=False,
+        help_text="Le sezioni senza un proprio rappresentante legale firmano gli atti privacy con "
+        "questo nome; gli altri documenti restano firmati dai presidenti di sezione.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        from apps.organi import firme
+
+        super().__init__(*args, **kwargs)
+        self.in_carica = {}
+        for ruolo, nome in RUOLI_PRINCIPALI:
+            persona = firme.in_carica_al(ruolo)
+            self.in_carica[ruolo] = persona
+            aiuto = f"In carica: {persona.nome_completo}." if persona else "Carica non indicata."
+            self.fields[f"{ruolo}_cognome"] = forms.CharField(
+                label=f"{nome}: cognome", max_length=100, required=False,
+                initial=persona.cognome if persona else "", help_text=aiuto,
+            )  # fmt: skip
+            self.fields[f"{ruolo}_nome"] = forms.CharField(
+                label="Nome", max_length=100, required=False,
+                initial=persona.nome if persona else "",
+            )  # fmt: skip
+            self.fields[f"{ruolo}_dal"] = forms.DateField(
+                label="In carica dal", required=False,
+                widget=CampoData,
+            )  # fmt: skip
+        nomina = firme.rappresentante_legale_al()
+        if nomina and not self.is_bound:
+            self.initial.update(
+                rappresentante="altra", rl_cognome=nomina.soggetto.cognome,
+                rl_nome=nomina.soggetto.nome, rl_qualifica=nomina.qualifica,
+                rl_tutta=nomina.tutta_la_struttura,
+            )  # fmt: skip
+        from apps.soci.sezioni import multisezione
+
+        if not multisezione():
+            del self.fields["rl_tutta"]
+
+    def righe_cariche(self):
+        return [
+            (nome, self[f"{r}_cognome"], self[f"{r}_nome"], self[f"{r}_dal"])
+            for r, nome in RUOLI_PRINCIPALI
+        ]
+
+    def clean(self):
+        d = super().clean()
+        for ruolo, nome in RUOLI_PRINCIPALI:
+            if bool(d.get(f"{ruolo}_cognome")) != bool(d.get(f"{ruolo}_nome")):
+                self.add_error(f"{ruolo}_cognome", f"{nome}: indicare cognome e nome.")
+        if d.get("rappresentante") == "altra" and not (d.get("rl_cognome") and d.get("rl_nome")):
+            self.add_error("rl_cognome", "Indicare cognome e nome del rappresentante legale.")
+        return d
+
+
+def _persona(cognome, nome):
+    from apps.anagrafica.models import Soggetto
+
+    trovata = Soggetto.objects.filter(
+        tipo=Soggetto.Tipo.PERSONA, cognome__iexact=cognome.strip(), nome__iexact=nome.strip()
+    ).first()
+    return trovata or Soggetto.objects.create(cognome=cognome.strip(), nome=nome.strip())
+
+
+def _salva_organi(form, utente):
+    from apps.organi import servizi as organi
+    from apps.organi.firme import rappresentante_legale_al
+    from apps.organi.models import Carica
+
+    d = form.cleaned_data
+    oggi = date.today()
+    with transaction.atomic():
+        organo = _consiglio()
+        for ruolo, _nome in RUOLI_PRINCIPALI:
+            cognome, nome = d.get(f"{ruolo}_cognome", ""), d.get(f"{ruolo}_nome", "")
+            if not cognome:
+                continue
+            attuale = form.in_carica[ruolo]
+            if (
+                attuale
+                and attuale.cognome.lower() == cognome.strip().lower()
+                and (attuale.nome.lower() == nome.strip().lower())
+            ):
+                continue
+            dal = d.get(f"{ruolo}_dal") or oggi
+            precedenti = Carica.objects.filter(organo=organo, ruolo=ruolo, al__isnull=True)
+            for carica in precedenti:
+                if carica.dal < dal:
+                    organi.termina_carica(carica, dal, utente, motivo="nuova nomina")
+            try:
+                organi.nomina(organo, _persona(cognome, nome), ruolo, dal, utente,
+                              atto="configurazione guidata")  # fmt: skip
+            except organi.OperazioneNonValida as e:
+                raise ValidationError(e.messages) from e
+        if d["rappresentante"] == "altra":
+            persona = _persona(d["rl_cognome"], d["rl_nome"])
+            attuale = rappresentante_legale_al()
+            if attuale is None or attuale.soggetto_id != persona.pk:
+                try:
+                    organi.nomina_rappresentante(
+                        persona, d.get("rl_dal") or oggi, utente,
+                        tutta_la_struttura=d.get("rl_tutta", False),
+                        qualifica=d.get("rl_qualifica") or "", atto="configurazione guidata",
+                    )  # fmt: skip
+                except organi.OperazioneNonValida as e:
+                    raise ValidationError(e.messages) from e
+        else:
+            attuale = rappresentante_legale_al()
+            if attuale is not None:  # torna il presidente: la nomina cessa da oggi
+                organi.modifica_rappresentante(
+                    attuale, utente, qualifica=attuale.qualifica, dal=attuale.dal,
+                    al=max(oggi, attuale.dal), tutta_la_struttura=attuale.tutta_la_struttura,
+                    atto=attuale.nomina, note=attuale.note,
+                )  # fmt: skip
 
 
 class TesseramentoForm(StileMixin, forms.Form):
@@ -256,6 +465,10 @@ class ConfigurazioneView(PermessoMixin, View):
             })  # fmt: skip
         if self.passo == "tesoreria":
             return TesoreriaForm(data)
+        if self.passo == "moduli":
+            return ModuliForm(data)
+        if self.passo == "organi":
+            return OrganiForm(data)
         return None
 
     def _contesto(self, form):
@@ -321,13 +534,20 @@ class ConfigurazioneView(PermessoMixin, View):
             )  # fmt: skip
         elif self.passo == "tesoreria":
             _salva_tesoreria(form, utente)
+        elif self.passo == "moduli":
+            _salva_moduli(form, utente)
+        elif self.passo == "organi":
+            _salva_organi(form, utente)
 
 
 def _riepilogo():
     from django.conf import settings
 
+    from apps.organi import firme
     from apps.soci.models import ListinoTessere, Sezione
     from apps.tesoreria.models import Esercizio
+
+    from . import moduli
 
     org = Organizzazione.corrente()
     listino = ListinoTessere.objects.prefetch_related("quote__tipologia").first()
@@ -338,5 +558,8 @@ def _riepilogo():
         "listino": listino,
         "esercizio": esercizio,
         "email_configurata": invio.configurato(),
+        "moduli": moduli.elenco(),
+        "cariche": [(n, firme.in_carica_al(r)) for r, n in RUOLI_PRINCIPALI],
+        "rappresentante": firme.legale_rappresentante(ambito="privacy"),
         "url_pubblico": settings.URL_PUBBLICO,
     }

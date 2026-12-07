@@ -21,6 +21,24 @@ SCELTE_A_RICHIESTA = [("", "Nessuno"), *CANALI_AVVISI]
 class Utente(AbstractUser):
     """Account di accesso. I ruoli sono gruppi Django (vedi ruoli.py)."""
 
+    def _moduli_spenti(self):
+        if not hasattr(self, "_cache_moduli_spenti"):  # una lettura per richiesta
+            from apps.core import moduli
+
+            self._cache_moduli_spenti = moduli.spenti()
+        return self._cache_moduli_spenti
+
+    def has_perm(self, perm, obj=None):
+        """Un modulo facoltativo spento non dà permessi a nessuno (apps/core/moduli.py)."""
+        if isinstance(perm, str) and perm.split(".", 1)[0] in self._moduli_spenti():
+            return False
+        return super().has_perm(perm, obj)
+
+    def has_module_perms(self, app_label):
+        if app_label in self._moduli_spenti():
+            return False
+        return super().has_module_perms(app_label)
+
     email = models.EmailField("email", unique=True)
     telefono = models.CharField(max_length=30, blank=True)
     soggetto = models.OneToOneField(
