@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.12.1] - 2026-12-07
+
 ### Aggiunto
 
 - **Articolazione territoriale di un'associazione nazionale** (*Sistema → Organizzazione* e
