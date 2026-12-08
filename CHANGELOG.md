@@ -7,12 +7,6 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto
 
-- **Eliminare i modelli** di stampa, delle email e del protocollo (pulsante *Elimina* con conferma;
-  gli atti già fatti restano intatti), con il lucchetto **«Protetto dall'eliminazione»** contro
-  le cancellazioni accidentali. Un modello usato da un invio automatico attivo non si elimina.
-- **Dovuto previsto** nella quadratura della campagna tessere: prima della consegna il dovuto di
-  ogni sezione comprende le tessere richieste al prezzo per le sezioni, così saldo e avvisi
-  «da versare» sono giusti da subito.
 - **Mandati di pagamento con doppia firma congiunta** (*Tesoreria → Mandati di pagamento*, opzione
   in *Sistema → Organizzazione → Tesoreria* e nella configurazione guidata, spenta di base): mandato
   numerato per anno con beneficiario, importo (anche in lettere), modalità, causale, voce e conto; PDF
@@ -20,6 +14,17 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   pagamento registrato in prima nota solo dopo la firma; **mandato a posteriori** per le spese già
   pagate (es. fuori sede); elenco delle uscite senza mandato; annullamento motivato. Firmano i ruoli
   scelti (di norma presidente e tesoriere), con le deleghe di firma contabili.
+
+## [1.14.0] - 2026-12-08
+
+### Aggiunto
+
+- **Eliminare i modelli** di stampa, delle email e del protocollo (pulsante *Elimina* con conferma;
+  gli atti già fatti restano intatti), con il lucchetto **«Protetto dall'eliminazione»** contro
+  le cancellazioni accidentali. Un modello usato da un invio automatico attivo non si elimina.
+- **Dovuto previsto** nella quadratura della campagna tessere: prima della consegna il dovuto di
+  ogni sezione comprende le tessere richieste al prezzo per le sezioni, così saldo e avvisi
+  «da versare» sono giusti da subito.
 
 ## [1.13.0] - 2026-12-07
 
