@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.14.0] - 2026-12-08
+
 ### Aggiunto
 
 - **Eliminare i modelli** di stampa, delle email e del protocollo (pulsante *Elimina* con conferma;
