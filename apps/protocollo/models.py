@@ -844,6 +844,11 @@ class ModelloProtocollo(models.Model):
     riservato = models.BooleanField(default=False)
     ordine = models.PositiveSmallIntegerField(default=0)
     attivo = models.BooleanField(default=True)
+    protetto = models.BooleanField(
+        "protetto dall'eliminazione",
+        default=False,
+        help_text="Lucchetto contro l'eliminazione accidentale: per eliminare il modello va tolto.",
+    )
 
     class Meta:
         verbose_name = "modello di registrazione"

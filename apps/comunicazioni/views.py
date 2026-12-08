@@ -30,7 +30,7 @@ from django.views.generic import (
 
 from apps.anagrafica.models import Soggetto
 from apps.core.audit import Azione, campi_modificati, registra
-from apps.core.views import PermessoMixin
+from apps.core.views import EliminaModelloView, PermessoMixin
 
 from . import anniversari, carta, rubrica_condivisa, scambio_liste, servizi
 from .forms import (
@@ -520,6 +520,22 @@ class ModelloModificaView(PermessoMixin, _ConfigMixin, UpdateView):
     template_name = "comunicazioni/modulo.html"
     success_url = reverse_lazy("comunicazioni:modelli")
     extra_context = {"titolo": "Modello", "indietro": reverse_lazy("comunicazioni:modelli")}
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if self.request.user.has_perm("comunicazioni.delete_modello"):
+            ctx["url_elimina"] = reverse("comunicazioni:modello_elimina", args=[self.object.pk])
+        return ctx
+
+
+class ModelloEliminaView(EliminaModelloView):
+    permission_required = "comunicazioni.delete_modello"
+    model = Modello
+    elenco = "comunicazioni:modelli"
+    modifica = "comunicazioni:modello"
+
+    def impedimento(self, obj):
+        return servizi.modello_in_uso(obj)
 
 
 class ListeView(PermessoMixin, ListView):

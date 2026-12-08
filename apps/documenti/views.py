@@ -16,7 +16,7 @@ from django.views.generic import CreateView, FormView, ListView, UpdateView
 
 from apps.anagrafica.models import Soggetto
 from apps.core.audit import Azione, campi_modificati, registra
-from apps.core.views import PermessoMixin
+from apps.core.views import EliminaModelloView, PermessoMixin
 
 from . import servizi
 from .forms import ModelloForm, StampaForm
@@ -153,3 +153,10 @@ class StampaView(PermessoMixin, FormView):
         if esclusi:
             risposta["X-Esclusi"] = str(len(esclusi))
         return risposta
+
+
+class ModelloEliminaView(EliminaModelloView):
+    permission_required = "documenti.delete_modellostampa"
+    model = ModelloStampa
+    elenco = "documenti:modelli"
+    modifica = "documenti:modifica"

@@ -19,7 +19,7 @@
       <tbody>
       {% for m in modelli %}
         <tr class="{% if not m.attivo %}text-secondary{% endif %}">
-          <td><span class="fw-medium">{{ m.nome }}</span>{% if m.riservato %} <span class="badge bg-dark-lt">riservato</span>{% endif %}{% if not m.attivo %} <span class="badge bg-secondary-lt">non attivo</span>{% endif %}
+          <td><span class="fw-medium">{{ m.nome }}</span>{% if m.protetto %} <i class="ti ti-lock text-secondary" title="Protetto dall'eliminazione"></i>{% endif %}{% if m.riservato %} <span class="badge bg-dark-lt">riservato</span>{% endif %}{% if not m.attivo %} <span class="badge bg-secondary-lt">non attivo</span>{% endif %}
             {% if m.liste.all %}<div class="small text-secondary">Liste: {{ m.liste.all|join:", " }}</div>{% endif %}</td>
           <td class="d-none d-md-table-cell">{% include "protocollo/_badge_direzione.html" with p=m %} <span class="text-secondary small">{{ m.get_mezzo_display }}{% if m.classificazione %} · {{ m.classificazione.codice }}{% endif %}</span></td>
           <td class="d-none d-lg-table-cell small">{{ m.oggetto|truncatechars:90 }}</td>

@@ -203,7 +203,8 @@ def test_ripristino_da_versione_precedente(cartelle):
 
     ultima = ("comunicazioni", "0005_modello_ricezione_domanda")
     call_command("migrate", "comunicazioni", "0004", verbosity=0)
-    Modello.objects.filter(uso="ricezione").delete()  # i dati della migrazione mancante
+    with connection.cursor() as c:  # SQL diretto: il modello attuale può avere campi più nuovi
+        c.execute("DELETE FROM comunicazioni_modello WHERE uso = %s", ["ricezione"])
     try:
         vecchio = backup.crea()
     finally:

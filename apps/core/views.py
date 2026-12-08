@@ -1324,3 +1324,37 @@ class RegistroView(LoginRequiredMixin, View):
                     **ctx, "organizzazione": Organizzazione.corrente(), "oggi": date.today(),
                 }, f"{nome}.pdf")  # fmt: skip
         return render(request, "core/registro.html", ctx)
+
+
+class EliminaModelloView(PermessoMixin, View):
+    """Elimina un modello (di stampa, di email o di protocollo) dopo la conferma. Gli atti già
+    prodotti restano intatti: il testo del modello è copiato al momento dell'uso.
+    `impedimento(obj)` restituisce il motivo per cui non si può eliminare, o None."""
+
+    model = None
+    elenco = None  # nome dell'URL dell'elenco
+    modifica = None  # nome dell'URL della pagina del modello
+    http_method_names = ["post"]
+
+    def impedimento(self, obj):
+        return None
+
+    def post(self, request, pk):
+        from django.shortcuts import get_object_or_404
+
+        obj = get_object_or_404(self.model, pk=pk)
+        if getattr(obj, "protetto", False):
+            motivo = (
+                "Il modello è protetto dall'eliminazione: togliere prima il lucchetto e salvare."
+            )
+        else:
+            motivo = self.impedimento(obj)
+        if motivo:
+            messages.error(request, motivo)
+            return redirect(self.modifica, pk=obj.pk)
+        nome = str(obj)
+        registra(Azione.ELIMINAZIONE, obj, utente=request.user,
+                 descrizione=f"Modello eliminato: {nome}")  # fmt: skip
+        obj.delete()
+        messages.success(request, f"Modello «{nome}» eliminato.")
+        return redirect(self.elenco)

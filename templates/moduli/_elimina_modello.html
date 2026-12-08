@@ -1,0 +1,8 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Pulsante «Elimina» di un modello, con conferma (usare con url_elimina); se il modello
+               è protetto dall'eliminazione mostra il lucchetto
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% if object.protetto %}<span class="btn disabled" title="Protetto dall'eliminazione: togliere il lucchetto nel modulo e salvare"><i class="ti ti-lock me-1"></i>Protetto</span>
+{% else %}<form method="post" action="{{ url_elimina }}" data-conferma="Eliminare il modello «{{ object }}»? Documenti, email e protocolli già fatti restano come sono. Se serve solo nasconderlo, basta togliere «Attivo».">{% csrf_token %}<button class="btn btn-outline-danger" type="submit"><i class="ti ti-trash me-1"></i>Elimina</button></form>{% endif %}

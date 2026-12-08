@@ -329,14 +329,25 @@ class RigaQuadratura:
     sezione: Sezione
     richieste: int = 0
     consegnate: int = 0
-    dovuto: Decimal = Decimal("0")
+    dovuto: Decimal = Decimal("0")  # tessere consegnate (importo delle consegne)
+    previsto: Decimal = Decimal("0")  # tessere richieste non ancora consegnate × prezzo
     pagato: Decimal = Decimal("0")
     consegne_senza_presa: int = 0
     avvisi: list = field(default_factory=list)
 
     @property
     def saldo(self):
+        """Sulle sole tessere consegnate (documento di consegna)."""
         return self.dovuto - self.pagato
+
+    @property
+    def dovuto_totale(self):
+        return self.dovuto + self.previsto
+
+    @property
+    def saldo_previsto(self):
+        """Comprese le tessere richieste e non ancora consegnate, al prezzo per le sezioni."""
+        return self.dovuto_totale - self.pagato
 
     @property
     def da_consegnare(self):
@@ -377,13 +388,15 @@ def quadratura(anno):
     pagato = pagato_per_sezione(anno)
     for sezione in Sezione.objects.filter(pk__in=pagato):
         riga(sezione).pagato = pagato[sezione.pk]
+    prezzo = prezzo_sezioni(anno)
     for voce in righe.values():
+        voce.previsto = voce.da_consegnare * prezzo
         if voce.consegnate and not voce.pagato:
             voce.avvisi.append("consegnate senza alcun pagamento")
-        elif voce.saldo > 0:
-            voce.avvisi.append(f"da versare € {voce.saldo:.2f}")
-        elif voce.saldo < 0:
-            voce.avvisi.append(f"versato in più € {-voce.saldo:.2f}")
+        elif voce.saldo_previsto > 0:
+            voce.avvisi.append(f"da versare € {voce.saldo_previsto:.2f}")
+        elif voce.saldo_previsto < 0:
+            voce.avvisi.append(f"versato in più € {-voce.saldo_previsto:.2f}")
         if voce.da_consegnare:
             voce.avvisi.append(f"{voce.da_consegnare} da consegnare")
         if voce.consegne_senza_presa:
@@ -1133,7 +1146,7 @@ def fasi_verso_sezioni(anno):
     righe = quadratura(anno)
     richiesto = sum(r.richieste for r in righe)
     consegnato = sum(r.consegnate for r in righe)
-    dovuto = sum((r.dovuto for r in righe), Decimal("0"))
+    dovuto = sum((r.dovuto_totale for r in righe), Decimal("0"))
     pagato = sum((r.pagato for r in righe), Decimal("0"))
     return [
         Fase(1, "Invito alla richiesta", _stato(avvisate, attive),

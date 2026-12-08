@@ -58,7 +58,8 @@ registrazione* (responsabile del protocollo e segretario); ce ne sono alcuni di 
 (convocazione dell'assemblea, invito a una cerimonia, richiesta di patrocinio, composizione degli organi,
 trasmissione del rendiconto, richiesta di contributo, domanda di iscrizione ricevuta). Nell'oggetto e nel
 testo `{{ anno }}`, `{{ anno_precedente }}`, `{{ data }}` e `{{ organizzazione }}` diventano i valori del
-giorno.
+giorno. Un modello si elimina dalla sua pagina (**Elimina**, con conferma; i protocolli già
+registrati restano come sono), salvo che abbia il lucchetto **«Protetto dall'eliminazione»**.
 
 Dalla scheda di un protocollo in entrata, **Rispondi** apre una registrazione in uscita già collegata,
 con oggetto, destinatari e **mezzo** dell'originale precompilati (a una PEC si risponde per PEC). Dalla scheda anagrafica di un ente o di una persona si vedono i

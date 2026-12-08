@@ -2,6 +2,7 @@
 {% block titolo %}{{ titolo }}{% endblock %}
 {% block sopratitolo %}<div class="page-pretitle"><a href="{{ indietro }}">Comunicazioni</a></div>{% endblock %}
 {% block titolo_pagina %}{{ object|default:titolo }}{% endblock %}
+{% block azioni %}{% if url_elimina %}{% include "moduli/_elimina_modello.html" %}{% endif %}{% endblock %}
 {% block contenuto %}
 <form method="post" class="card" novalidate>{% csrf_token %}
   <div class="card-body">{{ form }}</div>

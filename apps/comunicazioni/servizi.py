@@ -1142,3 +1142,19 @@ def prossimi_anniversari(giorni=7):
 
 def invii_di(origine, origine_id):
     return Invio.objects.filter(origine=origine, origine_id=origine_id).order_by("-creato_il")
+
+
+def modello_in_uso(modello):
+    """Perché il modello non si può eliminare (lo usa un invio automatico attivo), o None."""
+    from .models import Automazione, PromemoriaRinnovo, Ricorrenza
+
+    usi = [str(a) for a in Automazione.objects.filter(modello=modello, attiva=True)]
+    usi += [str(r) for r in Ricorrenza.objects.filter(modello=modello, invio_automatico=True)]
+    if PromemoriaRinnovo.objects.filter(modello=modello, attivo=True).exists():
+        usi.append("promemoria del rinnovo")
+    if not usi:
+        return None
+    return (
+        f"Il modello è usato da invii automatici attivi ({', '.join(usi)}): sceglierne un "
+        "altro lì, o togliere «Attivo» per nasconderlo."
+    )

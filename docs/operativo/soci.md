@@ -171,7 +171,9 @@ spediscono per email e PEC dal protocollo.
    - si scarica anche il **file dei numeri** (CSV) da mandare alla sezione;
    - poi si invia l'**avviso di attribuzione**.
 
-   Si consegna anche se la sezione non ha ancora pagato: la quadratura lo segnala.
+   Si consegna anche se la sezione non ha ancora pagato: la quadratura lo segnala. Prima della
+   consegna il **dovuto** comprende già le tessere richieste, al prezzo per le sezioni del listino
+   («di cui previsto»): la sezione può versare subito e il saldo è giusto fin dall'inizio.
 7. **Versamenti** (*Versamento* nella quadratura): è un incasso di tipo «Tessere fornite a una
    sezione», con la sua ricevuta numerata da mandare alla sezione. Si chiede preferibilmente
    l'intero importo, ma il saldo può restare in sospeso.
