@@ -17,6 +17,7 @@ urlpatterns = [
     path("", views.ModelliView.as_view(), name="modelli"),
     path("nuovo/", views.ModelloNuovoView.as_view(), name="nuovo"),
     path("<int:pk>/", views.ModelloModificaView.as_view(), name="modifica"),
+    path("<int:pk>/elimina/", views.ModelloEliminaView.as_view(), name="elimina"),
     path("<int:pk>/anteprima/", views.AnteprimaView.as_view(), name="anteprima"),
     path("stampa/", views.StampaView.as_view(), name="stampa"),
 ]

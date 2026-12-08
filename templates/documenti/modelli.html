@@ -20,7 +20,7 @@
       <tbody>
       {% for m in modelli %}
         <tr class="{% if not m.attivo %}text-secondary{% endif %}">
-          <td><span class="fw-medium">{{ m.nome }}</span>{% if not m.attivo %} <span class="badge bg-secondary-lt">non attivo</span>{% endif %}{% if m.titolo %}<div class="small text-secondary">{{ m.titolo }}</div>{% endif %}</td>
+          <td><span class="fw-medium">{{ m.nome }}</span>{% if m.protetto %} <i class="ti ti-lock text-secondary" title="Protetto dall'eliminazione"></i>{% endif %}{% if not m.attivo %} <span class="badge bg-secondary-lt">non attivo</span>{% endif %}{% if m.titolo %}<div class="small text-secondary">{{ m.titolo }}</div>{% endif %}</td>
           <td class="d-none d-md-table-cell">{{ m.get_tipo_display|truncatewords:1 }}</td>
           <td class="d-none d-lg-table-cell small">{% if m.firma_legale %}Rappresentante legale{% else %}{{ m.firma_ruolo }}{% if m.firma_nome %} - {{ m.firma_nome }}{% endif %}{% endif %}</td>
           <td class="text-end text-nowrap">

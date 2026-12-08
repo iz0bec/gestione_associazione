@@ -83,6 +83,7 @@ PROTOCOLLO_RESPONSABILE = [
     "protocollo.change_classificazione",
     "protocollo.add_modelloprotocollo",
     "protocollo.change_modelloprotocollo",
+    "protocollo.delete_modelloprotocollo",
     "protocollo.gestisci_manuale",
     "protocollo.view_casellaposta",
     "protocollo.change_casellaposta",  # solo l'uso nel protocollo: si configura in Sistema
@@ -139,6 +140,7 @@ COMUNICAZIONI_GESTIONE = [
     *COMUNICAZIONI_INVIO,
     "comunicazioni.add_modello",
     "comunicazioni.change_modello",
+    "comunicazioni.delete_modello",
     "comunicazioni.add_lista",
     "comunicazioni.change_lista",
     "comunicazioni.add_ricorrenza",
@@ -197,6 +199,7 @@ DOCUMENTI_GESTIONE = [
     *DOCUMENTI_STAMPA,
     "documenti.add_modellostampa",
     "documenti.change_modellostampa",
+    "documenti.delete_modellostampa",
 ]
 
 CALENDARIO_LETTURA = ["calendario.view_appuntamento", "eventi.view_evento"]

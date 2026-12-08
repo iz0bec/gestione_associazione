@@ -7,7 +7,7 @@
 {% block titolo %}Modello di stampa{% endblock %}
 {% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'documenti:modelli' %}">Modelli di stampa</a></div>{% endblock %}
 {% block titolo_pagina %}{% if object %}{{ object }}{% else %}Nuovo modello{% endif %}{% endblock %}
-{% block azioni %}{% if object %}<a class="btn" href="{% url 'documenti:anteprima' object.pk %}" target="_blank" rel="noopener"><i class="ti ti-eye me-1"></i>Anteprima</a>{% endif %}{% endblock %}
+{% block azioni %}{% if object %}<div class="btn-list"><a class="btn" href="{% url 'documenti:anteprima' object.pk %}" target="_blank" rel="noopener"><i class="ti ti-eye me-1"></i>Anteprima</a>{% if perms.documenti.delete_modellostampa %}{% url 'documenti:elimina' object.pk as url_elimina %}{% include "moduli/_elimina_modello.html" %}{% endif %}</div>{% endif %}{% endblock %}
 {% block contenuto %}
 <div class="row g-3">
   <div class="col-lg-8">

@@ -5,6 +5,15 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Eliminare i modelli** di stampa, delle email e del protocollo (pulsante *Elimina* con conferma;
+  gli atti già fatti restano intatti), con il lucchetto **«Protetto dall'eliminazione»** contro
+  le cancellazioni accidentali. Un modello usato da un invio automatico attivo non si elimina.
+- **Dovuto previsto** nella quadratura della campagna tessere: prima della consegna il dovuto di
+  ogni sezione comprende le tessere richieste al prezzo per le sezioni, così saldo e avvisi
+  «da versare» sono giusti da subito.
+
 ## [1.13.0] - 2026-12-07
 
 ### Aggiunto
@@ -266,7 +275,6 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   calendario, conferma delle presenze e ore; ore libere; ore dei progetti comprese; riepilogo annuale
   (soci/non soci, occasionali, valore delle ore) e attestato in PDF; iscrizione ai servizi e proprie
   ore dall'area personale, se attivata.
-
 
 ## [1.2.0] - 2026-11-29
 
@@ -2046,7 +2054,6 @@ ancora verificata.
   di ogni aggiornamento).
 - `scripts/proxmox/crea-lxc.sh`: crea su Proxmox VE un container LXC Debian non privilegiato con
   l'applicazione installata; `--aggiorna` per gli aggiornamenti.
-
 
 ### Aggiunto - Backup e ripristino
 - Backup completi (database e file caricati) in un unico file con manifesto e impronte; creazione,

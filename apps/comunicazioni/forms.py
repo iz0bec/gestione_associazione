@@ -167,7 +167,7 @@ class InvioForm(StileMixin, forms.Form):
 class ModelloForm(StileMixin, forms.ModelForm):
     class Meta:
         model = Modello
-        fields = ["nome", "uso", "oggetto", "corpo", "attivo"]
+        fields = ["nome", "uso", "oggetto", "corpo", "attivo", "protetto"]
         widgets = {"corpo": forms.Textarea(attrs={"rows": 10})}
         help_texts = {"corpo": AIUTO_SEGNAPOSTO}
 

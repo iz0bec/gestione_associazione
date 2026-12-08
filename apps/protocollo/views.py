@@ -35,7 +35,7 @@ from apps.core import invio
 from apps.core.audit import Azione, campi_modificati, registra
 from apps.core.models import EventoAudit, Organizzazione
 from apps.core.pdf import risposta_pdf
-from apps.core.views import PermessoMixin
+from apps.core.views import EliminaModelloView, PermessoMixin
 
 from . import buste, deposito, fascicoli, segnatura, servizi, spedizioni
 from .filtri import FascicoloFilter, ProtocolloFilter
@@ -958,8 +958,20 @@ class ModelloModificaView(PermessoMixin, _ConfigMixin, UpdateView):
         "indietro": reverse_lazy("protocollo:modelli"),
     }
 
+    # --- manuale di gestione documentale ---------------------------------------------------------
 
-# --- manuale di gestione documentale ---------------------------------------------------------
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if self.request.user.has_perm("protocollo.delete_modelloprotocollo"):
+            ctx["url_elimina"] = reverse("protocollo:modello_elimina", args=[self.object.pk])
+        return ctx
+
+
+class ModelloEliminaView(EliminaModelloView):
+    permission_required = "protocollo.delete_modelloprotocollo"
+    model = ModelloProtocollo
+    elenco = "protocollo:modelli"
+    modifica = "protocollo:modello"
 
 
 class ManualeGestioneView(PermessoMixin, UpdateView):

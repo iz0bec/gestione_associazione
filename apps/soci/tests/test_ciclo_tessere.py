@@ -112,9 +112,13 @@ def test_quadratura_con_pagamenti_e_storni(utente, sezioni):
     righe = {r.sezione.codice: r for r in ciclo.quadratura(ANNO)}
     ra = righe["PZ01"]
     assert (ra.richieste, ra.consegnate, ra.dovuto, ra.pagato) == (120, 100, D("500"), D("600"))
-    assert ra.saldo == D("-100") and "versato in più € 100.00" in ra.avvisi
+    # dovuto previsto: le 20 tessere ancora da consegnare al prezzo per le sezioni
+    assert ra.saldo == D("-100") and ra.previsto == D("100") and ra.saldo_previsto == 0
+    assert not any("versat" in a for a in ra.avvisi)
     assert "20 da consegnare" in ra.avvisi and "presa in carico da confermare" in ra.avvisi
-    assert righe["PZ02"].avvisi == ["10 da consegnare"]
+    rb = righe["PZ02"]
+    assert (rb.dovuto, rb.previsto, rb.dovuto_totale) == (0, D("50"), D("50"))
+    assert rb.avvisi == ["da versare € 50.00", "10 da consegnare"]
     incassi.storna(incasso, utente, data=date.today(), motivo="Importo errato", rimborso=False)
     assert ciclo.pagato_per_sezione(ANNO) == {a.pk: D("0")}
     assert "consegnate senza alcun pagamento" in ciclo.quadratura(ANNO)[0].avvisi

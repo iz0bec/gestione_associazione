@@ -372,7 +372,7 @@ class ModelloProtocolloForm(StileMixin, forms.ModelForm):
         model = ModelloProtocollo
         fields = [
             "nome", "direzione", "mezzo", "classificazione", "oggetto", "testo", "liste",
-            "riservato", "ordine", "attivo",
+            "riservato", "ordine", "attivo", "protetto",
         ]  # fmt: skip
         widgets = {
             "oggetto": forms.Textarea(attrs={"rows": 2, "maxlength": 500}),

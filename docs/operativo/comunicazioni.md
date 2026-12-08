@@ -184,6 +184,9 @@ Un segnaposto scritto male viene segnalato e la comunicazione non parte.
 
 - **Modelli**: testi pronti per uso (convocazione, ricevuta, conferma di ricezione ed esito della domanda, compleanno, onomastico,
   anniversario di iscrizione, ricorrenza, generico). Sono già presenti modelli di base da adattare.
+  Un modello si elimina dalla sua pagina (**Elimina**, con conferma), salvo che sia protetto dal
+  lucchetto **«Protetto dall'eliminazione»** o usato da un invio automatico attivo (auguri,
+  automazioni, promemoria del rinnovo): lì va prima scelto un altro modello.
 - **Liste**: unione di persone scelte, **categorie** dell'anagrafica (es. Autorità), **tutti i soci** o
   **solo quelli in regola** con la quota, **componenti di un organo**. Le liste si aggiornano da sole.
   Con più sezioni (federazione), **Solo i soci delle sezioni** limita i soci a quelle scelte (nessuna

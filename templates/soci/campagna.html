@@ -81,8 +81,8 @@
     <thead><tr><th>Sezione</th><th class="text-end">Richieste</th><th class="text-end">Consegnate</th><th class="text-end">Dovuto</th><th class="text-end">Versato</th><th class="text-end">Saldo</th><th>Da seguire</th><th></th></tr></thead>
     <tbody>{% for r in quadratura %}<tr>
       <td>{{ r.sezione }}</td><td class="text-end">{{ r.richieste }}</td><td class="text-end">{{ r.consegnate }}</td>
-      <td class="text-end text-nowrap">€ {{ r.dovuto|floatformat:"2g" }}</td><td class="text-end text-nowrap">€ {{ r.pagato|floatformat:"2g" }}</td>
-      <td class="text-end text-nowrap{% if r.saldo > 0 %} text-danger{% endif %}">€ {{ r.saldo|floatformat:"2g" }}</td>
+      <td class="text-end text-nowrap">€ {{ r.dovuto_totale|floatformat:"2g" }}{% if r.previsto %}<div class="small text-secondary" title="Tessere richieste e non ancora consegnate, al prezzo per le sezioni del listino">di cui previsto € {{ r.previsto|floatformat:"2g" }}</div>{% endif %}</td><td class="text-end text-nowrap">€ {{ r.pagato|floatformat:"2g" }}</td>
+      <td class="text-end text-nowrap{% if r.saldo_previsto > 0 %} text-danger{% endif %}">€ {{ r.saldo_previsto|floatformat:"2g" }}</td>
       <td class="small">{% for a in r.avvisi %}<span class="badge bg-yellow-lt me-1">{{ a }}</span>{% empty %}<span class="text-green">in regola</span>{% endfor %}</td>
       <td class="text-nowrap">{% if perms.tesoreria.registra_incasso %}<a class="btn btn-sm" href="{% url 'tesoreria:incasso_nuovo' %}?tipo=tessere&amp;sezione={{ r.sezione.pk }}&amp;anno={{ anno }}" title="Registra un versamento della sezione (ricevuta numerata)">Versamento</a>{% endif %}
         <a class="btn btn-sm" href="{% url 'soci:consegna_tessere' anno %}?sezione={{ r.sezione.pk }}">Consegna</a></td>

@@ -123,6 +123,7 @@ urlpatterns = [
     ),
     path("modelli/nuovo/", views.ModelloNuovoView.as_view(), name="modello_nuovo"),
     path("modelli/<int:pk>/", views.ModelloModificaView.as_view(), name="modello"),
+    path("modelli/<int:pk>/elimina/", views.ModelloEliminaView.as_view(), name="modello_elimina"),
     path(
         "titolario/nuova/", views.ClassificazioneNuovaView.as_view(), name="classificazione_nuova"
     ),
