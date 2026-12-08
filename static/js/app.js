@@ -149,6 +149,16 @@
       : (modulo ? modulo.getAttribute("data-conferma") : null);
     if (testo && !window.confirm(testo)) {
       ev.preventDefault();
+      return;
+    }
+    // casella che, se tolta rispetto al valore salvato, chiede conferma (lucchetto dei modelli)
+    var sblocchi = ev.target.querySelectorAll ? ev.target.querySelectorAll("input[data-conferma-sblocco]") : [];
+    for (var i = 0; i < sblocchi.length; i++) {
+      var c = sblocchi[i];
+      if (c.defaultChecked && !c.checked && !window.confirm(c.getAttribute("data-conferma-sblocco"))) {
+        ev.preventDefault();
+        return;
+      }
     }
   });
 
