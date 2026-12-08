@@ -56,7 +56,8 @@ Il nome del firmatario è stampato nella forma «Mario Rossi», con il titolo se
 
 **Eliminare un modello**: pulsante **Elimina** nella pagina del modello, con conferma. Documenti,
 email e protocolli già fatti restano come sono. Il lucchetto **«Protetto dall'eliminazione»** lo
-impedisce finché non si toglie la spunta e si salva (nell'elenco compare l'icona del lucchetto); per
+impedisce finché non si toglie la spunta e si salva, confermando la richiesta (nell'elenco compare
+l'icona del lucchetto); per
 nasconderlo soltanto basta togliere **«Attivo»**.
 
 Sono già presenti quattro modelli, da adattare: *Attestato di iscrizione*, *Attestato di

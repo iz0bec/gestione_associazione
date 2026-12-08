@@ -68,12 +68,14 @@ class CampagnaView(PermessoMixin, TemplateView):
         anno = _anno(self.request, kwargs)
         ctx = super().get_context_data(**kwargs)
         magazzino = ciclo.riepilogo_magazzino(anno)
+        quadratura = ciclo.quadratura(anno)
         ctx.update(
             anno=anno,
             anni=range(anno_campagna() + 1, anno_campagna() - 5, -1),
             anno_campagna=anno_campagna(),
             listino=ciclo.listino(anno),
-            quadratura=ciclo.quadratura(anno),
+            quadratura=quadratura,
+            totali_quadratura=ciclo.totali_quadratura(quadratura),
             magazzino=magazzino,
             blocchi=[(b, ciclo.intervalli_liberi(b)) for b in magazzino["blocchi"]],
             richieste=RichiestaTessere.objects.filter(anno=anno).select_related("sezione"),

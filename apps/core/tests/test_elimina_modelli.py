@@ -40,6 +40,7 @@ def test_elimina_con_lucchetto(crea_utente, client):
         obj.save()
         pagina = client.get(reverse(modifica, args=[obj.pk])).content.decode()
         assert "ti-lock" in pagina and reverse(elimina, args=[obj.pk]) not in pagina
+        assert "data-conferma-sblocco" in pagina  # togliere il lucchetto chiede conferma
         client.post(reverse(elimina, args=[obj.pk]))
         assert type(obj).objects.filter(pk=obj.pk).exists()  # protetto: resta
         obj.protetto = False

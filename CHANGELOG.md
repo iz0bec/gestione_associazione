@@ -5,6 +5,18 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.15.0] - 2026-12-08
+
+### Aggiunto
+
+- **Riga dei totali** nella quadratura della campagna tessere (riquadro 4): richieste, consegnate,
+  dovuto con il «di cui previsto», versato e saldo di tutte le sezioni.
+
+### Modificato
+
+- Togliere il lucchetto **«Protetto dall'eliminazione»** a un modello (stampa, email, protocollo)
+  chiede conferma al salvataggio.
+
 ## [1.14.0] - 2026-12-08
 
 ### Aggiunto

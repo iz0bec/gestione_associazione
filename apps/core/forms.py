@@ -29,6 +29,12 @@ class StileMixin:
         for campo in self.fields.values():
             if isinstance(campo.widget, forms.CheckboxSelectMultiple | forms.RadioSelect):
                 campo.widget.attrs.setdefault("class", "form-check-input")
+        # togliere il lucchetto dei modelli chiede conferma al salvataggio (static/js/app.js)
+        if "protetto" in self.fields:
+            self.fields["protetto"].widget.attrs["data-conferma-sblocco"] = (
+                "Si toglie la protezione dall'eliminazione: il modello potrà essere eliminato. "
+                "Continuare?"
+            )
 
 
 # --- organizzazione e aspetto ------------------------------------------------------------

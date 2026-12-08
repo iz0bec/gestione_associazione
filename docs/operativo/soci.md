@@ -173,7 +173,8 @@ spediscono per email e PEC dal protocollo.
 
    Si consegna anche se la sezione non ha ancora pagato: la quadratura lo segnala. Prima della
    consegna il **dovuto** comprende già le tessere richieste, al prezzo per le sezioni del listino
-   («di cui previsto»): la sezione può versare subito e il saldo è giusto fin dall'inizio.
+   («di cui previsto»): la sezione può versare subito e il saldo è giusto fin dall'inizio. In fondo
+   alla tabella la riga **Totale** somma richieste, consegne, dovuto, versato e saldo di tutte le sezioni.
 7. **Versamenti** (*Versamento* nella quadratura): è un incasso di tipo «Tessere fornite a una
    sezione», con la sua ricevuta numerata da mandare alla sezione. Si chiede preferibilmente
    l'intero importo, ma il saldo può restare in sospeso.

@@ -119,6 +119,10 @@ def test_quadratura_con_pagamenti_e_storni(utente, sezioni):
     rb = righe["PZ02"]
     assert (rb.dovuto, rb.previsto, rb.dovuto_totale) == (0, D("50"), D("50"))
     assert rb.avvisi == ["da versare € 50.00", "10 da consegnare"]
+    totale = ciclo.totali_quadratura(righe.values())
+    assert (totale.richieste, totale.consegnate, totale.dovuto_totale, totale.pagato) == (
+        130, 100, D("650"), D("600"))  # fmt: skip
+    assert totale.previsto == D("150") and totale.saldo_previsto == D("50")
     incassi.storna(incasso, utente, data=date.today(), motivo="Importo errato", rimborso=False)
     assert ciclo.pagato_per_sezione(ANNO) == {a.pk: D("0")}
     assert "consegnate senza alcun pagamento" in ciclo.quadratura(ANNO)[0].avvisi

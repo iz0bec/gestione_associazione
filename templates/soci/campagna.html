@@ -87,6 +87,11 @@
       <td class="text-nowrap">{% if perms.tesoreria.registra_incasso %}<a class="btn btn-sm" href="{% url 'tesoreria:incasso_nuovo' %}?tipo=tessere&amp;sezione={{ r.sezione.pk }}&amp;anno={{ anno }}" title="Registra un versamento della sezione (ricevuta numerata)">Versamento</a>{% endif %}
         <a class="btn btn-sm" href="{% url 'soci:consegna_tessere' anno %}?sezione={{ r.sezione.pk }}">Consegna</a></td>
     </tr>{% endfor %}</tbody>
+    {% with t=totali_quadratura %}<tfoot><tr class="fw-bold">
+      <td>Totale</td><td class="text-end">{{ t.richieste }}</td><td class="text-end">{{ t.consegnate }}</td>
+      <td class="text-end text-nowrap">€ {{ t.dovuto_totale|floatformat:"2g" }}{% if t.previsto %}<div class="small text-secondary fw-normal">di cui previsto € {{ t.previsto|floatformat:"2g" }}</div>{% endif %}</td><td class="text-end text-nowrap">€ {{ t.pagato|floatformat:"2g" }}</td>
+      <td class="text-end text-nowrap{% if t.saldo_previsto > 0 %} text-danger{% endif %}">€ {{ t.saldo_previsto|floatformat:"2g" }}</td><td colspan="2"></td>
+    </tr></tfoot>{% endwith %}
   </table></div>
   {% else %}<div class="card-body small text-secondary">Nessuna richiesta né consegna per il {{ anno }}.</div>{% endif %}
 </div>

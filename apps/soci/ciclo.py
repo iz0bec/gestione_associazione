@@ -354,6 +354,18 @@ class RigaQuadratura:
         return max(self.richieste - self.consegnate, 0)
 
 
+def totali_quadratura(righe):
+    """Riga dei totali della quadratura (sezione vuota): somme di richieste, consegne e importi."""
+    totale = RigaQuadratura(sezione=None)
+    for r in righe:
+        totale.richieste += r.richieste
+        totale.consegnate += r.consegnate
+        totale.dovuto += r.dovuto
+        totale.previsto += r.previsto
+        totale.pagato += r.pagato
+    return totale
+
+
 def pagato_per_sezione(anno):
     """Versamenti netti delle sezioni per le tessere dell'anno (incassi meno storni)."""
     from apps.tesoreria.models import Incasso
