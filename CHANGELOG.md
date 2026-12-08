@@ -14,6 +14,11 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   pagamento registrato in prima nota solo dopo la firma; **mandato a posteriori** per le spese già
   pagate (es. fuori sede); elenco delle uscite senza mandato; annullamento motivato. Firmano i ruoli
   scelti (di norma presidente e tesoriere), con le deleghe di firma contabili.
+
+## [1.15.0] - 2026-12-08
+
+### Aggiunto
+
 - **Riga dei totali** nella quadratura della campagna tessere (riquadro 4): richieste, consegnate,
   dovuto con il «di cui previsto», versato e saldo di tutte le sezioni.
 
