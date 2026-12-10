@@ -106,6 +106,9 @@ SEGNAPOSTO = {
     "riferimento_richiesta": "protocollo della richiesta di tessere (conferma alla sezione)",
     "istruzioni_risposta": "come rispondere con il modulo Excel allegato (avvisi del tesseramento)",
     "tessere_anno_precedente": "tessere della sezione nell'anno precedente (per informazione)",
+    # ordine di tessere alla sede nazionale
+    "numero": "numero dell'ordine di tessere (es. 2027/1)",
+    "note_ordine": "note dell'ordine di tessere",
 }
 _RE_SEGNAPOSTO = re.compile(r"\{\{\s*([a-z_]+)\s*\}\}")
 
