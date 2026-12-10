@@ -529,3 +529,14 @@ def test_elenco_con_destinatario_ricerca_e_origine(client_ruolo, crea_utente):
     assert (
         "Avviso unico" not in admin.get("/comunicazioni/", {"origine": "tessere"}).content.decode()
     )
+
+
+def test_modelli_predefiniti_senza_segnaposto_sconosciuti():
+    """Ogni modello creato dalle migrazioni usa solo segnaposto noti (altrimenti la conferma
+    dell'invio li rifiuta, come accadeva con l'ordine di tessere alla sede nazionale)."""
+    from apps.comunicazioni.models import Modello
+    from apps.comunicazioni.servizi import segnaposto_sconosciuti
+
+    assert Modello.objects.exists()
+    for m in Modello.objects.all():
+        assert segnaposto_sconosciuti(m.oggetto + m.corpo) == [], m.nome

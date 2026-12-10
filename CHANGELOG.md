@@ -5,6 +5,13 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.15.1] - 2026-12-10
+
+### Corretto
+
+- L'email dell'**ordine di tessere alla sede nazionale** non si poteva confermare («Segnaposto
+  sconosciuti: note_ordine, numero»): i due segnaposto del modello predefinito ora sono riconosciuti.
+
 ## [1.15.0] - 2026-12-08
 
 ### Aggiunto

@@ -185,6 +185,13 @@ class TestOrdineEPagamenti:
         invio = ciclo.prepara_ordine_email(capo, ordine)
         assert invio.stato == "bozza" and invio.allegati.count() == 1
         assert invio.contesto["numero"] == f"{ANNO}/{ordine.numero}"
+        # il modello predefinito usa {{ numero }} e {{ note_ordine }}: la conferma li accetta
+        invio = comunicazioni.conferma(invio, capo)
+        assert invio.stato == "in_coda"
+        contesto = comunicazioni.contesto_destinatario(invio, invio.destinatari.get())
+        oggetto = comunicazioni.componi(invio.oggetto, contesto)
+        assert f"ordine di tessere n. {ANNO}/{ordine.numero}" in oggetto and "{{" not in oggetto
+        assert "{{" not in comunicazioni.componi(invio.corpo, contesto)
 
     def test_pagamenti_in_piu_volte_verso_il_nazionale(self, capo):
         ordine = self._federazione(capo)
