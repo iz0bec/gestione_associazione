@@ -9,6 +9,7 @@
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
 
+import re
 from datetime import date, timedelta
 from decimal import Decimal
 from unittest import mock
@@ -536,7 +537,21 @@ def test_modelli_predefiniti_senza_segnaposto_sconosciuti():
     dell'invio li rifiuta, come accadeva con l'ordine di tessere alla sede nazionale)."""
     from apps.comunicazioni.models import Modello
     from apps.comunicazioni.servizi import segnaposto_sconosciuti
+    from apps.documenti import servizi as documenti
+    from apps.documenti.models import ModelloStampa
+    from apps.protocollo.models import ModelloProtocollo
 
     assert Modello.objects.exists()
     for m in Modello.objects.all():
         assert segnaposto_sconosciuti(m.oggetto + m.corpo) == [], m.nome
+    for m in ModelloStampa.objects.all():
+        assert documenti.segnaposto_sconosciuti(m.titolo, m.corpo) == [], m.nome
+    noti_protocollo = {
+        "anno",
+        "anno_precedente",
+        "data",
+        "organizzazione",
+    }  # ModelloProtocollo.valori
+    for m in ModelloProtocollo.objects.all():
+        usati = set(re.findall(r"\{\{\s*([a-z_]+)\s*\}\}", m.oggetto + m.testo))
+        assert usati <= noti_protocollo, m.nome
