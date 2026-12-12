@@ -244,13 +244,42 @@ Da fare (02/12/2026):
   problema si scopre solo dagli errori: successo a Ruoti, Bernalda, Pisticci e Genzano, sistemati il
   04/12/2026). Con un solo servizio di invio, proporre di segnarlo come generale con un clic.
 
-## Innovazioni in analisi (dal 06/12/2026) — in sospeso
+## Innovazioni da sviluppare (dal 12/12/2026)
 
-**Solo un'idea, in sospeso**: nessuno sviluppo finché non viene ripresa espressamente.
+Chieste dall'utente il 12/12/2026 (riprendono anche cinque per mille e servizio civile, in sospeso dal
+06/12). Funzioni **facoltative, spente per default** (interruttore per installazione); sviluppo sul
+ramo `innovazioni` (CT 105), produzione solo con il via. Analisi, norme e domande aperte in
+[`docs/analisi/qualifiche-dpi-cimeli-raccolte.md`](analisi/qualifiche-dpi-cimeli-raccolte.md) e
+[`docs/analisi/servizio-civile-e-cinque-per-mille.md`](analisi/servizio-civile-e-cinque-per-mille.md).
+Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, nessun codice copiato).
 
-Funzioni **facoltative, spente per default** (interruttore per installazione); analisi, norme e
-domande aperte in [`docs/analisi/servizio-civile-e-cinque-per-mille.md`](analisi/servizio-civile-e-cinque-per-mille.md).
-Sviluppo sul ramo `innovazioni` (CT 105), produzione solo con il via.
+- **Qualifiche dei volontari** (prima; Volontariato):
+  - Q1 tipi di qualifica con validità in mesi e preavviso (es. BLSD/DAE, primo soccorso, antincendio, HACCP);
+  - Q2 qualifiche del volontario con attestato, scadenza calcolata e rinnovi (storico conservato);
+  - Q3 scadenze in elenco, calendario e cruscotto, promemoria con il pianificatore;
+  - Q4 qualifiche richieste dai servizi, con avviso all'iscrizione;
+  - Q5 qualifiche e attestati nell'area personale.
+- **DPI** (Patrimonio):
+  - D1 beni DPI con categoria I/II/III, norma, serie/lotto, fabbricazione, scadenza, periodicità delle verifiche;
+  - D2 consegna al volontario con ricevuta firmata e restituzione (III cat.: addestramento dalle qualifiche);
+  - D3 verifiche e manutenzioni con esito e registro stampabile;
+  - D4 scadenze e verifiche scadute; DPI scaduto o non idoneo non consegnabile.
+- **Cimeli** (Patrimonio):
+  - C1 scheda del cimelio (datazione, provenienza e storia, iscrizioni, materiali, più foto);
+  - C2 tutela (oltre 70 anni, verifica dell'interesse culturale, avviso su prestiti e uscite);
+  - C3 armi storiche o disattivate (estremi della denuncia, custodia riservata);
+  - C4 esposizioni e prestiti con autorizzazioni; C5 catalogo pubblico facoltativo.
+- **Raccolte fondi** (Tesoreria):
+  - R1 raccolta occasionale/abituale con occasione, finalità, date, evento o progetto;
+  - R2 movimenti di prima nota attribuiti alla raccolta (e beni in natura);
+  - R3 rendiconto e relazione della singola raccolta (Allegato 1 DM 9/6/2022), protocollabili;
+  - R4 controlli di coerenza; R5 tracciabilità delle liberalità per il donatore.
+- **Presenze del servizio civile**, a parte dai volontari (riprende SC4):
+  - SP1 operatore volontario con progetto, sede, OLP, monte ore; dati delicati riservati;
+  - SP2 foglio presenze (anche dal terminale Presenze), permessi, malattia, recuperi;
+  - SP3 controlli sui limiti; SP4 foglio mensile da firmare e riepilogo per l'ente titolare.
+
+Ordine proposto: Q → D → C → R e 5M → SP. Le voci 5M e SC qui sotto restano valide.
 
 - **Cinque per mille** (prima):
   - 5M1 annualità, data di percezione, scadenze calcolate (12 mesi; per ≥ 20.000 €: +30, +60, +7 giorni; accantonamento 36 mesi);
