@@ -288,7 +288,23 @@ Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, n
   - E3 prima di sviluppare: leggere DM e circolare 6/2026 (limiti per gli enti con personalità
     giuridica, calcolo della soglia, voci aggregate).
 
-Ordine proposto: Q → D → C → R e 5M → SP; il Modello E (piccolo) si può fare in qualunque momento. Le voci 5M e SC qui sotto restano valide.
+- **Pratica RUNTS** (iscrizione al Registro unico nazionale del Terzo settore e adempimenti dopo):
+  - RU1 verifica dei requisiti calcolata dai dati (soci persone fisiche, volontari e lavoratori,
+    cariche complete, rendiconti approvati), con semaforo per requisito e sezione scelta (APS, ODV, altri ETS);
+  - RU2 controllo guidato dello statuto: clausole obbligatorie del CTS da spuntare (denominazione con
+    ETS/APS/ODV, attività dell'art. 5, divieto di distribuzione degli utili, devoluzione del patrimonio…),
+    senza sostituire notaio o consulente;
+  - RU3 fascicolo per il portale RUNTS: statuto, atto costitutivo, verbali, rendiconti, elenco delle
+    cariche con i dati richiesti, relazione sulle attività; domanda e ricevute protocollate (PEC);
+  - RU4 dopo l'iscrizione: scadenze nel calendario (deposito del rendiconto entro 180 giorni dalla
+    chiusura, variazioni di cariche e statuto, 5x1000, rendiconti delle raccolte, scelta Mod. D/E).
+  - Prima di sviluppare: scegliere chi si iscrive (federazione, singole sezioni o tramite la nazionale:
+    dipende dallo statuto ANCR); confermare sul portale e sul DM 106/2020 coordinato con il DM 13/2026
+    documenti, dati richiesti e termini (requisiti art. 32–36 CTS da verificare). Fuori dal gestionale:
+    PEC dell'ente (le sezioni ANCR oggi non l'hanno), firma digitale e SPID/CIE del rappresentante legale.
+
+Ordine proposto: Q → D → C → R e 5M → SP; il Modello E (piccolo) e la pratica RUNTS si possono fare
+in qualunque momento (la pratica dopo aver deciso chi si iscrive). Le voci 5M e SC qui sotto restano valide.
 
 - **Cinque per mille** (prima):
   - 5M1 annualità, data di percezione, scadenze calcolate (12 mesi; per ≥ 20.000 €: +30, +60, +7 giorni; accantonamento 36 mesi);
