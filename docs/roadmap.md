@@ -279,7 +279,16 @@ Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, n
   - SP2 foglio presenze (anche dal terminale Presenze), permessi, malattia, recuperi;
   - SP3 controlli sui limiti; SP4 foglio mensile da firmare e riepilogo per l'ente titolare.
 
-Ordine proposto: Q → D → C → R e 5M → SP. Le voci 5M e SC qui sotto restano valide.
+- **Modello E** (Tesoreria): rendiconto per cassa in forma aggregata (art. 13 c. 2-bis CTS, DM
+  18/02/2026, G.U. n. 67 del 21/03/2026; circolare MLPS n. 6 del 17/04/2026), **facoltativo** per gli
+  ETS con entrate non superiori a 60.000 € (soglia sull'esercizio precedente), dal rendiconto 2026:
+  - E1 generazione del Mod. E dalla stessa prima nota del Mod. D (righe aggregate), PDF con le firme;
+  - E2 scelta D/E per esercizio, con avviso se le entrate superano 60.000 € (e, per il Mod. D, se
+    superano 300.000 € o l'ente ha personalità giuridica);
+  - E3 prima di sviluppare: leggere DM e circolare 6/2026 (limiti per gli enti con personalità
+    giuridica, calcolo della soglia, voci aggregate).
+
+Ordine proposto: Q → D → C → R e 5M → SP; il Modello E (piccolo) si può fare in qualunque momento. Le voci 5M e SC qui sotto restano valide.
 
 - **Cinque per mille** (prima):
   - 5M1 annualità, data di percezione, scadenze calcolate (12 mesi; per ≥ 20.000 €: +30, +60, +7 giorni; accantonamento 36 mesi);

@@ -13,7 +13,10 @@
 
 La tesoreria segue il **principio di cassa**: si registrano le entrate e le uscite quando il denaro
 entra o esce davvero. A fine anno produce il **rendiconto per cassa** degli Enti del Terzo Settore
-(Modello D, D.M. 5 marzo 2020), previsto per gli enti con entrate inferiori a 220.000 euro.
+(Modello D, D.M. 5 marzo 2020), previsto per gli enti senza personalità giuridica con entrate non
+superiori a 300.000 euro (art. 13 c. 2 CTS, come modificato dalla L. 104/2024). Gli enti fino a
+60.000 euro possono usare, in alternativa, il rendiconto in forma aggregata (Modello E, dal rendiconto
+2026), non ancora disponibile nel gestionale.
 
 ## Prima volta
 
