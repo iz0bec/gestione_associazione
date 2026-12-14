@@ -150,6 +150,7 @@ class Bene(ModelloBase):
         permissions = [
             ("movimenta_bene", "Può registrare prestiti, restituzioni e uscite dei beni"),
             ("valuta_bene", "Può registrare le valutazioni dei beni"),
+            ("gestisci_dpi", "Può consegnare, ritirare e verificare i DPI"),
             ("forza_dpi", "Può consegnare un DPI bloccato, con motivazione"),
         ]
 

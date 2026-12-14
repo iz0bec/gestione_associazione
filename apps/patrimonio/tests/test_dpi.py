@@ -163,3 +163,21 @@ def test_pagine_ricevuta_registro_calendario_permessi(client, segr, crea_utente)
     client.force_login(crea_utente("estraneo"))
     assert client.get(reverse("patrimonio:dpi")).status_code == 403
     assert client.post(reverse("patrimonio:dpi_consegna", args=[b.pk])).status_code == 403
+
+
+def test_presidente_consegna_dpi_ma_non_presta(client, segr, crea_utente):
+    pres = crea_utente("pres", ruoli=["Presidente"])
+    assert pres.has_perm("patrimonio.gestisci_dpi") and pres.has_perm("patrimonio.forza_dpi")
+    assert not pres.has_perm("patrimonio.movimenta_bene")
+    casco = _dpi(segr, "Casco", quantita=2, scadenza=OGGI - timedelta(days=1))
+    s = _persona(segr)
+    client.force_login(pres)
+    pagina = client.get(casco.get_absolute_url()).content.decode()
+    assert 'data-bs-target="#consegna-dpi"' in pagina
+    assert "Forza la consegna: motivazione" in pagina
+    assert 'data-bs-target="#uscita"' not in pagina
+    url = reverse("patrimonio:dpi_consegna", args=[casco.pk])
+    client.post(url, {"cons-soggetto": s.pk, "cons-data": OGGI, "cons-forza": "Unico disponibile"})
+    c = casco.consegne_dpi.get()
+    assert c.forzata_da == pres and "Unico disponibile" in c.motivo_forzatura
+    assert client.post(reverse("patrimonio:uscita", args=[casco.pk]), {}).status_code == 403

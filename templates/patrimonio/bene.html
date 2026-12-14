@@ -8,7 +8,7 @@
     {% if prestito %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#restituzione"><i class="ti ti-arrow-back me-1"></i>Restituzione</button>
     {% else %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#uscita"><i class="ti ti-arrow-forward me-1"></i>Prestito o uscita</button>{% endif %}
   {% endif %}
-  {% if dpi and bene.in_patrimonio and perms.patrimonio.movimenta_bene %}
+  {% if dpi and bene.in_patrimonio and perms.patrimonio.gestisci_dpi %}
     {% if consegnabile and liberi_dpi > 0 %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#consegna-dpi"><i class="ti ti-hand-finger-right me-1"></i>Consegna</button>{% endif %}
     <button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#verifica-dpi"><i class="ti ti-checklist me-1"></i>Verifica</button>
   {% endif %}
@@ -68,7 +68,7 @@
           <div class="d-flex flex-wrap gap-2 align-items-center">
             <span class="flex-fill"><strong>{{ c.soggetto.nome_completo }}</strong> dal {{ c.consegnato_il|date:"d/m/Y" }}{% if c.note %} <span class="text-secondary">· {{ c.note }}</span>{% endif %}{% if c.motivo_forzatura %}<div class="small"><span class="badge bg-orange-lt"><i class="ti ti-alert-triangle me-1"></i>forzata</span> {{ c.motivo_forzatura }}{% if c.forzata_da %} ({{ c.forzata_da.get_full_name|default:c.forzata_da.username }}){% endif %}</div>{% endif %}</span>
             <a class="btn btn-sm" href="{% url 'patrimonio:dpi_ricevuta' c.pk %}" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>Ricevuta</a>
-            {% if perms.patrimonio.movimenta_bene %}<form method="post" action="{% url 'patrimonio:dpi_restituzione' c.pk %}" class="d-flex gap-1 flex-nowrap" novalidate>{% csrf_token %}
+            {% if perms.patrimonio.gestisci_dpi %}<form method="post" action="{% url 'patrimonio:dpi_restituzione' c.pk %}" class="d-flex gap-1 flex-nowrap" novalidate>{% csrf_token %}
               <input class="form-control form-control-sm w-auto" type="date" name="{{ c.form.data.html_name }}" value="{% now 'Y-m-d' %}" aria-label="Data della restituzione">
               <input class="form-control form-control-sm w-auto" size="18" name="{{ c.form.note.html_name }}" maxlength="255" placeholder="Note (es. usurato)" aria-label="Note sulla restituzione">
               <button class="btn btn-sm text-nowrap" type="submit"><i class="ti ti-arrow-back me-1"></i>Restituito</button></form>{% endif %}
@@ -138,7 +138,8 @@
     </div>
     <div class="modal-footer"><button type="submit" class="btn btn-primary">Registra</button></div>
   </form></div></div>
-{% if dpi %}
+{% endif %}
+{% if dpi and perms.patrimonio.gestisci_dpi %}
 <div class="modal fade" id="consegna-dpi" tabindex="-1" aria-labelledby="titolo-consegna-dpi" aria-hidden="true"><div class="modal-dialog modal-dialog-centered">
   <form class="modal-content" method="post" action="{% url 'patrimonio:dpi_consegna' bene.pk %}" novalidate>{% csrf_token %}
     <div class="modal-header"><h2 class="modal-title h3" id="titolo-consegna-dpi">Consegna di {{ bene.codice }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
@@ -152,13 +153,12 @@
     <div class="modal-footer"><button type="submit" class="btn btn-primary">Registra</button></div>
   </form></div></div>
 {% endif %}
-{% if prestito %}
+{% if prestito and perms.patrimonio.movimenta_bene %}
 <div class="modal fade" id="restituzione" tabindex="-1" aria-labelledby="titolo-restituzione" aria-hidden="true"><div class="modal-dialog modal-dialog-centered">
   <form class="modal-content" method="post" action="{% url 'patrimonio:restituzione' bene.pk %}" novalidate>{% csrf_token %}
     <div class="modal-header"><h2 class="modal-title h3" id="titolo-restituzione">Restituzione da {{ prestito.controparte_testo }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
     <div class="modal-body">{{ form_restituzione }}</div>
     <div class="modal-footer"><button type="submit" class="btn btn-primary">Registra</button></div>
   </form></div></div>
-{% endif %}
 {% endif %}
 {% endblock %}

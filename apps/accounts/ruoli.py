@@ -191,6 +191,7 @@ PATRIMONIO_GESTIONE = [
     "patrimonio.add_bene",
     "patrimonio.change_bene",
     "patrimonio.movimenta_bene",
+    "patrimonio.gestisci_dpi",
     "patrimonio.valuta_bene",
     "patrimonio.add_categoriabene",
     "patrimonio.change_categoriabene",
@@ -337,6 +338,7 @@ RUOLI = {
         *COMUNICAZIONI_INVIO,
         *TESORERIA_LETTURA,
         *PATRIMONIO_LETTURA,
+        "patrimonio.gestisci_dpi",  # consegna, restituzione e verifica dei DPI (non prestiti)
         "patrimonio.forza_dpi",  # consegna di un DPI bloccato, con motivazione
         "patrimonio.add_passaggioconsegne",
         *DOCUMENTI_STAMPA,

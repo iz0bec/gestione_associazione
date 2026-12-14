@@ -28,7 +28,9 @@ from .forms import ConsegnaDPIForm, RestituzioneDPIForm, SchedaDPIForm, Verifica
 from .models import Bene, ConsegnaDPI, VerificaDPI
 
 LETTURA = "patrimonio.view_bene"
-MOVIMENTI = "patrimonio.movimenta_bene"
+GESTIONE_DPI = (
+    "patrimonio.gestisci_dpi"  # consegne, restituzioni e verifiche (non prestiti e uscite)
+)
 FUORI_USO = ("Il DPI è fuori uso: fatti restituire i pezzi consegnati e registra la dismissione "
              "(Prestito o uscita).")  # fmt: skip
 
@@ -112,7 +114,7 @@ class SchedaDPIView(PermessoMixin, View):
 
 
 class ConsegnaDPIView(PermessoMixin, View):
-    permission_required = MOVIMENTI
+    permission_required = GESTIONE_DPI
     http_method_names = ["post"]
 
     def post(self, request, pk):
@@ -139,7 +141,7 @@ class ConsegnaDPIView(PermessoMixin, View):
 
 
 class RestituzioneDPIView(PermessoMixin, View):
-    permission_required = MOVIMENTI
+    permission_required = GESTIONE_DPI
     http_method_names = ["post"]
 
     def post(self, request, pk):
@@ -167,7 +169,7 @@ class RicevutaDPIView(PermessoMixin, View):
 
 
 class VerificaDPIView(PermessoMixin, View):
-    permission_required = MOVIMENTI
+    permission_required = GESTIONE_DPI
     http_method_names = ["post"]
 
     def post(self, request, pk):

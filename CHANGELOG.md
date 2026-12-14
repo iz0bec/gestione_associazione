@@ -5,6 +5,12 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato
+
+- Consegna, restituzione e verifica dei DPI hanno un permesso proprio («Può consegnare, ritirare e
+  verificare i DPI»), separato da prestiti e uscite dei beni: lo hanno chi gestisce il patrimonio e
+  il **Presidente**, che così consegna (e forza, con motivazione) anche i DPI in dotazione personale.
+
 ## [1.18.0] - 2026-12-14
 
 ### Aggiunto
