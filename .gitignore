@@ -16,6 +16,12 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+# file temporanei di vim (scambio, backup, annullamento)
+*.swp
+*.swo
+*.swn
+*~
+.*.un~
 
 # File di lavoro non versionati (es. estratti del registro soci nazionale: dati personali)
 tmp/
