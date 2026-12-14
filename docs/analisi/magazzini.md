@@ -13,9 +13,7 @@
 # Magazzini: patrimonio, attrezzature, scorte
 
 *Analisi del 14/12/2026, dopo la 1.18.x (DPI individuali, collettivi e monouso nei servizi).
-Decisioni del 14/12/2026: **ogni sezione ha il suo magazzino**, gli **acquisti propongono la prima
-nota**, il magazzino è affidato a un **delegato** (in mancanza, al tesoriere); il **valore delle
-scorte** è analizzato in un capitolo a sé. Le domande ancora aperte sono in fondo.*
+Tutte le domande sono state decise il 14/12/2026: il riepilogo è in fondo.*
 
 ## Il problema
 
@@ -85,16 +83,16 @@ restano **beni del patrimonio**, mai attrezzature o scorte.
 
 Sede, deposito, armadio, **mezzo**, **zaino** di una squadra: valgono per tutti e tre i magazzini.
 
-- **Luogo**: elenco gestito (nome, tipo: sede, deposito, mezzo, zaino, altro; sezione; luogo padre,
-  es. «armadio 2» dentro «sede»), al posto dell'ubicazione a testo libero (che resta come nota).
+- **Luogo**: elenco gestito (nome, tipo: sede, deposito, mezzo, zaino, altro; sezione), su **un solo
+  livello** (deciso: niente scaffali), al posto dell'ubicazione a testo libero (che resta come nota).
 - **Patrimonio e attrezzature**: un bene sta in un luogo; lo spostamento si registra (chi, quando,
   da dove a dove). Un bene affidato a una persona o a un servizio resta «nel» suo luogo abituale.
 - **Scorte**: la giacenza è per luogo; il **trasferimento** scarica un luogo e carica l'altro (es.
   dal deposito allo zaino di primo soccorso).
 - **Sezioni** (deciso): **ogni sezione ha il suo magazzino**. Luoghi, articoli in giacenza e
   movimenti appartengono a una sezione, come i soci; con `sezioni.filtra()` ogni sezione vede i
-  propri, e la federazione (o «tutta la struttura») vede tutto. Il **catalogo degli articoli** può
-  essere comune (stesso nome e unità ovunque, per confrontare e sommare), le giacenze no. Il
+  propri, e la federazione (o «tutta la struttura») vede tutto. Anche il **catalogo degli articoli** è
+  della sezione (deciso: libero per ogni sezione). Il
   materiale che passa da una sezione all'altra è uno **scarico «ceduto a»** nella prima e un **carico
   «ricevuto da»** nella seconda, nello stesso passaggio, mai un trasferimento interno.
 - **Scheda pubblica**: mai il luogo (come oggi per l'ubicazione).
@@ -241,19 +239,21 @@ hanno già l'importo), con:
 Da fare nella fase **M2** solo per la parte quantità + costo d'acquisto (già necessaria per la prima
 nota); i prospetti valorizzati nella fase **M5**.
 
-## Domande aperte
+## Decisioni (14/12/2026)
 
-1. **Valore delle scorte**: va bene la raccomandazione qui sopra (facoltativo, costo medio
-   ponderato, nessuna scrittura automatica)? Qualche sezione adotta il bilancio per competenza?
-2. **Luoghi**: bastano sede, deposito, mezzi e zaini, o servono anche armadi e scaffali (luoghi
-   dentro luoghi)?
-3. **Lotti con scadenza**: ci sono farmaci o disinfettanti da seguire per lotto (primo soccorso), o
-   basta una scadenza per articolo?
-4. **Distribuzione alle persone fuori dai servizi** (es. gadget ai soci, materiale ai volontari):
-   va registrata a nome della persona o basta lo scarico con il motivo?
-5. **Catalogo degli articoli**: comune a tutte le sezioni (gestito dalla federazione) o libero per
-   sezione?
-6. **Nomi**: «Patrimonio», «Attrezzature e DPI», «Scorte» vanno bene nel menu?
-
-Decise il 14/12/2026: ogni sezione ha il suo magazzino; gli acquisti propongono la prima nota; il
-magazzino è del delegato o, in mancanza, del tesoriere.
+1. **Magazzino per sezione**: ogni sezione ha i propri luoghi, articoli, giacenze e movimenti; fra
+   sezioni si cede e si riceve (scarico «ceduto a» + carico «ricevuto da»).
+2. **Acquisti → prima nota**: l'acquisto propone il movimento, che il tesoriere conferma; mai il
+   contrario.
+3. **Delegato al magazzino**, in mancanza il **tesoriere** (avvisi e firme); ruolo utente
+   «Magazziniere» senza tesoreria.
+4. **Valore** facoltativo a **costo medio ponderato** per articolo e sezione, IVA compresa, dagli
+   acquisti; nessuna scrittura automatica in tesoreria; prospetti di rimanenze, costi e scarti.
+5. **Luoghi** su un solo livello (sede, deposito, mezzo, zaino, altro): **niente scaffali** né luoghi
+   annidati.
+6. **Lotti con scadenza** gestiti (farmaci, disinfettanti: il gestionale è generico), facoltativi per
+   articolo; si consuma prima il lotto che scade prima.
+7. **Distribuzione alle persone** fuori dai servizi: scarico **a nome della persona** (soggetto
+   dell'anagrafica) con il **motivo**; si ritrova nella scheda della persona.
+8. **Catalogo degli articoli libero per ogni sezione** (niente catalogo comune della federazione).
+9. **Nomi nel menu**: «Patrimonio», «Attrezzature e DPI», «Scorte».
