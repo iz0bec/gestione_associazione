@@ -11,6 +11,7 @@
   .avanzo { font-weight: bold; text-align: right; margin: 2pt 0 6pt; }
   .provvisorio { color: #b00; font-weight: bold; }
   .firme { margin-top: 28pt; display: flex; justify-content: space-between; }
+  .annotazione { white-space: pre-line; }
 {% endblock %}
 {% block contenuto %}
 <h1>Rendiconto per cassa – esercizio {{ esercizio.anno }}{% if esercizio.aperto %} <span class="provvisorio">(provvisorio)</span>{% endif %}</h1>
@@ -50,5 +51,9 @@
   <tr><td>Cassa al 31/12/{{ esercizio.anno }}</td><td class="n">{{ cassa|floatformat:"2g" }}</td><td></td></tr>
   <tr><td>Depositi bancari e postali al 31/12/{{ esercizio.anno }}</td><td class="n">{{ banca|floatformat:"2g" }}</td><td></td></tr>
 </table>
+{% if con_attivita_diverse %}
+<h2>Annotazione prevista dall'articolo 13, comma 6 del D.Lgs. 117/2017</h2>
+<p class="annotazione">{{ esercizio.annotazione_attivita_diverse|default:"[da indicare: carattere secondario e strumentale delle attività diverse]" }}</p>
+{% endif %}
 {% firme "tesoriere?" "presidente" ambito="contabili" %}
 {% endblock %}

@@ -43,6 +43,23 @@ class Esercizio(models.Model):
         help_text="Es. «Assemblea dei soci del 20/04/2027, delibera ASS 2/2027».",
     )
     note = models.TextField(blank=True)
+    modello_rendiconto = models.CharField(
+        "modello del rendiconto",
+        max_length=1,
+        choices=[
+            ("D", "Modello D - rendiconto per cassa (D.M. 5 marzo 2020)"),
+            ("E", "Modello E - rendiconto per cassa in forma aggregata (D.M. 18 febbraio 2026)"),
+        ],
+        default="D",
+        help_text="Il Modello E è facoltativo, dal rendiconto 2026, per entrate non superiori a "
+        "60.000 € nell'esercizio precedente (art. 13 c. 2-bis CTS).",
+    )
+    annotazione_attivita_diverse = models.TextField(
+        "annotazione sulle attività diverse",
+        blank=True,
+        help_text="Carattere secondario e strumentale delle attività diverse (art. 13 c. 6 CTS): "
+        "va in calce al rendiconto se ci sono movimenti nella sezione B.",
+    )
 
     class Meta:
         verbose_name = "esercizio"

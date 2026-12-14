@@ -415,14 +415,8 @@ def rendiconto(esercizio):
     imposte, inv = sezioni["IMP"], sezioni["INV"]
     avanzo = tot_entrate - tot_uscite
     avanzo_prec = tot_entrate_prec - tot_uscite_prec
-    fine = date(esercizio.anno, 12, 31)
-    cassa = banca = ZERO
-    for conto in Conto.objects.filter(saldi__esercizio=esercizio).distinct():
-        valore = saldo(conto, esercizio, fine)
-        if conto.e_cassa:
-            cassa += valore
-        else:
-            banca += valore
+    cassa, banca = cassa_e_banca(esercizio)
+    cassa_prec, banca_prec = cassa_e_banca(precedente)
     return {
         "esercizio": esercizio,
         "precedente": precedente,
@@ -441,7 +435,82 @@ def rendiconto(esercizio):
         "avanzo_complessivo_prec": avanzo_prec - imposte.tot_uscite_prec + inv.avanzo_prec,
         "cassa": cassa,
         "banca": banca,
+        "cassa_prec": cassa_prec,
+        "banca_prec": banca_prec,
+        "modello": esercizio.modello_rendiconto,
     }
+
+
+def cassa_e_banca(esercizio):
+    """Saldi al 31/12 dell'esercizio: (cassa contanti, depositi bancari e postali); None se
+    l'esercizio non è registrato."""
+    if esercizio is None:
+        return None, None
+    fine = date(esercizio.anno, 12, 31)
+    cassa = banca = ZERO
+    for conto in Conto.objects.filter(saldi__esercizio=esercizio).distinct():
+        valore = saldo(conto, esercizio, fine)
+        if conto.e_cassa:
+            cassa += valore
+        else:
+            banca += valore
+    return cassa, banca
+
+
+# --- Modello E: rendiconto per cassa in forma aggregata (art. 13 c. 2-bis CTS) ------------------
+
+SOGLIA_MODELLO_E = Decimal("60000")
+SOGLIA_RENDICONTO_CASSA = Decimal("300000")  # oltre: bilancio di esercizio (art. 13 c. 1 CTS)
+PRIMO_ANNO_MODELLO_E = 2026  # D.M. 18/02/2026 (G.U. 21/03/2026): dal rendiconto 2026
+
+
+def entrate_gestione(esercizio):
+    """Entrate delle sezioni A-E (senza disinvestimenti né giroconti) dell'esercizio."""
+    if esercizio is None:
+        return None
+    totali = totali_per_voce(esercizio)
+    return sum(
+        (
+            totali[v.pk]
+            for v in voci_ufficiali().filter(tipo=Voce.Tipo.ENTRATA, sezione__in="ABCDE")
+        ),
+        ZERO,
+    )
+
+
+def verifica_modello_e(esercizio):
+    """Se l'esercizio può usare il Modello E: soglia di 60.000 € sulle entrate dell'esercizio
+    precedente (circolare MLPS 6/2026). Restituisce un dict con `ammesso`, `entrate_prec`
+    (None se l'esercizio precedente non è registrato) e `motivo`."""
+    precedente = Esercizio.objects.filter(anno=esercizio.anno - 1).first()
+    entrate = entrate_gestione(precedente)
+    if esercizio.anno < PRIMO_ANNO_MODELLO_E:
+        motivo = f"il Modello E si usa dal rendiconto {PRIMO_ANNO_MODELLO_E}"
+        return {"ammesso": False, "entrate_prec": entrate, "motivo": motivo}
+    if entrate is not None and entrate > SOGLIA_MODELLO_E:
+        motivo = f"le entrate del {esercizio.anno - 1} ({entrate:.2f} €) superano 60.000 €"
+        return {"ammesso": False, "entrate_prec": entrate, "motivo": motivo}
+    return {"ammesso": True, "entrate_prec": entrate, "motivo": ""}
+
+
+@transaction.atomic
+def scegli_modello_rendiconto(esercizio, modello, utente, *, annotazione=None):
+    """Modello del rendiconto dell'esercizio (D o E) e annotazione sulle attività diverse. Vale
+    anche a esercizio chiuso: cambia l'esposizione, non i movimenti."""
+    if modello not in ("D", "E"):
+        raise OperazioneNonValida("Modello del rendiconto non valido.")
+    if modello == "E" and not (verifica := verifica_modello_e(esercizio))["ammesso"]:
+        raise OperazioneNonValida(f"Modello E non utilizzabile: {verifica['motivo']}.")
+    prima = (esercizio.modello_rendiconto, esercizio.annotazione_attivita_diverse)
+    esercizio.modello_rendiconto = modello
+    if annotazione is not None:
+        esercizio.annotazione_attivita_diverse = annotazione.strip()
+    if prima != (esercizio.modello_rendiconto, esercizio.annotazione_attivita_diverse):
+        esercizio.save(update_fields=["modello_rendiconto", "annotazione_attivita_diverse"])
+        cambiata = prima[1] != esercizio.annotazione_attivita_diverse
+        registra(Azione.MODIFICA, esercizio, utente=utente, modello_rendiconto=modello,
+                 annotazione_modificata=cambiata)  # fmt: skip
+    return esercizio
 
 
 def confronto_preventivo(esercizio):

@@ -20,6 +20,11 @@ urlpatterns = [
     path("esercizi/<int:anno>/chiusura/", views.ChiudiEsercizioView.as_view(), name="chiusura"),
     path("esercizi/<int:anno>/preventivo/", views.PreventivoView.as_view(), name="preventivo"),
     path("esercizi/<int:anno>/rendiconto/", views.RendicontoView.as_view(), name="rendiconto"),
+    path(
+        "esercizi/<int:anno>/rendiconto/modello/",
+        views.ModelloRendicontoView.as_view(),
+        name="rendiconto_modello",
+    ),
     path("rendiconti/", views.RendicontiView.as_view(), name="rendiconti"),
     path("prima-nota/", views.PrimaNotaView.as_view(), name="prima_nota"),
     path("prima-nota.csv", views.EsportaPrimaNotaView.as_view(), name="esporta"),

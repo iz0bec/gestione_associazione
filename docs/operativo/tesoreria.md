@@ -15,8 +15,8 @@ La tesoreria segue il **principio di cassa**: si registrano le entrate e le usci
 entra o esce davvero. A fine anno produce il **rendiconto per cassa** degli Enti del Terzo Settore
 (Modello D, D.M. 5 marzo 2020), previsto per gli enti senza personalità giuridica con entrate non
 superiori a 300.000 euro (art. 13 c. 2 CTS, come modificato dalla L. 104/2024). Gli enti fino a
-60.000 euro possono usare, in alternativa, il rendiconto in forma aggregata (Modello E, dal rendiconto
-2026), non ancora disponibile nel gestionale.
+60.000 euro possono usare, in alternativa, il rendiconto in forma aggregata (**Modello E**, D.M. 18
+febbraio 2026, dal rendiconto 2026), anche se hanno la personalità giuridica: vedi *Rendiconto*.
 
 ## Prima volta
 
@@ -151,6 +151,27 @@ precedente, l'effettivo dell'anno e la differenza. Si modifica finché l'eserciz
 l'avanzo o disavanzo di ogni sezione e complessivo, le imposte, gli investimenti, la cassa e i depositi
 al 31 dicembre. Si stampa in **PDF** (con lo spazio per le firme di tesoriere e presidente) o si esporta
 in **CSV**. Finché l'esercizio è aperto è indicato come *provvisorio*.
+
+**Rendiconto per cassa in forma aggregata (Modello E)**: le stesse sezioni con i soli **totali** (niente
+voci di dettaglio), come nello schema allegato al D.M. 18 febbraio 2026; i movimenti si registrano
+esattamente come per il Modello D (circolare MLPS n. 6/2026: cambia solo l'esposizione). In alto si
+passa da un modello all'altro per vederli entrambi; PDF e CSV seguono quello mostrato.
+
+In fondo alla pagina, chi può chiudere l'esercizio sceglie il **modello adottato** per l'anno:
+
+- il **Modello E** si può scegliere dal rendiconto **2026** se le entrate della gestione (sezioni A-E,
+  esclusi i disinvestimenti) dell'**esercizio precedente** non superano **60.000 €**. Se l'esercizio
+  precedente non è registrato nel gestionale la soglia va verificata a mano;
+- non possono usarlo le **imprese sociali** e gli enti che operano principalmente in forma d'impresa
+  commerciale: il gestionale non lo controlla;
+- una volta scelto, lo schema è vincolante: non si aggiungono né si tolgono righe.
+
+Sempre lì si scrive l'**annotazione sulle attività diverse** (art. 13 c. 6 CTS): se ci sono movimenti
+nella sezione B, la pagina lo ricorda e il PDF (D o E) la riporta in calce; se manca, nel PDF resta
+«[da indicare]». Se le entrate dell'anno precedente superano 300.000 € la pagina avvisa che serve il
+bilancio di esercizio. Con movimenti di raccolta fondi ricorda il rendiconto specifico delle raccolte
+pubbliche occasionali (art. 48 c. 3 e 87 c. 6 CTS), da allegare a parte. Il prospetto facoltativo dei
+costi e proventi figurativi non è compilato.
 
 ## Chiusura dell'esercizio
 

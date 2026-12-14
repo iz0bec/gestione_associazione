@@ -279,7 +279,7 @@ Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, n
   - SP2 foglio presenze (anche dal terminale Presenze), permessi, malattia, recuperi;
   - SP3 controlli sui limiti; SP4 foglio mensile da firmare e riepilogo per l'ente titolare.
 
-- **Modello E** (Tesoreria): rendiconto per cassa in forma aggregata (art. 13 c. 2-bis CTS, DM
+- ✅ **Modello E** (Tesoreria, fatto il 14/12/2026): rendiconto per cassa in forma aggregata (art. 13 c. 2-bis CTS, DM
   18/02/2026, G.U. n. 67 del 21/03/2026; circolare MLPS n. 6 del 17/04/2026), **facoltativo** per gli
   ETS con entrate non superiori a 60.000 € (soglia sull'esercizio precedente), dal rendiconto 2026:
   - E1 generazione del Mod. E dalla stessa prima nota del Mod. D (righe aggregate), PDF con le firme;

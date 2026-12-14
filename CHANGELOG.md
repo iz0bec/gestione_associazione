@@ -7,6 +7,12 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto
 
+- **Rendiconto per cassa in forma aggregata (Modello E**, D.M. 18/02/2026, circolare MLPS 6/2026):
+  in *Tesoreria → Rendiconto* si passa fra Modello D ed E; per ogni esercizio si sceglie il modello
+  adottato (E dal 2026, con entrate dell'anno precedente non oltre 60.000 €, disinvestimenti esclusi);
+  PDF con lo schema ufficiale (confronto con l'anno precedente anche per cassa e banca) e CSV.
+  Annotazione sulle attività diverse (art. 13 c. 6 CTS) in calce ai PDF di entrambi i modelli; avvisi
+  per attività diverse senza annotazione, raccolte fondi ed entrate oltre 300.000 €.
 - **Inoltra un protocollo** (pulsante nella scheda): comunicazione a persone, enti o liste con i
   documenti del protocollo e l'email originale da scegliere, testo originale citato, protocollazione
   in uscita facoltativa; riservati solo per chi li vede; filtro *Inoltri dal protocollo*.
