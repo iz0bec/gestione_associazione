@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.19.0] - 2026-12-14
+
 ### Aggiunto
 
 - **Scorte** (modulo facoltativo, *spento di base*: si accende in *Sistema → Organizzazione → Moduli
