@@ -9,7 +9,10 @@
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
 
+import io
+import os
 import time
+import zipfile
 from datetime import date, timedelta
 
 import pytest
@@ -117,6 +120,10 @@ def test_area_personale_e_approvazione(client, segr, blsd):
     sessione[area.CHIAVE] = s.pk
     sessione[area.SCADENZA] = time.time() + 3600
     sessione.save()
+    # con le iscrizioni dall'area personale spente la sezione non c'è
+    assert "Le tue qualifiche" not in client.get(reverse("area:area")).content.decode()
+    assert client.post(reverse("area:qualifica_proponi")).status_code == 404
+    Impostazioni.objects.update_or_create(pk=1, defaults={"turni_area_personale": True})
     assert "Le tue qualifiche" in client.get(reverse("area:area")).content.decode()
     r = client.post(reverse("area:qualifica_proponi"), {
         "tipo": blsd.pk, "conseguita_il": OGGI.strftime("%d/%m/%Y"), "ente": "ASP",
@@ -211,3 +218,52 @@ def test_esportazioni_e_calendario(client, segr, blsd):
             segr, dal=q.scadenza + timedelta(days=1), al=q.scadenza + timedelta(days=30)
         )
     )
+
+
+def test_correzioni_dalla_revisione(client, segr, blsd):
+    from apps.anagrafica import gdpr
+    from apps.volontariato.forms import ServizioForm
+
+    s = _volontario(segr)
+    # le qualifiche richieste scelte nel modulo del servizio si salvano
+    inizio = timezone.localtime() + timedelta(days=5)
+    form = ServizioForm({
+        "titolo": "Presidio", "sezione": Sezione.predefinita().pk, "posti": "",
+        "inizio": inizio.strftime("%Y-%m-%dT%H:%M"),
+        "fine": (inizio + timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"),
+        "qualifiche_richieste": [blsd.pk], "ore_viaggio": "0",
+    }, sezioni=Sezione.objects.all())  # fmt: skip
+    assert form.is_valid(), form.errors
+    assert list(servizi.salva_servizio(form, segr).qualifiche_richieste.all()) == [blsd]
+    # una qualifica già rinnovata non si avvisa come scaduta
+    vecchia = qualifiche.registra_qualifica(s, blsd, OGGI - timedelta(days=800), segr)
+    nuova = qualifiche.registra_qualifica(s, blsd, OGGI - timedelta(days=700), segr)
+    assert qualifiche.da_avvisare() == [nuova]
+    Qualifica.objects.filter(pk=nuova.pk).update(avvisata_il=timezone.now())
+    assert qualifiche.da_avvisare() == []
+    # correggendo il conseguimento si ricalcola la scadenza che era calcolata
+    q = qualifiche.modifica_qualifica(
+        nuova, segr, conseguita_il=OGGI - timedelta(days=100), scadenza=nuova.scadenza,
+    )  # fmt: skip
+    assert q.scadenza == qualifiche.scadenza_calcolata(blsd, OGGI - timedelta(days=100))
+    # un tipo non più in uso: la qualifica si corregge lo stesso
+    TipoQualifica.objects.filter(pk=blsd.pk).update(attivo=False)
+    qualifiche.modifica_qualifica(vecchia, segr, conseguita_il=vecchia.conseguita_il, ente="ASP")
+    TipoQualifica.objects.filter(pk=blsd.pk).update(attivo=True)
+    # niente formule nel CSV
+    Qualifica.objects.filter(pk=q.pk).update(ente="=HYPERLINK(1)")
+    client.force_login(segr)
+    testo = client.get(reverse("volontariato:qualifiche") + "?vista=tutte&formato=csv").content
+    assert "'=HYPERLINK(1)" in testo.decode("utf-8-sig")
+    # GDPR: l'esportazione porta gli attestati, l'anonimizzazione li cancella
+    con_file = qualifiche.registra_qualifica(
+        s, TipoQualifica.objects.get(nome="HACCP"), OGGI, segr, file=_pdf(), numero_attestato="X1"
+    )  # fmt: skip
+    assert "qualifiche" in gdpr.dati(s)
+    nomi = zipfile.ZipFile(io.BytesIO(gdpr.esporta(s, segr))).namelist()
+    assert any(n.startswith("attestati/") for n in nomi)
+    percorso = con_file.file.path
+    gdpr.anonimizza(s, segr, motivo="Richiesta", conferma=gdpr.PAROLA_CONFERMA)
+    con_file.refresh_from_db()
+    assert not con_file.file and con_file.numero_attestato == ""
+    assert not os.path.exists(percorso)

@@ -162,10 +162,13 @@ def _qualifiche(soggetto, form=None):
     from apps.volontariato import servizi as vol
     from apps.volontariato.forms import PropostaQualificaForm
 
-    if vol.iscrizione_attiva(soggetto) is None:
+    if not vol.impostazioni().turni_area_personale or vol.iscrizione_attiva(soggetto) is None:
         return {"qualifiche_area": False}
+    from apps.patrimonio import dpi
+
     correnti, _storico, proposte = qualifiche.di(soggetto)
     return {"qualifiche_area": True, "mie_qualifiche": correnti, "mie_proposte": proposte[:5],
+            "miei_dpi": dpi.consegnati_a(soggetto),
             "proposta": form or PropostaQualificaForm()}  # fmt: skip
 
 
@@ -179,7 +182,10 @@ class QualificaProponiView(_SocioMixin, View):
         from apps.volontariato import servizi as vol
         from apps.volontariato.forms import PropostaQualificaForm
 
-        if vol.iscrizione_attiva(self.soggetto) is None:
+        if (
+            not vol.impostazioni().turni_area_personale
+            or vol.iscrizione_attiva(self.soggetto) is None
+        ):
             raise Http404
         form = PropostaQualificaForm(request.POST, request.FILES)
         if form.is_valid():

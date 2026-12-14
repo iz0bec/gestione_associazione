@@ -28,6 +28,7 @@ from .servizi import OperazioneNonValida, impostazioni
 
 log = logging.getLogger(__name__)
 PERMESSO = "volontariato.gestisci_volontariato"
+MAX_PROPOSTE = 3  # attestati in esame per persona caricati dall'area personale
 
 
 class Stato:
@@ -78,14 +79,14 @@ def valida_al(qualifica, giorno):
 # --- registrazione -------------------------------------------------------------------------------
 
 
-def _controlla(soggetto, tipo, conseguita_il, scadenza):
+def _controlla(soggetto, tipo, conseguita_il, scadenza, *, nuova=True):
     if soggetto.tipo != soggetto.Tipo.PERSONA:
         raise OperazioneNonValida("Le qualifiche si registrano solo per le persone.")
     if conseguita_il > date.today():
         raise OperazioneNonValida("La data di conseguimento non può essere nel futuro.")
     if scadenza is not None and scadenza < conseguita_il:
         raise OperazioneNonValida("La scadenza non può venire prima del conseguimento.")
-    if not tipo.attivo:
+    if nuova and not tipo.attivo:
         raise OperazioneNonValida(f"Il tipo «{tipo}» non è più in uso.")
 
 
@@ -143,13 +144,16 @@ def modifica_qualifica(qualifica, utente, *, conseguita_il, scadenza=None, ente=
     q = Qualifica.objects.select_for_update().get(pk=qualifica.pk)
     if q.stato == Qualifica.Stato.RIFIUTATA:
         raise OperazioneNonValida("Una proposta non approvata non si modifica.")
-    _controlla(q.soggetto, q.tipo, conseguita_il, scadenza)
+    if (scadenza and conseguita_il != q.conseguita_il and scadenza == q.scadenza
+            and q.scadenza == scadenza_calcolata(q.tipo, q.conseguita_il)):  # fmt: skip
+        scadenza = None  # era quella calcolata: si ricalcola dalla nuova data
+    _controlla(q.soggetto, q.tipo, conseguita_il, scadenza, nuova=False)
     prima = {"conseguita_il": str(q.conseguita_il), "scadenza": str(q.scadenza or ""),
              "ente": q.ente, "numero_attestato": q.numero_attestato, "note": q.note}  # fmt: skip
     q.conseguita_il = conseguita_il
     q.scadenza = scadenza or scadenza_calcolata(q.tipo, conseguita_il)
     q.ente, q.numero_attestato, q.note = ente.strip(), numero_attestato.strip(), note
-    if q.scadenza != qualifica.scadenza:
+    if str(q.scadenza or "") != prima["scadenza"]:
         q.avvisata_il = None  # nuova scadenza: si avviserà di nuovo
     if file:
         _allega(q, file)
@@ -168,6 +172,12 @@ def modifica_qualifica(qualifica, utente, *, conseguita_il, scadenza=None, ente=
 
 @transaction.atomic
 def proponi_da_area(soggetto, tipo, conseguita_il, file, *, ente="", numero_attestato=""):
+    if Qualifica.objects.filter(soggetto=soggetto, stato=Qualifica.Stato.DA_APPROVARE).count() >= (
+        MAX_PROPOSTE
+    ):
+        raise OperazioneNonValida(
+            "Hai già degli attestati in esame: attendi che la segreteria li controlli."
+        )
     """Il volontario carica un attestato dall'area personale: resta da approvare."""
     if not file:
         raise OperazioneNonValida("Allega l'attestato.")
@@ -301,9 +311,11 @@ def da_avvisare(oggi=None):
     """Qualifiche attuali dei volontari attivi entrate nel preavviso e non ancora avvisate."""
     oggi = oggi or date.today()
     volontari = Volontario.objects.attivi().values("soggetto")
-    return [q for q in attuali(Qualifica.objects.filter(soggetto__in=volontari,
-                                                        avvisata_il__isnull=True))
-            if stato_di(q, oggi) in (Stato.IN_SCADENZA, Stato.SCADUTA)]  # fmt: skip
+    # prima l'ultima per persona e tipo, poi solo se non ancora avvisata: una qualifica già
+    # rinnovata (superata da una più recente) non si avvisa mai
+    return [q for q in attuali(Qualifica.objects.filter(soggetto__in=volontari))
+            if q.avvisata_il is None
+            and stato_di(q, oggi) in (Stato.IN_SCADENZA, Stato.SCADUTA)]  # fmt: skip
 
 
 def _riepilogo_responsabili(elenco, org):

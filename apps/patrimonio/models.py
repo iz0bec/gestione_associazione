@@ -3,7 +3,8 @@
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
 # * Descrizione: Modelli del patrimonio: inventario dei beni, valutazioni, prestiti e
-# *              uscite definitive, passaggi di consegne con fotografia immutabile.
+# *              uscite definitive, passaggi di consegne con fotografia immutabile, dispositivi di
+# *              protezione individuale (scheda, consegne ai volontari, verifiche).
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
@@ -29,6 +30,11 @@ def nuovo_token():
 class CategoriaBene(models.Model):
     nome = models.CharField(max_length=100, unique=True)
     ordine = models.PositiveSmallIntegerField(default=0)
+    dpi = models.BooleanField(
+        "dispositivi di protezione individuale", default=False,
+        help_text="I beni della categoria hanno la scheda DPI: scadenza, verifiche, consegne "
+        "ai volontari.",
+    )  # fmt: skip
 
     class Meta:
         verbose_name = "categoria di beni"
@@ -282,3 +288,105 @@ class PassaggioConsegne(models.Model):
         if self.pk:
             raise ValueError("Un passaggio di consegne non si modifica.")
         super().save(*args, **kwargs)
+
+
+# --- dispositivi di protezione individuale ------------------------------------------------------
+
+
+def percorso_documento_dpi(istanza, nome):
+    estensione = nome.rsplit(".", 1)[-1].lower() if "." in nome else "bin"
+    return f"patrimonio/dpi/{istanza.impronta[:2]}/{istanza.impronta}.{estensione}"
+
+
+class SchedaDPI(models.Model):
+    """Dati del DPI (Reg. UE 2016/425, D.Lgs. 81/2008 art. 77) di un bene dell'inventario."""
+
+    class Categoria(models.TextChoices):
+        PRIMA = "I", "I – rischi minimi"
+        SECONDA = "II", "II – rischi intermedi"
+        TERZA = "III", "III – rischi gravi o mortali"
+
+    bene = models.OneToOneField(Bene, on_delete=models.CASCADE, related_name="dpi")
+    categoria_dpi = models.CharField("categoria del DPI", max_length=3, choices=Categoria.choices,
+                                     default=Categoria.SECONDA)  # fmt: skip
+    norma = models.CharField(max_length=100, blank=True, help_text="Es. EN 397, EN ISO 20471.")
+    taglia = models.CharField(max_length=30, blank=True)
+    numero_serie = models.CharField("numero di serie o lotto", max_length=100, blank=True)
+    fabbricato_il = models.DateField("data di fabbricazione", null=True, blank=True)
+    scadenza = models.DateField(
+        null=True, blank=True, help_text="Dalle istruzioni del fabbricante. Vuota: non scade."
+    )
+    verifica_mesi = models.PositiveSmallIntegerField(
+        "verifica ogni (mesi)", null=True, blank=True,
+        help_text="Periodicità delle verifiche (es. 12 per le imbracature). Vuota: nessuna.",
+    )  # fmt: skip
+    qualifica_richiesta = models.ForeignKey(
+        "volontariato.TipoQualifica", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="+", verbose_name="addestramento richiesto",
+        help_text="Per i DPI di III categoria: chi lo riceve senza questa qualifica è segnalato.",
+    )  # fmt: skip
+    istruzioni = models.FileField(
+        "istruzioni del fabbricante", upload_to=percorso_documento_dpi, blank=True, max_length=255
+    )
+    nome_istruzioni = models.CharField(max_length=255, blank=True, editable=False)
+    impronta = models.CharField(max_length=64, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = "scheda DPI"
+        verbose_name_plural = "schede DPI"
+
+    def __str__(self):
+        return f"DPI {self.bene}"
+
+
+class ConsegnaDPI(ModelloBase):
+    """Un pezzo del DPI affidato a una persona, fino alla restituzione."""
+
+    bene = models.ForeignKey(Bene, on_delete=models.PROTECT, related_name="consegne_dpi")
+    soggetto = models.ForeignKey(Soggetto, on_delete=models.PROTECT, related_name="dpi_ricevuti")
+    consegnato_il = models.DateField("consegnato il")
+    note = models.CharField(max_length=255, blank=True, help_text="Es. taglia o numero del pezzo.")
+    restituito_il = models.DateField("restituito il", null=True, blank=True)
+    note_restituzione = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        verbose_name = "consegna di DPI"
+        verbose_name_plural = "consegne di DPI"
+        ordering = ["-consegnato_il", "-pk"]
+
+    def __str__(self):
+        return f"{self.bene.codice} a {self.soggetto} dal {self.consegnato_il:%d/%m/%Y}"
+
+    @property
+    def in_corso(self):
+        return self.restituito_il is None
+
+
+class VerificaDPI(ModelloBase):
+    """Verifica periodica o manutenzione (registro dei controlli del DPI)."""
+
+    class Esito(models.TextChoices):
+        IDONEO = "idoneo", "Idoneo"
+        DA_RIPARARE = "riparare", "Da riparare"
+        FUORI_USO = "fuori_uso", "Fuori uso"
+
+    bene = models.ForeignKey(Bene, on_delete=models.PROTECT, related_name="verifiche_dpi")
+    data = models.DateField()
+    esito = models.CharField(max_length=10, choices=Esito.choices)
+    eseguita_da = models.CharField(
+        "eseguita da",
+        max_length=200,
+        help_text="Persona formata dell'associazione o ditta esterna.",
+    )
+    note = models.CharField(max_length=255, blank=True)
+    documento = models.FileField(upload_to=percorso_documento_dpi, blank=True, max_length=255)
+    nome_documento = models.CharField(max_length=255, blank=True, editable=False)
+    impronta = models.CharField(max_length=64, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = "verifica di DPI"
+        verbose_name_plural = "verifiche di DPI"
+        ordering = ["-data", "-pk"]
+
+    def __str__(self):
+        return f"Verifica {self.bene.codice} del {self.data:%d/%m/%Y}: {self.get_esito_display()}"

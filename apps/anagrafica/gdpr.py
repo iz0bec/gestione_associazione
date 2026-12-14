@@ -191,11 +191,33 @@ def dati(soggetto):
     ]
     d["beni_donati"] = [str(b) for b in soggetto.beni_donati.all()]
     d["beni_ricevuti"] = [str(u) for u in soggetto.beni_ricevuti.select_related("bene")]
+    d["qualifiche"] = [
+        {
+            "qualifica": q.tipo.nome,
+            "conseguita_il": _valore(q.conseguita_il),
+            "scadenza": _valore(q.scadenza),
+            "ente": q.ente,
+            "numero_attestato": q.numero_attestato,
+            "attestato": q.nome_file,
+            "stato": q.get_stato_display(),
+            "note": q.note,
+        }
+        for q in soggetto.qualifiche.select_related("tipo").order_by("conseguita_il")
+    ]
+    d["dpi_ricevuti"] = [
+        {
+            "dpi": str(c.bene),
+            "consegnato_il": _valore(c.consegnato_il),
+            "restituito_il": _valore(c.restituito_il),
+            "note": c.note,
+        }
+        for c in soggetto.dpi_ricevuti.select_related("bene")
+    ]
     return d
 
 
 def esporta(soggetto, utente):
-    """Archivio ZIP: dati-personali.json, riepilogo.pdf e l'eventuale foto."""
+    """Archivio ZIP: dati-personali.json, riepilogo.pdf, l'eventuale foto e gli attestati."""
     from apps.core.models import Organizzazione
     from apps.core.pdf import genera_pdf
 
@@ -227,6 +249,9 @@ def esporta(soggetto, utente):
         if soggetto.foto:
             with soggetto.foto.open("rb") as f:
                 z.writestr("foto" + soggetto.foto.name[soggetto.foto.name.rfind(".") :], f.read())
+        for q in soggetto.qualifiche.exclude(file=""):
+            with q.file.open("rb") as f:
+                z.writestr(f"attestati/{q.pk}-{q.nome_file or 'attestato'}", f.read())
     registra(Azione.ESPORTAZIONE, soggetto, utente=utente, documento="dati personali (GDPR)")
     return buffer.getvalue()
 
@@ -296,6 +321,11 @@ def anonimizza(soggetto, utente, *, motivo, conferma):
     soggetto.save()
     soggetto.categorie.clear()
     soggetto.liste.clear()
+    for q in soggetto.qualifiche.all():  # gli attestati riportano nome e codice fiscale
+        if q.file:
+            q.file.delete(save=False)
+        q.nome_file = q.impronta = q.numero_attestato = q.note = ""
+        q.save(update_fields=["file", "nome_file", "impronta", "numero_attestato", "note"])
     Destinatario.objects.filter(soggetto=soggetto).update(nome=ANONIMO, email="")
     socio = getattr(soggetto, "socio", None)
     if socio is not None:

@@ -48,7 +48,8 @@ class Impostazioni(models.Model):
     turni_area_personale = models.BooleanField(
         "iscrizione ai servizi dall'area personale",
         default=False,
-        help_text="Soci e volontari vedono i servizi aperti, si iscrivono e vedono le proprie ore.",
+        help_text="Soci e volontari vedono i servizi aperti, si iscrivono e vedono le proprie ore; "
+        "i volontari vedono anche qualifiche e DPI e caricano i propri attestati.",
     )
     avvisa_volontari_qualifiche = models.BooleanField(
         "avvisa i volontari delle qualifiche in scadenza",

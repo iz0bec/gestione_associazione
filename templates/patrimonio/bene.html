@@ -8,6 +8,10 @@
     {% if prestito %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#restituzione"><i class="ti ti-arrow-back me-1"></i>Restituzione</button>
     {% else %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#uscita"><i class="ti ti-arrow-forward me-1"></i>Prestito o uscita</button>{% endif %}
   {% endif %}
+  {% if dpi and bene.in_patrimonio and perms.patrimonio.movimenta_bene %}
+    {% if consegnabile and liberi_dpi > 0 %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#consegna-dpi"><i class="ti ti-hand-finger-right me-1"></i>Consegna</button>{% endif %}
+    <button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#verifica-dpi"><i class="ti ti-checklist me-1"></i>Verifica</button>
+  {% endif %}
   {% if bene.in_patrimonio and perms.patrimonio.valuta_bene %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#valutazione"><i class="ti ti-scale me-1"></i>Valutazione</button>{% endif %}
   {% if perms.patrimonio.change_bene %}<a class="btn btn-primary" href="{% url 'patrimonio:modifica' bene.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
 </div>
@@ -32,6 +36,51 @@
         {% if bene.note %}<hr><div class="text-secondary">{{ bene.note|linebreaksbr }}</div>{% endif %}
       </div>
     </div>
+    {% if dpi %}
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-shield-check me-2"></i>Dispositivo di protezione individuale</h2>
+        <span class="badge ms-2 {% if stato_dpi == 'idoneo' %}bg-green-lt{% elif stato_dpi == 'in_scadenza' %}bg-orange-lt{% else %}bg-red-lt{% endif %}">{{ etichetta_dpi }}</span>
+        <div class="card-actions btn-list">
+          <a class="btn btn-sm" href="{% url 'patrimonio:dpi_registro' bene.pk %}" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>Registro</a>
+          {% if perms.patrimonio.change_bene %}<a class="btn btn-sm" href="{% url 'patrimonio:dpi_scheda' bene.pk %}"><i class="ti ti-pencil me-1"></i>Scheda</a>{% endif %}
+        </div>
+      </div>
+      <div class="card-body">
+        {% if motivo_dpi %}<div class="alert {% if stato_dpi == 'in_scadenza' %}alert-warning{% else %}alert-danger{% endif %} py-2">{{ motivo_dpi|capfirst }}{% if not consegnabile %}: non si consegna{% endif %}.</div>{% endif %}
+        {% if not dpi.pk %}<p class="text-secondary">Scheda non ancora compilata: indica scadenza e verifiche con <em>Scheda</em>.</p>{% endif %}
+        <div class="datagrid">
+          <div class="datagrid-item"><div class="datagrid-title">Categoria DPI</div><div class="datagrid-content">{{ dpi.get_categoria_dpi_display }}</div></div>
+          {% if dpi.norma %}<div class="datagrid-item"><div class="datagrid-title">Norma</div><div class="datagrid-content">{{ dpi.norma }}</div></div>{% endif %}
+          {% if dpi.taglia %}<div class="datagrid-item"><div class="datagrid-title">Taglia</div><div class="datagrid-content">{{ dpi.taglia }}</div></div>{% endif %}
+          {% if dpi.numero_serie %}<div class="datagrid-item"><div class="datagrid-title">Serie o lotto</div><div class="datagrid-content">{{ dpi.numero_serie }}</div></div>{% endif %}
+          {% if dpi.fabbricato_il %}<div class="datagrid-item"><div class="datagrid-title">Fabbricato il</div><div class="datagrid-content">{{ dpi.fabbricato_il|date:"d/m/Y" }}</div></div>{% endif %}
+          <div class="datagrid-item"><div class="datagrid-title">Scadenza</div><div class="datagrid-content">{{ dpi.scadenza|date:"d/m/Y"|default:"non scade" }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Verifiche</div><div class="datagrid-content">{% if dpi.verifica_mesi %}ogni {{ dpi.verifica_mesi }} mesi{% if prossima_verifica %}<div class="small text-secondary">prossima entro il {{ prossima_verifica|date:"d/m/Y" }}</div>{% endif %}{% else %}nessuna periodica{% endif %}</div></div>
+          {% if dpi.qualifica_richiesta %}<div class="datagrid-item"><div class="datagrid-title">Addestramento</div><div class="datagrid-content">{{ dpi.qualifica_richiesta }}</div></div>{% endif %}
+          <div class="datagrid-item"><div class="datagrid-title">Pezzi</div><div class="datagrid-content">{{ consegne_dpi|length }} consegnati, {{ liberi_dpi }} liberi</div></div>
+          {% if dpi.istruzioni %}<div class="datagrid-item"><div class="datagrid-title">Istruzioni</div><div class="datagrid-content"><a href="{% url 'patrimonio:dpi_istruzioni' bene.pk %}">{{ dpi.nome_istruzioni }}</a></div></div>{% endif %}
+        </div>
+      </div>
+      <div class="card-header border-top"><h3 class="card-title">Consegnato a</h3></div>
+      <div class="list-group list-group-flush">
+        {% for c in consegne_dpi %}<div class="list-group-item">
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="flex-fill"><strong>{{ c.soggetto.nome_completo }}</strong> dal {{ c.consegnato_il|date:"d/m/Y" }}{% if c.note %} <span class="text-secondary">· {{ c.note }}</span>{% endif %}</span>
+            <a class="btn btn-sm" href="{% url 'patrimonio:dpi_ricevuta' c.pk %}" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>Ricevuta</a>
+            {% if perms.patrimonio.movimenta_bene %}<form method="post" action="{% url 'patrimonio:dpi_restituzione' c.pk %}" class="d-flex gap-1 flex-nowrap" novalidate>{% csrf_token %}
+              <input class="form-control form-control-sm w-auto" type="date" name="{{ c.form.data.html_name }}" value="{% now 'Y-m-d' %}" aria-label="Data della restituzione">
+              <input class="form-control form-control-sm w-auto" size="18" name="{{ c.form.note.html_name }}" maxlength="255" placeholder="Note (es. usurato)" aria-label="Note sulla restituzione">
+              <button class="btn btn-sm text-nowrap" type="submit"><i class="ti ti-arrow-back me-1"></i>Restituito</button></form>{% endif %}
+          </div>
+        </div>{% empty %}<div class="list-group-item text-secondary">Nessun pezzo consegnato.</div>{% endfor %}
+        {% if storico_dpi %}<div class="list-group-item small text-secondary">Restituiti: {% for c in storico_dpi %}{{ c.soggetto.nome_completo }} ({{ c.consegnato_il|date:"d/m/Y" }}–{{ c.restituito_il|date:"d/m/Y" }}{% if c.note_restituzione %}, {{ c.note_restituzione }}{% endif %}){% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+      </div>
+      <div class="card-header border-top"><h3 class="card-title">Verifiche e manutenzioni</h3></div>
+      <div class="list-group list-group-flush">
+        {% for v in verifiche_dpi %}<div class="list-group-item"><span class="badge me-1 {% if v.esito == 'idoneo' %}bg-green-lt{% elif v.esito == 'riparare' %}bg-orange-lt{% else %}bg-red-lt{% endif %}">{{ v.get_esito_display }}</span> {{ v.data|date:"d/m/Y" }} · {{ v.eseguita_da }}{% if v.note %} · {{ v.note }}{% endif %}{% if v.documento %} · <a href="{% url 'patrimonio:dpi_documento' v.pk %}">{{ v.nome_documento }}</a>{% endif %}</div>{% empty %}<div class="list-group-item text-secondary">Nessuna verifica registrata.</div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
     <div class="card mt-3">
       <div class="card-header"><h2 class="card-title"><i class="ti ti-history me-2"></i>Valutazioni, prestiti e uscite</h2></div>
       <div class="list-group list-group-flush">
@@ -82,6 +131,20 @@
     </div>
     <div class="modal-footer"><button type="submit" class="btn btn-primary">Registra</button></div>
   </form></div></div>
+{% if dpi %}
+<div class="modal fade" id="consegna-dpi" tabindex="-1" aria-labelledby="titolo-consegna-dpi" aria-hidden="true"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" action="{% url 'patrimonio:dpi_consegna' bene.pk %}" novalidate>{% csrf_token %}
+    <div class="modal-header"><h2 class="modal-title h3" id="titolo-consegna-dpi">Consegna di {{ bene.codice }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+    <div class="modal-body">{{ form_consegna }}<p class="small text-secondary mb-0">Dopo la consegna stampa la <strong>ricevuta</strong> e falla firmare al volontario.{% if dpi.qualifica_richiesta %} Chi non ha la qualifica «{{ dpi.qualifica_richiesta }}» valida viene segnalato.{% endif %}</p></div>
+    <div class="modal-footer"><button type="submit" class="btn btn-primary">Consegna</button></div>
+  </form></div></div>
+<div class="modal fade" id="verifica-dpi" tabindex="-1" aria-labelledby="titolo-verifica-dpi" aria-hidden="true"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" action="{% url 'patrimonio:dpi_verifica' bene.pk %}" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    <div class="modal-header"><h2 class="modal-title h3" id="titolo-verifica-dpi">Verifica di {{ bene.codice }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+    <div class="modal-body">{{ form_verifica }}<p class="small text-secondary mb-0">«Da riparare» e «Fuori uso» bloccano le nuove consegne; dopo una riparazione registra una nuova verifica «Idoneo».</p></div>
+    <div class="modal-footer"><button type="submit" class="btn btn-primary">Registra</button></div>
+  </form></div></div>
+{% endif %}
 {% if prestito %}
 <div class="modal fade" id="restituzione" tabindex="-1" aria-labelledby="titolo-restituzione" aria-hidden="true"><div class="modal-dialog modal-dialog-centered">
   <form class="modal-content" method="post" action="{% url 'patrimonio:restituzione' bene.pk %}" novalidate>{% csrf_token %}

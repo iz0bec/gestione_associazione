@@ -33,7 +33,7 @@ from apps.core.models import Organizzazione
 from apps.core.pdf import risposta_pdf
 from apps.core.views import PermessoMixin
 
-from . import servizi
+from . import dpi, servizi
 from .forms import (
     BeneForm,
     CategoriaForm,
@@ -141,6 +141,25 @@ class BeneView(PermessoMixin, DetailView):
         ctx["form_restituzione"] = RestituzioneForm(prefix="res")
         ctx["qr"] = servizi.qr_svg(url_pubblico(self.request, b)) if b.pubblico else ""
         ctx["url_pubblico"] = url_pubblico(self.request, b)
+        if dpi.e_dpi(b):
+            from .forms import ConsegnaDPIForm, RestituzioneDPIForm, VerificaDPIForm
+
+            stato, motivo, prossima = dpi.stato_di(b)
+            consegne = list(dpi.consegne_in_corso(b))
+            for c in consegne:
+                c.form = RestituzioneDPIForm(prefix=f"rest{c.pk}")
+            ctx.update(
+                dpi=dpi.scheda(b), stato_dpi=stato, etichetta_dpi=dpi.ETICHETTE[stato],
+                motivo_dpi=motivo, prossima_verifica=prossima, consegne_dpi=consegne,
+                liberi_dpi=b.quantita - len(consegne),
+                consegnabile=(stato not in dpi.NON_CONSEGNABILI
+                              and b.stato == Bene.Stato.IN_DOTAZIONE),
+                verifiche_dpi=b.verifiche_dpi.all()[:20],
+                storico_dpi=b.consegne_dpi.filter(restituito_il__isnull=False)
+                .select_related("soggetto")[:20],
+                form_consegna=ConsegnaDPIForm(prefix="cons"),
+                form_verifica=VerificaDPIForm(prefix="ver", initial={"data": date.today()}),
+            )  # fmt: skip
         return ctx
 
 

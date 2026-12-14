@@ -3,7 +3,8 @@
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
 # * Descrizione: Impegni raccolti dai moduli (riunioni, ricorrenze, restituzioni dei prestiti,
-# *              compleanni dei soci) secondo i permessi dell'utente, ed esportazione iCal
+# *              scadenze di qualifiche e DPI, compleanni dei soci) secondo i permessi dell'utente,
+# *              ed esportazione iCal
 # *              (RFC 5545) per i calendari di telefoni e computer.
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
@@ -217,6 +218,17 @@ def _scadenze_qualifiche(utente, dal, al):
             )  # fmt: skip
 
 
+def _scadenze_dpi(dal, al):
+    from apps.patrimonio import dpi
+
+    for b, giorno, cosa in dpi.scadenze_calendario(dal, al):
+        titolo = f"Scade il DPI {b.nome}" if cosa == "scadenza" else f"Verifica del DPI {b.nome}"
+        yield Evento(
+            uid=f"dpi-{cosa}-{b.pk}", titolo=f"{titolo} ({b.codice})", inizio=giorno,
+            percorso=b.get_absolute_url(), categoria="Patrimonio", icona="shield-check",
+        )  # fmt: skip
+
+
 def _eventi_condivisi(dal, al):
     from apps.eventi.models import EventoCondiviso
 
@@ -317,6 +329,7 @@ def eventi(utente, *, dal, al, compleanni=False):
         elenco += _compleanni(utente)
     if utente.has_perm("patrimonio.view_bene"):
         elenco += _prestiti(dal, al)
+        elenco += _scadenze_dpi(dal, al)
     if utente.has_perm("organi.view_carica"):
         elenco += _mandati(dal, al)
     if utente.has_perm("eventi.view_evento"):

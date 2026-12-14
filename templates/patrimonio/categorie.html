@@ -5,6 +5,6 @@
 {% block azioni %}{% if perms.patrimonio.add_categoriabene %}<a class="btn btn-primary" href="{% url 'patrimonio:categoria_nuova' %}"><i class="ti ti-plus me-1"></i>Categoria</a>{% endif %}{% endblock %}
 {% block contenuto %}
 <div class="card"><div class="list-group list-group-flush">
-  {% for c in categorie %}<div class="list-group-item d-flex"><span class="flex-fill">{{ c.nome }}</span>{% if perms.patrimonio.change_categoriabene %}<a href="{% url 'patrimonio:categoria' c.pk %}">Modifica</a>{% endif %}</div>{% endfor %}
+  {% for c in categorie %}<div class="list-group-item d-flex"><span class="flex-fill">{{ c.nome }}{% if c.dpi %} <span class="badge bg-blue-lt ms-1">DPI</span>{% endif %}</span>{% if perms.patrimonio.change_categoriabene %}<a href="{% url 'patrimonio:categoria' c.pk %}">Modifica</a>{% endif %}</div>{% endfor %}
 </div></div>
 {% endblock %}

@@ -109,11 +109,16 @@ class VolontarioView(PermessoMixin, View):
             Partecipazione.objects.filter(soggetto=v.soggetto).select_related("servizio")
             .order_by("-servizio__inizio")[:20]
         )  # fmt: skip
+        from apps.patrimonio import dpi
+
         from . import qualifiche
 
         correnti, storico_qualifiche, proposte = qualifiche.di(v.soggetto)
+        dpi_ricevuti = dpi.consegnati_a(v.soggetto) if request.user.has_perm(
+            "patrimonio.view_bene") else []  # fmt: skip
         return render(request, "volontariato/volontario.html", {
             "qualifiche": correnti, "storico_qualifiche": storico_qualifiche,
+            "dpi_ricevuti": dpi_ricevuti,
             "proposte": proposte,
             "v": v, "coperto": coperto, "copertura": copertura, "anno": anno, "righe": righe,
             "totale": sum((r["ore"] for r in righe), Decimal(0)),

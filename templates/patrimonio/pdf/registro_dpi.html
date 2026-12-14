@@ -1,0 +1,36 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro dei controlli di un dispositivo di protezione individuale: scheda, verifiche e consegne
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Registro dei controlli DPI{% endblock %}
+{% block stile %}
+  @page { @bottom-right { content: "Pagina " counter(page) " di " counter(pages); font-size: 8pt; } }
+  h1 { font-size: 14pt; margin: 0 0 4pt; }
+  h2 { font-size: 11.5pt; margin: 14pt 0 4pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th, td { border: .5pt solid #888; padding: 3pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+{% endblock %}
+{% block contenuto %}
+<h1>Registro dei controlli: {{ bene.nome }} ({{ bene.codice }})</h1>
+<p class="piccolo">Stampato il {{ oggi|date:"d/m/Y" }} · stato: {{ etichetta }}{% if motivo %} ({{ motivo }}){% endif %}</p>
+<table>
+  <tr><th>Categoria</th><td>{{ scheda.get_categoria_dpi_display }}</td><th>Norma</th><td>{{ scheda.norma }}</td></tr>
+  <tr><th>Taglia</th><td>{{ scheda.taglia }}</td><th>Serie o lotto</th><td>{{ scheda.numero_serie }}</td></tr>
+  <tr><th>Fabbricato il</th><td>{{ scheda.fabbricato_il|date:"d/m/Y" }}</td><th>Scadenza</th><td>{{ scheda.scadenza|date:"d/m/Y"|default:"non scade" }}</td></tr>
+  <tr><th>Verifiche</th><td>{% if scheda.verifica_mesi %}ogni {{ scheda.verifica_mesi }} mesi{% else %}nessuna periodica{% endif %}</td><th>Prossima verifica</th><td>{{ prossima|date:"d/m/Y" }}</td></tr>
+  <tr><th>Quantità</th><td>{{ bene.quantita }}</td><th>Addestramento</th><td>{{ scheda.qualifica_richiesta|default:"" }}</td></tr>
+</table>
+<h2>Verifiche e manutenzioni</h2>
+<table>
+  <thead><tr><th>Data</th><th>Esito</th><th>Eseguita da</th><th>Note</th><th>Documento</th></tr></thead>
+  <tbody>{% for v in verifiche %}<tr><td>{{ v.data|date:"d/m/Y" }}</td><td>{{ v.get_esito_display }}</td><td>{{ v.eseguita_da }}</td><td>{{ v.note }}</td><td>{{ v.nome_documento }}</td></tr>{% empty %}<tr><td colspan="5">Nessuna verifica registrata.</td></tr>{% endfor %}</tbody>
+</table>
+<h2>Consegne</h2>
+<table>
+  <thead><tr><th>Volontario</th><th>Consegnato il</th><th>Note</th><th>Restituito il</th><th>Note alla restituzione</th></tr></thead>
+  <tbody>{% for c in consegne %}<tr><td>{{ c.soggetto.cognome }} {{ c.soggetto.nome }}</td><td>{{ c.consegnato_il|date:"d/m/Y" }}</td><td>{{ c.note }}</td><td>{{ c.restituito_il|date:"d/m/Y" }}</td><td>{{ c.note_restituzione }}</td></tr>{% empty %}<tr><td colspan="5">Nessuna consegna.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

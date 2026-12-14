@@ -184,6 +184,7 @@ def salva_servizio(form, utente):
         servizio.creato_da = utente
     servizio.modificato_da = utente
     servizio.save()
+    form.save_m2m()  # qualifiche richieste
     registra(Azione.CREAZIONE if nuovo else Azione.MODIFICA, servizio, utente=utente)
     return servizio
 

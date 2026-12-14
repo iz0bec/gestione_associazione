@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Dispositivi di protezione individuale: da sistemare (scaduti, da verificare, non idonei) o tutti
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Dispositivi di protezione individuale{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'patrimonio:inventario' %}">Patrimonio</a></div>{% endblock %}
+{% block titolo_pagina %}DPI{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <a class="btn" href="?{% if tutti %}vista=tutti&amp;{% endif %}formato=pdf" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>PDF</a>
+  <a class="btn" href="?{% if tutti %}vista=tutti&amp;{% endif %}formato=csv"><i class="ti ti-file-spreadsheet me-1"></i>CSV</a>
+</div>{% endblock %}
+{% block contenuto %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">{% if tutti %}Tutti i DPI nel patrimonio{% else %}DPI da sistemare o in scadenza{% endif %}</h3>
+    <div class="card-actions btn-group">
+      <a class="btn btn-sm{% if not tutti %} active{% endif %}" href="?">Da sistemare</a>
+      <a class="btn btn-sm{% if tutti %} active{% endif %}" href="?vista=tutti">Tutti</a>
+    </div>
+  </div>
+  <div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>Inventario</th><th>DPI</th><th>Scadenza</th><th>Prossima verifica</th><th>Stato</th><th>Pezzi</th></tr></thead>
+    <tbody>{% for b in righe %}<tr>
+      <td class="text-nowrap"><a href="{{ b.get_absolute_url }}">{{ b.codice }}</a></td>
+      <td>{{ b.nome }}{% if b.dpi.categoria_dpi %} <span class="small text-secondary">· cat. {{ b.dpi.categoria_dpi }}{% if b.dpi.taglia %} · taglia {{ b.dpi.taglia }}{% endif %}</span>{% endif %}</td>
+      <td>{{ b.dpi.scadenza|date:"d/m/Y"|default:"—" }}</td>
+      <td>{{ b.prossima_verifica|date:"d/m/Y"|default:"—" }}</td>
+      <td><span class="badge {% if b.stato_dpi == 'idoneo' %}bg-green-lt{% elif b.stato_dpi == 'in_scadenza' %}bg-orange-lt{% else %}bg-red-lt{% endif %}" title="{{ b.motivo_dpi }}">{{ b.etichetta_dpi }}</span></td>
+      <td>{{ b.consegnati }}/{{ b.quantita }} consegnati</td>
+    </tr>{% empty %}<tr><td colspan="6" class="text-secondary">{% if tutti %}Nessun DPI nel patrimonio: crea un bene in una categoria di DPI.{% else %}Nessun DPI scaduto, da verificare o in scadenza.{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-footer small text-secondary">Un DPI scaduto, con la verifica da fare, da riparare o fuori uso non si consegna. «In scadenza»: scadenza o verifica entro 60 giorni. Le date compaiono anche nel calendario.</div>
+</div>
+{% endblock %}

@@ -253,13 +253,13 @@ ramo `innovazioni` (CT 105), produzione solo con il via. Analisi, norme e domand
 [`docs/analisi/servizio-civile-e-cinque-per-mille.md`](analisi/servizio-civile-e-cinque-per-mille.md).
 Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, nessun codice copiato).
 
-- **Qualifiche dei volontari** (prima; Volontariato):
+- ✅ **Qualifiche dei volontari** (prima; Volontariato):
   - Q1 tipi di qualifica con validità in mesi e preavviso (es. BLSD/DAE, primo soccorso, antincendio, HACCP);
   - Q2 qualifiche del volontario con attestato, scadenza calcolata e rinnovi (storico conservato);
   - Q3 scadenze in elenco, calendario e cruscotto, promemoria con il pianificatore;
   - Q4 qualifiche richieste dai servizi, con avviso all'iscrizione;
   - Q5 qualifiche e attestati nell'area personale.
-- **DPI** (Patrimonio):
+- ✅ **DPI** (Patrimonio):
   - D1 beni DPI con categoria I/II/III, norma, serie/lotto, fabbricazione, scadenza, periodicità delle verifiche;
   - D2 consegna al volontario con ricevuta firmata e restituzione (III cat.: addestramento dalle qualifiche);
   - D3 verifiche e manutenzioni con esito e registro stampabile;

@@ -15,6 +15,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   email facoltativa al volontario (`avvisi_qualifiche` nel pianificatore); caricamento degli
   attestati dall'area personale con approvazione della segreteria; elenco delle scadenze in PDF e
   CSV e scadenze nel calendario.
+- **Dispositivi di protezione individuale** (*Patrimonio*): categorie di beni segnate come DPI, scheda
+  (categoria I/II/III, norma, taglia, serie, scadenza, verifiche periodiche, istruzioni del
+  fabbricante, addestramento richiesto), consegne ai volontari con ricevuta da firmare e restituzione,
+  verifiche e manutenzioni con esito e registro in PDF; un DPI scaduto, da verificare o non idoneo non
+  si consegna; elenco delle scadenze (PDF e CSV), calendario, DPI ricevuti nella scheda del volontario
+  e nell'area personale.
+- Esportazione dei dati personali (GDPR) con qualifiche, attestati e DPI ricevuti; l'anonimizzazione
+  cancella gli attestati.
 
 ### Corretto
 

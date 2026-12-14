@@ -18,6 +18,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 
 from apps.anagrafica.models import Soggetto
+from apps.anagrafica.servizi import cella_sicura
 from apps.core.models import Organizzazione
 from apps.core.pdf import risposta_pdf
 from apps.core.views import PermessoMixin
@@ -81,10 +82,11 @@ class QualificheView(PermessoMixin, View):
                     "Scadenza", "Stato", "Ente", "Numero attestato"])  # fmt: skip
         for q in righe:
             s = q.soggetto
-            w.writerow([s.cognome, s.nome, s.email, s.cellulare or s.telefono, q.tipo.nome,
-                        f"{q.conseguita_il:%d/%m/%Y}",
-                        f"{q.scadenza:%d/%m/%Y}" if q.scadenza else "", q.etichetta, q.ente,
-                        q.numero_attestato])  # fmt: skip
+            riga = [s.cognome, s.nome, s.email, s.cellulare or s.telefono, q.tipo.nome,
+                    f"{q.conseguita_il:%d/%m/%Y}",
+                    f"{q.scadenza:%d/%m/%Y}" if q.scadenza else "", q.etichetta, q.ente,
+                    q.numero_attestato]  # fmt: skip
+            w.writerow([cella_sicura(v) for v in riga])
         r = HttpResponse("\ufeff" + buffer.getvalue(), content_type="text/csv; charset=utf-8")
         nome = "qualifiche_volontari" if tutte else "qualifiche_da_rinnovare"
         r["Content-Disposition"] = f'attachment; filename="{nome}.csv"'

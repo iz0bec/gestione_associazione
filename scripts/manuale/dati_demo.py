@@ -360,6 +360,39 @@ presidio.qualifiche_richieste.add(blsd)
 for persona in volontari[:3]:
     volontariato.iscrivi_a_servizio(presidio, persona, utente=admin)
 
+# DPI: giacche alta visibilità (consegnate), un'imbracatura con la verifica annuale, un casco scaduto
+from apps.patrimonio import dpi  # noqa: E402
+from apps.patrimonio import servizi as patrimonio  # noqa: E402
+from apps.patrimonio.forms import BeneForm, SchedaDPIForm  # noqa: E402
+from apps.patrimonio.models import CategoriaBene  # noqa: E402
+
+categoria_dpi = CategoriaBene.objects.get(dpi=True)
+antincendio = TipoQualifica.objects.get(nome="Antincendio (rischio basso)")
+beni_dpi = {}
+for nome, quantita, giorni_fa, scheda in (
+    ("Giacca ad alta visibilità", 6, 400, {"categoria_dpi": "II", "norma": "EN ISO 20471",
+                                            "taglia": "M-XL"}),
+    ("Imbracatura anticaduta", 1, 330, {"categoria_dpi": "III", "norma": "EN 361",
+                                        "numero_serie": "IMB-2025-014", "verifica_mesi": 12,
+                                        "qualifica_richiesta": antincendio.pk}),
+    ("Casco di protezione", 2, 2000, {"categoria_dpi": "II", "norma": "EN 397",
+                                      "scadenza": OGGI - timedelta(days=20)}),
+):  # fmt: skip
+    form = BeneForm({"nome": nome, "categoria": categoria_dpi.pk, "quantita": quantita,
+                     "conservazione": "buono", "acquisizione": "acquisto",
+                     "data_acquisizione": OGGI - timedelta(days=giorni_fa),
+                     "valore_acquisizione": "40", "ubicazione": "Magazzino"})  # fmt: skip
+    assert form.is_valid(), form.errors
+    bene_dpi = patrimonio.salva_bene(form, admin)
+    f = SchedaDPIForm(scheda, instance=dpi.scheda(bene_dpi))
+    assert f.is_valid(), f.errors
+    dpi.salva_scheda(f, admin)
+    beni_dpi[nome] = bene_dpi
+for persona in volontari[:3]:
+    dpi.consegna(beni_dpi["Giacca ad alta visibilità"], persona, admin, note="taglia L")
+dpi.registra_verifica(beni_dpi["Imbracatura anticaduta"], admin, data=OGGI - timedelta(days=330),
+                      esito="idoneo", eseguita_da="Ditta di verifiche DPI")  # fmt: skip
+
 print(
     "Dati dimostrativi pronti:",
     Soggetto.objects.count(),

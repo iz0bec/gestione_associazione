@@ -79,6 +79,8 @@
     {% for q in mie_qualifiche %}<div class="list-group-item d-flex gap-2 align-items-center"><span class="flex-fill">{{ q.tipo }}<span class="small text-secondary"> · dal {{ q.conseguita_il|date:"d/m/Y" }}{% if q.scadenza %} al {{ q.scadenza|date:"d/m/Y" }}{% endif %}</span></span><span class="badge {% if q.stato_oggi == 'scaduta' %}bg-red-lt{% elif q.stato_oggi == 'in_scadenza' %}bg-orange-lt{% else %}bg-green-lt{% endif %}">{{ q.etichetta }}</span></div>{% empty %}<div class="list-group-item text-secondary">Nessuna qualifica registrata.</div>{% endfor %}
     {% for q in mie_proposte %}<div class="list-group-item small">{% if q.stato == "da_approvare" %}<span class="badge bg-orange-lt">in esame</span> {{ q.tipo }} del {{ q.conseguita_il|date:"d/m/Y" }}{% else %}<span class="badge bg-secondary-lt">non approvata</span> {{ q.tipo }} del {{ q.conseguita_il|date:"d/m/Y" }}: {{ q.motivo_rifiuto }}{% endif %}</div>{% endfor %}
   </div>
+  {% if miei_dpi %}<div class="card-body border-top py-2"><h3 class="card-title mb-1">Dispositivi di protezione che hai ricevuto</h3>
+    <ul class="mb-0 small">{% for c in miei_dpi %}<li>{{ c.bene.nome }} ({{ c.bene.codice }}) dal {{ c.consegnato_il|date:"d/m/Y" }}{% if c.bene.dpi.scadenza %} · scade il {{ c.bene.dpi.scadenza|date:"d/m/Y" }}{% endif %}</li>{% endfor %}</ul></div>{% endif %}
   <form method="post" action="{% url 'area:qualifica_proponi' %}" enctype="multipart/form-data" class="card-body border-top" novalidate>{% csrf_token %}
     <h3 class="card-title">Carica un attestato nuovo o rinnovato</h3>
     <div class="row g-2">

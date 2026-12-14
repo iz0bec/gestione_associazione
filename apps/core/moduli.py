@@ -19,11 +19,13 @@ FACOLTATIVI = [
     ("eventi", "Eventi e adesioni",
      "Cerimonie, gite e iniziative con adesioni anche dal sito e dall'area personale."),
     ("patrimonio", "Patrimonio",
-     "Inventario dei beni, prestiti, schede pubbliche con QR, passaggio di consegne."),
+     "Inventario dei beni, prestiti, DPI con consegne e verifiche, schede pubbliche con QR, "
+     "passaggio di consegne."),
     ("progetti", "Progetti e bandi",
      "Idee e necessità, bandi con raccolta automatica, progettazione, esecuzione e rendiconto."),
     ("volontariato", "Volontari e servizi",
-     "Registro dei volontari (Codice del Terzo settore), servizi e turni, ore e attestati."),
+     "Registro dei volontari (Codice del Terzo settore), servizi e turni, ore, qualifiche "
+     "con scadenze e attestati."),
     ("presenze", "Presenze",
      "Entrate e uscite con badge, lettori collegati, terminale da parete o app."),
     ("bacheca", "Bacheca",
@@ -39,6 +41,7 @@ LAVORI = {
     "promemoria_bandi": "progetti",
     "chiudi_presenze": "presenze",
     "promemoria_servizi": "volontariato",
+    "avvisi_qualifiche": "volontariato",
 }
 
 

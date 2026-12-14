@@ -15,7 +15,15 @@ from django import forms
 from apps.anagrafica.forms import CampoData
 from apps.core.forms import StileMixin
 
-from .models import Bene, CategoriaBene, PassaggioConsegne, Uscita, Valutazione
+from .models import (
+    Bene,
+    CategoriaBene,
+    PassaggioConsegne,
+    SchedaDPI,
+    Uscita,
+    Valutazione,
+    VerificaDPI,
+)
 
 
 class BeneForm(StileMixin, forms.ModelForm):
@@ -116,4 +124,62 @@ class PassaggioForm(StileMixin, forms.ModelForm):
 class CategoriaForm(StileMixin, forms.ModelForm):
     class Meta:
         model = CategoriaBene
-        fields = ["nome", "ordine"]
+        fields = ["nome", "ordine", "dpi"]
+
+
+# --- dispositivi di protezione individuale ------------------------------------------------------
+
+ACCETTA_DOCUMENTO = "application/pdf,image/*"
+
+
+class SchedaDPIForm(StileMixin, forms.ModelForm):
+    file_istruzioni = forms.FileField(
+        label="Istruzioni del fabbricante", required=False,
+        widget=forms.FileInput(attrs={"accept": ACCETTA_DOCUMENTO}),
+        help_text="PDF della nota informativa (sostituisce quello caricato).",
+    )  # fmt: skip
+
+    class Meta:
+        model = SchedaDPI
+        fields = ["categoria_dpi", "norma", "taglia", "numero_serie", "fabbricato_il", "scadenza",
+                  "verifica_mesi", "qualifica_richiesta"]  # fmt: skip
+        widgets = {"fabbricato_il": CampoData, "scadenza": CampoData}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.volontariato.models import TipoQualifica
+
+        self.fields["qualifica_richiesta"].queryset = TipoQualifica.objects.filter(attivo=True)
+
+
+class ConsegnaDPIForm(StileMixin, forms.Form):
+    soggetto = forms.ModelChoiceField(label="Volontario", queryset=None)
+    data = forms.DateField(label="Consegnato il", widget=CampoData, initial=date.today)
+    note = forms.CharField(
+        max_length=255, required=False, help_text="Es. taglia o numero del pezzo."
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.volontariato.forms import _in_turno, _persone
+        from apps.volontariato.models import Volontario
+
+        attivi = Volontario.objects.attivi().values("soggetto")
+        self.fields["soggetto"].queryset = _persone().filter(_in_turno(attivi))
+
+
+class RestituzioneDPIForm(StileMixin, forms.Form):
+    data = forms.DateField(label="Restituito il", widget=CampoData, initial=date.today)
+    note = forms.CharField(max_length=255, required=False, help_text="Es. usurato, da lavare.")
+
+
+class VerificaDPIForm(StileMixin, forms.ModelForm):
+    file_documento = forms.FileField(
+        label="Verbale o rapporto", required=False,
+        widget=forms.FileInput(attrs={"accept": ACCETTA_DOCUMENTO}),
+    )  # fmt: skip
+
+    class Meta:
+        model = VerificaDPI
+        fields = ["data", "esito", "eseguita_da", "note"]
+        widgets = {"data": CampoData}

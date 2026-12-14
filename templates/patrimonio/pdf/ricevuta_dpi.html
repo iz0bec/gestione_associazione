@@ -1,0 +1,37 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Ricevuta di consegna di un dispositivo di protezione individuale, da firmare
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Ricevuta di consegna DPI{% endblock %}
+{% block stile %}
+  h1 { font-size: 15pt; margin: 0 0 10pt; }
+  table.dati { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin-bottom: 12pt; }
+  table.dati th { text-align: left; width: 32%; font-weight: normal; color: #444; padding: 3pt 0; vertical-align: top; }
+  table.dati td { padding: 3pt 0; }
+  .impegni { font-size: 10.5pt; line-height: 1.45; }
+  .firme { margin-top: 34pt; display: flex; justify-content: space-between; }
+  .firme div { width: 45%; text-align: center; }
+{% endblock %}
+{% block contenuto %}
+<h1>Ricevuta di consegna di un dispositivo di protezione individuale</h1>
+<table class="dati">
+  <tr><th>Volontario</th><td><strong>{{ c.soggetto.cognome }} {{ c.soggetto.nome }}</strong>{% if c.soggetto.codice_fiscale %} · {{ c.soggetto.codice_fiscale }}{% endif %}</td></tr>
+  <tr><th>Dispositivo</th><td>{{ c.bene.nome }} ({{ c.bene.codice }})</td></tr>
+  <tr><th>Categoria e norma</th><td>{{ scheda.get_categoria_dpi_display }}{% if scheda.norma %} · {{ scheda.norma }}{% endif %}</td></tr>
+  {% if scheda.taglia or scheda.numero_serie or c.note %}<tr><th>Pezzo</th><td>{% if c.note %}{{ c.note }}{% elif scheda.taglia %}taglia {{ scheda.taglia }}{% endif %}{% if scheda.numero_serie %}{% if c.note or scheda.taglia %} · {% endif %}serie/lotto {{ scheda.numero_serie }}{% endif %}</td></tr>{% endif %}
+  {% if scheda.scadenza %}<tr><th>Scadenza</th><td>{{ scheda.scadenza|date:"d/m/Y" }}</td></tr>{% endif %}
+  <tr><th>Data di consegna</th><td>{{ c.consegnato_il|date:"d/m/Y" }}</td></tr>
+</table>
+<div class="impegni">
+  <p>Il volontario dichiara di aver ricevuto il dispositivo sopra indicato, integro e in buono stato{% if scheda.istruzioni %}, insieme alle istruzioni del fabbricante{% endif %}, e si impegna a:</p>
+  <ul>
+    <li>usarlo secondo l'informazione e l'addestramento ricevuti e solo per le attività dell'associazione;</li>
+    <li>averne cura, non modificarlo e segnalare subito difetti, danni o smarrimento;</li>
+    <li>restituirlo a richiesta, per le verifiche, alla scadenza o alla fine dell'attività di volontariato.</li>
+  </ul>
+  <p class="piccolo">Riferimenti: D.Lgs. 9 aprile 2008 n. 81, artt. 20 e 77; Reg. (UE) 2016/425.</p>
+</div>
+<div class="firme"><div>Per {{ organizzazione.denominazione }}<br><br>{{ c.creato_da.get_full_name|default:"" }}<br>______________________</div><div>Il volontario<br><br>{{ c.soggetto.nome_completo }}<br>______________________</div></div>
+{% endblock %}

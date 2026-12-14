@@ -1,0 +1,27 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Situazione dei dispositivi di protezione individuale in PDF
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Dispositivi di protezione individuale{% endblock %}
+{% block formato %}A4 landscape{% endblock %}
+{% block stile %}
+  @page { @bottom-right { content: "Pagina " counter(page) " di " counter(pages); font-size: 8pt; } }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th, td { border: .5pt solid #888; padding: 3pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  h1 { font-size: 14pt; margin: 0 0 4pt; }
+{% endblock %}
+{% block contenuto %}
+<h1>{% if tutti %}Dispositivi di protezione individuale{% else %}DPI da sistemare o in scadenza{% endif %}</h1>
+<p class="piccolo">Situazione al {{ oggi|date:"d/m/Y" }}</p>
+<table>
+  <thead><tr><th>Inventario</th><th>DPI</th><th>Cat.</th><th>Norma</th><th>Taglia</th><th>Serie/lotto</th><th>Scadenza</th><th>Prossima verifica</th><th>Stato</th><th>Consegnati</th></tr></thead>
+  <tbody>{% for b in righe %}<tr>
+    <td>{{ b.codice }}</td><td>{{ b.nome }}</td><td>{{ b.dpi.categoria_dpi }}</td><td>{{ b.dpi.norma }}</td><td>{{ b.dpi.taglia }}</td><td>{{ b.dpi.numero_serie }}</td>
+    <td>{{ b.dpi.scadenza|date:"d/m/Y" }}</td><td>{{ b.prossima_verifica|date:"d/m/Y" }}</td>
+    <td>{{ b.etichetta_dpi }}{% if b.motivo_dpi %}<br><span class="piccolo">{{ b.motivo_dpi }}</span>{% endif %}</td><td>{{ b.consegnati }}/{{ b.quantita }}</td>
+  </tr>{% empty %}<tr><td colspan="10">Nessun DPI.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

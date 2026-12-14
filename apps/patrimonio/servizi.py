@@ -96,6 +96,13 @@ def registra_uscita(bene, utente, *, tipo, data, motivo, controparte=None, contr
             raise OperazioneNonValida("La restituzione non può precedere il prestito.")
     elif bene.stato == Bene.Stato.IN_PRESTITO and tipo != Uscita.Tipo.SMARRIMENTO:
         raise OperazioneNonValida("Il bene è in prestito: registrare prima la restituzione.")
+    if (
+        tipo != Uscita.Tipo.SMARRIMENTO
+        and bene.consegne_dpi.filter(restituito_il__isnull=True).exists()
+    ):
+        raise OperazioneNonValida(
+            "Il DPI è ancora consegnato a dei volontari: registrare prima le restituzioni."
+        )
     if controparte and not controparte_testo:
         controparte_testo = controparte.nome_completo
     u = Uscita.objects.create(

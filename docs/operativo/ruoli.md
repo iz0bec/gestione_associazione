@@ -192,7 +192,7 @@ Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'ammi
 
 ### Patrimonio
 
-| Ruolo | Consulta inventario e passaggi | Inserisce, modifica, valuta, presta e registra uscite | Passaggio di consegne |
+| Ruolo | Consulta inventario, passaggi e DPI (ricevute e registri) | Inserisce, modifica, valuta, presta e registra uscite; consegna e verifica i DPI | Passaggio di consegne |
 |---|---|---|---|
 | Amministratore di sistema, Segretario, Tesoriere | sì | sì | sì |
 | Presidente | sì | - | sì |
