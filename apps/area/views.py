@@ -125,7 +125,7 @@ class AreaView(_SocioMixin, TemplateView):
         from apps.presenze.servizi import servizi_in_corso
 
         return super().get_context_data(
-            **_volontariato(s), in_corso=servizi_in_corso(s),
+            **_volontariato(s), **_qualifiche(s), in_corso=servizi_in_corso(s),
             soggetto=s, socio=socio,
             tessere=socio.tessere.filter(annullata=False).order_by("-anno") if socio else [],
             consensi=consensi.values(), eventi=eventi,
@@ -154,6 +154,48 @@ def _volontariato(soggetto):
         "servizi_aperti": [(s, mie.get(s.pk)) for s in vol.servizi_aperti(soggetto)],
         "ore_anno": sum(r["ore"] for r in righe), "anno": anno,
     }  # fmt: skip
+
+
+def _qualifiche(soggetto, form=None):
+    """Le qualifiche del volontario (iscritto nel registro) e il modulo per caricarne una."""
+    from apps.volontariato import qualifiche
+    from apps.volontariato import servizi as vol
+    from apps.volontariato.forms import PropostaQualificaForm
+
+    if vol.iscrizione_attiva(soggetto) is None:
+        return {"qualifiche_area": False}
+    correnti, _storico, proposte = qualifiche.di(soggetto)
+    return {"qualifiche_area": True, "mie_qualifiche": correnti, "mie_proposte": proposte[:5],
+            "proposta": form or PropostaQualificaForm()}  # fmt: skip
+
+
+class QualificaProponiView(_SocioMixin, View):
+    """Il volontario carica un attestato: la segreteria lo esamina."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        from apps.volontariato import qualifiche
+        from apps.volontariato import servizi as vol
+        from apps.volontariato.forms import PropostaQualificaForm
+
+        if vol.iscrizione_attiva(self.soggetto) is None:
+            raise Http404
+        form = PropostaQualificaForm(request.POST, request.FILES)
+        if form.is_valid():
+            d = form.cleaned_data
+            try:
+                qualifiche.proponi_da_area(
+                    self.soggetto, d["tipo"], d["conseguita_il"], d["file"], ente=d["ente"],
+                    numero_attestato=d["numero_attestato"],
+                )  # fmt: skip
+                messages.success(request, "Attestato inviato: la segreteria lo controllerà.")
+            except qualifiche.OperazioneNonValida as e:
+                messages.error(request, str(e))
+        else:
+            messages.error(request, "Controlla i dati dell'attestato: " + " ".join(
+                str(e) for errori in form.errors.values() for e in errori))  # fmt: skip
+        return redirect("area:area")
 
 
 class ServizioIscriviView(_SocioMixin, View):

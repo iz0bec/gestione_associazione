@@ -109,7 +109,12 @@ class VolontarioView(PermessoMixin, View):
             Partecipazione.objects.filter(soggetto=v.soggetto).select_related("servizio")
             .order_by("-servizio__inizio")[:20]
         )  # fmt: skip
+        from . import qualifiche
+
+        correnti, storico_qualifiche, proposte = qualifiche.di(v.soggetto)
         return render(request, "volontariato/volontario.html", {
+            "qualifiche": correnti, "storico_qualifiche": storico_qualifiche,
+            "proposte": proposte,
             "v": v, "coperto": coperto, "copertura": copertura, "anno": anno, "righe": righe,
             "totale": sum((r["ore"] for r in righe), Decimal(0)),
             "partecipazioni": partecipazioni, "cessazione": CessazioneForm(),
@@ -277,8 +282,11 @@ class ServizioView(PermessoMixin, View):
         s = get_object_or_404(_servizi(request.user), pk=pk)
         giorno = timezone.localtime(s.inizio).date()
         partecipanti = list(s.partecipazioni.select_related("soggetto"))
+        from . import qualifiche
+
         for p in partecipanti:
             p.coperto, p.copertura = servizi.copertura(p.soggetto, giorno)
+            p.mancanti = qualifiche.mancanti(s, p.soggetto)
             p.nel_registro = servizi.iscrizione_attiva(p.soggetto) is not None
         presenti = {p.soggetto_id: p.ore for p in s.prestazioni.all()}
         from apps.presenze.servizi import presenze_per_servizio

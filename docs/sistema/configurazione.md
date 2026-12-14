@@ -71,6 +71,7 @@ Solo con Docker (`compose.yaml`): `DB_PASSWORD` (obbligatoria), `APP_PORT` (defa
 | `manage.py promemoria_archivio` | ogni notte | email a chi gestisce i soci con i nuovi soci e le rettifiche da riportare nell'archivio centrale non collegato (solo le novità dall'ultimo invio) |
 | `manage.py raccogli_bandi` | ogni notte | legge le fonti dei bandi attive (feed e pagine, solo https pubblici) e propone le novità da vagliare; avvisa chi gestisce i bandi |
 | `manage.py promemoria_bandi` | ogni notte | avvisi (Telegram, SMS, WhatsApp) a chi gestisce i bandi 7 e 2 giorni prima della scadenza della domanda; una volta per soglia |
+| `manage.py avvisi_qualifiche` | ogni notte | qualifiche dei volontari entrate nel preavviso o scadute: riepilogo a chi gestisce il volontariato e, se attivo nelle impostazioni, email al volontario; una volta per qualifica |
 | `manage.py registro_giornaliero` | ogni notte | genera e conserva il PDF del registro di protocollo dei giorni conclusi |
 | `manage.py conservazione_dati` | ogni notte | con l'anonimizzazione automatica attiva, anonimizza le persone oltre il termine di conservazione (`--elenco`: solo il conteggio) |
 | `manage.py manuale_pdf` | a richiesta | genera il manuale operativo in PDF (`--uscita file.pdf`) |

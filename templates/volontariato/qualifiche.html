@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Qualifiche dei volontari: scadenze e proposte dall'area personale da approvare
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Qualifiche dei volontari{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:registro' %}">Volontariato</a></div>{% endblock %}
+{% block titolo_pagina %}Qualifiche{% endblock %}
+{% block azioni %}{% if perms.volontariato.change_impostazioni %}<a class="btn" href="{% url 'volontariato:tipi_qualifica' %}"><i class="ti ti-list-details me-1"></i>Tipi di qualifica</a>{% endif %}{% endblock %}
+{% block contenuto %}
+{% include "volontariato/_schede.html" %}
+{% if proposte %}
+<div class="card mb-3 border-orange">
+  <div class="card-header"><h3 class="card-title"><i class="ti ti-inbox me-1"></i>Attestati caricati dai volontari, da esaminare</h3></div>
+  <div class="list-group list-group-flush">{% for q in proposte %}
+    <div class="list-group-item">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="flex-fill"><strong>{{ q.soggetto.nome_completo }}</strong> · {{ q.tipo }} conseguita il {{ q.conseguita_il|date:"d/m/Y" }}{% if q.ente %} ({{ q.ente }}){% endif %}{% if q.scadenza %} · scadrebbe il {{ q.scadenza|date:"d/m/Y" }}{% endif %}
+          <span class="small text-secondary">· caricato il {{ q.creato_il|date:"d/m/Y" }}</span></span>
+        <a class="btn btn-sm" href="{% url 'volontariato:qualifica_attestato' q.pk %}"><i class="ti ti-download me-1"></i>Attestato</a>
+        {% if perms.volontariato.gestisci_volontariato %}
+        <form method="post" action="{% url 'volontariato:qualifica_azione' q.pk 'approva' %}">{% csrf_token %}<button class="btn btn-sm btn-success" type="submit"><i class="ti ti-check me-1"></i>Approva</button></form>
+        <form method="post" action="{% url 'volontariato:qualifica_azione' q.pk 'rifiuta' %}" class="d-flex gap-1">{% csrf_token %}<input class="form-control form-control-sm" name="motivo" maxlength="255" required placeholder="Motivo (lo vedrà il volontario)" aria-label="Motivo"><button class="btn btn-sm btn-outline-danger" type="submit">Non approvare</button></form>
+        {% endif %}
+      </div>
+    </div>{% endfor %}
+  </div>
+</div>
+{% endif %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">{% if tutte %}Qualifiche dei volontari attivi{% else %}In scadenza e scadute{% endif %}</h3>
+    <div class="card-actions btn-group">
+      <a class="btn btn-sm{% if not tutte %} active{% endif %}" href="?">Da rinnovare{% if n_scadute or n_in_scadenza %} ({{ n_scadute|add:n_in_scadenza }}){% endif %}</a>
+      <a class="btn btn-sm{% if tutte %} active{% endif %}" href="?vista=tutte">Tutte</a>
+    </div>
+  </div>
+  <div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>Volontario</th><th>Qualifica</th><th>Conseguita</th><th>Scadenza</th><th>Stato</th><th></th></tr></thead>
+    <tbody>{% for q in righe %}<tr>
+      <td>{{ q.soggetto.nome_completo }}</td>
+      <td>{{ q.tipo }}</td>
+      <td>{{ q.conseguita_il|date:"d/m/Y" }}</td>
+      <td>{{ q.scadenza|date:"d/m/Y"|default:"—" }}</td>
+      <td><span class="badge {% if q.stato_oggi == 'scaduta' %}bg-red-lt{% elif q.stato_oggi == 'in_scadenza' %}bg-orange-lt{% else %}bg-green-lt{% endif %}">{{ q.etichetta }}</span></td>
+      <td class="text-end">{% if perms.volontariato.gestisci_volontariato %}<a class="btn btn-sm" href="{% url 'volontariato:qualifica_nuova' %}?soggetto={{ q.soggetto_id }}&amp;tipo={{ q.tipo_id }}"><i class="ti ti-refresh me-1"></i>Rinnovo</a>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6" class="text-secondary">{% if tutte %}Nessuna qualifica registrata per i volontari attivi.{% else %}Nessuna qualifica in scadenza o scaduta.{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-footer small text-secondary">Per ogni volontario e qualifica conta l'ultima registrata. «In scadenza» dal preavviso del tipo; chi gestisce il volontariato riceve un riepilogo ogni volta che una qualifica entra nel preavviso.</div>
+</div>
+{% endblock %}

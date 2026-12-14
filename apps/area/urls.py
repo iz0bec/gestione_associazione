@@ -36,6 +36,11 @@ urlpatterns = [
         name="attestato",
     ),
     path("volontariato/<int:pk>/presenza/", views.PresenzaView.as_view(), name="presenza"),
+    path(
+        "volontariato/qualifiche/",
+        views.QualificaProponiView.as_view(),
+        name="qualifica_proponi",
+    ),
     path("badge/<int:pk>.<str:formato>", views.BadgeView.as_view(), name="badge"),
     path("telegram/", views.TelegramView.as_view(), name="telegram"),
     path("esci/", views.EsciView.as_view(), name="esci"),

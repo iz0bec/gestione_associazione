@@ -51,7 +51,8 @@ def backup_di_oggi(oggi):
 class Command(BaseCommand):
     help = (
         "Lavori periodici: invia_coda, scarica_posta, registro_giornaliero, conservazione_dati, "
-        "raccolta e promemoria dei bandi, servizi dei volontari da chiudere, backup notturno."
+        "raccolta e promemoria dei bandi, servizi dei volontari da chiudere, qualifiche in "
+        "scadenza, backup notturno."
     )
 
     def add_arguments(self, parser):
@@ -91,6 +92,7 @@ class Command(BaseCommand):
                 self._esegui("promemoria_bandi")
                 self._esegui("chiudi_presenze")
                 self._esegui("promemoria_servizi")
+                self._esegui("avvisi_qualifiche")
                 if settings.DEMO and not opzioni["una_volta"]:
                     self._esegui("demo", se_dovuto=True)  # ambiente dimostrativo: il 1° del mese
                 ultimo_registro = adesso.date()

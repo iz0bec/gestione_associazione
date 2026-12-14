@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Tipi di qualifica dei volontari con validità e preavviso
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Tipi di qualifica{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:qualifiche' %}">Qualifiche</a></div>{% endblock %}
+{% block titolo_pagina %}Tipi di qualifica{% endblock %}
+{% block contenuto %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th>Qualifica</th><th>Validità</th><th>Preavviso</th><th></th></tr></thead>
+        <tbody>{% for t in tipi %}<tr{% if not t.attivo %} class="text-secondary"{% endif %}>
+          <td>{{ t.nome }}{% if not t.attivo %} <span class="badge bg-secondary-lt">non in uso</span>{% endif %}{% if t.descrizione %}<div class="small text-secondary">{{ t.descrizione }}</div>{% endif %}</td>
+          <td>{% if t.validita_mesi %}{{ t.validita_mesi }} mesi{% else %}non scade{% endif %}</td>
+          <td>{{ t.preavviso_giorni }} giorni</td>
+          <td class="text-end"><a class="btn btn-sm" href="?modifica={{ t.pk }}"><i class="ti ti-pencil"></i><span class="visually-hidden">Modifica</span></a></td>
+        </tr>{% empty %}<tr><td colspan="4" class="text-secondary">Nessun tipo di qualifica.</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="card-footer small text-secondary">Le validità proposte sono indicative: verificale sulle regole della tua Regione (ad esempio il retraining BLSD/DAE). Cambiandole, le scadenze già registrate non cambiano.</div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <form method="post" class="card" novalidate>{% csrf_token %}
+      <div class="card-header"><h3 class="card-title">{% if istanza %}Modifica «{{ istanza }}»{% else %}Nuovo tipo{% endif %}</h3></div>
+      <div class="card-body">{{ form }}</div>
+      <div class="card-footer d-flex">{% if istanza %}<a class="btn btn-link" href="?">Annulla</a>{% endif %}<button class="btn btn-primary ms-auto" type="submit">Salva</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -9,7 +9,7 @@
 
 from django.urls import path
 
-from . import views
+from . import views, viste_qualifiche
 
 app_name = "volontariato"
 
@@ -37,4 +37,24 @@ urlpatterns = [
         "attestato/<int:soggetto>/<int:anno>.pdf", views.AttestatoView.as_view(), name="attestato"
     ),
     path("impostazioni/", views.ImpostazioniView.as_view(), name="impostazioni"),
+    path("qualifiche/", viste_qualifiche.QualificheView.as_view(), name="qualifiche"),
+    path(
+        "qualifiche/nuova/", viste_qualifiche.QualificaNuovaView.as_view(), name="qualifica_nuova"
+    ),
+    path("qualifiche/tipi/", viste_qualifiche.TipiQualificaView.as_view(), name="tipi_qualifica"),
+    path(
+        "qualifiche/<int:pk>/modifica/",
+        viste_qualifiche.QualificaModificaView.as_view(),
+        name="qualifica_modifica",
+    ),
+    path(
+        "qualifiche/<int:pk>/attestato/",
+        viste_qualifiche.AttestatoQualificaView.as_view(),
+        name="qualifica_attestato",
+    ),
+    path(
+        "qualifiche/<int:pk>/<str:azione>/",
+        viste_qualifiche.QualificaAzioneView.as_view(),
+        name="qualifica_azione",
+    ),
 ]

@@ -200,7 +200,8 @@ def annulla_servizio(servizio, utente, motivo=""):
 @transaction.atomic
 def iscrivi_a_servizio(servizio, soggetto, *, origine=Partecipazione.Origine.SEGRETERIA,
                        utente=None):  # fmt: skip
-    """Iscrive la persona al servizio. Restituisce (partecipazione, avviso sulla copertura)."""
+    """Iscrive la persona al servizio. Restituisce (partecipazione, avviso sulla copertura e
+    sulle qualifiche richieste mancanti; l'iscrizione resta possibile)."""
     servizio = Servizio.objects.select_for_update().get(pk=servizio.pk)
     if servizio.stato != Servizio.Stato.PROGRAMMATO:
         raise OperazioneNonValida("Il servizio non accetta più iscrizioni.")
@@ -219,8 +220,13 @@ def iscrivi_a_servizio(servizio, soggetto, *, origine=Partecipazione.Origine.SEG
                                           iscritta_da=utente)  # fmt: skip
     registra(Azione.MODIFICA, servizio, utente=utente, iscritto=soggetto.nome_completo,
              origine=origine)  # fmt: skip
+    from .qualifiche import avviso_iscrizione
+
     coperto, perche = copertura(soggetto, timezone.localtime(servizio.inizio).date())
-    return p, None if coperto else f"{soggetto.nome_completo}: {perche}."
+    avvisi = [] if coperto else [f"{soggetto.nome_completo}: {perche}."]
+    if senza := avviso_iscrizione(servizio, soggetto):
+        avvisi.append(senza)
+    return p, " ".join(avvisi) or None
 
 
 @transaction.atomic

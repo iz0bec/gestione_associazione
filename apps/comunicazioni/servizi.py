@@ -109,6 +109,8 @@ SEGNAPOSTO = {
     # ordine di tessere alla sede nazionale
     "numero": "numero dell'ordine di tessere (es. 2027/1)",
     "note_ordine": "note dell'ordine di tessere",
+    # volontariato
+    "qualifica": "qualifiche del volontario in scadenza (avviso automatico)",
 }
 _RE_SEGNAPOSTO = re.compile(r"\{\{\s*([a-z_]+)\s*\}\}")
 

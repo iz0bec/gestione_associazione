@@ -3,13 +3,17 @@
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
 # * Descrizione: Volontariato: impostazioni, ambiti, registro dei volontari (art. 17
-# *              D.Lgs. 117/2017), servizi con i partecipanti, ore prestate
+# *              D.Lgs. 117/2017), servizi con i partecipanti, ore prestate, qualifiche
+# *              (abilitazioni con scadenza e rinnovi)
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
 
+import hashlib
 from decimal import Decimal
+from pathlib import Path
 
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
@@ -45,6 +49,12 @@ class Impostazioni(models.Model):
         "iscrizione ai servizi dall'area personale",
         default=False,
         help_text="Soci e volontari vedono i servizi aperti, si iscrivono e vedono le proprie ore.",
+    )
+    avvisa_volontari_qualifiche = models.BooleanField(
+        "avvisa i volontari delle qualifiche in scadenza",
+        default=False,
+        help_text="Un'email al volontario quando una sua qualifica entra nel preavviso. "
+        "Chi gestisce il volontariato riceve comunque il riepilogo.",
     )
     tariffa_oraria = models.DecimalField(
         "valore di un'ora di volontariato", max_digits=7, decimal_places=2, null=True,
@@ -169,6 +179,11 @@ class Servizio(ModelloBase):
     )  # fmt: skip
     evento = models.ForeignKey("eventi.Evento", null=True, blank=True, on_delete=models.SET_NULL,
                                related_name="servizi_volontari")  # fmt: skip
+    qualifiche_richieste = models.ManyToManyField(
+        "volontariato.TipoQualifica", blank=True, related_name="servizi",
+        help_text="Si segnala chi si iscrive senza averle valide alla data del servizio "
+        "(l'iscrizione resta possibile).",
+    )  # fmt: skip
     protocollo_invito = models.ForeignKey(
         "protocollo.Protocollo", null=True, blank=True, on_delete=models.SET_NULL,
         related_name="servizi_volontari", verbose_name="invito protocollato",
@@ -277,3 +292,95 @@ class Prestazione(ModelloBase):
 
     def __str__(self):
         return f"{self.soggetto}: {self.ore} ore il {self.data:%d/%m/%Y}"
+
+
+# --- qualifiche ----------------------------------------------------------------------------------
+
+
+class TipoQualifica(models.Model):
+    """Un'abilitazione o una formazione (BLSD, primo soccorso…) con la sua validità: le regole
+    cambiano per Regione, quindi si impostano qui e mai nel codice."""
+
+    nome = models.CharField(max_length=120, unique=True)
+    descrizione = models.CharField(max_length=255, blank=True)
+    validita_mesi = models.PositiveSmallIntegerField(
+        "validità (mesi)", null=True, blank=True,
+        help_text="Dal conseguimento alla scadenza. Vuoto: non scade.",
+    )  # fmt: skip
+    preavviso_giorni = models.PositiveSmallIntegerField(
+        "preavviso (giorni)", default=60,
+        help_text="Da quanti giorni prima della scadenza la qualifica è «in scadenza» e si avvisa.",
+    )  # fmt: skip
+    ente_abituale = models.CharField(
+        "ente rilasciante abituale", max_length=200, blank=True,
+        help_text="Proposto quando si registra una qualifica di questo tipo.",
+    )  # fmt: skip
+    attivo = models.BooleanField(default=True)
+    ordine = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "tipo di qualifica"
+        verbose_name_plural = "tipi di qualifica"
+        ordering = ["ordine", "nome"]
+
+    def __str__(self):
+        return self.nome
+
+
+def percorso_attestato(istanza, nome):
+    """Nome su disco dall'impronta del contenuto, mai da quello scelto da chi carica."""
+    estensione = "".join(c for c in Path(nome).suffix.lower() if c.isalnum())[:10]
+    return f"volontariato/attestati/{istanza.impronta[:2]}/{istanza.impronta}.{estensione or 'bin'}"
+
+
+class Qualifica(ModelloBase):
+    """Una qualifica conseguita da una persona. Il rinnovo è una nuova riga che punta alla
+    precedente: lo storico resta, nulla si cancella."""
+
+    class Stato(models.TextChoices):
+        VALIDA = "valida", "Registrata"
+        DA_APPROVARE = "da_approvare", "Da approvare (dall'area personale)"
+        RIFIUTATA = "rifiutata", "Non approvata"
+
+    soggetto = models.ForeignKey(Soggetto, on_delete=models.PROTECT, related_name="qualifiche",
+                                 limit_choices_to={"tipo": "persona"},
+                                 verbose_name="persona")  # fmt: skip
+    tipo = models.ForeignKey(TipoQualifica, on_delete=models.PROTECT, related_name="qualifiche")
+    conseguita_il = models.DateField("conseguita il")
+    scadenza = models.DateField(
+        null=True, blank=True,
+        help_text="Vuota: calcolata dalla validità del tipo (o senza scadenza).",
+    )  # fmt: skip
+    ente = models.CharField("ente rilasciante", max_length=200, blank=True)
+    numero_attestato = models.CharField("numero dell'attestato", max_length=100, blank=True)
+    file = models.FileField("attestato", upload_to=percorso_attestato, max_length=255, blank=True)
+    nome_file = models.CharField(max_length=255, blank=True, editable=False)
+    impronta = models.CharField(max_length=64, blank=True, editable=False)
+    note = models.TextField(blank=True)
+    stato = models.CharField(max_length=12, choices=Stato.choices, default=Stato.VALIDA,
+                             editable=False)  # fmt: skip
+    precedente = models.OneToOneField(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="rinnovo",
+        editable=False,
+    )  # fmt: skip
+    esaminata_il = models.DateTimeField(null=True, blank=True, editable=False)
+    esaminata_da = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                     on_delete=models.SET_NULL, related_name="+",
+                                     editable=False)  # fmt: skip
+    motivo_rifiuto = models.CharField(max_length=255, blank=True, editable=False)
+    avvisata_il = models.DateField(
+        null=True, blank=True, editable=False,
+        help_text="Quando è partito l'avviso di scadenza (uno solo per qualifica).",
+    )  # fmt: skip
+
+    class Meta:
+        verbose_name = "qualifica"
+        verbose_name_plural = "qualifiche"
+        ordering = ["tipo__ordine", "tipo__nome", "-conseguita_il"]
+
+    def __str__(self):
+        return f"{self.tipo} di {self.soggetto}"
+
+    @staticmethod
+    def calcola_impronta(dati):
+        return hashlib.sha256(dati).hexdigest()

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% comment %}
   Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
-  Descrizione: Scheda del volontario: iscrizione, copertura, ore dell'anno con attestato, servizi, cessazione
+  Descrizione: Scheda del volontario: iscrizione, copertura, ore dell'anno con attestato, qualifiche, servizi, cessazione
   Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
 {% endcomment %}
 {% block titolo %}{{ v.soggetto.nome_completo }}{% endblock %}
@@ -47,6 +47,26 @@
         <thead><tr><th>Data</th><th>Attività</th><th class="text-end">Ore</th></tr></thead>
         <tbody>{% for r in righe %}<tr><td>{{ r.data|date:"d/m/Y" }}</td><td>{{ r.attivita }}</td><td class="text-end">{{ r.ore|floatformat:"-2" }}</td></tr>{% empty %}<tr><td colspan="3" class="text-secondary">Nessuna ora registrata nel {{ anno }}.</td></tr>{% endfor %}</tbody>
       </table></div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-certificate-2 me-1"></i>Qualifiche</h3>
+        {% if perms.volontariato.gestisci_volontariato %}<div class="card-actions"><a class="btn btn-sm" href="{% url 'volontariato:qualifica_nuova' %}?soggetto={{ v.soggetto_id }}"><i class="ti ti-plus me-1"></i>Aggiungi</a></div>{% endif %}</div>
+      <div class="table-responsive"><table class="table table-sm table-vcenter card-table">
+        <thead><tr><th>Qualifica</th><th>Conseguita</th><th>Scadenza</th><th>Stato</th><th></th></tr></thead>
+        <tbody>{% for q in qualifiche %}<tr>
+          <td>{{ q.tipo }}{% if q.ente or q.numero_attestato %}<div class="small text-secondary">{{ q.ente }}{% if q.numero_attestato %} n. {{ q.numero_attestato }}{% endif %}</div>{% endif %}</td>
+          <td>{{ q.conseguita_il|date:"d/m/Y" }}</td>
+          <td>{{ q.scadenza|date:"d/m/Y"|default:"—" }}</td>
+          <td><span class="badge {% if q.stato_oggi == 'scaduta' %}bg-red-lt{% elif q.stato_oggi == 'in_scadenza' %}bg-orange-lt{% else %}bg-green-lt{% endif %}">{{ q.etichetta }}</span></td>
+          <td class="text-end text-nowrap">{% if q.file %}<a class="btn btn-sm btn-ghost-secondary" href="{% url 'volontariato:qualifica_attestato' q.pk %}" title="Scarica l'attestato"><i class="ti ti-download"></i></a>{% endif %}
+            {% if perms.volontariato.gestisci_volontariato %}<a class="btn btn-sm btn-ghost-secondary" href="{% url 'volontariato:qualifica_modifica' q.pk %}" title="Correggi"><i class="ti ti-pencil"></i></a>
+            <a class="btn btn-sm" href="{% url 'volontariato:qualifica_nuova' %}?soggetto={{ v.soggetto_id }}&amp;tipo={{ q.tipo_id }}">Rinnovo</a>{% endif %}</td>
+        </tr>{% empty %}<tr><td colspan="5" class="text-secondary">Nessuna qualifica registrata.</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% if proposte or storico_qualifiche %}<div class="card-body small border-top">
+        {% for q in proposte %}<div>{% if q.stato == "da_approvare" %}<span class="badge bg-orange-lt">da approvare</span> {{ q.tipo }} del {{ q.conseguita_il|date:"d/m/Y" }} (dall'area personale) · <a href="{% url 'volontariato:qualifiche' %}">esamina</a>{% else %}<span class="badge bg-secondary-lt">non approvata</span> {{ q.tipo }} del {{ q.conseguita_il|date:"d/m/Y" }}: {{ q.motivo_rifiuto }}{% endif %}</div>{% endfor %}
+        {% if storico_qualifiche %}<div class="mt-1 text-secondary">Storico: {% for q in storico_qualifiche %}{{ q.tipo }} {{ q.conseguita_il|date:"d/m/Y" }}{% if q.scadenza %}–{{ q.scadenza|date:"d/m/Y" }}{% endif %}{% if q.file %} (<a href="{% url 'volontariato:qualifica_attestato' q.pk %}">attestato</a>){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+      </div>{% endif %}
     </div>
     <div class="card"><div class="card-header"><h3 class="card-title">Servizi</h3></div>
       <div class="list-group list-group-flush">{% for p in partecipazioni %}<a class="list-group-item list-group-item-action d-flex gap-2" href="{{ p.servizio.get_absolute_url }}"><span class="flex-fill">{{ p.servizio }}</span><span class="badge {% if p.stato == 'presente' %}bg-green-lt{% elif p.stato == 'assente' %}bg-red-lt{% else %}bg-secondary-lt{% endif %}">{{ p.get_stato_display }}</span></a>{% empty %}<div class="list-group-item text-secondary">Nessun servizio.</div>{% endfor %}</div>

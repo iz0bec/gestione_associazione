@@ -11,13 +11,14 @@
 from datetime import date
 
 from django import forms
+from django.db.models import Q
 
 from apps.anagrafica.forms import CampoData
 from apps.anagrafica.models import Soggetto
 from apps.core.forms import StileMixin
 from apps.eventi.forms import CampoDataOra
 
-from .models import Ambito, Impostazioni, Servizio, Volontario
+from .models import Ambito, Impostazioni, Servizio, TipoQualifica, Volontario
 
 
 def _persone():
@@ -80,9 +81,11 @@ class ServizioForm(StileMixin, forms.ModelForm):
     class Meta:
         model = Servizio
         fields = ["titolo", "ambito", "sezione", "inizio", "fine", "luogo", "posti", "descrizione",
-                  "aperto_area", "evento", "protocollo_invito", "ore_viaggio"]  # fmt: skip
+                  "qualifiche_richieste", "aperto_area", "evento", "protocollo_invito",
+                  "ore_viaggio"]  # fmt: skip
         widgets = {"inizio": CampoDataOra, "fine": CampoDataOra,
-                   "descrizione": forms.Textarea(attrs={"rows": 3})}  # fmt: skip
+                   "descrizione": forms.Textarea(attrs={"rows": 3}),
+                   "qualifiche_richieste": forms.CheckboxSelectMultiple}  # fmt: skip
 
     def __init__(self, *args, sezioni, utente=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -101,6 +104,10 @@ class ServizioForm(StileMixin, forms.ModelForm):
         self.fields["ore_viaggio"].widget.attrs["step"] = "0.25"
 
         self.fields["ambito"].queryset = _ambiti()
+        attuali = self.instance.qualifiche_richieste.all() if self.instance.pk else []
+        self.fields["qualifiche_richieste"].queryset = TipoQualifica.objects.filter(
+            Q(attivo=True) | Q(pk__in=[t.pk for t in attuali])
+        )
         self.fields["sezione"].queryset = sezioni
         self.fields["evento"].queryset = Evento.objects.filter(annullato=False).order_by("-inizio")
         self.fields["evento"].help_text = "Facoltativo: l'evento dell'associazione a cui serve."
@@ -154,9 +161,63 @@ class ImpostazioniForm(StileMixin, forms.ModelForm):
     class Meta:
         model = Impostazioni
         fields = ["soci_assicurati", "polizza_soci", "iscrizione_automatica",
-                  "turni_area_personale", "tariffa_oraria"]  # fmt: skip
+                  "turni_area_personale", "avvisa_volontari_qualifiche",
+                  "tariffa_oraria"]  # fmt: skip
         widgets = {"iscrizione_automatica": forms.RadioSelect}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["ambiti"].initial = "\n".join(a.nome for a in _ambiti())
+
+
+# --- qualifiche ----------------------------------------------------------------------------------
+
+
+class TipoQualificaForm(StileMixin, forms.ModelForm):
+    class Meta:
+        model = TipoQualifica
+        fields = ["nome", "descrizione", "validita_mesi", "preavviso_giorni", "ente_abituale",
+                  "ordine", "attivo"]  # fmt: skip
+
+
+class QualificaForm(StileMixin, forms.Form):
+    """Nuova qualifica (o rinnovo) e correzione di una registrata."""
+
+    tipo = forms.ModelChoiceField(queryset=TipoQualifica.objects.none(), label="Qualifica")
+    conseguita_il = forms.DateField(label="Conseguita il", widget=CampoData)
+    scadenza = forms.DateField(
+        required=False, widget=CampoData,
+        help_text="Vuota: calcolata dalla validità del tipo (o senza scadenza).",
+    )  # fmt: skip
+    ente = forms.CharField(label="Ente rilasciante", max_length=200, required=False)
+    numero_attestato = forms.CharField(label="Numero dell'attestato", max_length=100,
+                                       required=False)  # fmt: skip
+    file = forms.FileField(label="Attestato", required=False,
+                           help_text="PDF o immagine dell'attestato.")  # fmt: skip
+    note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}))
+
+    def __init__(self, *args, modifica=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["tipo"].queryset = TipoQualifica.objects.filter(attivo=True)
+        if modifica:  # il tipo non cambia: per un'altra qualifica se ne registra una nuova
+            del self.fields["tipo"]
+            self.fields["file"].label = "Sostituisci l'attestato"
+
+
+class RifiutoQualificaForm(forms.Form):
+    motivo = forms.CharField(max_length=255)
+
+
+class PropostaQualificaForm(StileMixin, forms.Form):
+    """Dall'area personale: il volontario carica il proprio attestato, la segreteria approva."""
+
+    tipo = forms.ModelChoiceField(queryset=TipoQualifica.objects.none(), label="Qualifica")
+    conseguita_il = forms.DateField(label="Conseguita il", widget=CampoData)
+    ente = forms.CharField(label="Ente rilasciante", max_length=200, required=False)
+    numero_attestato = forms.CharField(label="Numero dell'attestato", max_length=100,
+                                       required=False)  # fmt: skip
+    file = forms.FileField(label="Attestato (PDF o foto)")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["tipo"].queryset = TipoQualifica.objects.filter(attivo=True)

@@ -5,6 +5,16 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Qualifiche dei volontari** (*Volontariato → Qualifiche*): tipi con validità e preavviso (BLSD/DAE,
+  primo soccorso, antincendio, sicurezza, HACCP, patente di servizio: validità indicative, da
+  verificare per Regione); qualifiche nella scheda del volontario con attestato, scadenza calcolata e
+  rinnovi con lo storico; elenco delle qualifiche in scadenza e scadute; qualifiche richieste dai
+  servizi con avviso a chi si iscrive senza; riepilogo notturno a chi gestisce il volontariato ed
+  email facoltativa al volontario (`avvisi_qualifiche` nel pianificatore); caricamento degli
+  attestati dall'area personale con approvazione della segreteria.
+
 ## [1.16.0] - 2026-12-14
 
 ### Aggiunto

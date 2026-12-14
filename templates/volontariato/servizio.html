@@ -20,6 +20,7 @@
       <dt class="col-4">Quando</dt><dd class="col-8">{{ servizio.inizio|date:"D d/m/Y" }}<br>{{ servizio.inizio|date:"H:i" }}–{{ servizio.fine|date:"H:i" }} ({{ servizio.ore_previste|floatformat:"-2" }} ore)</dd>
       {% if servizio.luogo %}<dt class="col-4">Dove</dt><dd class="col-8">{{ servizio.luogo }}</dd>{% endif %}
       {% if servizio.ambito %}<dt class="col-4">Ambito</dt><dd class="col-8">{{ servizio.ambito }}</dd>{% endif %}
+      {% with richieste=servizio.qualifiche_richieste.all %}{% if richieste %}<dt class="col-4">Qualifiche</dt><dd class="col-8">{% for t in richieste %}{{ t }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}{% endwith %}
       <dt class="col-4">Posti</dt><dd class="col-8">{% if servizio.posti %}{{ servizio.posti }} ({{ servizio.posti_liberi }} liberi){% else %}senza limite{% endif %}</dd>
       {% if servizio.evento %}<dt class="col-4">Evento</dt><dd class="col-8"><a href="{{ servizio.evento.get_absolute_url }}">{{ servizio.evento }}</a></dd>{% endif %}
       {% if servizio.protocollo_invito %}<dt class="col-4">Su invito</dt><dd class="col-8">{% if perms.protocollo.view_protocollo %}<a href="{{ servizio.protocollo_invito.get_absolute_url }}">{{ servizio.protocollo_invito }}</a>{% else %}prot. {{ servizio.protocollo_invito.segnatura }}{% endif %}</dd>{% endif %}
@@ -48,6 +49,7 @@
       <div class="card-header"><h3 class="card-title">Iscritti</h3></div>
       <div class="list-group list-group-flush">{% for p in partecipanti %}<div class="list-group-item d-flex gap-2 align-items-center">
         <span class="flex-fill">{{ p.soggetto.nome_completo }}{% if p.origine == "area" %} <span class="small text-secondary">(dall'area personale)</span>{% endif %}</span>
+        {% if p.mancanti and p.stato != "ritirato" %}<span class="badge bg-orange-lt" title="Qualifiche richieste non valide alla data del servizio"><i class="ti ti-certificate-off me-1"></i>senza {% for t in p.mancanti %}{{ t }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
         {% if p.stato != "ritirato" and p.stato != "assente" %}{% if p.coperto %}<span class="badge bg-green-lt" title="{{ p.copertura }}"><i class="ti ti-shield-check"></i></span>{% else %}<span class="badge bg-red-lt" title="{{ p.copertura }}"><i class="ti ti-shield-x me-1"></i>non coperto</span>{% endif %}{% endif %}
         <span class="badge {% if p.stato == 'presente' %}bg-green-lt{% elif p.stato == 'assente' %}bg-red-lt{% elif p.stato == 'ritirato' %}bg-secondary-lt{% else %}bg-azure-lt{% endif %}">{{ p.get_stato_display }}{% if p.ore %} · {{ p.ore|floatformat:"-2" }} ore{% endif %}</span>
         {% if servizio.stato == "programmato" and p.stato == "iscritto" and perms.volontariato.gestisci_volontariato %}<form method="post" action="{% url 'volontariato:servizio_azione' servizio.pk 'ritira' %}">{% csrf_token %}<button class="btn btn-sm btn-ghost-secondary" type="submit" name="partecipazione" value="{{ p.pk }}">Ritira</button></form>{% endif %}

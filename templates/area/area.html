@@ -73,6 +73,24 @@
     </div>{% empty %}<div class="list-group-item text-secondary">Nessun servizio in programma con iscrizioni aperte.</div>{% endfor %}
   </div>
 </div>{% endif %}
+{% if qualifiche_area %}<div class="card mb-3">
+  <div class="card-header"><h2 class="card-title">Le tue qualifiche</h2></div>
+  <div class="list-group list-group-flush">
+    {% for q in mie_qualifiche %}<div class="list-group-item d-flex gap-2 align-items-center"><span class="flex-fill">{{ q.tipo }}<span class="small text-secondary"> · dal {{ q.conseguita_il|date:"d/m/Y" }}{% if q.scadenza %} al {{ q.scadenza|date:"d/m/Y" }}{% endif %}</span></span><span class="badge {% if q.stato_oggi == 'scaduta' %}bg-red-lt{% elif q.stato_oggi == 'in_scadenza' %}bg-orange-lt{% else %}bg-green-lt{% endif %}">{{ q.etichetta }}</span></div>{% empty %}<div class="list-group-item text-secondary">Nessuna qualifica registrata.</div>{% endfor %}
+    {% for q in mie_proposte %}<div class="list-group-item small">{% if q.stato == "da_approvare" %}<span class="badge bg-orange-lt">in esame</span> {{ q.tipo }} del {{ q.conseguita_il|date:"d/m/Y" }}{% else %}<span class="badge bg-secondary-lt">non approvata</span> {{ q.tipo }} del {{ q.conseguita_il|date:"d/m/Y" }}: {{ q.motivo_rifiuto }}{% endif %}</div>{% endfor %}
+  </div>
+  <form method="post" action="{% url 'area:qualifica_proponi' %}" enctype="multipart/form-data" class="card-body border-top" novalidate>{% csrf_token %}
+    <h3 class="card-title">Carica un attestato nuovo o rinnovato</h3>
+    <div class="row g-2">
+      <div class="col-md-6">{{ proposta.tipo.as_field_group }}</div>
+      <div class="col-md-6">{{ proposta.conseguita_il.as_field_group }}</div>
+      <div class="col-md-6">{{ proposta.ente.as_field_group }}</div>
+      <div class="col-md-6">{{ proposta.numero_attestato.as_field_group }}</div>
+      <div class="col-12">{{ proposta.file.as_field_group }}</div>
+    </div>
+    <button class="btn btn-primary" type="submit"><i class="ti ti-upload me-1"></i>Invia alla segreteria</button>
+  </form>
+</div>{% endif %}
 {% if consensi %}<div class="card mb-3"><div class="card-header"><h2 class="card-title">Consensi privacy</h2></div><div class="list-group list-group-flush">
   {% for c in consensi %}<div class="list-group-item d-flex"><span class="flex-fill">{{ c.get_finalita_display }}</span><span class="badge {% if c.prestato %}bg-green-lt{% else %}bg-secondary-lt{% endif %}">{% if c.prestato %}prestato{% else %}negato{% endif %} il {{ c.data|date:"d/m/Y" }}</span></div>{% endfor %}
 </div><div class="card-footer small text-secondary">Per cambiarli scrivi alla segreteria con il riquadro dei dati.</div></div>{% endif %}

@@ -107,6 +107,34 @@ hanno timbrato, con le loro ore.
 dei **progetti** restano nella scheda del progetto e contano anche qui, nei riepiloghi e negli
 attestati, senza doppie registrazioni.
 
+## Qualifiche
+
+**Qualifiche** raccoglie le abilitazioni dei volontari con la loro scadenza: BLSD/DAE, primo soccorso,
+antincendio, sicurezza (D.Lgs. 81/2008), HACCP, patente di servizio e quelle che si aggiungono.
+
+- **Tipi di qualifica** (chi configura il volontariato): nome, **validità in mesi** (vuota = non
+  scade), **preavviso** in giorni, ente rilasciante abituale. I tipi di partenza hanno validità
+  **indicative**: le regole cambiano per Regione (ad esempio il retraining BLSD/DAE), quindi vanno
+  controllate prima dell'uso. Cambiando una validità le scadenze già registrate non cambiano.
+- Nella **scheda del volontario**, **Aggiungi** registra una qualifica: data di conseguimento,
+  scadenza (calcolata dalla validità, si scrive a mano solo se l'attestato dice altro), ente, numero
+  e file dell'**attestato** (PDF o immagine; si scarica solo dal gestionale, con il permesso).
+  **Rinnovo** registra la nuova qualifica dello stesso tipo: la precedente resta nello **storico**,
+  nulla si cancella. La matita corregge date, ente e attestato.
+- La scheda **Qualifiche** elenca quelle **in scadenza** (dentro il preavviso) e **scadute** dei
+  volontari attivi; *Tutte* mostra anche quelle valide. Per ogni persona e tipo conta l'ultima
+  registrata.
+- Nel **servizio** si scelgono le **qualifiche richieste** (es. BLSD per un'assistenza sanitaria).
+  Chi si iscrive senza averle valide alla data del servizio viene **segnalato** (avviso
+  all'iscrizione e badge arancione fra gli iscritti), ma l'iscrizione resta possibile.
+- **Avvisi**: ogni notte chi gestisce il volontariato riceve un riepilogo delle qualifiche appena
+  entrate nel preavviso o scadute. Con l'impostazione **«Avvisa i volontari delle qualifiche in
+  scadenza»** (spenta di base) anche il volontario riceve un'email, che compare fra le comunicazioni.
+  Ogni qualifica si avvisa una volta; se la scadenza viene corretta si avvisa di nuovo.
+- **Dall'area personale** il volontario iscritto nel registro vede le sue qualifiche e carica
+  l'attestato nuovo o rinnovato: resta **da esaminare** in cima alla scheda *Qualifiche*, dove la
+  segreteria lo scarica e lo **approva** o lo **rifiuta con un motivo** (che il volontario vede).
+
 ## Riepilogo e attestati
 
 **Riepilogo** mostra per l'anno: quanti volontari (soci e non soci, nel registro e occasionali), le
@@ -126,4 +154,6 @@ dall'area personale.
 ## Impostazioni
 
 **Impostazioni** (Presidente, Segretario, Amministratore): copertura dei soci e polizza, iscrizione
-automatica, area personale, valore di un'ora, **ambiti di attività** (uno per riga).
+automatica, area personale, avviso ai volontari delle qualifiche in scadenza, valore di un'ora,
+**ambiti di attività** (uno per riga). I **tipi di qualifica** si gestiscono da *Qualifiche → Tipi di
+qualifica*.
