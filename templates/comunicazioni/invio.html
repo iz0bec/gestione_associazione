@@ -50,7 +50,7 @@
     {% if senza_consenso %}<div class="alert alert-secondary small">{{ senza_consenso }} destinatar{{ senza_consenso|pluralize:"io,i" }} senza email non ricev{{ senza_consenso|pluralize:"e,ono" }} nemmeno la lettera: manca il consenso per questa finalità.</div>{% endif %}
     <div class="card">
       <div class="card-body small text-secondary">
-        Preparata il {{ invio.creato_il|date:"d/m/Y H:i" }}{% if invio.creato_da %} da {{ invio.creato_da }}{% else %} automaticamente{% endif %}{% if invio.confermato_il %} · confermata il {{ invio.confermato_il|date:"d/m/Y H:i" }}{% endif %}{% if invio.programmato_il %} · programmata per il {{ invio.programmato_il|date:"d/m/Y H:i" }}{% endif %}{% if invio.completato_il %} · conclusa il {{ invio.completato_il|date:"d/m/Y H:i" }}{% endif %}{% if invio.protocollo %} · <a href="{{ invio.protocollo.get_absolute_url }}">prot. {{ invio.protocollo.segnatura }}</a>{% elif invio.protocolla %} · sarà protocollata al termine{% endif %}
+        Preparata il {{ invio.creato_il|date:"d/m/Y H:i" }}{% if invio.creato_da %} da {{ invio.creato_da }}{% else %} automaticamente{% endif %}{% if invio.confermato_il %} · confermata il {{ invio.confermato_il|date:"d/m/Y H:i" }}{% endif %}{% if invio.programmato_il %} · programmata per il {{ invio.programmato_il|date:"d/m/Y H:i" }}{% endif %}{% if invio.completato_il %} · conclusa il {{ invio.completato_il|date:"d/m/Y H:i" }}{% endif %}{% if invio.protocollo %} · <a href="{{ invio.protocollo.get_absolute_url }}">prot. {{ invio.protocollo.segnatura }}</a>{% elif invio.protocolla %} · sarà protocollata al termine{% endif %}{% if inoltrato %} · inoltro del <a href="{{ inoltrato.get_absolute_url }}">prot. {{ inoltrato.segnatura }}</a>{% endif %}
       </div>
     </div>
   </div>

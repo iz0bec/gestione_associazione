@@ -469,9 +469,11 @@ def _campi_bozza(invio):
 
 @transaction.atomic
 def modifica_bozza(invio, utente, *, oggetto, corpo, testo_breve="", programmato_il=None,
-                   protocolla=False, togli=(), aggiungi=()):  # fmt: skip
-    """Modifica una bozza prima della conferma: testi, programmazione, protocollazione e
-    destinatari (togli: destinatari da rimuovere; aggiungi: [(nome, email)] liberi)."""
+                   protocolla=False, togli=(), aggiungi=(), allegati_togli=(),
+                   allegati_aggiungi=()):  # fmt: skip
+    """Modifica una bozza prima della conferma: testi, programmazione, protocollazione,
+    destinatari (togli: destinatari da rimuovere; aggiungi: [(nome, email)] liberi) e allegati
+    (allegati_togli: AllegatoInvio da togliere; allegati_aggiungi: [(nome, bytes)])."""
     invio = Invio.objects.select_for_update().get(pk=invio.pk)
     if invio.stato != Invio.Stato.BOZZA:
         raise OperazioneNonValida("Si modificano solo le bozze.")
@@ -508,11 +510,18 @@ def modifica_bozza(invio, utente, *, oggetto, corpo, testo_breve="", programmato
         nuovi.append(Destinatario(invio=invio, nome=nome[:200], email=indirizzo, canale=canale))
         gia.add(indirizzo.lower())
     Destinatario.objects.bulk_create(nuovi)
+    allegati_tolti = []
+    for a in invio.allegati.filter(pk__in=[a.pk for a in allegati_togli]):
+        allegati_tolti.append(a.nome)
+        a.file.delete(save=False)
+        a.delete()
+    allegati_nuovi = [_allega(invio, nome, dati).nome for nome, dati in allegati_aggiungi]
     dopo = _campi_bozza(invio)
     campi = {k: {"prima": prima[k], "dopo": v} for k, v in dopo.items() if prima[k] != v}
-    if campi or tolti or nuovi:
+    if campi or tolti or nuovi or allegati_tolti or allegati_nuovi:
         registra(Azione.MODIFICA, invio, utente=utente, campi=campi, destinatari_tolti=tolti,
-                 destinatari_aggiunti=[d.email for d in nuovi])  # fmt: skip
+                 destinatari_aggiunti=[d.email for d in nuovi], allegati_tolti=allegati_tolti,
+                 allegati_aggiunti=allegati_nuovi)  # fmt: skip
     return invio
 
 

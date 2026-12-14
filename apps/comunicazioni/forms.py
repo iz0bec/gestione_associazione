@@ -67,7 +67,9 @@ class InvioForm(StileMixin, forms.Form):
         widget=forms.Textarea(attrs={"rows": 2}),
         help_text="Uno per riga: «Nome &lt;email&gt;» o solo l'email.",
     )
-    allegati = CampoFileMultiplo(required=False)
+    allegati = CampoFileMultiplo(
+        required=False, help_text="Si possono scegliere più file, anche in più volte."
+    )
     protocolla = forms.BooleanField(
         label="Protocolla in uscita al termine dell'invio", required=False
     )
@@ -109,11 +111,21 @@ class InvioForm(StileMixin, forms.Form):
         "dettagli per email». Vuoto: l'oggetto. Si aggiunge il nome dell'associazione.",
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, inoltro=None, **kwargs):
         from apps.core import invio
         from apps.core.models import CanaleTelegram
 
         super().__init__(*args, **kwargs)
+        if inoltro is not None:  # inoltro di un protocollo: i suoi documenti da allegare
+            from apps.protocollo.servizi import documenti_inoltrabili
+
+            scelte = documenti_inoltrabili(inoltro)
+            self.fields["documenti"] = forms.MultipleChoiceField(
+                label="Documenti del protocollo da allegare", choices=scelte, required=False,
+                initial=[k for k, _ in scelte], widget=forms.CheckboxSelectMultiple,
+            )  # fmt: skip
+            self.fields["documenti"].widget.attrs.setdefault("class", "form-check-input")
+            self.fields["allegati"].label = "Altri allegati"
         self.servizi = list(invio.servizi_attivi())
         scelte = [(str(s.pk), f"{s.nome} - {s.indirizzo}{' (PEC)' if s.pec else ''}")
                   for s in self.servizi]  # fmt: skip
@@ -347,10 +359,22 @@ class ModificaBozzaForm(StileMixin, forms.Form):
         label="Aggiungi indirizzi", required=False, widget=forms.Textarea(attrs={"rows": 2}),
         help_text="Uno per riga: «Nome &lt;email&gt;» o solo l'email.",
     )  # fmt: skip
+    togli_allegati = forms.ModelMultipleChoiceField(
+        label="Togli allegati", queryset=None, required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )  # fmt: skip
+    nuovi_allegati = CampoFileMultiplo(
+        label="Aggiungi allegati", required=False,
+        help_text="Si possono scegliere più file, anche in più volte.",
+    )  # fmt: skip
 
     def __init__(self, *args, invio, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["togli"].queryset = invio.destinatari.order_by("nome")
+        if invio.allegati.exists():
+            self.fields["togli_allegati"].queryset = invio.allegati.order_by("nome")
+        else:
+            del self.fields["togli_allegati"]
         self.fields["togli"].label_from_instance = lambda d: (
             f"{d.nome} ({d.email})" if d.email else d.nome
         )

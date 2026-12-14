@@ -1,22 +1,27 @@
 {% extends "base.html" %}
-{% block titolo %}Nuova comunicazione{% endblock %}
-{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'comunicazioni:invii' %}">Comunicazioni</a></div>{% endblock %}
-{% block titolo_pagina %}Nuova comunicazione{% endblock %}
-{% block azioni %}
+{% block titolo %}{% if inoltro %}Inoltra il protocollo {{ inoltro.segnatura }}{% else %}Nuova comunicazione{% endif %}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'comunicazioni:invii' %}">Comunicazioni</a>{% if inoltro %} · <a href="{{ inoltro.get_absolute_url }}">Prot. {{ inoltro.segnatura }}</a>{% endif %}</div>{% endblock %}
+{% block titolo_pagina %}{% if inoltro %}Inoltra il protocollo {{ inoltro.segnatura }}{% else %}Nuova comunicazione{% endif %}{% endblock %}
+{% block azioni %}{% if not inoltro %}
 <div class="dropdown">
   <button class="btn dropdown-toggle" data-bs-toggle="dropdown" type="button"><i class="ti ti-template me-1"></i>Parti da un modello</button>
   <div class="dropdown-menu dropdown-menu-end">{% for m in modelli %}<a class="dropdown-item" href="?modello={{ m.pk }}{% for s in scelti %}&amp;soggetto={{ s.pk }}{% endfor %}">{{ m.nome }}</a>{% endfor %}</div>
 </div>
-{% endblock %}
+{% endif %}{% endblock %}
 {% block contenuto %}
 <form method="post" enctype="multipart/form-data" class="row row-cards" novalidate>{% csrf_token %}
   {{ form.modello }}
+  {% if inoltro %}<input type="hidden" name="inoltra" value="{{ inoltro.pk }}">{% endif %}
   <div class="col-lg-8">
     <div class="card">
       <div class="card-body">
         {% for errore in form.non_field_errors %}<div class="alert alert-danger">{{ errore }}</div>{% endfor %}
         {{ form.oggetto.as_field_group }}
         {{ form.corpo.as_field_group }}
+        {% if inoltro %}
+        <div class="alert alert-info small">Inoltro del protocollo <a href="{{ inoltro.get_absolute_url }}">{{ inoltro.segnatura }}</a> «{{ inoltro.oggetto }}»{% if inoltro.riservato %} — <strong>riservato</strong>: controlla bene i destinatari{% endif %}. Si può protocollare anche l'inoltro, in uscita.</div>
+        {% if form.documenti %}{{ form.documenti.as_field_group }}{% else %}<p class="small text-secondary">Il protocollo non ha documenti da allegare.</p>{% endif %}
+        {% endif %}
         {{ form.allegati.as_field_group }}
       </div>
     </div>
