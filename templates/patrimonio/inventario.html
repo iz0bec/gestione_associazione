@@ -43,7 +43,7 @@
           <tr>
             <td class="text-secondary text-nowrap">{{ b.numero }}</td>
             <td><a class="text-reset fw-medium" href="{{ b.get_absolute_url }}">{{ b.nome }}</a>{% if b.quantita > 1 %} <span class="text-secondary">× {{ b.quantita }}</span>{% endif %}{% if b.pubblico %} <i class="ti ti-qrcode text-secondary" title="Scheda pubblica"></i>{% endif %}<div class="small text-secondary">{{ b.categoria }} · {{ b.get_conservazione_display|lower }}</div></td>
-            <td class="d-none d-md-table-cell">{{ b.ubicazione }}</td>
+            <td class="d-none d-md-table-cell">{{ b.dove }}</td>
             <td class="text-end d-none d-md-table-cell text-nowrap">{{ b.valore_totale|floatformat:"2g" }}</td>
             <td>{% include "patrimonio/_stato_bene.html" %}</td>
           </tr>

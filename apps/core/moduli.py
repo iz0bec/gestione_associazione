@@ -32,7 +32,12 @@ FACOLTATIVI = [
      "Avvisi interni per gli operatori, con la conferma di lettura."),
     ("chat", "Chat interna",
      "Discussioni fra gli operatori, anche legate alla scheda che si ha davanti."),
+    ("magazzino", "Scorte",
+     "Magazzino del materiale di consumo: luoghi, articoli, lotti con scadenza, carichi e "
+     "scarichi, acquisti in prima nota, conte, delegato al magazzino."),
 ]  # fmt: skip
+# moduli nuovi spenti finché l'ente non li accende (Sistema → Organizzazione)
+SPENTI_DI_BASE = ["magazzino"]
 ETICHETTE = [m[0] for m in FACOLTATIVI]
 
 # lavori periodici (manage.py pianificatore) che appartengono a un modulo facoltativo
@@ -42,7 +47,13 @@ LAVORI = {
     "chiudi_presenze": "presenze",
     "promemoria_servizi": "volontariato",
     "avvisi_qualifiche": "volontariato",
+    "avvisi_scorte": "magazzino",
 }
+
+
+def spenti_di_base():
+    """Valore iniziale di Organizzazione.moduli_spenti."""
+    return list(SPENTI_DI_BASE)
 
 
 def spenti():

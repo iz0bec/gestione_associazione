@@ -67,6 +67,12 @@ def percorso_logo(istanza, nome):
 validatore_cap = RegexValidator(r"^\d{5}$", "Il CAP è di 5 cifre.")
 
 
+def moduli_spenti_iniziali():
+    from .moduli import spenti_di_base
+
+    return spenti_di_base()
+
+
 class Organizzazione(models.Model):
     """Dati dell'ente: una sola riga (pk=1), usata per intestazioni e documenti."""
 
@@ -152,7 +158,7 @@ class Organizzazione(models.Model):
     )  # fmt: skip
     moduli_spenti = models.JSONField(
         "moduli spenti",
-        default=list,
+        default=moduli_spenti_iniziali,
         blank=True,
         help_text="Moduli facoltativi non usati dall'ente (apps/core/moduli.py).",
     )

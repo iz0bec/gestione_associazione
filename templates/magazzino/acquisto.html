@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: acquisto con le righe e registrazione (o aggancio) in prima nota da parte della tesoreria
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ acquisto }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'magazzino:acquisti' %}">Acquisti</a></div>{% endblock %}
+{% block titolo_pagina %}{{ acquisto }}{% endblock %}
+{% block contenuto %}
+<div class="row row-cards">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body"><div class="datagrid">
+        <div class="datagrid-item"><div class="datagrid-title">Fornitore</div><div class="datagrid-content">{{ acquisto.fornitore_testo }}</div></div>
+        <div class="datagrid-item"><div class="datagrid-title">Documento</div><div class="datagrid-content">{{ acquisto.documento|default:"—" }}</div></div>
+        <div class="datagrid-item"><div class="datagrid-title">Importo</div><div class="datagrid-content fw-bold">{{ acquisto.importo|floatformat:"2g" }} €</div></div>
+        <div class="datagrid-item"><div class="datagrid-title">Prima nota</div><div class="datagrid-content">{% if acquisto.movimento %}{% if perms.tesoreria.view_movimento %}<a href="{{ acquisto.movimento.get_absolute_url }}">{{ acquisto.movimento.codice }}</a>{% else %}{{ acquisto.movimento.codice }}{% endif %}{% else %}<span class="badge bg-orange-lt">da registrare</span>{% endif %}</div></div>
+        {% if acquisto.sezione %}<div class="datagrid-item"><div class="datagrid-title">Sezione</div><div class="datagrid-content">{{ acquisto.sezione }}</div></div>{% endif %}
+      </div>{% if acquisto.note %}<p class="mt-3 mb-0">{{ acquisto.note }}</p>{% endif %}</div>
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th>Articolo</th><th>Luogo</th><th class="text-end">Q.tà</th><th class="text-end">Prezzo</th><th class="text-end">Totale</th></tr></thead>
+        <tbody>{% for r in righe %}<tr{% if r.annullato %} class="text-secondary text-decoration-line-through"{% endif %}><td><a href="{{ r.articolo.get_absolute_url }}">{{ r.articolo }}</a>{% if r.lotto %}<div class="small text-secondary">lotto {{ r.lotto }}</div>{% endif %}</td><td>{{ r.luogo }}</td><td class="text-end">{{ r.quantita }} {{ r.articolo.unita }}</td><td class="text-end">{{ r.costo_unitario|floatformat:"2g" }} €</td><td class="text-end">{{ r.valore|floatformat:"2g" }} €</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    {% if form_prima_nota %}
+    <form class="card" method="post" action="{% url 'magazzino:prima_nota' acquisto.pk 'registra' %}" novalidate>{% csrf_token %}
+      <div class="card-header"><h3 class="card-title">Registra in prima nota</h3></div>
+      <div class="card-body">{{ form_prima_nota }}<p class="small text-secondary mb-0">Uscita di {{ acquisto.importo|floatformat:"2g" }} € con il fornitore e il documento dell'acquisto.</p></div>
+      <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Registra l'uscita</button></div>
+    </form>
+    <form class="card mt-3" method="post" action="{% url 'magazzino:prima_nota' acquisto.pk 'aggancia' %}" novalidate>{% csrf_token %}
+      <div class="card-header"><h3 class="card-title">Già registrato</h3></div>
+      <div class="card-body">{{ form_aggancia }}<p class="small text-secondary mb-0">Per una fattura già registrata, anche insieme ad altri acquisti.</p></div>
+      <div class="card-footer text-end"><button class="btn" type="submit">Aggancia</button></div>
+    </form>
+    {% elif not acquisto.movimento %}
+    <div class="alert alert-info">La registrazione in prima nota spetta alla tesoreria.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

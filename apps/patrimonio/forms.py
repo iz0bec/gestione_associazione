@@ -37,7 +37,8 @@ class BeneForm(StileMixin, forms.ModelForm):
     class Meta:
         model = Bene
         fields = [
-            "nome", "categoria", "descrizione", "quantita", "ubicazione", "conservazione",
+            "nome", "categoria", "descrizione", "quantita", "luogo", "ubicazione",
+            "conservazione",
             "acquisizione", "data_acquisizione", "provenienza_testo", "documento",
             "valore_acquisizione", "codice_precedente", "note", "pubblico", "descrizione_pubblica",
             "foto_pubblica",
@@ -52,6 +53,12 @@ class BeneForm(StileMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["categoria"].queryset = CategoriaBene.objects.all()
+        from apps.magazzino.models import Luogo
+
+        luoghi = Luogo.objects.filter(attivo=True)
+        if self.instance.luogo_id:
+            luoghi = luoghi | Luogo.objects.filter(pk=self.instance.luogo_id)
+        self.fields["luogo"].queryset = luoghi.select_related("sezione").order_by("nome")
         if self.instance.pk:
             del self.fields["valore_acquisizione"]  # il valore cambia con le valutazioni
 

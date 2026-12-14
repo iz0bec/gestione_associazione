@@ -5,6 +5,25 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Scorte** (modulo facoltativo, *spento di base*: si accende in *Sistema → Organizzazione → Moduli
+  facoltativi*): magazzino del **materiale di consumo** separato dal patrimonio (ciò che si **usa** e
+  torna) e dalle attrezzature e DPI. Per sezione: **luoghi** (sede, deposito, mezzo, zaino),
+  **articoli** a quantità con unità di misura, scorta minima («da riordinare») e, se serve, **lotti con
+  scadenza** (si consuma prima ciò che scade prima); **carichi e scarichi con la causale** (consumo, in
+  un servizio, in un evento, a una persona con il motivo, scaduto, danneggiato, smarrito), trasferimenti
+  fra luoghi e **cessioni fra sezioni**; **acquisti** che propongono l'uscita in **prima nota** alla
+  tesoreria (registrazione o aggancio a un'uscita esistente); **conte** con rettifiche e verbale;
+  **costo medio ponderato** facoltativo (IVA compresa) con il valore delle rimanenze; annullamenti
+  con il motivo; **delegato al magazzino** (in mancanza il tesoriere) che riceve gli avvisi e firma
+  le stampe (`magazzino|tesoriere`); ruolo **Magazziniere** senza tesoreria. Manuale con la
+  differenza fra **uso e consumo**.
+- Patrimonio: il **luogo** del bene si sceglie dall'elenco dei luoghi (l'ubicazione resta come
+  dettaglio).
+- *Sistema → Organizzazione*: si accendono e si spengono i **moduli facoltativi** anche dopo la
+  configurazione guidata.
+
 ## [1.18.1] - 2026-12-14
 
 ### Modificato

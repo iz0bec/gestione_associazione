@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: delegato al magazzino (in mancanza il tesoriere), nomina e storico
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Delegato al magazzino{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'magazzino:scorte' %}">Scorte</a></div>{% endblock %}
+{% block titolo_pagina %}Delegato al magazzino{% endblock %}
+{% block contenuto %}
+<div class="row row-cards">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Chi risponde oggi del magazzino</h3></div>
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <tbody>{% for r in responsabili %}<tr>{% if multisezione %}<td>{{ r.sezione|default:"Ente" }}</td>{% endif %}<td>{% if r.persona %}<strong>{{ r.persona.nome_completo }}</strong> <span class="text-secondary">· {{ r.ruolo }}</span>{% else %}<span class="text-secondary">Nessuno: manca sia il delegato sia il tesoriere in carica</span>{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="card-footer small text-secondary">Riceve gli avvisi (scorte da riordinare, lotti in scadenza) e firma le stampe del magazzino. Senza delegato è il tesoriere in carica (dagli Organi sociali).</div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header"><h3 class="card-title">Incarichi</h3></div>
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th>Delegato</th>{% if multisezione %}<th>Sezione</th>{% endif %}<th>Dal</th><th>Al</th><th></th></tr></thead>
+        <tbody>{% for d in storico %}<tr><td>{{ d.soggetto.nome_completo }}{% if d.note %}<div class="small text-secondary">{{ d.note }}</div>{% endif %}</td>{% if multisezione %}<td>{{ d.sezione|default:"Ente" }}</td>{% endif %}<td>{{ d.dal|date:"d/m/Y" }}</td><td>{{ d.al|date:"d/m/Y"|default:"in carica" }}</td>
+          <td class="text-end">{% if not d.al and perms.magazzino.change_delegato %}<form method="post" action="{% url 'magazzino:delegato_termina' d.pk %}" class="d-flex gap-1 justify-content-end">{% csrf_token %}<input class="form-control form-control-sm w-auto" type="date" name="al" aria-label="Fine dell'incarico"><button class="btn btn-sm" type="submit">Termina</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="text-secondary">Nessun delegato nominato.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+  {% if form %}<div class="col-lg-5">
+    <form class="card" method="post" novalidate>{% csrf_token %}
+      <div class="card-header"><h3 class="card-title">Nomina un delegato</h3></div>
+      <div class="card-body">{{ form }}<p class="small text-secondary mb-0">Il delegato precedente termina il giorno prima. Se deve usare il gestionale, dagli un utente con il ruolo «Magazziniere».</p></div>
+      <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Nomina</button></div>
+    </form>
+  </div>{% endif %}
+</div>
+{% endblock %}

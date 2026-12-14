@@ -206,6 +206,24 @@ scritta spetta a chi ha il permesso «Può consegnare un DPI bloccato»: Preside
 sistema, sia nella consegna personale sia nella distribuzione ai servizi. La motivazione e il nome restano nella consegna, nel resoconto e nel
 registro attività.
 
+### Scorte
+
+Modulo facoltativo, spento di base (si accende in *Sistema → Organizzazione*).
+
+| Ruolo | Consulta giacenze, movimenti, acquisti, conte e stampe | Articoli, luoghi, carichi, scarichi, trasferimenti, acquisti e conte | Nomina il delegato al magazzino | Registra l'acquisto in prima nota |
+|---|---|---|---|---|
+| Amministratore di sistema, Segretario | sì | sì | sì | Amministratore |
+| Tesoriere | sì | sì (in mancanza del delegato il magazzino è suo) | - | sì |
+| **Magazziniere** | sì | sì | - | - |
+| Presidente di sezione | sì (la sua sezione) | sì (la sua sezione) | sì (la sua sezione) | - |
+| Presidente | sì | - | sì | - |
+| Consigliere, Revisore | sì | - | - | - |
+| Addetto protocollo, Progettista | - | - | - | - |
+
+Il ruolo **Magazziniere** è per il **delegato al magazzino** che usa il gestionale: scorte e luoghi,
+consultazione del patrimonio, dell'anagrafica, del calendario e dei volontari; **non** accede alla
+tesoreria (gli acquisti che registra restano «da registrare» per il tesoriere).
+
 ### Documenti
 
 | Ruolo | Consulta i modelli e stampa | Crea e modifica i modelli |

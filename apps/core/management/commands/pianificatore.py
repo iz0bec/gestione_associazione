@@ -93,6 +93,7 @@ class Command(BaseCommand):
                 self._esegui("chiudi_presenze")
                 self._esegui("promemoria_servizi")
                 self._esegui("avvisi_qualifiche")
+                self._esegui("avvisi_scorte")
                 if settings.DEMO and not opzioni["una_volta"]:
                     self._esegui("demo", se_dovuto=True)  # ambiente dimostrativo: il 1° del mese
                 ultimo_registro = adesso.date()

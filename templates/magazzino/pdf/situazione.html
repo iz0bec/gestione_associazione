@@ -1,0 +1,29 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: situazione delle giacenze (rimanenze al costo medio) con le firme del magazzino
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% load firme %}
+{% block titolo %}Situazione delle scorte{% endblock %}
+{% block stile %}
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th, td { border: .5pt solid #888; padding: 3pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #eee; } .num { text-align: right; }
+{% endblock %}
+{% block contenuto %}
+<h1>{% if problemi %}Scorte da controllare{% else %}Situazione delle scorte{% endif %}{% if sezione %} · {{ sezione }}{% endif %}</h1>
+<p class="piccolo">Al {{ oggi|date:"d/m/Y" }}. Valori al costo medio ponderato degli acquisti, IVA compresa (dove noto).</p>
+<table>
+  <thead><tr><th>Articolo</th><th>Categoria</th><th class="num">Giacenza</th><th class="num">Costo medio</th><th class="num">Valore</th><th>Note</th></tr></thead>
+  <tbody>{% for a in righe %}<tr>
+    <td>{{ a.nome }}{% if a.sezione and not sezione %}<br><span class="piccolo">{{ a.sezione }}</span>{% endif %}</td><td>{{ a.get_categoria_display }}</td>
+    <td class="num">{{ a.giacenza }} {{ a.unita }}</td>
+    <td class="num">{% if a.costo_medio is not None %}{{ a.costo_medio|floatformat:"2g" }} €{% endif %}</td>
+    <td class="num">{% if a.valore is not None %}{{ a.valore|floatformat:"2g" }} €{% endif %}</td>
+    <td>{% if a.da_riordinare %}da riordinare (minimo {{ a.scorta_minima }}){% endif %}{% for lt in a.scaduti %} lotto {{ lt.codice }} scaduto il {{ lt.scadenza|date:"d/m/Y" }}{% endfor %}{% for lt in a.in_scadenza %} lotto {{ lt.codice }} scade il {{ lt.scadenza|date:"d/m/Y" }}{% endfor %}</td>
+  </tr>{% empty %}<tr><td colspan="6">Nessun articolo.</td></tr>{% endfor %}</tbody>
+  {% if valore is not None %}<tfoot><tr><th colspan="4">Totale</th><th class="num">{{ valore|floatformat:"2g" }} €</th><th></th></tr></tfoot>{% endif %}
+</table>
+{% firme "magazzino|tesoriere" giorno=oggi sezione=sezione %}
+{% endblock %}

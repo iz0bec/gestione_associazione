@@ -178,7 +178,7 @@ def fotografia():
             "nome": b.nome,
             "categoria": b.categoria.nome,
             "quantita": b.quantita,
-            "ubicazione": b.ubicazione,
+            "ubicazione": b.dove,
             "conservazione": b.get_conservazione_display(),
             "stato": b.get_stato_display(),
             "valore": str(b.valore_totale),
@@ -262,7 +262,7 @@ def esporta_csv(queryset, destinazione, utente):
     n = 0
     for b in queryset.select_related("categoria"):
         riga = [
-            b.codice, b.nome, b.categoria, b.quantita, b.ubicazione, b.get_conservazione_display(),
+            b.codice, b.nome, b.categoria, b.quantita, b.dove, b.get_conservazione_display(),
             b.get_acquisizione_display(), b.data_acquisizione or "", b.provenienza_testo,
             str(b.valore_acquisizione).replace(".", ","), str(b.valore).replace(".", ","),
             b.get_stato_display(),

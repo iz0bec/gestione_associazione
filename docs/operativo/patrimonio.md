@@ -18,7 +18,8 @@ attrezzature. Ogni bene ha un **numero di inventario** progressivo (es. `INV 000
 
 **Patrimonio → Nuovo bene**:
 
-- nome, **categoria**, descrizione, **quantità** (per oggetti uguali, es. 12 medaglie), **ubicazione**,
+- nome, **categoria**, descrizione, **quantità** (per oggetti uguali, es. 12 medaglie), **luogo**
+  (dall'elenco dei luoghi: sede, deposito, mezzo, zaino) e **ubicazione** di dettaglio (es. armadio 2),
   stato di conservazione;
 - **provenienza**: modalità (acquisto, donazione, lascito, comodato, rinvenimento), data, donatore o
   fornitore, documento (fattura, atto di donazione, verbale), valore di acquisizione;

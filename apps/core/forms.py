@@ -104,6 +104,23 @@ class OrganizzazioneCompletaForm(OrganizzazioneForm):
     )
     togli_logo_modulo = forms.BooleanField(label="Togli il logo del modulo", required=False)
 
+    def __init__(self, *args, **kwargs):
+        from . import moduli
+
+        super().__init__(*args, **kwargs)
+        for etichetta, nome, descrizione, acceso in moduli.elenco():
+            self.fields[f"mod_{etichetta}"] = forms.BooleanField(
+                label=nome, help_text=descrizione, required=False, initial=acceso
+            )
+
+    def campi_moduli(self):
+        return [self[n] for n in self.fields if n.startswith("mod_")]
+
+    def moduli_spenti(self):
+        from . import moduli
+
+        return [e for e in moduli.ETICHETTE if not self.cleaned_data.get(f"mod_{e}")]
+
 
 class EnteForm(OrganizzazioneForm):
     """Solo i dati dell'ente (primo passo della configurazione iniziale)."""

@@ -206,7 +206,8 @@ class TestModuliFacoltativi:
         assert reverse("protocollo:elenco") in html  # i moduli di base restano
 
     def test_predefinito_tutti_accesi_e_lavori(self, monkeypatch):
-        assert moduli.spenti() == set()
+        # accesi tutti tranne i più recenti, che l'ente accende quando vuole
+        assert moduli.spenti() == set(moduli.SPENTI_DI_BASE)
         from apps.core.management.commands.pianificatore import Command
 
         eseguiti = []

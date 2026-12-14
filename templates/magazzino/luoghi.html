@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: luoghi (sede, deposito, mezzi, zaini) delle scorte e dei beni
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Luoghi{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'magazzino:scorte' %}">Scorte</a></div>{% endblock %}
+{% block titolo_pagina %}Luoghi{% endblock %}
+{% block azioni %}{% if perms.magazzino.add_luogo %}<a class="btn btn-primary" href="{% url 'magazzino:luogo_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo luogo</a>{% endif %}{% endblock %}
+{% block contenuto %}
+<div class="card">
+  <div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>Luogo</th><th>Tipo</th>{% if multisezione %}<th>Sezione</th>{% endif %}<th>Note</th><th></th></tr></thead>
+    <tbody>{% for lu in luoghi %}<tr{% if not lu.attivo %} class="text-secondary"{% endif %}>
+      <td class="fw-medium">{{ lu.nome }}{% if not lu.attivo %} <span class="badge bg-secondary-lt">non in uso</span>{% endif %}</td><td>{{ lu.get_tipo_display }}</td>{% if multisezione %}<td>{{ lu.sezione|default:"Ente" }}</td>{% endif %}<td class="small">{{ lu.note }}</td>
+      <td class="text-end">{% if perms.magazzino.change_luogo %}<a class="btn btn-sm" href="{% url 'magazzino:luogo' lu.pk %}">Modifica</a>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="5" class="text-secondary py-4 text-center">Nessun luogo.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-footer small text-secondary">I luoghi valgono per le scorte e per i beni del patrimonio. Un luogo usato non si cancella: si mette «non in uso».</div>
+</div>
+{% endblock %}

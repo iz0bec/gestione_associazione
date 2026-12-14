@@ -198,6 +198,24 @@ PATRIMONIO_GESTIONE = [
     "patrimonio.add_passaggioconsegne",
 ]
 
+SCORTE_LETTURA = [
+    "magazzino.view_articolo",
+    "magazzino.view_luogo",
+    "magazzino.view_movimento",
+    "magazzino.view_acquisto",
+    "magazzino.view_conta",
+    "magazzino.view_delegato",
+]
+SCORTE_GESTIONE = [
+    *SCORTE_LETTURA,
+    "magazzino.movimenta_scorte",
+    "magazzino.add_articolo",
+    "magazzino.change_articolo",
+    "magazzino.add_luogo",
+    "magazzino.change_luogo",
+]
+SCORTE_DELEGATO = ["magazzino.add_delegato", "magazzino.change_delegato"]  # nomina del delegato
+
 DOCUMENTI_STAMPA = ["documenti.view_modellostampa", "documenti.stampa_documento"]
 DOCUMENTI_GESTIONE = [
     *DOCUMENTI_STAMPA,
@@ -307,6 +325,8 @@ RUOLI = {
         *TESORERIA_GESTIONE,
         *PATRIMONIO_GESTIONE,
         "patrimonio.forza_dpi",  # consegna di un DPI bloccato, con motivazione
+        *SCORTE_GESTIONE,
+        *SCORTE_DELEGATO,
         *DOCUMENTI_GESTIONE,
         *PROGETTI_GESTIONE,
         "progetti.gestisci_mcp",
@@ -341,6 +361,8 @@ RUOLI = {
         "patrimonio.gestisci_dpi",  # consegna, restituzione e verifica dei DPI (non prestiti)
         "patrimonio.forza_dpi",  # consegna di un DPI bloccato, con motivazione
         "patrimonio.add_passaggioconsegne",
+        *SCORTE_LETTURA,
+        *SCORTE_DELEGATO,
         *DOCUMENTI_STAMPA,
         *PROGETTI_GESTIONE,
         *BACHECA_GESTIONE,
@@ -370,6 +392,8 @@ RUOLI = {
         *COMUNICAZIONI_GESTIONE,
         "tesoreria.view_esercizio",
         *PATRIMONIO_GESTIONE,
+        *SCORTE_GESTIONE,
+        *SCORTE_DELEGATO,
         *DOCUMENTI_GESTIONE,
         *PROGETTI_GESTIONE,
         *BACHECA_GESTIONE,
@@ -388,6 +412,7 @@ RUOLI = {
         *COMUNICAZIONI_INVIO,
         *TESORERIA_GESTIONE,
         *PATRIMONIO_GESTIONE,
+        *SCORTE_GESTIONE,  # in mancanza del delegato il magazzino è del tesoriere
         *DOCUMENTI_STAMPA,
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
@@ -415,6 +440,16 @@ RUOLI = {
         *BACHECA_LETTURA,
         *VOLONTARIATO_GESTIONE,
         *PRESENZE_GESTIONE,
+        *SCORTE_GESTIONE,  # le scorte della propria sezione
+        *SCORTE_DELEGATO,
+    ],
+    "Magazziniere": [  # delegato al magazzino con un utente: scorte, senza tesoreria
+        *SCORTE_GESTIONE,
+        *PATRIMONIO_LETTURA,
+        *ANAGRAFICA_LETTURA,
+        *CALENDARIO_LETTURA,
+        *VOLONTARIATO_LETTURA,
+        *BACHECA_LETTURA,
     ],
     "Addetto protocollo": [
         *CALENDARIO_LETTURA,
@@ -437,6 +472,7 @@ RUOLI = {
         "comunicazioni.view_ricorrenza",
         "tesoreria.view_esercizio",
         *PATRIMONIO_LETTURA,
+        *SCORTE_LETTURA,
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
         *VOLONTARIATO_LETTURA,
@@ -455,6 +491,7 @@ RUOLI = {
         *COMUNICAZIONI_LETTURA,
         *TESORERIA_LETTURA,
         *PATRIMONIO_LETTURA,
+        *SCORTE_LETTURA,
         *PROGETTI_LETTURA,
         *BACHECA_LETTURA,
         *VOLONTARIATO_LETTURA,

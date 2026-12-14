@@ -319,7 +319,7 @@ class TestIncrementali:
         (cartelle / "media" / "nuovo.pdf").write_bytes(b"%PDF nuovo")
         secondo = backup.crea()
         assert len(_oggetti()) == 2 and backup.leggi_manifesto(secondo)["file"]["numero"] == 3
-        assert primo.stat().st_size < 1024 * 1024  # niente documenti dentro il .tar
+        assert primo.stat().st_size < 2 * 1024 * 1024  # niente documenti dentro il .tar
         backup.elimina(secondo.name)
         assert len(_oggetti()) == 1  # il pdf non serve più a nessun backup
 

@@ -55,6 +55,7 @@ PAGINE_PER_SEZIONE = {
     "comunicazioni": "comunicazioni",
     "tesoreria": "tesoreria",
     "patrimonio": "patrimonio",
+    "magazzino": "scorte",
     "documenti": "documenti",
     "calendario": "calendario",
     "eventi": "eventi",

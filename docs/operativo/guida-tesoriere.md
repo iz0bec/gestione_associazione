@@ -45,6 +45,11 @@ Dettagli: [Quote e ricevute](soci.md#quote-e-ricevute).
 Se il cruscotto segnala **quote non ancora in prima nota** (esercizio non aperto all'incasso):
 **Registra le quote**. Dettagli: [Prima nota](tesoreria.md#prima-nota).
 
+Con il modulo **Scorte** acceso, gli acquisti di materiale registrati dal magazzino arrivano come
+**proposte di uscita**: *Scorte → Altro → Acquisti → Da registrare*, poi **Registra l'uscita** (conto,
+voce, data del pagamento) o **Aggancia** a un'uscita già registrata. Senza un delegato al magazzino
+il magazzino è del tesoriere. Dettagli: [Scorte](scorte.md#acquisti-e-prima-nota).
+
 ## A fine anno
 
 1. Confrontare i **saldi** con l'estratto conto e la cassa contata.

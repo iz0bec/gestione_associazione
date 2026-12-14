@@ -89,8 +89,11 @@ ci sono sempre. Gli altri moduli sono **facoltativi** e, se l'ente non li usa, s
 | Presenze | entrate e uscite con badge e lettori |
 | Bacheca | avvisi interni agli operatori con conferma di lettura |
 | Chat interna | discussioni fra gli operatori |
+| Scorte | magazzino del materiale di consumo: luoghi, lotti, carichi e scarichi, acquisti, conte (**spento di base**) |
 
-**Di base sono tutti accesi**, come nelle installazioni esistenti. Un modulo spento sparisce per
+**Di base sono tutti accesi**, come nelle installazioni esistenti, tranne i moduli più recenti
+(Scorte). I moduli si accendono e si spengono anche in seguito, in *Sistema → Organizzazione →
+Moduli facoltativi*. Un modulo spento sparisce per
 tutti, amministratore compreso: menu, pagine, riquadri del cruscotto, ricerca; i suoi lavori
 automatici (raccolta dei bandi, chiusura delle presenze, promemoria) non girano. **I dati non si
 cancellano**: riaccendendolo si ritrova tutto com'era.

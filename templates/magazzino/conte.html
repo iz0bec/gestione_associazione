@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: conte periodiche per luogo
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Conte{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'magazzino:scorte' %}">Scorte</a></div>{% endblock %}
+{% block titolo_pagina %}Conte delle scorte{% endblock %}
+{% block azioni %}{% if perms.magazzino.movimenta_scorte and luoghi %}
+<form method="get" action="{% url 'magazzino:conta_nuova' %}" class="d-flex gap-2">
+  <select class="form-select" name="luogo" aria-label="Luogo da contare">{% for lu in luoghi %}<option value="{{ lu.pk }}">{{ lu }}</option>{% endfor %}</select>
+  <button class="btn btn-primary text-nowrap" type="submit"><i class="ti ti-list-check me-1"></i>Nuova conta</button>
+</form>{% endif %}{% endblock %}
+{% block contenuto %}
+<div class="card">
+  <div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>Data</th><th>Luogo</th><th>Contato da</th><th class="text-end">Righe</th><th class="text-end">Differenze</th><th></th></tr></thead>
+    <tbody>{% for c in conte %}<tr>
+      <td>{{ c.data|date:"d/m/Y" }}</td><td>{{ c.luogo }}</td><td>{{ c.eseguita_da }}</td><td class="text-end">{{ c.righe|length }}</td><td class="text-end">{{ c.differenze|length }}</td>
+      <td class="text-end"><a class="btn btn-sm" href="{% url 'magazzino:conta_pdf' c.pk %}" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>PDF</a></td>
+    </tr>{% empty %}<tr><td colspan="6" class="text-secondary py-4 text-center">Nessuna conta.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-footer small text-secondary">Le differenze fra quanto atteso e quanto contato diventano rettifiche nel registro dei movimenti.</div>
+</div>
+{% endblock %}

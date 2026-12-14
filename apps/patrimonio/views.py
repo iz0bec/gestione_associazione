@@ -88,7 +88,8 @@ class BeneFilter(django_filters.FilterSet):
         for parola in value.split():
             filtro = (
                 Q(nome__icontains=parola) | Q(descrizione__icontains=parola)
-                | Q(ubicazione__icontains=parola) | Q(provenienza_testo__icontains=parola)
+                | Q(ubicazione__icontains=parola) | Q(luogo__nome__icontains=parola)
+                | Q(provenienza_testo__icontains=parola)
                 | Q(codice_precedente__iexact=parola)
             )  # fmt: skip
             if parola.isdigit():
@@ -109,7 +110,7 @@ class InventarioView(PermessoMixin, FilterView):
     paginate_by = 30
 
     def get_queryset(self):
-        return Bene.objects.select_related("categoria")
+        return Bene.objects.select_related("categoria", "luogo")
 
     def get_template_names(self):
         if self.request.htmx and not self.request.htmx.boosted:

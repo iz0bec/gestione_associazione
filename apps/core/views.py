@@ -213,9 +213,16 @@ class OrganizzazioneView(PermessoMixin, UpdateView):
         except ImmagineNonValida as e:
             form.add_error("nuovo_logo_modulo", e)
             return self.form_invalid(form)
+        prima_spenti = sorted(Organizzazione.objects.get(pk=org.pk).moduli_spenti or [])
+        if self.request.POST.get("moduli_inviati"):  # la sezione dei moduli era nella pagina
+            org.moduli_spenti = form.moduli_spenti()
         org.save()
         if dettagli.get("campi") or nuovo or togli:
             registra(Azione.MODIFICA, org, logo_modulo=bool(nuovo) or None, **dettagli)
+        if sorted(org.moduli_spenti) != prima_spenti:
+            registra(Azione.MODIFICA, org, descrizione="Moduli facoltativi",
+                     prima={"spenti": prima_spenti},
+                     dopo={"spenti": sorted(org.moduli_spenti)})  # fmt: skip
         messages.success(self.request, "Dati dell'organizzazione salvati.")
         return redirect(self.success_url)
 

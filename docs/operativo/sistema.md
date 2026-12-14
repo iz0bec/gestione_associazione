@@ -20,6 +20,14 @@ breve compare in alto nel menu. Ogni modifica è registrata.
 
 Questi dati si inseriscono la prima volta con la [configurazione guidata](configurazione-iniziale.md).
 
+### Moduli facoltativi
+
+In fondo ai dati dell'organizzazione si accendono e si spengono i **moduli facoltativi** (rinnovo
+degli organi, modelli di stampa, eventi, patrimonio, progetti, volontariato, presenze, bacheca, chat,
+scorte). Un modulo spento sparisce per tutti, amministratore compreso; i dati restano. I moduli più
+recenti (**Scorte**) partono spenti. Le stesse scelte sono nel passo «Moduli» della configurazione
+guidata.
+
 ### Timbri
 
 In fondo alla pagina, solo per l'**amministratore di sistema**, il riquadro **Timbri**: il timbro

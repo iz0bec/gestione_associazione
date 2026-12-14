@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: scheda dell'articolo con giacenze per luogo e lotto, movimenti, carico, scarico e trasferimento
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ articolo }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'magazzino:scorte' %}">Scorte</a>{% if articolo.sezione %} · {{ articolo.sezione }}{% endif %}</div>{% endblock %}
+{% block titolo_pagina %}{{ articolo.nome }}{% if not articolo.attivo %} <span class="badge bg-secondary-lt">non in uso</span>{% endif %}{% endblock %}
+{% block azioni %}
+<div class="btn-list">
+  {% if form_carico and articolo.attivo and not luoghi_vuoti %}
+    <button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#carico"><i class="ti ti-package-import me-1"></i>Carico</button>
+    {% if articolo.giacenza > 0 %}<button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#scarico"><i class="ti ti-package-export me-1"></i>Scarico</button>
+    <button class="btn" type="button" data-bs-toggle="modal" data-bs-target="#trasferimento"><i class="ti ti-arrows-exchange me-1"></i>Trasferimento</button>{% endif %}
+  {% endif %}
+  {% if perms.magazzino.change_articolo %}<a class="btn btn-primary" href="{% url 'magazzino:articolo_modifica' articolo.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
+</div>
+{% endblock %}
+{% block contenuto %}
+{% if luoghi_vuoti %}<div class="alert alert-warning">Non ci sono luoghi {% if articolo.sezione %}della sezione{% endif %}: <a href="{% url 'magazzino:luogo_nuovo' %}">crea un luogo</a> (sede, deposito, mezzo, zaino) per registrare le giacenze.</div>{% endif %}
+{% if articolo.da_riordinare %}<div class="alert alert-warning">Sotto la scorta minima di {{ articolo.scorta_minima }} {{ articolo.unita }}: da riordinare.</div>{% endif %}
+<div class="row row-cards">
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body"><div class="datagrid">
+      <div class="datagrid-item"><div class="datagrid-title">Giacenza</div><div class="datagrid-content fw-bold">{{ articolo.giacenza }} {{ articolo.unita }}</div></div>
+      <div class="datagrid-item"><div class="datagrid-title">Scorta minima</div><div class="datagrid-content">{{ articolo.scorta_minima|default_if_none:"—" }}</div></div>
+      <div class="datagrid-item"><div class="datagrid-title">Categoria</div><div class="datagrid-content">{{ articolo.get_categoria_display }}</div></div>
+      <div class="datagrid-item"><div class="datagrid-title">Costo medio</div><div class="datagrid-content">{% if articolo.costo_medio is not None %}{{ articolo.costo_medio|floatformat:"2g" }} €{% else %}—{% endif %}</div></div>
+      <div class="datagrid-item"><div class="datagrid-title">Valore</div><div class="datagrid-content">{% if articolo.valore is not None %}{{ articolo.valore|floatformat:"2g" }} €{% else %}—{% endif %}</div></div>
+      <div class="datagrid-item"><div class="datagrid-title">Lotti e scadenze</div><div class="datagrid-content">{{ articolo.lotti|yesno:"sì,no" }}</div></div>
+      {% if articolo.codice %}<div class="datagrid-item"><div class="datagrid-title">Codice</div><div class="datagrid-content">{{ articolo.codice }}</div></div>{% endif %}
+    </div>{% if articolo.note %}<p class="mt-3 mb-0">{{ articolo.note|linebreaksbr }}</p>{% endif %}</div></div>
+    <div class="card mt-3">
+      <div class="card-header"><h3 class="card-title">Dove si trova</h3></div>
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th>Luogo</th>{% if articolo.lotti %}<th>Lotto</th>{% endif %}<th class="text-end">Q.tà</th></tr></thead>
+        <tbody>{% for g in giacenze %}<tr><td>{{ g.luogo }}</td>{% if articolo.lotti %}<td>{{ g.lotto.codice|default:"—" }}{% if g.lotto.scadenza %}<div class="small text-secondary">scade il {{ g.lotto.scadenza|date:"d/m/Y" }}</div>{% endif %}</td>{% endif %}<td class="text-end">{{ g.quantita }}</td></tr>{% empty %}<tr><td colspan="3" class="text-secondary">Nessuna giacenza.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Movimenti</h3><div class="card-actions"><a class="btn btn-sm" href="{% url 'magazzino:movimenti' %}?q={{ articolo.nome|urlencode }}">Registro</a></div></div>
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th>Data</th><th>Causale</th><th class="text-end">Q.tà</th><th>Luogo</th><th>Dettagli</th><th></th></tr></thead>
+        <tbody>{% for m in movimenti %}<tr{% if m.annullato %} class="text-secondary text-decoration-line-through"{% endif %}>
+          <td class="text-nowrap">{{ m.data|date:"d/m/Y" }}</td>
+          <td>{{ m.get_causale_display }}</td>
+          <td class="text-end text-nowrap">{% if m.carico %}+{% else %}−{% endif %}{{ m.quantita }}</td>
+          <td>{{ m.luogo }}{% if m.lotto %}<div class="small text-secondary">lotto {{ m.lotto.codice }}</div>{% endif %}</td>
+          <td class="small">{% if m.soggetto %}{{ m.soggetto.nome_completo }}{% elif m.controparte_testo %}{{ m.controparte_testo }}{% endif %}{% if m.servizio %} · {{ m.servizio }}{% endif %}{% if m.evento %} · {{ m.evento }}{% endif %}{% if m.progetto %} · {{ m.progetto }}{% endif %}{% if m.acquisto %} · <a href="{{ m.acquisto.get_absolute_url }}">acquisto</a>{% endif %}{% if m.motivo %}<div class="text-secondary">{{ m.motivo }}</div>{% endif %}{% if m.annullato %}<div>Annullato: {{ m.motivo_annullamento }}</div>{% endif %}</td>
+          <td class="text-end">{% if not m.annullato and perms.magazzino.movimenta_scorte %}<a class="btn btn-sm btn-ghost-secondary" href="{% url 'magazzino:annulla' m.pk %}" title="Annulla il movimento" aria-label="Annulla il movimento"><i class="ti ti-x"></i></a>{% endif %}</td>
+        </tr>{% empty %}<tr><td colspan="6" class="text-secondary">Nessun movimento.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% if form_carico %}
+<div class="modal fade" id="carico" tabindex="-1" aria-labelledby="titolo-carico" aria-hidden="true"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" action="{% url 'magazzino:carico' articolo.pk %}" novalidate>{% csrf_token %}
+    <div class="modal-header"><h2 class="modal-title h3" id="titolo-carico">Carico di {{ articolo }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+    <div class="modal-body">{{ form_carico }}</div>
+    <div class="modal-footer"><button type="submit" class="btn btn-primary">Registra</button></div>
+  </form></div></div>
+<div class="modal fade" id="scarico" tabindex="-1" aria-labelledby="titolo-scarico" aria-hidden="true"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" action="{% url 'magazzino:scarico' articolo.pk %}" novalidate>{% csrf_token %}
+    <div class="modal-header"><h2 class="modal-title h3" id="titolo-scarico">Scarico di {{ articolo }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+    <div class="modal-body">{{ form_scarico }}<p class="small text-secondary mb-0">Il materiale dato a una persona resta nella sua scheda, con il motivo.</p></div>
+    <div class="modal-footer"><button type="submit" class="btn btn-primary">Registra</button></div>
+  </form></div></div>
+<div class="modal fade" id="trasferimento" tabindex="-1" aria-labelledby="titolo-trasferimento" aria-hidden="true"><div class="modal-dialog modal-dialog-centered">
+  <form class="modal-content" method="post" action="{% url 'magazzino:trasferimento' articolo.pk %}" novalidate>{% csrf_token %}
+    <div class="modal-header"><h2 class="modal-title h3" id="titolo-trasferimento">Trasferimento di {{ articolo }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button></div>
+    <div class="modal-body">{{ form_trasferimento }}</div>
+    <div class="modal-footer"><button type="submit" class="btn btn-primary">Registra</button></div>
+  </form></div></div>
+{% endif %}
+{% endblock %}

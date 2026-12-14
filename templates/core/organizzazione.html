@@ -78,6 +78,11 @@
       <div class="col-12">{{ form.area_soci.as_field_group }}</div>
     </div>
     <fieldset class="border-top pt-3 mt-2">
+      <legend class="h4">Moduli facoltativi</legend><input type="hidden" name="moduli_inviati" value="1">
+      <p class="small text-secondary">Un modulo spento sparisce per tutti (menu, pagine, cruscotto, ricerca) e i suoi lavori automatici non girano; i dati restano e si ritrovano riaccendendolo.</p>
+      <div class="row">{% for campo in form.campi_moduli %}<div class="col-md-6">{{ campo.as_field_group }}</div>{% endfor %}</div>
+    </fieldset>
+    <fieldset class="border-top pt-3 mt-2">
       <legend class="h4">Pagina pubblica</legend>
       <div class="row">
         <div class="col-12">{{ form.pagina_pubblica.as_field_group }}</div>

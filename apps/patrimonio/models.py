@@ -81,8 +81,12 @@ class Bene(ModelloBase):
     categoria = models.ForeignKey(CategoriaBene, on_delete=models.PROTECT, related_name="beni")
     descrizione = models.TextField(blank=True)
     quantita = models.PositiveIntegerField("quantità", default=1, validators=[MinValueValidator(1)])
+    luogo = models.ForeignKey(
+        "magazzino.Luogo", null=True, blank=True, on_delete=models.PROTECT, related_name="beni",
+        help_text="Dove si trova di solito (elenco dei luoghi, in Scorte → Luoghi).",
+    )  # fmt: skip
     ubicazione = models.CharField(
-        max_length=200, blank=True, help_text="Es. sede, sala riunioni, armadio 2."
+        max_length=200, blank=True, help_text="Dettaglio: es. sala riunioni, armadio 2."
     )
     conservazione = models.CharField(
         "stato di conservazione",
@@ -163,6 +167,12 @@ class Bene(ModelloBase):
     @property
     def codice(self):
         return f"INV {self.numero:05d}"
+
+    @property
+    def dove(self):
+        return " · ".join(
+            x for x in (self.luogo.nome if self.luogo_id else "", self.ubicazione) if x
+        )
 
     @property
     def in_patrimonio(self):

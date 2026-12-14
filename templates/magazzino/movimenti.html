@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: registro dei movimenti con ricerca e esportazione
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Movimenti delle scorte{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'magazzino:scorte' %}">Scorte</a></div>{% endblock %}
+{% block titolo_pagina %}Registro dei movimenti{% endblock %}
+{% block azioni %}<a class="btn" href="?{{ request.GET.urlencode }}&amp;formato=csv"><i class="ti ti-file-spreadsheet me-1"></i>CSV</a>{% endblock %}
+{% block contenuto %}
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="row g-2 w-100" hx-get="{% url 'magazzino:movimenti' %}" hx-target="#tabella-movimenti" hx-swap="outerHTML" hx-push-url="true" hx-trigger="input changed delay:300ms from:input[name=q], change from:select, change from:input[type=date], submit">
+      <div class="col-lg-4"><div class="input-icon"><span class="input-icon-addon"><i class="ti ti-search"></i></span><input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Articolo, persona, motivo" aria-label="Cerca"></div></div>
+      <div class="col-6 col-lg-4"><select class="form-select" name="causale" aria-label="Causale"><option value="">Tutte le causali</option>{% for v, n in causali %}<option value="{{ v }}"{% if request.GET.causale == v %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+      <div class="col-6 col-lg-2"><input class="form-control" type="date" name="da" value="{{ request.GET.da }}" aria-label="Dal"></div>
+      <div class="col-6 col-lg-2"><input class="form-control" type="date" name="a" value="{{ request.GET.a }}" aria-label="Al"></div>
+      <noscript><button class="btn" type="submit">Filtra</button></noscript>
+    </form>
+  </div>
+  {% partialdef tabella inline %}
+  <div id="tabella-movimenti" class="tabella-htmx">
+    <div class="table-responsive"><table class="table table-vcenter card-table">
+      <thead><tr><th>Data</th><th>Articolo</th><th>Causale</th><th class="text-end">Q.tà</th><th>Luogo</th><th>Dettagli</th></tr></thead>
+      <tbody>{% for m in page_obj %}<tr{% if m.annullato %} class="text-secondary text-decoration-line-through"{% endif %}>
+        <td class="text-nowrap">{{ m.data|date:"d/m/Y" }}</td>
+        <td><a href="{{ m.articolo.get_absolute_url }}">{{ m.articolo }}</a></td>
+        <td>{{ m.get_causale_display }}</td>
+        <td class="text-end text-nowrap">{% if m.carico %}+{% else %}−{% endif %}{{ m.quantita }} {{ m.articolo.unita }}</td>
+        <td>{{ m.luogo }}{% if m.lotto %}<div class="small text-secondary">lotto {{ m.lotto.codice }}</div>{% endif %}</td>
+        <td class="small">{% if m.soggetto %}{{ m.soggetto.nome_completo }}{% elif m.controparte_testo %}{{ m.controparte_testo }}{% endif %}{% if m.servizio %} · {{ m.servizio }}{% endif %}{% if m.evento %} · {{ m.evento }}{% endif %}{% if m.progetto %} · {{ m.progetto }}{% endif %}{% if m.motivo %}<div class="text-secondary">{{ m.motivo }}</div>{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="6" class="text-secondary py-4 text-center">Nessun movimento.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% include "includes/paginazione.html" %}
+  </div>
+  {% endpartialdef %}
+</div>
+{% endblock %}

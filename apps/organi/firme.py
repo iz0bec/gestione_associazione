@@ -5,6 +5,7 @@
 # * Descrizione: Firme in calce alle stampe: chi ricopriva una carica alla data del documento,
 # *              dalle cariche degli Organi sociali (dell'associazione o di una sezione).
 # *              Una carica vacante lascia lo spazio per la firma senza nome: mai nomi inventati.
+# *              «magazzino»: il delegato al magazzino delle scorte («magazzino|tesoriere»).
 # *              Durante un commissariamento il commissario firma al posto del presidente.
 # *              «rappresentante_legale»: quello indicato (anche esterno), altrimenti il presidente.
 # *              Deleghe e sostituzioni (Delega): nel periodo e per l'ambito del documento firma il
@@ -28,6 +29,7 @@ QUALIFICHE = {
     "presidente_controllo": "Il Presidente dell'organo di controllo",
     "rappresentante_legale": "Il Legale rappresentante",
     "commissario": "Il Commissario",
+    "magazzino": "Il Delegato al magazzino",
 }
 RAPPRESENTANTE = "rappresentante_legale"
 AMBITO_PREDEFINITO = "atti"  # deleghe di firma: atti, contabili, organi, privacy
@@ -304,6 +306,11 @@ def firma_delegato(delega, giorno=None):
 def _firma(ruolo, giorno, sezione, ambito=AMBITO_PREDEFINITO):
     if ruolo == RAPPRESENTANTE:
         return legale_rappresentante(giorno, sezione, ambito)
+    if ruolo == "magazzino":  # delegato al magazzino (scorte): «magazzino|tesoriere»
+        from apps.magazzino.servizi import delegato_al
+
+        persona = delegato_al(_giorno(giorno), sezione)
+        return Firma(QUALIFICHE[ruolo], persona.intestazione, persona.pk) if persona else None
     if ruolo in ("presidente", "segretario", "tesoriere"):
         delega = delega_al(ruolo, giorno, sezione, ambito)
         if delega is not None:

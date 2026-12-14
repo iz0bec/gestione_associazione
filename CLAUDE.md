@@ -104,6 +104,11 @@ DB di sviluppo: `compose.dev.yaml` (Docker, 127.0.0.1:55432) oppure cluster loca
   `protocollo.servizi.registra_storico` (numero originale, sequenza allineata).
 - Aiuto in linea: `apps/core/aiuto.py` mostra `docs/operativo/*.md` (pulsante ? della barra);
   la pagina di ogni sezione si sceglie in `PAGINE_PER_SEZIONE` (namespace o namespace:vista).
+- Scorte (`apps/magazzino`, modulo facoltativo spento di base): materiale di consumo, mai beni con
+  numero di inventario; giacenze solo calcolate dai movimenti, operazioni solo da `magazzino.servizi`
+  (mai cancellare: `annulla`); acquisti → proposta di prima nota registrata dalla tesoreria
+  (`registra_in_prima_nota`/`aggancia_movimento`), mai il contrario; delegato al magazzino o, in
+  mancanza, tesoriere (`servizi.responsabile`, firma `"magazzino|tesoriere"`).
 - Documenti: modelli di stampa in `apps/documenti` (testi con segnaposto via `comunicazioni.servizi.componi`,
   HTML dell'utente neutralizzato prima del Markdown); stampa solo con `documenti.servizi.stampa`.
 - Codice fiscale: calcolo, controllo e correzioni solo da `apps/anagrafica/codice_fiscale.py` (luoghi dalla

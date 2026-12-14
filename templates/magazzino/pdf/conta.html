@@ -1,0 +1,24 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: verbale di conta di un luogo con le differenze e le firme
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% load firme %}
+{% block titolo %}Conta delle scorte{% endblock %}
+{% block stile %}
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th, td { border: .5pt solid #888; padding: 3pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #eee; } .num { text-align: right; }
+{% endblock %}
+{% block contenuto %}
+<h1>Conta delle scorte · {{ conta.luogo }}</h1>
+<p>Conta del {{ conta.data|date:"d/m/Y" }} eseguita da {{ conta.eseguita_da }}{% if conta.sezione %} ({{ conta.sezione }}){% endif %}.</p>
+<table>
+  <thead><tr><th>Articolo</th><th>Lotto</th><th class="num">Atteso</th><th class="num">Contato</th><th class="num">Differenza</th><th class="num">Valore della differenza</th></tr></thead>
+  <tbody>{% for r in conta.righe %}<tr><td>{{ r.articolo }}</td><td>{{ r.lotto }}</td><td class="num">{{ r.attesa }} {{ r.unita }}</td><td class="num">{{ r.contata }}</td><td class="num">{% if r.differenza %}{% if r.differenza > 0 %}+{% endif %}{{ r.differenza }}{% endif %}</td><td class="num">{% if r.valore_differenza %}{{ r.valore_differenza }} €{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+{% if conta.note %}<p>{{ conta.note|linebreaksbr }}</p>{% endif %}
+<p class="piccolo">Le differenze sono state registrate come rettifiche di conta nel registro dei movimenti.</p>
+{% firme "magazzino|tesoriere" giorno=conta.data sezione=conta.sezione %}
+{% endblock %}

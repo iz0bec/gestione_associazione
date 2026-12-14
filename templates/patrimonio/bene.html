@@ -27,7 +27,7 @@
           <div class="datagrid-item"><div class="datagrid-title">Numero di inventario</div><div class="datagrid-content fw-bold">{{ bene.codice }}{% if bene.codice_precedente %} <span class="text-secondary fw-normal">(prec. {{ bene.codice_precedente }})</span>{% endif %}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Categoria</div><div class="datagrid-content">{{ bene.categoria }}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Quantità</div><div class="datagrid-content">{{ bene.quantita }}</div></div>
-          <div class="datagrid-item"><div class="datagrid-title">Ubicazione</div><div class="datagrid-content">{{ bene.ubicazione|default:"—" }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Ubicazione</div><div class="datagrid-content">{{ bene.dove|default:"—" }}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Conservazione</div><div class="datagrid-content">{{ bene.get_conservazione_display }}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Acquisizione</div><div class="datagrid-content">{{ bene.get_acquisizione_display }}{% if bene.data_acquisizione %} del {{ bene.data_acquisizione|date:"d/m/Y" }}{% endif %}{% if bene.provenienza_testo %}<div class="small text-secondary">{{ bene.provenienza_testo }}</div>{% endif %}</div></div>
           {% if bene.documento %}<div class="datagrid-item"><div class="datagrid-title">Documento</div><div class="datagrid-content">{{ bene.documento }}</div></div>{% endif %}

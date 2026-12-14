@@ -11,7 +11,7 @@
   {% regroup beni by categoria as per_categoria %}
   {% for gruppo in per_categoria %}
     <tr><td colspan="8" class="cat">{{ gruppo.grouper }}</td></tr>
-    {% for b in gruppo.list %}<tr><td>{{ b.numero }}</td><td>{{ b.nome }}{% if b.codice_precedente %} <span class="piccolo">(prec. {{ b.codice_precedente }})</span>{% endif %}</td><td>{{ b.quantita }}</td><td>{{ b.ubicazione }}</td><td>{{ b.get_conservazione_display }}</td><td>{{ b.get_acquisizione_display }}{% if b.data_acquisizione %} {{ b.data_acquisizione|date:"Y" }}{% endif %}</td><td>{{ b.get_stato_display }}</td><td class="n">{{ b.valore_totale|floatformat:"2g" }}</td></tr>{% endfor %}
+    {% for b in gruppo.list %}<tr><td>{{ b.numero }}</td><td>{{ b.nome }}{% if b.codice_precedente %} <span class="piccolo">(prec. {{ b.codice_precedente }})</span>{% endif %}</td><td>{{ b.quantita }}</td><td>{{ b.dove }}</td><td>{{ b.get_conservazione_display }}</td><td>{{ b.get_acquisizione_display }}{% if b.data_acquisizione %} {{ b.data_acquisizione|date:"Y" }}{% endif %}</td><td>{{ b.get_stato_display }}</td><td class="n">{{ b.valore_totale|floatformat:"2g" }}</td></tr>{% endfor %}
   {% endfor %}
   </tbody>
 </table>

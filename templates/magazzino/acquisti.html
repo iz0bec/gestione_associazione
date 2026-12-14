@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: elenco degli acquisti con lo stato della prima nota
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Acquisti{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'magazzino:scorte' %}">Scorte</a></div>{% endblock %}
+{% block titolo_pagina %}Acquisti di materiale{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <div class="btn-group"><a class="btn{% if not da_registrare %} active{% endif %}" href="?">Tutti</a><a class="btn{% if da_registrare %} active{% endif %}" href="?stato=da_registrare">Da registrare</a></div>
+  {% if perms.magazzino.movimenta_scorte %}<a class="btn btn-primary" href="{% url 'magazzino:acquisto_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo acquisto</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+<div class="card">
+  <div class="table-responsive"><table class="table table-vcenter card-table table-hover">
+    <thead><tr><th>Data</th><th>Fornitore</th><th>Documento</th><th class="text-end">Importo</th><th>Prima nota</th></tr></thead>
+    <tbody>{% for a in page_obj %}<tr>
+      <td class="text-nowrap"><a href="{{ a.get_absolute_url }}">{{ a.data|date:"d/m/Y" }}</a></td><td>{{ a.fornitore_testo }}</td><td>{{ a.documento }}</td>
+      <td class="text-end text-nowrap">{{ a.importo|floatformat:"2g" }} €</td>
+      <td>{% if a.movimento %}<span class="badge bg-green-lt">{{ a.movimento.codice }}</span>{% else %}<span class="badge bg-orange-lt">da registrare</span>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="5" class="text-secondary py-4 text-center">Nessun acquisto.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "includes/paginazione.html" %}
+</div>
+{% endblock %}

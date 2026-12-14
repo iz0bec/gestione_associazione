@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: situazione degli articoli con giacenze, valore, da riordinare e lotti in scadenza
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Scorte{% endblock %}
+{% block titolo_pagina %}Scorte{% endblock %}
+{% block azioni %}
+<div class="btn-list">
+  <div class="dropdown">
+    <button class="btn dropdown-toggle" data-bs-toggle="dropdown" type="button"><i class="ti ti-dots me-1"></i>Altro</button>
+    <div class="dropdown-menu dropdown-menu-end">
+      <a class="dropdown-item" href="?{{ request.GET.urlencode }}&amp;formato=pdf" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-2"></i>Stampa la situazione</a>
+      <a class="dropdown-item" href="?{{ request.GET.urlencode }}&amp;formato=csv"><i class="ti ti-file-spreadsheet me-2"></i>Esporta CSV</a>
+      <a class="dropdown-item" href="{% url 'magazzino:movimenti' %}"><i class="ti ti-list-details me-2"></i>Registro dei movimenti</a>
+      {% if perms.magazzino.view_acquisto %}<a class="dropdown-item" href="{% url 'magazzino:acquisti' %}"><i class="ti ti-receipt me-2"></i>Acquisti</a>{% endif %}
+      {% if perms.magazzino.view_conta %}<a class="dropdown-item" href="{% url 'magazzino:conte' %}"><i class="ti ti-list-check me-2"></i>Conte</a>{% endif %}
+      {% if perms.magazzino.view_luogo %}<a class="dropdown-item" href="{% url 'magazzino:luoghi' %}"><i class="ti ti-map-pin me-2"></i>Luoghi</a>{% endif %}
+      {% if perms.magazzino.view_delegato %}<a class="dropdown-item" href="{% url 'magazzino:delegato' %}"><i class="ti ti-user-check me-2"></i>Delegato al magazzino</a>{% endif %}
+    </div>
+  </div>
+  {% if perms.magazzino.movimenta_scorte %}<a class="btn" href="{% url 'magazzino:acquisto_nuovo' %}"><i class="ti ti-shopping-cart me-1"></i>Nuovo acquisto</a>{% endif %}
+  {% if perms.magazzino.add_articolo %}<a class="btn btn-primary" href="{% url 'magazzino:articolo_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo articolo</a>{% endif %}
+</div>
+{% endblock %}
+{% block contenuto %}
+{% if acquisti_da_registrare %}<div class="alert alert-info"><a href="{% url 'magazzino:acquisti' %}?stato=da_registrare">{{ acquisti_da_registrare }} acquist{{ acquisti_da_registrare|pluralize:"o,i" }}</a> in attesa della registrazione in prima nota.</div>{% endif %}
+<div class="row row-cards mb-3">
+  <div class="col-sm-4"><div class="card"><div class="card-body"><div class="subheader">Da riordinare</div><div class="h1 mb-0">{{ da_riordinare }}</div></div></div></div>
+  <div class="col-sm-4"><div class="card"><div class="card-body"><div class="subheader">Lotti scaduti o in scadenza</div><div class="h1 mb-0">{{ in_scadenza }}</div></div></div></div>
+  <div class="col-sm-4"><div class="card"><div class="card-body"><div class="subheader">Valore al costo medio</div><div class="h1 mb-0">{% if valore is not None %}{{ valore|floatformat:"2g" }} €{% else %}—{% endif %}</div></div></div></div>
+</div>
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="row g-2 w-100" hx-get="{% url 'magazzino:scorte' %}" hx-target="#tabella-scorte" hx-swap="outerHTML" hx-push-url="true" hx-trigger="input changed delay:300ms from:input[name=q], change from:select, submit">
+      <div class="col-lg-5"><div class="input-icon"><span class="input-icon-addon"><i class="ti ti-search"></i></span><input class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Articolo o codice" aria-label="Cerca"></div></div>
+      <div class="col-6 col-lg-3"><select class="form-select" name="categoria" aria-label="Categoria"><option value="">Tutte le categorie</option>{% for v, n in categorie %}<option value="{{ v }}"{% if request.GET.categoria == v %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+      {% if multisezione %}<div class="col-6 col-lg-2"><select class="form-select" name="sezione" aria-label="Sezione"><option value="">Tutte</option><option value="0"{% if request.GET.sezione == "0" %} selected{% endif %}>Ente</option>{% for s in sezioni %}<option value="{{ s.pk }}"{% if request.GET.sezione == s.pk|stringformat:"s" %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>{% endif %}
+      <div class="col-6 col-lg-2"><select class="form-select" name="vista" aria-label="Vista"><option value="">Tutti gli articoli</option><option value="problemi"{% if problemi %} selected{% endif %}>Da controllare</option></select></div>
+      <noscript><button class="btn" type="submit">Filtra</button></noscript>
+    </form>
+  </div>
+  {% partialdef tabella inline %}
+  <div id="tabella-scorte" class="tabella-htmx">
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table table-hover">
+        <thead><tr><th>Articolo</th><th class="text-end">Giacenza</th><th class="text-end d-none d-md-table-cell">Valore</th><th>Da controllare</th></tr></thead>
+        <tbody>
+        {% for a in righe %}
+          <tr>
+            <td><a class="text-reset fw-medium" href="{{ a.get_absolute_url }}">{{ a.nome }}</a>{% if not a.attivo %} <span class="badge bg-secondary-lt">non in uso</span>{% endif %}<div class="small text-secondary">{% if a.sezione %}{{ a.sezione }} · {% endif %}{{ a.get_categoria_display }}{% if a.codice %} · {{ a.codice }}{% endif %}</div></td>
+            <td class="text-end text-nowrap">{{ a.giacenza }} {{ a.unita }}{% if a.scorta_minima is not None %}<div class="small text-secondary">minimo {{ a.scorta_minima }}</div>{% endif %}</td>
+            <td class="text-end d-none d-md-table-cell text-nowrap">{% if a.valore is not None %}{{ a.valore|floatformat:"2g" }} €{% else %}—{% endif %}</td>
+            <td>{% if a.da_riordinare %}<span class="badge bg-orange-lt">da riordinare</span> {% endif %}{% for lt in a.scaduti %}<span class="badge bg-red-lt" title="Scaduto il {{ lt.scadenza|date:'d/m/Y' }}">lotto {{ lt.codice }} scaduto</span> {% endfor %}{% for lt in a.in_scadenza %}<span class="badge bg-orange-lt" title="Scade il {{ lt.scadenza|date:'d/m/Y' }}">lotto {{ lt.codice }} in scadenza</span> {% endfor %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="4" class="text-secondary py-4 text-center">{% if problemi %}Niente da controllare.{% else %}Nessun articolo: crea gli articoli e i luoghi, poi registra le giacenze iniziali.{% endif %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endpartialdef %}
+  <div class="card-footer small text-secondary">Le giacenze si calcolano dai movimenti. «In scadenza»: entro 60 giorni. Il valore usa il costo medio ponderato degli acquisti (IVA compresa), dove è noto.</div>
+</div>
+{% endblock %}
