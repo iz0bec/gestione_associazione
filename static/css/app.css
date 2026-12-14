@@ -258,3 +258,35 @@ progress.avanzamento { width: 100%; height: .75rem; accent-color: var(--tblr-pri
   border: 3px solid rgba(255, 255, 255, .9); border-radius: 12px;
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .35); pointer-events: none;
 }
+
+/* Colore principale usato come TESTO o BORDO: deve leggersi con qualunque colore scelto
+   nell'aspetto e con entrambi i temi. Nel tema scuro si schiarisce quanto basta (un colore già
+   chiaro resta com'è); nel tema chiaro si scurisce solo un colore troppo chiaro. Gli sfondi pieni
+   (btn-primary, menu colorato) restano nel colore vero. */
+:root { --ga-primario-leggibile: var(--tblr-primary); }
+[data-bs-theme="dark"] { --ga-primario-leggibile: color-mix(in oklab, var(--tblr-primary) 45%, white); }
+@supports (color: oklch(from red l c h)) {
+  [data-bs-theme="dark"] { --ga-primario-leggibile: oklch(from var(--tblr-primary) max(l, 0.75) c h); }
+  :root:not([data-bs-theme="dark"]) {
+    --ga-primario-leggibile: oklch(from var(--tblr-primary) min(l, 0.5) c h);
+  }
+}
+.text-primary { color: var(--ga-primario-leggibile) !important; }
+.badge.bg-primary-lt, .bg-primary-lt { color: var(--ga-primario-leggibile) !important; }
+.btn-link, .btn-link:hover, .btn-link:focus-visible { color: var(--ga-primario-leggibile); }
+.btn-link {
+  --tblr-btn-color: var(--ga-primario-leggibile);
+  --tblr-btn-hover-color: var(--ga-primario-leggibile);
+  --tblr-btn-active-color: var(--ga-primario-leggibile);
+}
+.btn-outline-primary {
+  --tblr-btn-color: var(--ga-primario-leggibile);
+  --tblr-btn-border-color: var(--ga-primario-leggibile);
+}
+/* pulsante neutro attivo (es. filtri Da rinnovare / Tutte in un btn-group) */
+.btn:not(.btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-warning, .btn-info,
+         .btn-dark, .btn-light, .btn-link, [class*="btn-outline-"], [class*="btn-ghost-"]) {
+  --tblr-btn-active-color: var(--ga-primario-leggibile);
+  --tblr-btn-active-border-color: var(--ga-primario-leggibile);
+}
+.nav-pills .nav-link.active, .nav-underline .nav-link.active { color: var(--ga-primario-leggibile); }

@@ -21,7 +21,7 @@
         <a class="btn btn-sm" href="{% url 'volontariato:qualifica_attestato' q.pk %}"><i class="ti ti-download me-1"></i>Attestato</a>
         {% if perms.volontariato.gestisci_volontariato %}
         <form method="post" action="{% url 'volontariato:qualifica_azione' q.pk 'approva' %}">{% csrf_token %}<button class="btn btn-sm btn-success" type="submit"><i class="ti ti-check me-1"></i>Approva</button></form>
-        <form method="post" action="{% url 'volontariato:qualifica_azione' q.pk 'rifiuta' %}" class="d-flex gap-1">{% csrf_token %}<input class="form-control form-control-sm" name="motivo" maxlength="255" required placeholder="Motivo (lo vedrà il volontario)" aria-label="Motivo"><button class="btn btn-sm btn-outline-danger" type="submit">Non approvare</button></form>
+        <form method="post" action="{% url 'volontariato:qualifica_azione' q.pk 'rifiuta' %}" class="d-flex gap-1 flex-nowrap">{% csrf_token %}<input class="form-control form-control-sm w-auto" size="28" name="motivo" maxlength="255" required placeholder="Motivo (lo vedrà il volontario)" aria-label="Motivo"><button class="btn btn-sm btn-outline-danger text-nowrap" type="submit">Non approvare</button></form>
         {% endif %}
       </div>
     </div>{% endfor %}

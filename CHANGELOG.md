@@ -15,6 +15,13 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   email facoltativa al volontario (`avvisi_qualifiche` nel pianificatore); caricamento degli
   attestati dall'area personale con approvazione della segreteria.
 
+### Corretto
+
+- **Leggibilità col tema scuro e con colori principali scuri**: testi, bordi, pulsanti «link»,
+  pulsanti attivi nei gruppi (es. filtri), schede attive e badge nel colore principale si
+  schiariscono quanto basta nel tema scuro (e si scuriscono nel tema chiaro se il colore è troppo
+  chiaro), in tutto il gestionale.
+
 ## [1.16.0] - 2026-12-14
 
 ### Aggiunto
