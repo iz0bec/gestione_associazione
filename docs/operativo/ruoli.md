@@ -192,7 +192,9 @@ Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'ammi
 | Amministratore di sistema, Presidente, Segretario | sì (tutti) | sì |
 | Tesoriere, Presidente di sezione, Addetto protocollo, Consigliere, Revisore, Progettista | sì | - |
 
-### Patrimonio
+### Patrimonio, attrezzature e DPI
+
+Attrezzature e DPI sono beni del patrimonio: valgono gli stessi permessi.
 
 | Ruolo | Consulta inventario, passaggi e DPI (ricevute e registri) | Inserisce, modifica, valuta, presta e registra uscite | Consegna, ritira e verifica i DPI | Passaggio di consegne |
 |---|---|---|---|---|

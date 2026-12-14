@@ -68,9 +68,14 @@ class BeneFilter(django_filters.FilterSet):
         empty_label=None,
     )
 
+    tipo = django_filters.ChoiceFilter(
+        choices=[("beni", "Senza attrezzature e DPI"), ("attrezzature", "Solo attrezzature e DPI")],
+        method="per_tipo", empty_label="Tutti i beni",
+    )  # fmt: skip
+
     class Meta:
         model = Bene
-        fields = ["q", "categoria", "stato"]
+        fields = ["q", "categoria", "stato", "tipo"]
 
     def __init__(self, data=None, *args, **kwargs):
         data = data.copy() if data is not None else {}
@@ -96,6 +101,9 @@ class BeneFilter(django_filters.FilterSet):
                 filtro |= Q(numero=int(parola))
             qs = qs.filter(filtro)
         return qs
+
+    def per_tipo(self, qs, name, value):
+        return qs.filter(categoria__dpi=value == "attrezzature")
 
     def per_stato(self, qs, name, value):
         if value == "patrimonio":

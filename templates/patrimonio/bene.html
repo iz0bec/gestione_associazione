@@ -38,7 +38,7 @@
     </div>
     {% if dpi %}
     <div class="card mt-3">
-      <div class="card-header"><h2 class="card-title"><i class="ti ti-shield-check me-2"></i>Dispositivo di protezione individuale</h2>
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-shield-check me-2"></i>{% if dpi.protezione %}Dispositivo di protezione individuale{% else %}Attrezzatura{% endif %}</h2>
         <span class="badge ms-2 {% if stato_dpi == 'idoneo' %}bg-green-lt{% elif stato_dpi == 'in_scadenza' %}bg-orange-lt{% else %}bg-red-lt{% endif %}">{{ etichetta_dpi }}</span>
         <div class="card-actions btn-list">
           <a class="btn btn-sm" href="{% url 'patrimonio:dpi_registro' bene.pk %}" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>Registro</a>

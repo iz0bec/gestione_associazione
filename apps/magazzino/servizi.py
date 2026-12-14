@@ -595,6 +595,55 @@ def situazione(articoli, oggi=None):
     return articoli
 
 
+def fotografia():
+    """Giacenze per articolo e luogo (per il passaggio di consegne): righe JSON."""
+    articoli = situazione(Articolo.objects.select_related("sezione").order_by("sezione__nome",
+                                                                               "nome"))  # fmt: skip
+    righe = []
+    for a in articoli:
+        if not a.giacenza:
+            continue
+        per_luogo = defaultdict(Decimal)
+        for g in giacenze_articolo(a):
+            per_luogo[g["luogo"].nome] += g["quantita"]
+        righe.append({
+            "sezione": str(a.sezione or ""), "articolo": a.nome, "unita": a.get_unita_display(),
+            "giacenza": _testo(a.giacenza),
+            "luoghi": ", ".join(f"{n} {_testo(q)}" for n, q in sorted(per_luogo.items())),
+            "valore": str(a.valore) if a.valore is not None else "",
+            "da_riordinare": a.da_riordinare,
+            "scaduti": ", ".join(str(lt) for lt in a.scaduti),
+        })  # fmt: skip
+    return righe
+
+
+def consumi_di(**filtro):
+    """Materiale scaricato (al netto degli annullamenti) per un evento o un progetto, per
+    articolo, con il valore al costo medio del momento: (righe, valore totale o None)."""
+    righe = {}
+    for m in validi().filter(**filtro).select_related("articolo").order_by("articolo__nome"):
+        r = righe.setdefault(m.articolo_id, {"articolo": m.articolo, "quantita": Decimal(0),
+                                             "valore": None})  # fmt: skip
+        r["quantita"] -= m.segno * m.quantita
+        if m.costo_unitario is not None:
+            r["valore"] = (r["valore"] or Decimal(0)) - m.segno * m.quantita * m.costo_unitario
+    elenco = [r for r in righe.values() if r["quantita"]]
+    for r in elenco:
+        r["valore"] = _q(r["valore"]) if r["valore"] is not None else None
+    valori = [r["valore"] for r in elenco if r["valore"] is not None]
+    return elenco, (_q(sum(valori)) if valori else None)
+
+
+def contesto_consumi(**filtro):
+    """Per le schede di eventi e progetti: {} se il modulo Scorte è spento."""
+    from apps.core import moduli
+
+    if "magazzino" in moduli.spenti():
+        return {}
+    righe, valore = consumi_di(**filtro)
+    return {"consumi_scorte": righe, "valore_scorte": valore}
+
+
 def valore_totale(righe):
     valori = [a.valore for a in righe if a.valore is not None]
     return _q(sum(valori)) if valori else None

@@ -60,44 +60,12 @@ casuale che non si può indovinare; disattivando la scheda pubblica il QR smette
 **Altro → Etichette con QR**: foglio A4 di etichette (con il QR per i beni con scheda pubblica, solo il
 numero per gli altri) da stampare e applicare.
 
-## Dispositivi di protezione individuale (DPI)
+## Attrezzature e DPI
 
-Caschi, guanti, giacche ad alta visibilità, imbracature…: sono beni dell'inventario in una categoria
-segnata come **DPI** (già pronta «Dispositivi di protezione individuale (DPI)»; in *Altro → Categorie*
-se ne possono segnare altre). Un bene può avere più **pezzi** (quantità). Nella scheda si sceglie
-l'**uso**:
-
-- **individuale** (casco, giacca, imbracatura): ogni pezzo va a una persona, in dotazione personale
-  o per un servizio, e torna indietro;
-- **collettivo** (transenne, coni, estintori, zaino di primo soccorso, DAE, radio): si affida al
-  servizio in quantità, di norma al responsabile, e rientra contando i pezzi per esito;
-- **monouso** (guanti, mascherine, tute usa e getta): si distribuisce a persona nei servizi e si
-  **consuma**, cioè esce subito dalla scorta. Con la **scorta minima** l'elenco dei DPI segnala
-  «da riordinare».
-
-Collettivi e monouso non si consegnano in dotazione personale.
-
-- **Scheda** (dalla pagina del bene): categoria del DPI (I, II, III del Reg. UE 2016/425), norma (es.
-  EN 397), taglia, serie o lotto, data di fabbricazione, **scadenza** e **periodicità delle verifiche**
-  dalla nota informativa del fabbricante (che si carica e resta allegata), **addestramento
-  richiesto** (una qualifica del Volontariato, tipicamente per la III categoria).
-- **Consegna**: si sceglie il volontario (o il socio), la data e una nota (es. taglia). Poi
-  **Ricevuta** stampa il foglio da far firmare. Se manca l'addestramento richiesto viene segnalato,
-  ma la consegna si registra. **Restituito** chiude la consegna con una nota (es. usurato).
-- **Verifica**: data, esito (**idoneo**, **da riparare**, **fuori uso**), chi l'ha fatta (persona
-  formata dell'associazione o ditta esterna) e il verbale. **Registro** stampa la scheda con tutte le
-  verifiche e le consegne.
-- Un DPI **scaduto**, con la **verifica da fare**, **da riparare** o **fuori uso** non si consegna. Chi
-  ha il permesso di **forzare** (presidente, amministratore) può consegnarlo scrivendo la
-  motivazione, che resta nella consegna e nel registro attività. Un DPI fuori uso esce dal
-  patrimonio con *Prestito o uscita → Dismissione*, dopo le restituzioni.
-- **Nei servizi**: i DPI si distribuiscono ai partecipanti e si ritirano a fine servizio con l'esito
-  (vedi [Volontariato → DPI nei servizi](volontariato.md#dpi-nei-servizi-e-resoconto)). La scheda del
-  bene mostra i pezzi in uso nei servizi, i pezzi danneggiati o smarriti ancora da sistemare (che
-  bloccano il DPI finché una verifica «Idoneo» non lo rimette in uso) e lo storico.
-- **Altro → DPI: scadenze e verifiche** elenca quelli da sistemare (o tutti), in PDF e CSV; scadenze
-  e verifiche compaiono anche nel **calendario**. La scheda del volontario e la sua area personale
-  mostrano i DPI ricevuti.
+Caschi, giacche, radio, tende, generatori, DAE: sono beni dell'inventario con una **scheda** in più
+(scadenze, verifiche, consegne, servizi). Si gestiscono da **Attrezzature e DPI** nel menu: vedi
+[Attrezzature e DPI](attrezzature.md). Il materiale che si consuma (guanti, garze, carta) non va
+nell'inventario ma nelle [Scorte](scorte.md).
 
 ## Stampe
 

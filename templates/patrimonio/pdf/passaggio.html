@@ -1,13 +1,29 @@
 {% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Verbale di passaggio di consegne: beni del patrimonio, attrezzature e DPI, giacenze delle scorte, osservazioni e firme
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
 {% block titolo %}Passaggio di consegne{% endblock %}
-{% block stile %}td.n { text-align: right; white-space: nowrap; } .firme { margin-top: 30pt; display: flex; justify-content: space-between; } .firme div { width: 45%; text-align: center; }{% endblock %}
+{% block stile %}td.n { text-align: right; white-space: nowrap; } h2 { font-size: 11pt; margin: 12pt 0 4pt; } .firme { margin-top: 30pt; display: flex; justify-content: space-between; } .firme div { width: 45%; text-align: center; }{% endblock %}
 {% block contenuto %}
 <h1>Verbale di passaggio di consegne del patrimonio</h1>
-<p>In data {{ p.data|date:"j F Y" }} <strong>{{ p.consegnante }}</strong> ({{ p.consegnante_ruolo }}) consegna a <strong>{{ p.ricevente }}</strong> ({{ p.ricevente_ruolo }}) i beni del patrimonio di {{ organizzazione.denominazione }} elencati di seguito: {{ p.numero_beni }} beni per un valore stimato di {{ p.valore_totale|floatformat:"2g" }} euro.</p>
+<p>In data {{ p.data|date:"j F Y" }} <strong>{{ p.consegnante }}</strong> ({{ p.consegnante_ruolo }}) consegna a <strong>{{ p.ricevente }}</strong> ({{ p.ricevente_ruolo }}) i beni del patrimonio di {{ organizzazione.denominazione }} elencati di seguito: {{ p.numero_beni }} beni per un valore stimato di {{ p.valore_totale|floatformat:"2g" }} euro{% if p.scorte %}, oltre alle scorte di materiale di consumo indicate in fondo{% endif %}.</p>
+{% if beni_patrimonio %}<h2>Beni del patrimonio</h2>
 <table>
   <thead><tr><th>N.</th><th>Bene</th><th>Categoria</th><th>Q.tà</th><th>Ubicazione</th><th>Conservazione</th><th>Stato</th><th class="destra">Valore</th></tr></thead>
-  <tbody>{% for b in p.beni %}<tr><td>{{ b.codice }}</td><td>{{ b.nome }}</td><td>{{ b.categoria }}</td><td>{{ b.quantita }}</td><td>{{ b.ubicazione }}</td><td>{{ b.conservazione }}</td><td>{{ b.stato }}</td><td class="n">{{ b.valore }}</td></tr>{% endfor %}</tbody>
-</table>
+  <tbody>{% for b in beni_patrimonio %}<tr><td>{{ b.codice }}</td><td>{{ b.nome }}</td><td>{{ b.categoria }}</td><td>{{ b.quantita }}</td><td>{{ b.ubicazione }}</td><td>{{ b.conservazione }}</td><td>{{ b.stato }}</td><td class="n">{{ b.valore }}</td></tr>{% endfor %}</tbody>
+</table>{% endif %}
+{% if attrezzature %}<h2>Attrezzature e DPI</h2>
+<table>
+  <thead><tr><th>N.</th><th>Attrezzatura o DPI</th><th>Categoria</th><th>Q.tà</th><th>Ubicazione</th><th>Conservazione</th><th>Stato</th><th class="destra">Valore</th></tr></thead>
+  <tbody>{% for b in attrezzature %}<tr><td>{{ b.codice }}</td><td>{{ b.nome }}</td><td>{{ b.categoria }}</td><td>{{ b.quantita }}</td><td>{{ b.ubicazione }}</td><td>{{ b.conservazione }}</td><td>{{ b.stato }}</td><td class="n">{{ b.valore }}</td></tr>{% endfor %}</tbody>
+</table>{% endif %}
+{% if p.scorte %}<h2>Scorte di materiale di consumo</h2>
+<table>
+  <thead><tr>{% if scorte_sezioni %}<th>Sezione</th>{% endif %}<th>Articolo</th><th>Giacenza</th><th>Per luogo</th><th class="destra">Valore</th><th>Note</th></tr></thead>
+  <tbody>{% for s in p.scorte %}<tr>{% if scorte_sezioni %}<td>{{ s.sezione|default:"Ente" }}</td>{% endif %}<td>{{ s.articolo }}</td><td>{{ s.giacenza }} {{ s.unita }}</td><td>{{ s.luoghi }}</td><td class="n">{{ s.valore }}</td><td>{% if s.da_riordinare %}da riordinare{% endif %}{% if s.scaduti %} · lotti scaduti {{ s.scaduti }}{% endif %}</td></tr>{% endfor %}</tbody>
+</table>{% endif %}
 {% if p.note %}<h2>Osservazioni</h2><p>{{ p.note|linebreaksbr }}</p>{% endif %}
 <div class="firme"><div>Chi consegna<br><br>{{ p.consegnante }}<br>______________________</div><div>Chi riceve<br><br>{{ p.ricevente }}<br>______________________</div></div>
 {% endblock %}

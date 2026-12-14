@@ -27,9 +27,10 @@
 <div class="card">
   <div class="card-header">
     <form method="get" class="row g-2 w-100" hx-get="{% url 'patrimonio:inventario' %}" hx-target="#tabella-beni" hx-swap="outerHTML" hx-push-url="true" hx-trigger="input changed delay:300ms from:input[name=q], change from:select, submit">
-      <div class="col-lg-6"><div class="input-icon"><span class="input-icon-addon"><i class="ti ti-search"></i></span>{{ filter.form.q }}</div></div>
+      <div class="col-lg-4"><div class="input-icon"><span class="input-icon-addon"><i class="ti ti-search"></i></span>{{ filter.form.q }}</div></div>
       <div class="col-6 col-lg-3">{{ filter.form.categoria }}</div>
-      <div class="col-6 col-lg-3">{{ filter.form.stato }}</div>
+      <div class="col-6 col-lg-2">{{ filter.form.stato }}</div>
+      <div class="col-12 col-lg-3">{{ filter.form.tipo }}</div>
       <noscript><button class="btn" type="submit">Filtra</button></noscript>
     </form>
   </div>

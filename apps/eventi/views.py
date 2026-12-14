@@ -155,6 +155,9 @@ class EventoView(PermessoMixin, DetailView):
             ) if not settings.URL_PUBBLICO else
             f"{settings.URL_PUBBLICO}{reverse('evento_pubblico', args=[e.token])}",
         )  # fmt: skip
+        from apps.magazzino.servizi import contesto_consumi
+
+        ctx.update(contesto_consumi(evento=e), causale_scorte="Uso in un evento")
         return ctx
 
 

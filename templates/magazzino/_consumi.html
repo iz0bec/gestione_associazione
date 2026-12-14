@@ -1,0 +1,10 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Materiale delle Scorte scaricato per un evento o un progetto, con il valore al costo medio (incluso nelle schede di eventi e progetti)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% if perms.magazzino.view_articolo and consumi_scorte %}<div class="card mb-3">
+  <div class="card-header"><h3 class="card-title"><i class="ti ti-packages me-1"></i>Materiale dalle Scorte</h3>{% if valore_scorte is not None %}<div class="card-actions small text-secondary">valore {{ valore_scorte|floatformat:"2g" }} €</div>{% endif %}</div>
+  <div class="list-group list-group-flush">{% for r in consumi_scorte %}<a class="list-group-item list-group-item-action d-flex" href="{{ r.articolo.get_absolute_url }}"><span class="flex-fill">{{ r.articolo.nome }}</span><span class="text-nowrap">{{ r.quantita|floatformat:"-3" }} {{ r.articolo.get_unita_display }}{% if r.valore is not None %} · {{ r.valore|floatformat:"2g" }} €{% endif %}</span></a>{% endfor %}</div>
+  <div class="card-footer small text-secondary">Scarichi con causale «{{ causale_scorte }}» (dalla scheda dell'articolo nelle Scorte).</div>
+</div>{% endif %}

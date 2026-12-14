@@ -61,21 +61,26 @@ class DpiView(PermessoMixin, View):
 
     def get(self, request):
         tutti = request.GET.get("vista") == "tutti"
+        tipo = request.GET.get("tipo", "")
         righe = dpi.situazione(solo_problemi=not tutti)
+        if tipo in ("dpi", "attrezzature"):
+            righe = [b for b in righe if dpi.scheda(b).protezione == (tipo == "dpi")]
         if request.GET.get("formato") == "csv":
             return self._csv(righe)
         if request.GET.get("formato") == "pdf":
             return risposta_pdf("patrimonio/pdf/dpi.html", {
-                "righe": righe, "tutti": tutti, "oggi": date.today(),
+                "righe": righe, "tutti": tutti, "tipo": tipo, "oggi": date.today(),
                 "organizzazione": Organizzazione.corrente(),
             }, "dpi.pdf")  # fmt: skip
-        return render(request, "patrimonio/dpi.html", {"righe": righe, "tutti": tutti})
+        return render(request, "patrimonio/dpi.html",
+                      {"righe": righe, "tutti": tutti, "tipo": tipo})  # fmt: skip
 
     def _csv(self, righe):
         buffer = io.StringIO()
         w = csv.writer(buffer, delimiter=";")
-        w.writerow(["Inventario", "DPI", "Categoria DPI", "Norma", "Taglia", "Serie/lotto",
-                    "Scadenza", "Prossima verifica", "Stato", "Pezzi", "Consegnati"])  # fmt: skip
+        w.writerow(["Inventario", "Attrezzatura o DPI", "Categoria DPI", "Norma", "Taglia",
+                    "Serie/lotto", "Scadenza", "Prossima verifica", "Stato", "Pezzi",
+                    "Consegnati"])  # fmt: skip
         for b in righe:
             s = dpi.scheda(b)
             riga = [b.codice, b.nome, s.categoria_dpi, s.norma, s.taglia, s.numero_serie,
@@ -84,7 +89,7 @@ class DpiView(PermessoMixin, View):
                     b.etichetta_dpi, b.quantita, b.consegnati]  # fmt: skip
             w.writerow([cella_sicura(v) for v in riga])
         r = HttpResponse("﻿" + buffer.getvalue(), content_type="text/csv; charset=utf-8")
-        r["Content-Disposition"] = 'attachment; filename="dpi.csv"'
+        r["Content-Disposition"] = 'attachment; filename="attrezzature-dpi.csv"'
         return r
 
 

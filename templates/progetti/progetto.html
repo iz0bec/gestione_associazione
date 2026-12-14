@@ -53,6 +53,7 @@
       <div class="list-group list-group-flush">{% for a in allegati %}<a class="list-group-item list-group-item-action" href="{% url 'progetti:allegato' a.pk %}"><i class="ti ti-paperclip me-1"></i>{{ a.nome }}{% if a.idea_id %} <span class="badge bg-secondary-lt">dall'idea</span>{% endif %}{% if a.descrizione %}<div class="small text-secondary">{{ a.descrizione }}</div>{% endif %}</a>{% empty %}<div class="list-group-item text-secondary">Nessun documento.</div>{% endfor %}</div>
       {% if perms.progetti.gestisci_progetti %}<div class="card-body border-top"><form method="post" enctype="multipart/form-data" action="{% url 'progetti:progetto_azione' progetto.pk 'allega' %}">{% csrf_token %}{{ allegato_form }}<button class="btn" type="submit"><i class="ti ti-upload me-1"></i>Allega</button></form></div>{% endif %}
     </div>
+    {% include "magazzino/_consumi.html" %}
     <div class="card"><div class="card-header"><h3 class="card-title">Storico</h3></div>
       <div class="list-group list-group-flush">{% for s in passaggi %}<div class="list-group-item small"><strong>{{ s.get_a_display }}</strong> · {{ s.data|date:"d/m/Y H:i" }}{% if s.utente %} · {{ s.utente }}{% endif %}{% if s.motivo %}<div>{{ s.motivo }}</div>{% endif %}{% if s.delibera %}<div class="text-secondary">Delibera: {{ s.delibera }}</div>{% endif %}</div>{% endfor %}</div>
     </div>

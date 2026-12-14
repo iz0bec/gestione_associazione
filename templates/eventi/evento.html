@@ -49,6 +49,7 @@
       </dl>
       {% if evento.descrizione %}<hr><div class="small">{{ evento.descrizione|linebreaksbr }}</div>{% endif %}
     </div></div>
+    {% include "magazzino/_consumi.html" %}
     {% if evento.condiviso %}<div class="alert alert-info small mb-3"><i class="ti ti-plug-connected me-1"></i>Condiviso con le installazioni collegate (federazione e sezioni): lo vedono nei loro eventi e le iscrizioni dei loro soci arrivano qui, con l'indicazione di chi le ha inviate.</div>{% endif %}
     {% if evento.pubblico %}<div class="card"><div class="card-body">
       <div class="fw-medium mb-1"><i class="ti ti-world me-1"></i>Modulo pubblico di adesione</div>

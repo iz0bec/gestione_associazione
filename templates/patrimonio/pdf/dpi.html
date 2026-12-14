@@ -14,14 +14,14 @@
   h1 { font-size: 14pt; margin: 0 0 4pt; }
 {% endblock %}
 {% block contenuto %}
-<h1>{% if tutti %}Dispositivi di protezione individuale{% else %}DPI da sistemare o in scadenza{% endif %}</h1>
+<h1>{% if tipo == "dpi" %}Dispositivi di protezione individuale{% elif tipo == "attrezzature" %}Attrezzature{% else %}Attrezzature e DPI{% endif %}{% if not tutti %} da sistemare o in scadenza{% endif %}</h1>
 <p class="piccolo">Situazione al {{ oggi|date:"d/m/Y" }}</p>
 <table>
-  <thead><tr><th>Inventario</th><th>DPI</th><th>Cat.</th><th>Norma</th><th>Taglia</th><th>Serie/lotto</th><th>Scadenza</th><th>Prossima verifica</th><th>Stato</th><th>Consegnati</th></tr></thead>
+  <thead><tr><th>Inventario</th><th>Attrezzatura o DPI</th><th>Cat.</th><th>Norma</th><th>Taglia</th><th>Serie/lotto</th><th>Scadenza</th><th>Prossima verifica</th><th>Stato</th><th>Consegnati</th></tr></thead>
   <tbody>{% for b in righe %}<tr>
-    <td>{{ b.codice }}</td><td>{{ b.nome }}</td><td>{{ b.dpi.categoria_dpi }}</td><td>{{ b.dpi.norma }}</td><td>{{ b.dpi.taglia }}</td><td>{{ b.dpi.numero_serie }}</td>
+    <td>{{ b.codice }}</td><td>{{ b.nome }}{% if not b.dpi.protezione %} (attrezzatura){% endif %}</td><td>{{ b.dpi.categoria_dpi }}</td><td>{{ b.dpi.norma }}</td><td>{{ b.dpi.taglia }}</td><td>{{ b.dpi.numero_serie }}</td>
     <td>{{ b.dpi.scadenza|date:"d/m/Y" }}</td><td>{{ b.prossima_verifica|date:"d/m/Y" }}</td>
     <td>{{ b.etichetta_dpi }}{% if b.motivo_dpi %}<br><span class="piccolo">{{ b.motivo_dpi }}</span>{% endif %}</td><td>{{ b.consegnati }}/{{ b.quantita }}</td>
-  </tr>{% empty %}<tr><td colspan="10">Nessun DPI.</td></tr>{% endfor %}</tbody>
+  </tr>{% empty %}<tr><td colspan="10">Nessuna attrezzatura o DPI.</td></tr>{% endfor %}</tbody>
 </table>
 {% endblock %}

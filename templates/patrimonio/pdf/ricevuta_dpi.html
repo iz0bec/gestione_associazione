@@ -4,7 +4,7 @@
   Descrizione: Ricevuta di consegna di un dispositivo di protezione individuale, da firmare
   Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
 {% endcomment %}
-{% block titolo %}Ricevuta di consegna DPI{% endblock %}
+{% block titolo %}Ricevuta di consegna{% if scheda.protezione %} DPI{% endif %}{% endblock %}
 {% block stile %}
   h1 { font-size: 15pt; margin: 0 0 10pt; }
   table.dati { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin-bottom: 12pt; }
@@ -15,7 +15,7 @@
   .firme div { width: 45%; text-align: center; }
 {% endblock %}
 {% block contenuto %}
-<h1>Ricevuta di consegna di un dispositivo di protezione individuale</h1>
+<h1>Ricevuta di consegna di {% if scheda.protezione %}un dispositivo di protezione individuale{% else %}un'attrezzatura{% endif %}</h1>
 <table class="dati">
   <tr><th>Volontario</th><td><strong>{{ c.soggetto.cognome }} {{ c.soggetto.nome }}</strong>{% if c.soggetto.codice_fiscale %} · {{ c.soggetto.codice_fiscale }}{% endif %}</td></tr>
   <tr><th>Dispositivo</th><td>{{ c.bene.nome }} ({{ c.bene.codice }})</td></tr>

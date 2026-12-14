@@ -30,6 +30,12 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 - **DPI monouso dal Patrimonio alle Scorte**: anteprima e passaggio rieseguibile (articolo, giacenza
   iniziale con i consumi passati, materiale richiesto da servizi e modelli, uscita «Passato alle
   Scorte»).
+- **Attrezzature e DPI**: voce di menu propria; la scheda vale anche per le attrezzature che non sono
+  DPI (radio, tende, generatori, DAE), con scadenza e verifiche facoltative e la categoria I/II/III
+  solo per i DPI; elenco, PDF e CSV filtrabili fra DPI e attrezzature; nell'inventario il filtro
+  «Tipo di bene»; manuale a parte.
+- **Passaggio di consegne** con attrezzature e DPI a parte e le **giacenze delle Scorte**.
+- **Eventi e progetti**: riquadro con il materiale delle Scorte scaricato e il suo valore.
 - Patrimonio: il **luogo** del bene si sceglie dall'elenco dei luoghi (l'ubicazione resta come
   dettaglio).
 - *Sistema → Organizzazione*: si accendono e si spengono i **moduli facoltativi** anche dopo la

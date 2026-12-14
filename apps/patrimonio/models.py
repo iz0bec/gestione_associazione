@@ -31,9 +31,9 @@ class CategoriaBene(models.Model):
     nome = models.CharField(max_length=100, unique=True)
     ordine = models.PositiveSmallIntegerField(default=0)
     dpi = models.BooleanField(
-        "dispositivi di protezione individuale", default=False,
-        help_text="I beni della categoria hanno la scheda DPI: scadenza, verifiche, consegne "
-        "ai volontari.",
+        "attrezzature e DPI", default=False,
+        help_text="I beni della categoria sono attrezzature o dispositivi di protezione: scheda "
+        "con scadenza e verifiche facoltative, consegne ai volontari, uso nei servizi.",
     )  # fmt: skip
 
     class Meta:
@@ -277,6 +277,9 @@ class PassaggioConsegne(models.Model):
         blank=True, help_text="Osservazioni, beni mancanti o danneggiati riscontrati."
     )
     beni = models.JSONField(default=list, editable=False)
+    scorte = models.JSONField(
+        default=list, editable=False, help_text="Giacenze delle Scorte, se il modulo è acceso."
+    )
     numero_beni = models.PositiveIntegerField(editable=False)
     valore_totale = models.DecimalField(max_digits=14, decimal_places=2, editable=False)
     file = models.FileField(upload_to="patrimonio/passaggi/", max_length=255, editable=False)
@@ -328,6 +331,11 @@ class SchedaDPI(models.Model):
         TERZA = "III", "III – rischi gravi o mortali"
 
     bene = models.OneToOneField(Bene, on_delete=models.CASCADE, related_name="dpi")
+    protezione = models.BooleanField(
+        "dispositivo di protezione (DPI)", default=True,
+        help_text="Sì per caschi, giacche, imbracature, guanti (Reg. UE 2016/425); no per "
+        "radio, tende, generatori, DAE e altre attrezzature: niente categoria DPI.",
+    )  # fmt: skip
     uso = models.CharField(max_length=12, choices=Uso.choices, default=Uso.INDIVIDUALE)
     scorta_minima = models.PositiveIntegerField(
         null=True, blank=True,
@@ -364,7 +372,11 @@ class SchedaDPI(models.Model):
         verbose_name_plural = "schede DPI"
 
     def __str__(self):
-        return f"DPI {self.bene}"
+        return f"{'DPI' if self.protezione else 'Attrezzatura'} {self.bene}"
+
+    @property
+    def tipo(self):
+        return "DPI" if self.protezione else "attrezzatura"
 
 
 class ConsegnaDPI(ModelloBase):

@@ -94,6 +94,8 @@ DB di sviluppo: `compose.dev.yaml` (Docker, 127.0.0.1:55432) oppure cluster loca
 - Tesoreria: movimenti solo con `servizi.registra_movimento` (sequenza `prima_nota` annuale), esercizio
   chiuso = immutabile; le quote entrano con `servizi.registra_quota` (chiamata da `soci.servizi`).
 - Traduzioni mancanti in Django: `locale/it/LC_MESSAGES/django.po` (ricompilare il `.mo` con `msgfmt`).
+- Attrezzature e DPI = beni del Patrimonio in categoria `dpi=True` con `SchedaDPI` (`protezione=False`
+  per le attrezzature non DPI: niente categoria I/II/III); servizi in `apps/patrimonio/dpi.py`.
 - Patrimonio: inventario con sequenza `inventario`; beni mai cancellati (stato «uscito»); foto solo via
   `servizi.foto_ripulita`; schede pubbliche solo per token + `pubblico=True`, mai valori o ubicazioni.
 - Utenti: operazioni solo da `apps/accounts/servizi.py` (password temporanea mostrata una volta, mai nel

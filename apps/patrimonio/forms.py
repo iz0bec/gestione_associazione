@@ -151,7 +151,8 @@ class SchedaDPIForm(StileMixin, forms.ModelForm):
 
     class Meta:
         model = SchedaDPI
-        fields = ["uso", "scorta_minima", "categoria_dpi", "norma", "taglia", "numero_serie",
+        fields = ["protezione", "uso", "scorta_minima", "categoria_dpi", "norma", "taglia",
+                  "numero_serie",
                   "fabbricato_il", "scadenza", "verifica_mesi", "qualifica_richiesta"]  # fmt: skip
         widgets = {"fabbricato_il": CampoData, "scadenza": CampoData}
 
@@ -161,6 +162,27 @@ class SchedaDPIForm(StileMixin, forms.ModelForm):
         from apps.volontariato.models import TipoQualifica
 
         self.fields["qualifica_richiesta"].queryset = TipoQualifica.objects.filter(attivo=True)
+        self.fields["qualifica_richiesta"].help_text = (
+            "Es. DPI di III categoria o DAE (BLSD): chi lo riceve senza questa qualifica è "
+            "segnalato."
+        )
+
+        self.fields["protezione"] = forms.TypedChoiceField(
+            label="Tipo", widget=forms.RadioSelect, required=False, empty_value=None,
+            choices=[("True", "Dispositivo di protezione (DPI)"),
+                     ("False", "Attrezzatura (radio, tenda, generatore, DAE…)")],
+            coerce=lambda v: v in (True, "True"), initial=str(self.instance.protezione),
+            help_text="Per le attrezzature la categoria DPI non serve; scadenza e verifiche "
+            "restano facoltative.",
+        )  # fmt: skip
+
+    def clean(self):
+        dati = super().clean()
+        if dati.get("protezione") is None:  # non indicato: resta com'è
+            dati["protezione"] = self.instance.protezione
+        if dati.get("protezione") is False:
+            dati["categoria_dpi"] = ""  # la categoria I/II/III vale solo per i DPI
+        return dati
 
 
 class ConsegnaDPIForm(StileMixin, forms.Form):

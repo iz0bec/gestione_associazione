@@ -128,8 +128,11 @@
         </li>
         {% endif %}
         {% if perms.patrimonio.view_bene %}
-        <li data-gruppo-voce="amministrazione" class="nav-item{% if nome == 'patrimonio' %} active{% endif %}">
+        <li data-gruppo-voce="amministrazione" class="nav-item{% if nome == 'patrimonio' and request.resolver_match.url_name|slice:':3' != 'dpi' %} active{% endif %}">
           <a class="nav-link" href="{% url 'patrimonio:inventario' %}"><span class="nav-link-icon"><i class="ti ti-building-warehouse"></i></span><span class="nav-link-title">Patrimonio</span></a>
+        </li>
+        <li data-gruppo-voce="amministrazione" class="nav-item{% if nome == 'patrimonio' and request.resolver_match.url_name|slice:':3' == 'dpi' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'patrimonio:dpi' %}"><span class="nav-link-icon"><i class="ti ti-shield-half"></i></span><span class="nav-link-title">Attrezzature e DPI</span></a>
         </li>
         {% endif %}
         {% if perms.magazzino.view_articolo %}

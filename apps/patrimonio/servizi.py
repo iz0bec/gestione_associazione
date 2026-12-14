@@ -182,6 +182,7 @@ def fotografia():
             "conservazione": b.get_conservazione_display(),
             "stato": b.get_stato_display(),
             "valore": str(b.valore_totale),
+            "attrezzatura": b.categoria.dpi,
         }  # fmt: skip
         for b in in_patrimonio().order_by("categoria__ordine", "categoria__nome", "numero")
     ]
@@ -196,15 +197,25 @@ def crea_passaggio(utente, *, data, consegnante, consegnante_ruolo, ricevente, r
     if not beni:
         raise OperazioneNonValida("L'inventario è vuoto.")
     valore = sum((Decimal(b["valore"]) for b in beni), Decimal("0"))
-    p = PassaggioConsegne(
+    from apps.core import moduli
+
+    scorte = []
+    if "magazzino" not in moduli.spenti():
+        from apps.magazzino.servizi import fotografia as fotografia_scorte
+
+        scorte = fotografia_scorte()
+    p = PassaggioConsegne(scorte=scorte,
         data=data, consegnante=consegnante, consegnante_ruolo=consegnante_ruolo,
         ricevente=ricevente, ricevente_ruolo=ricevente_ruolo, note=note, beni=beni,
         numero_beni=len(beni),
         valore_totale=valore, creato_da=utente,
     )  # fmt: skip
-    pdf = genera_pdf(
-        "patrimonio/pdf/passaggio.html", {"p": p, "organizzazione": Organizzazione.corrente()}
-    )
+    pdf = genera_pdf("patrimonio/pdf/passaggio.html", {
+        "p": p, "organizzazione": Organizzazione.corrente(),
+        "beni_patrimonio": [b for b in beni if not b["attrezzatura"]],
+        "attrezzature": [b for b in beni if b["attrezzatura"]],
+        "scorte_sezioni": len({s["sezione"] for s in scorte}) > 1,
+    })  # fmt: skip
     p.impronta = hashlib.sha256(pdf).hexdigest()
     p.file.save(f"passaggio_consegne_{data:%Y%m%d}.pdf", ContentFile(pdf), save=False)
     if protocolla:

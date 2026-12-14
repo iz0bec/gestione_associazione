@@ -477,6 +477,13 @@ class ProgettoModificaView(PermessoMixin, View):
         )
 
 
+def _consumi_scorte(progetto):
+    from apps.magazzino.servizi import contesto_consumi
+
+    return {**contesto_consumi(progetto=progetto),
+            "causale_scorte": "qualsiasi scarico con il progetto indicato"}  # fmt: skip
+
+
 class ProgettoView(PermessoMixin, View):
     permission_required = "progetti.view_progetto"
 
@@ -503,6 +510,7 @@ class ProgettoView(PermessoMixin, View):
                 "allegato_form": AllegatoForm(),
                 "candida_form": CandidaForm(progetto=progetto),
                 "oggi": timezone.localdate(),
+                **_consumi_scorte(progetto),
             },
         )
 

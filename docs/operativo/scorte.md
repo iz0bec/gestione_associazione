@@ -28,11 +28,11 @@ non secondo dove sono fisicamente. La domanda da farsi è: *quando l'ho adoperat
 
 | | **Patrimonio** | **Attrezzature e DPI** | **Scorte** |
 |---|---|---|---|
-| Esempi | bandiere, labari, medaglieri, cimeli, computer, mobili | caschi, giacche, imbracature, radio, coni, transenne, estintori | guanti, mascherine, garze, disinfettante, carta, spille, bottigliette d'acqua |
+| Esempi | bandiere, labari, medaglieri, cimeli, computer, mobili | caschi, giacche, imbracature, radio, tende, DAE, coni, transenne, estintori | guanti, mascherine, garze, disinfettante, carta, spille, bottigliette d'acqua |
 | Quando la adopero… | resta, la **uso** e la ritrovo | resta, la **uso**, me la restituiscono e la verifico | **sparisce**: la **consumo** |
 | Come si conta | un numero di inventario per bene | un numero di inventario, scadenze e verifiche | solo la **quantità** di ogni articolo |
 | Cosa si registra | prestiti, uscite, valutazioni | consegne, restituzioni, verifiche, uso nei servizi | carichi, scarichi, trasferimenti, conte |
-| Dove si gestisce | *Patrimonio* | *Patrimonio → DPI* e i servizi | *Scorte* |
+| Dove si gestisce | *Patrimonio* | *Attrezzature e DPI* ([manuale](attrezzature.md)) e i servizi | *Scorte* |
 
 ### Usare
 
@@ -253,6 +253,15 @@ mostrano «—».
 - **Quantità con decimali**: per litri, kg e metri si scrive anche 0,5 (fino a tre decimali).
 - **Bilancio per competenza**: chi lo adotta trova nella **stampa della situazione** il prospetto delle
   **rimanenze** al costo medio, da consegnare a chi lo redige.
+
+## Eventi, progetti e passaggio di consegne
+
+- Nella scheda di un **evento** il riquadro *Materiale dalle Scorte* elenca ciò che è stato scaricato
+  con la causale «Uso in un evento» per quell'evento, con il valore.
+- Nella scheda di un **progetto** lo stesso riquadro somma tutti gli scarichi che indicano il
+  progetto: quanto materiale è andato al progetto finanziato.
+- Il verbale di **passaggio di consegne** del Patrimonio riporta anche le **giacenze delle scorte**
+  per articolo e luogo, con il valore e gli articoli da riordinare.
 
 ## Stampe ed esportazioni
 
