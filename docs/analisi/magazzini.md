@@ -12,8 +12,10 @@
 
 # Magazzini: patrimonio, attrezzature, scorte
 
-*Analisi del 14/12/2026, dopo la 1.18.x (DPI individuali, collettivi e monouso nei servizi). Da
-discutere prima di scrivere codice: le **domande aperte** sono in fondo.*
+*Analisi del 14/12/2026, dopo la 1.18.x (DPI individuali, collettivi e monouso nei servizi).
+Decisioni del 14/12/2026: **ogni sezione ha il suo magazzino**, gli **acquisti propongono la prima
+nota**, il magazzino è affidato a un **delegato** (in mancanza, al tesoriere); il **valore delle
+scorte** è analizzato in un capitolo a sé. Le domande ancora aperte sono in fondo.*
 
 ## Il problema
 
@@ -89,8 +91,12 @@ Sede, deposito, armadio, **mezzo**, **zaino** di una squadra: valgono per tutti 
   da dove a dove). Un bene affidato a una persona o a un servizio resta «nel» suo luogo abituale.
 - **Scorte**: la giacenza è per luogo; il **trasferimento** scarica un luogo e carica l'altro (es.
   dal deposito allo zaino di primo soccorso).
-- **Sezioni**: i luoghi appartengono a una sezione, come i soci; con `sezioni.filtra()` ogni sezione
-  vede i propri.
+- **Sezioni** (deciso): **ogni sezione ha il suo magazzino**. Luoghi, articoli in giacenza e
+  movimenti appartengono a una sezione, come i soci; con `sezioni.filtra()` ogni sezione vede i
+  propri, e la federazione (o «tutta la struttura») vede tutto. Il **catalogo degli articoli** può
+  essere comune (stesso nome e unità ovunque, per confrontare e sommare), le giacenze no. Il
+  materiale che passa da una sezione all'altra è uno **scarico «ceduto a»** nella prima e un **carico
+  «ricevuto da»** nella seconda, nello stesso passaggio, mai un trasferimento interno.
 - **Scheda pubblica**: mai il luogo (come oggi per l'ubicazione).
 
 ## Integrazioni
@@ -99,10 +105,13 @@ Sede, deposito, armadio, **mezzo**, **zaino** di una squadra: valgono per tutti 
   articoli di scorta richiesti «a persona», scaricati dal luogo scelto (di norma quello del servizio
   o il deposito). Il resoconto del servizio continua a elencarli.
 - **Eventi**: scarico di materiale (gadget, materiale per le cerimonie) legato all'evento.
-- **Tesoreria**: un **acquisto** di scorte può proporre il movimento di prima nota (uscita, con il
-  documento) o agganciarsi a uno già registrato: mai in automatico senza conferma, e mai il
-  contrario (la prima nota non crea carichi). Una **donazione** in natura può proporre la nota per la
-  raccolta fondi (R2) o per il rendiconto.
+- **Tesoreria** (deciso): un **acquisto** di scorte **propone il movimento di prima nota** (uscita
+  con data, importo, voce del rendiconto, fornitore e documento allegato), che chi ha i permessi
+  della tesoreria conferma con `tesoreria.servizi.registra_movimento`; in alternativa si aggancia a
+  un movimento già registrato (una fattura con più articoli = un movimento, più carichi). Mai il
+  contrario: la prima nota non crea carichi. Se l'esercizio è chiuso o manca il permesso, il carico
+  resta valido e la proposta resta «da registrare» nell'elenco del tesoriere. Una **donazione** in
+  natura non è un movimento di cassa (vedi il valore delle scorte).
 - **Progetti**: lo scarico può indicare il progetto (per il rendiconto del progetto).
 - **Area personale**: nessuna novità all'inizio; in seguito il responsabile del servizio potrebbe
   registrare i consumi dal telefono (come oggi i monouso).
@@ -118,14 +127,29 @@ Sede, deposito, armadio, **mezzo**, **zaino** di una squadra: valgono per tutti 
 - **Ubicazioni** a testo libero → proposta di luoghi dai testi più usati, da confermare a mano.
 - Rieseguibile e con anteprima, come l'importazione dai gestionali precedenti.
 
-## Permessi e ruoli (proposta)
+## Il delegato al magazzino (deciso)
+
+Ogni sezione affida il magazzino a una persona: il **delegato al magazzino** (o «responsabile del
+magazzino»); **in mancanza, è il tesoriere** in carica della sezione.
+
+- È un **incarico** con data di inizio e fine, come le cariche e le deleghe di `apps/organi`
+  (chi lo nomina e quando resta nello storico), non un ruolo di sistema scelto a mano ogni volta.
+- Il delegato **riceve gli avvisi** (sotto scorta minima, lotti in scadenza, conta da fare,
+  proposte di prima nota rifiutate) e **firma** le stampe del magazzino (conta, situazione,
+  consegne fra sezioni) con il tag delle firme: `{% firme "magazzino|tesoriere" %}`, cioè il
+  delegato se c'è, altrimenti il tesoriere (vacante = senza nome).
+- Se ha anche un **utente** del gestionale, gli si assegna il ruolo **Magazziniere** (nuovo): scorte,
+  luoghi e movimenti della sua sezione, consultazione del patrimonio, nessun accesso alla tesoreria.
+  Se non ha un utente, il delegato resta solo il nome sulle stampe e il destinatario degli avvisi
+  (per email), e i movimenti li registra la segreteria.
 
 | Permesso | Chi |
 |---|---|
-| consulta le scorte e le giacenze | chi consulta il patrimonio |
-| registra carichi, scarichi, trasferimenti e conte | chi gestisce il patrimonio; il **magazziniere** (ruolo nuovo, facoltativo) |
+| consulta le scorte e le giacenze | chi consulta il patrimonio; Magazziniere |
+| registra carichi, scarichi, trasferimenti e conte | chi gestisce il patrimonio; **Magazziniere**; Tesoriere |
 | registra i consumi di un servizio | chi gestisce il volontariato e il responsabile del servizio (area personale) |
-| gestisce articoli e luoghi | chi gestisce il patrimonio |
+| gestisce articoli e luoghi | chi gestisce il patrimonio; Magazziniere |
+| registra in prima nota la proposta di un acquisto | chi ha i permessi della tesoreria (non il Magazziniere) |
 
 ## Fasi proposte
 
@@ -140,21 +164,96 @@ Sede, deposito, armadio, **mezzo**, **zaino** di una squadra: valgono per tutti 
    situazione nel passaggio di consegne.
 6. **Cimeli** (C1-C5): restano un lavoro a sé, già analizzato.
 
+## Il valore delle scorte (analisi)
+
+*Domanda: oltre alle quantità, il gestionale deve sapere quanto **vale** il magazzino?*
+
+### Cosa chiede la contabilità
+
+- **Rendiconto per cassa** (Mod. D o E, art. 13 c. 2 e 2-bis CTS): è quello che il gestionale
+  produce e che usano le sezioni. Registra **entrate e uscite di denaro**: l'acquisto dei guanti è
+  un'uscita il giorno in cui si paga, e non importa se poi restano in deposito. **Le rimanenze non ci
+  sono**: per il rendiconto il valore del magazzino non serve.
+- **Bilancio per competenza** (stato patrimoniale, rendiconto gestionale e relazione di missione,
+  art. 13 c. 1 CTS, principio OIC 35): obbligatorio sopra la soglia di entrate dell'art. 13 (**cifra
+  vigente da verificare**), o scelto volontariamente. Qui le **rimanenze** di fine esercizio sono una
+  voce dell'attivo, valutate al minore fra costo e valore di realizzo (art. 2426 c.c., richiamato
+  dall'OIC 35), con il costo calcolato per costo specifico, **costo medio ponderato** o FIFO. Il
+  gestionale **non fa** il bilancio per competenza: se un'associazione lo adotta, lo prepara il
+  commercialista, a cui serve il **prospetto delle rimanenze al 31/12**.
+- **Fisco**: un ETS non commerciale non ha obbligo di inventario di magazzino ai fini fiscali. Con
+  attività **diverse o commerciali** (es. vendita di gadget o pubblicazioni) in regime forfetario o
+  ordinario le regole cambiano: **da verificare** caso per caso con il consulente, il gestionale si
+  limita a fornire i dati.
+- **Beni ricevuti in donazione**: non passano dalla cassa. Nel bilancio per competenza vanno al
+  **valore normale** (OIC 35); nel rendiconto per cassa possono comparire solo fra i **costi e
+  proventi figurativi** in calce al Mod. D, se l'associazione li indica (**da verificare** sul DM
+  5/3/2020). Servono anche alle **raccolte fondi** (R2: beni in natura raccolti) e alla ricevuta per
+  il donatore (R5).
+
+### A cosa serve comunque un valore
+
+Anche senza obblighi, sapere quanto vale e quanto costa il materiale aiuta:
+
+1. **Costo di un servizio o di un progetto**: quanto materiale di consumo ha usato il presidio del
+   concerto, quanto è costato il progetto (rendiconto dei progetti finanziati, che spesso chiedono i
+   materiali impiegati).
+2. **5x1000 e contributi**: il rendiconto del 5x1000 chiede come sono stati spesi i fondi; sapere che
+   «i guanti comprati con il 5x1000» sono stati consumati nei servizi rafforza la rendicontazione.
+3. **Sprechi**: il valore del materiale **scaduto o danneggiato** buttato in un anno.
+4. **Passaggio di consegne e assicurazione**: quanto vale ciò che c'è in deposito al cambio del
+   consiglio, o dopo un furto.
+5. **Budget**: quanto si spende all'anno per articolo, per programmare gli acquisti.
+
+### Come si calcola (proposta)
+
+- **Costo d'acquisto sui carichi**: arriva gratis con la decisione n. 2, perché l'acquisto ha già
+  importo e documento per la prima nota. Per un ETS non commerciale l'IVA non si detrae, quindi il
+  costo è **IVA compresa**.
+- **Costo medio ponderato** per articolo e per sezione, ricalcolato a ogni carico: semplice da
+  capire, ammesso per le rimanenze, non richiede di seguire i singoli lotti di prezzo. I **lotti con
+  scadenza** restano per le quantità (si consuma prima quello che scade prima), non per il prezzo.
+- **Scarichi valorizzati** al costo medio del momento: ogni consumo in un servizio, evento o
+  progetto porta con sé il suo costo.
+- **Donazioni**: valore **facoltativo** al carico (stimato o dichiarato dal donatore, con la fonte),
+  zero se non indicato; tenute separate dagli acquisti nelle stampe.
+- **Conta e rettifiche**: le differenze di conta sono valorizzate e finiscono nel prospetto degli
+  scarti.
+
+### Cosa non fare
+
+- **Nessuna scrittura automatica** in tesoreria per consumi, rimanenze o donazioni: il rendiconto per
+  cassa non le vuole, e il gestionale non tiene una contabilità per competenza.
+- **Nessun valore** sulle schede pubbliche, come già per il patrimonio.
+- Il valore non deve diventare un **obbligo**: chi non lo inserisce gestisce il magazzino solo a
+  quantità, e le stampe mostrano «valore non disponibile» invece di zero.
+
+### Raccomandazione
+
+**Valore facoltativo, a costo medio ponderato**, ricavato dagli acquisti (che con la prima nota
+hanno già l'importo), con:
+
+- il costo dei **consumi per servizio, evento e progetto**;
+- il **prospetto delle rimanenze al 31/12** per sezione (per il commercialista, per chi redige il
+  bilancio per competenza o per il passaggio di consegne);
+- il prospetto degli **scarti** (scaduto, danneggiato, smarrito, differenze di conta).
+
+Da fare nella fase **M2** solo per la parte quantità + costo d'acquisto (già necessaria per la prima
+nota); i prospetti valorizzati nella fase **M5**.
+
 ## Domande aperte
 
-1. **Valore delle scorte**: basta sapere *quante* cose ci sono (più semplice), o serve anche il
-   **valore** del magazzino (costo medio degli acquisti), ad esempio per un rendiconto per competenza
-   con le rimanenze? Il rendiconto per cassa (Mod. D) non le prevede. **Da verificare** con chi segue
-   la contabilità.
-2. **Acquisti e Tesoreria**: l'acquisto di scorte deve proporre il movimento di prima nota, o le due
-   cose restano separate?
-3. **Luoghi**: bastano sede, deposito, mezzi e zaini, o servono anche armadi e scaffali (luoghi
+1. **Valore delle scorte**: va bene la raccomandazione qui sopra (facoltativo, costo medio
+   ponderato, nessuna scrittura automatica)? Qualche sezione adotta il bilancio per competenza?
+2. **Luoghi**: bastano sede, deposito, mezzi e zaini, o servono anche armadi e scaffali (luoghi
    dentro luoghi)?
-4. **Magazziniere**: serve un ruolo a sé, o le scorte le gestisce chi gestisce il patrimonio?
-5. **Lotti con scadenza**: ci sono farmaci o disinfettanti da seguire per lotto (primo soccorso), o
+3. **Lotti con scadenza**: ci sono farmaci o disinfettanti da seguire per lotto (primo soccorso), o
    basta una scadenza per articolo?
-6. **Sezioni**: ogni sezione ha i propri luoghi e le proprie scorte, o il magazzino è della
-   federazione e le sezioni chiedono il materiale?
-7. **Distribuzione alle persone fuori dai servizi** (es. gadget ai soci, materiale ai volontari):
+4. **Distribuzione alle persone fuori dai servizi** (es. gadget ai soci, materiale ai volontari):
    va registrata a nome della persona o basta lo scarico con il motivo?
-8. **Nomi**: «Patrimonio», «Attrezzature e DPI», «Scorte» vanno bene nel menu?
+5. **Catalogo degli articoli**: comune a tutte le sezioni (gestito dalla federazione) o libero per
+   sezione?
+6. **Nomi**: «Patrimonio», «Attrezzature e DPI», «Scorte» vanno bene nel menu?
+
+Decise il 14/12/2026: ogni sezione ha il suo magazzino; gli acquisti propongono la prima nota; il
+magazzino è del delegato o, in mancanza, del tesoriere.
