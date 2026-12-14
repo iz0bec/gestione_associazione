@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.18.1] - 2026-12-14
+
 ### Modificato
 
 - Consegna, restituzione e verifica dei DPI hanno un permesso proprio («Può consegnare, ritirare e
