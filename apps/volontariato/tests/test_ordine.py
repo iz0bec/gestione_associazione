@@ -77,12 +77,27 @@ def test_emissione_numero_stabile_e_invio(segr):
     secondo = ordine.emetti(_servizio(responsabile=resp), utente=segr)
     assert secondo.ordine_numero == 2
 
-    invio, quanti = ordine.invia(s, soggetto=resp)
-    assert quanti == 2  # l'iscritto e il responsabile
+    invio, quanti, avvisi = ordine.invia(s, soggetto=resp)
+    assert quanti == 2 and avvisi == []  # l'iscritto e il responsabile
     assert invio.stato == Invio.Stato.IN_CODA and invio.origine == ordine.ORIGINE
     assert invio.allegati.get().nome == f"ordine_servizio_{s.inizio.year}_0001.pdf"
     s.refresh_from_db()
     assert s.ordine_inviato_il is not None
+
+    # non bloccante: senza iscritti o senza email l'ordine è comunque emesso
+    vuoto = _servizio()
+    invio, quanti, avvisi = ordine.invia(vuoto, utente=segr)
+    vuoto.refresh_from_db()
+    assert invio is None and vuoto.ordine_numero and "Nessun iscritto" in avvisi[0]
+    senza = Soggetto.objects.create(cognome="Bianchi", nome="Leo")
+    servizi.iscrivi(senza, segr)
+    s3 = _servizio(responsabile=senza)
+    invio, quanti, avvisi = ordine.invia(s3, utente=segr)
+    s3.refresh_from_db()
+    assert invio is None and s3.ordine_numero and "non inviato" in avvisi[0]
+    servizi.iscrivi_a_servizio(s3, resp, utente=segr)
+    invio, quanti, avvisi = ordine.invia(s3, utente=segr)
+    assert invio and quanti == 1 and "Bianchi" in avvisi[0]
 
     servizi.annulla_servizio(s, segr, "maltempo")
     with pytest.raises(servizi.OperazioneNonValida, match="ancora da svolgere"):

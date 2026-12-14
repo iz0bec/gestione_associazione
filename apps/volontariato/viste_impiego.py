@@ -128,8 +128,10 @@ def esegui(servizio, azione, dati, *, utente=None, soggetto=None):
             msg.append(("success", f"Ordine di servizio n. {s.codice_ordine} emesso: "
                                    "scaricalo e stampalo."))  # fmt: skip
         elif azione == "ordine_invia":
-            _invio, quanti = ordine.invia(servizio, utente=utente, soggetto=soggetto)
-            msg.append(("success", f"Ordine di servizio inviato a {quanti} persone."))
+            invio, quanti, avvisi = ordine.invia(servizio, utente=utente, soggetto=soggetto)
+            if invio:
+                msg.append(("success", f"Ordine di servizio inviato a {quanti} persone."))
+            msg += [("warning", a) for a in avvisi]
         else:
             raise Http404
     except ERRORI as e:

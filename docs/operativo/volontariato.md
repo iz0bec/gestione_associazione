@@ -132,6 +132,11 @@ Nella scheda **DPI e resoconto** del servizio (e nell'area personale del respons
 - **Invia ai partecipanti** emette l'ordine e lo manda per email, in allegato, agli iscritti e al
   responsabile (comunicazione istituzionale).
 
+L'ordine è **facoltativo** e **non blocca nulla**: il servizio, le iscrizioni, i DPI e le presenze
+funzionano anche senza. Se l'invio non parte (nessun iscritto, nessuno con l'email, posta spenta)
+l'ordine resta comunque emesso e si stampa; chi non ha l'email viene segnalato per consegnargli la
+copia su carta.
+
 Lo emettono e lo inviano la segreteria (chi gestisce il volontariato) e il **responsabile del
 servizio**, dalla sua area personale; tutti quelli che consultano il volontariato lo scaricano. Si
 emette solo per un servizio ancora da svolgere.

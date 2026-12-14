@@ -108,10 +108,11 @@ def emetti(servizio, *, utente=None, soggetto=None):
     return servizio
 
 
-@transaction.atomic
 def invia(servizio, *, utente=None, soggetto=None):
-    """Emette l'ordine e lo invia per email, in allegato, agli iscritti e al responsabile.
-    Restituisce l'invio (in coda) e il numero di destinatari raggiungibili."""
+    """Emette l'ordine e prova a inviarlo per email, in allegato, agli iscritti e al
+    responsabile. Facoltativo e non bloccante: l'emissione resta anche se l'invio non parte
+    (nessun iscritto, nessuno con l'email, posta spenta). Restituisce (invio o None, numero dei
+    destinatari raggiungibili, avvisi)."""
     from apps.comunicazioni import servizi as comunicazioni
     from apps.comunicazioni.models import Finalita
 
@@ -120,7 +121,7 @@ def invia(servizio, *, utente=None, soggetto=None):
     if servizio.responsabile_id:
         persone.setdefault(servizio.responsabile_id, servizio.responsabile)
     if not persone:
-        raise OperazioneNonValida("Nessun iscritto a cui inviare l'ordine di servizio.")
+        return None, 0, ["Nessun iscritto a cui inviarlo: l'ordine è emesso, si può stampare."]
     inizio = timezone.localtime(servizio.inizio)
     corpo = (
         f"{{{{ saluto }}}} {{{{ nome }}}},\n\n"
@@ -132,14 +133,19 @@ def invia(servizio, *, utente=None, soggetto=None):
         "\n\n{{ organizzazione }}"
     )
     try:
-        invio = comunicazioni.crea_invio(
-            utente, oggetto=f"Ordine di servizio n. {servizio.codice_ordine} – {servizio.titolo}",
-            corpo=corpo, finalita=Finalita.ISTITUZIONALE, soggetti=list(persone.values()),
-            allegati=[(nome_file(servizio), pdf(servizio))], origine=ORIGINE,
-            origine_id=servizio.pk,
-        )  # fmt: skip
-        invio = comunicazioni.conferma(invio, utente)
+        with transaction.atomic():
+            oggetto = f"Ordine di servizio n. {servizio.codice_ordine} – {servizio.titolo}"
+            invio = comunicazioni.crea_invio(
+                utente, oggetto=oggetto,
+                corpo=corpo, finalita=Finalita.ISTITUZIONALE, soggetti=list(persone.values()),
+                allegati=[(nome_file(servizio), pdf(servizio))], origine=ORIGINE,
+                origine_id=servizio.pk,
+            )  # fmt: skip
+            invio = comunicazioni.conferma(invio, utente)
     except comunicazioni.OperazioneNonValida as e:
-        raise OperazioneNonValida(" ".join(e.messages)) from None
+        return None, 0, [f"Ordine emesso ma non inviato: {' '.join(e.messages)} Si può stampare."]
     Servizio.objects.filter(pk=servizio.pk).update(ordine_inviato_il=timezone.now())
-    return invio, invio.destinatari.exclude(stato="escluso").count()
+    esclusi = [d.nome for d in invio.destinatari.filter(stato="escluso")]
+    avvisi = [f"Non raggiungibili per email (consegnare la copia stampata): {', '.join(esclusi)}."
+              ] if esclusi else []  # fmt: skip
+    return invio, len(persone) - len(esclusi), avvisi
