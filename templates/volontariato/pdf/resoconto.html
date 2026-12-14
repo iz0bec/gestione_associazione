@@ -35,6 +35,11 @@ Responsabile: <strong>{{ servizio.responsabile.nome_completo|default:"non indica
 <p class="piccolo">Pezzi distribuiti {{ conta.distribuiti }} · efficienti {{ conta.efficiente }} · danneggiati {{ conta.danneggiato }} · smarriti {{ conta.smarrito }}{% if conta.consumato %} · monouso consumati {{ conta.consumato }}{% endif %}{% if conta.in_corso %} · da ritirare {{ conta.in_corso }}{% endif %}{% if conta.forzati %} · forzati {{ conta.forzati }}{% endif %}</p>
 {% else %}<p>Nessun dispositivo distribuito per il servizio.</p>{% endif %}
 
+{% if consumo %}<h2>Materiale di consumo</h2>
+<table><thead><tr><th>Articolo</th><th>Previsto</th><th>Consumato</th></tr></thead><tbody>
+{% for r in consumo %}<tr><td>{{ r.articolo.nome }}</td><td>{% if r.previsto is not None %}{{ r.previsto|floatformat:"-3" }}{% else %}—{% endif %}</td><td>{{ r.consumato|floatformat:"-3" }} {{ r.articolo.get_unita_display }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+
 <h2>Andamento del servizio</h2>
 {% if resoconto %}<p class="testo">{{ resoconto.andamento }}</p>
 <h2>Problemi e incidenti</h2>

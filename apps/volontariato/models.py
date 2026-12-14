@@ -347,6 +347,46 @@ class DpiRichiesto(models.Model):
         return f"{self.bene} ×{self.quantita}"
 
 
+class _ScortaRichiesta(models.Model):
+    """Materiale di consumo delle Scorte richiesto: a ogni partecipante (monouso) o per il
+    servizio (es. un flacone di disinfettante)."""
+
+    articolo = models.ForeignKey("magazzino.Articolo", on_delete=models.PROTECT, related_name="+")
+    quantita = models.DecimalField("quantità", max_digits=10, decimal_places=3, default=1,
+                                   validators=[MinValueValidator(Decimal("0.001"))])  # fmt: skip
+    a_persona = models.BooleanField(
+        "a persona", default=True, help_text="Sì: a ogni partecipante; no: per tutto il servizio."
+    )
+
+    class Meta:
+        abstract = True
+
+    def __str__(self):
+        return f"{self.articolo} ×{self.quantita:g}{' a persona' if self.a_persona else ''}"
+
+
+class ScortaModello(_ScortaRichiesta):
+    modello = models.ForeignKey(TipoServizio, on_delete=models.CASCADE,
+                                related_name="scorte_richieste")  # fmt: skip
+
+    class Meta:
+        verbose_name = "materiale del modello"
+        constraints = [
+            models.UniqueConstraint(fields=["modello", "articolo"], name="scorta_modello_unica")
+        ]
+
+
+class ScortaRichiesta(_ScortaRichiesta):
+    servizio = models.ForeignKey(Servizio, on_delete=models.CASCADE,
+                                 related_name="scorte_richieste")  # fmt: skip
+
+    class Meta:
+        verbose_name = "materiale richiesto"
+        constraints = [
+            models.UniqueConstraint(fields=["servizio", "articolo"], name="scorta_richiesta_unica")
+        ]
+
+
 class Resoconto(models.Model):
     """Resoconto di fine servizio del responsabile (o della segreteria)."""
 

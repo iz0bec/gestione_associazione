@@ -23,7 +23,7 @@
 <div class="row row-cards">
   <div class="col-lg-4">
     <div class="card"><div class="card-body"><div class="datagrid">
-      <div class="datagrid-item"><div class="datagrid-title">Giacenza</div><div class="datagrid-content fw-bold">{{ articolo.giacenza }} {{ articolo.unita }}</div></div>
+      <div class="datagrid-item"><div class="datagrid-title">Giacenza</div><div class="datagrid-content fw-bold">{{ articolo.giacenza|floatformat:"-3" }} {{ articolo.unita }}</div></div>
       <div class="datagrid-item"><div class="datagrid-title">Scorta minima</div><div class="datagrid-content">{{ articolo.scorta_minima|default_if_none:"—" }}</div></div>
       <div class="datagrid-item"><div class="datagrid-title">Categoria</div><div class="datagrid-content">{{ articolo.get_categoria_display }}</div></div>
       <div class="datagrid-item"><div class="datagrid-title">Costo medio</div><div class="datagrid-content">{% if articolo.costo_medio is not None %}{{ articolo.costo_medio|floatformat:"2g" }} €{% else %}—{% endif %}</div></div>
@@ -35,7 +35,7 @@
       <div class="card-header"><h3 class="card-title">Dove si trova</h3></div>
       <div class="table-responsive"><table class="table table-vcenter card-table">
         <thead><tr><th>Luogo</th>{% if articolo.lotti %}<th>Lotto</th>{% endif %}<th class="text-end">Q.tà</th></tr></thead>
-        <tbody>{% for g in giacenze %}<tr><td>{{ g.luogo }}</td>{% if articolo.lotti %}<td>{{ g.lotto.codice|default:"—" }}{% if g.lotto.scadenza %}<div class="small text-secondary">scade il {{ g.lotto.scadenza|date:"d/m/Y" }}</div>{% endif %}</td>{% endif %}<td class="text-end">{{ g.quantita }}</td></tr>{% empty %}<tr><td colspan="3" class="text-secondary">Nessuna giacenza.</td></tr>{% endfor %}</tbody>
+        <tbody>{% for g in giacenze %}<tr><td>{{ g.luogo }}</td>{% if articolo.lotti %}<td>{{ g.lotto.codice|default:"—" }}{% if g.lotto.scadenza %}<div class="small text-secondary">scade il {{ g.lotto.scadenza|date:"d/m/Y" }}</div>{% endif %}</td>{% endif %}<td class="text-end">{{ g.quantita|floatformat:"-3" }}</td></tr>{% empty %}<tr><td colspan="3" class="text-secondary">Nessuna giacenza.</td></tr>{% endfor %}</tbody>
       </table></div>
     </div>
   </div>
@@ -47,7 +47,7 @@
         <tbody>{% for m in movimenti %}<tr{% if m.annullato %} class="text-secondary text-decoration-line-through"{% endif %}>
           <td class="text-nowrap">{{ m.data|date:"d/m/Y" }}</td>
           <td>{{ m.get_causale_display }}</td>
-          <td class="text-end text-nowrap">{% if m.carico %}+{% else %}−{% endif %}{{ m.quantita }}</td>
+          <td class="text-end text-nowrap">{% if m.carico %}+{% else %}−{% endif %}{{ m.quantita|floatformat:"-3" }}</td>
           <td>{{ m.luogo }}{% if m.lotto %}<div class="small text-secondary">lotto {{ m.lotto.codice }}</div>{% endif %}</td>
           <td class="small">{% if m.soggetto %}{{ m.soggetto.nome_completo }}{% elif m.controparte_testo %}{{ m.controparte_testo }}{% endif %}{% if m.servizio %} · {{ m.servizio }}{% endif %}{% if m.evento %} · {{ m.evento }}{% endif %}{% if m.progetto %} · {{ m.progetto }}{% endif %}{% if m.acquisto %} · <a href="{{ m.acquisto.get_absolute_url }}">acquisto</a>{% endif %}{% if m.motivo %}<div class="text-secondary">{{ m.motivo }}</div>{% endif %}{% if m.annullato %}<div>Annullato: {{ m.motivo_annullamento }}</div>{% endif %}</td>
           <td class="text-end">{% if not m.annullato and perms.magazzino.movimenta_scorte %}<a class="btn btn-sm btn-ghost-secondary" href="{% url 'magazzino:annulla' m.pk %}" title="Annulla il movimento" aria-label="Annulla il movimento"><i class="ti ti-x"></i></a>{% endif %}</td>

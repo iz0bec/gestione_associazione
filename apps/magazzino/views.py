@@ -101,6 +101,8 @@ class ScorteView(PermessoMixin, View):
             "sezioni": sezioni.sezioni_di(request.user),
             "acquisti_da_registrare": _vedi(Acquisto.objects, request.user)
             .filter(stato=Acquisto.Stato.DA_REGISTRARE).count(),
+            "senza_luoghi": not _vedi(Luogo.objects.filter(attivo=True), request.user).exists(),
+            "senza_articoli": not _vedi(Articolo.objects, request.user).exists(),
         }  # fmt: skip
         formato = g.get("formato")
         if formato == "csv":
@@ -590,3 +592,38 @@ class TerminaDelegatoView(PermessoMixin, View):
         except ValidationError as e:
             _errore(request, e)
         return redirect("magazzino:delegato")
+
+
+# --- DPI monouso dal Patrimonio ------------------------------------------------------------------
+
+
+class MonousoView(PermessoMixin, View):
+    """Anteprima e passaggio dei DPI monouso del Patrimonio nelle Scorte."""
+
+    permission_required = ("magazzino.movimenta_scorte", "patrimonio.change_bene")
+
+    def _luoghi(self, request):
+        return _vedi(Luogo.objects.filter(attivo=True), request.user).order_by("nome")
+
+    def get(self, request):
+        from . import monouso
+
+        luoghi = self._luoghi(request)
+        scelto = luoghi.filter(pk=request.GET.get("luogo") or 0).first() or luoghi.first()
+        return render(request, "magazzino/monouso.html", {
+            "righe": monouso.anteprima(scelto.sezione if scelto else None),
+            "luoghi": luoghi, "scelto": scelto,
+        })  # fmt: skip
+
+    def post(self, request):
+        from . import monouso
+
+        luogo = get_object_or_404(self._luoghi(request), pk=request.POST.get("luogo") or 0)
+        fatti, errori = monouso.porta(request.user, luogo=luogo)
+        if fatti:
+            messages.success(request, f"Passati nelle Scorte: {len(fatti)} articoli.")
+        for e in errori:
+            messages.error(request, e)
+        if not fatti and not errori:
+            messages.info(request, "Nessun DPI monouso da passare.")
+        return redirect("magazzino:scorte")

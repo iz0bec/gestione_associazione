@@ -29,26 +29,10 @@ ORIGINE = "ordine_servizio"
 
 
 def materiale_di_consumo(servizio):
-    """Il materiale delle scorte già scaricato per il servizio, per articolo (se il modulo
-    Scorte è acceso)."""
-    from apps.core import moduli
+    """Materiale delle Scorte richiesto (previsto per gli iscritti) e già scaricato."""
+    from . import consumi
 
-    if "magazzino" in moduli.spenti():
-        return []
-    from apps.magazzino.servizi import validi
-
-    righe = {}
-    for m in validi().filter(servizio=servizio).select_related("articolo", "luogo"):
-        r = righe.setdefault(
-            m.articolo_id, {"articolo": m.articolo, "quantita": 0, "luoghi": set()}
-        )
-        r["quantita"] -= m.segno * m.quantita
-        r["luoghi"].add(m.luogo.nome)
-    return [
-        {**r, "luoghi": ", ".join(sorted(r["luoghi"]))}
-        for r in sorted(righe.values(), key=lambda r: r["articolo"].nome)
-        if r["quantita"]
-    ]
+    return consumi.riepilogo(servizio)
 
 
 def dati(servizio):

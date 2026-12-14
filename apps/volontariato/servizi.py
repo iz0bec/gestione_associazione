@@ -196,7 +196,12 @@ def salva_servizio(form, utente):
     servizio.save()
     form.save_m2m()  # qualifiche e dispositivi richiesti
     form.salva_quantita(servizio)
+    form.salva_scorte(servizio)
     if nuovo and servizio.tipo_id:  # vuoti: quelli del modello
+        from . import consumi
+
+        if consumi.attivo():
+            consumi.copia_da_modello(servizio, servizio.tipo)
         if not servizio.qualifiche_richieste.exists():
             servizio.qualifiche_richieste.set(servizio.tipo.qualifiche_richieste.all())
         if not servizio.dpi_richiesti.exists():
@@ -228,6 +233,7 @@ def iniziali_da_modello(modello, giorno):
         "qualifiche_richieste": [t.pk for t in modello.qualifiche_richieste.all()],
         "dpi_richiesti": [b.pk for b in modello.dpi_richiesti.all()],
         "quantita_dpi": _quantita(DpiModello, modello=modello),
+        **_scorte(modello),
     }  # fmt: skip
 
 
@@ -253,6 +259,7 @@ def iniziali_da_servizio(servizio):
         "qualifiche_richieste": [t.pk for t in servizio.qualifiche_richieste.all()],
         "dpi_richiesti": [b.pk for b in servizio.dpi_richiesti.all()],
         "quantita_dpi": _quantita(DpiRichiesto, servizio=servizio),
+        **_scorte(servizio),
     }  # fmt: skip
 
 
@@ -269,6 +276,7 @@ def modello_da_servizio(servizio):
         "qualifiche_richieste": [t.pk for t in servizio.qualifiche_richieste.all()],
         "dpi_richiesti": [b.pk for b in servizio.dpi_richiesti.all()],
         "quantita_dpi": _quantita(DpiRichiesto, servizio=servizio),
+        **_scorte(servizio),
     }  # fmt: skip
 
 
@@ -292,8 +300,15 @@ def salva_tipo_servizio(form, utente):
     dettagli = {} if nuovo else campi_modificati(form)
     tipo = form.save()
     form.salva_quantita(tipo)
+    form.salva_scorte(tipo)
     registra(Azione.CREAZIONE if nuovo else Azione.MODIFICA, tipo, utente=utente, **dettagli)
     return tipo
+
+
+def _scorte(istanza):
+    """Materiale di consumo richiesto, per i valori iniziali di un modulo."""
+    righe = {r.articolo_id: r.quantita for r in istanza.scorte_richieste.all()}
+    return {"scorte_richieste": list(righe), "quantita_scorte": righe}
 
 
 def _quantita(attraverso, **filtro):

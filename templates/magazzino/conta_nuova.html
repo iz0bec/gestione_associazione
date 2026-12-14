@@ -16,7 +16,7 @@
   </div>
   <div class="table-responsive"><table class="table table-vcenter card-table">
     <thead><tr><th>Articolo</th><th class="text-end">Atteso</th><th class="w-25">Contato</th></tr></thead>
-    <tbody>{% for r, campo in form.campi_righe %}<tr><td><label for="{{ campo.id_for_label }}">{{ r.articolo }}{% if r.lotto %} · lotto {{ r.lotto.codice }}{% endif %}</label></td><td class="text-end">{{ r.attesa }} {{ r.articolo.unita }}</td><td><input class="form-control{% if campo.errors %} is-invalid{% endif %}" type="number" min="0" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" value="{{ campo.value|default_if_none:'' }}"></td></tr>{% empty %}<tr><td colspan="3" class="text-secondary">Niente da contare in questo luogo.</td></tr>{% endfor %}</tbody>
+    <tbody>{% for r, campo in form.campi_righe %}<tr><td><label for="{{ campo.id_for_label }}">{{ r.articolo }}{% if r.lotto %} · lotto {{ r.lotto.codice }}{% endif %}</label></td><td class="text-end">{{ r.attesa|floatformat:"-3" }} {{ r.articolo.unita }}</td><td><input class="form-control{% if campo.errors %} is-invalid{% endif %}" type="number" min="0" step="any" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" value="{{ campo.value|default_if_none:'' }}"></td></tr>{% empty %}<tr><td colspan="3" class="text-secondary">Niente da contare in questo luogo.</td></tr>{% endfor %}</tbody>
   </table></div>
   <div class="card-body">{{ form.note.as_field_group }}</div>
   <div class="card-footer d-flex"><a class="btn btn-link" href="{% url 'magazzino:conte' %}">Annulla</a><button class="btn btn-primary ms-auto" type="submit">Registra la conta</button></div>

@@ -9,6 +9,7 @@
 # ******************************************************
 
 from datetime import date, timedelta
+from decimal import Decimal
 
 from django import forms
 
@@ -71,7 +72,9 @@ def _luoghi(articolo):
 
 class _MovimentoBase(StileMixin, forms.Form):
     luogo = forms.ModelChoiceField(queryset=None)
-    quantita = forms.IntegerField(label="Quantità", min_value=1)
+    quantita = forms.DecimalField(
+        label="Quantità", min_value=Decimal("0.001"), max_digits=12, decimal_places=3
+    )
     data = forms.DateField(widget=CampoData, initial=date.today)
 
     def __init__(self, *args, articolo, **kwargs):
@@ -165,7 +168,9 @@ class TrasferimentoForm(StileMixin, forms.Form):
     a = forms.ModelChoiceField(label="A", queryset=None,
                                help_text="Un luogo di un'altra sezione è una cessione: lo scarico "
                                "qui e il carico là sono registrati insieme.")  # fmt: skip
-    quantita = forms.IntegerField(label="Quantità", min_value=1)
+    quantita = forms.DecimalField(
+        label="Quantità", min_value=Decimal("0.001"), max_digits=12, decimal_places=3
+    )
     data = forms.DateField(widget=CampoData, initial=date.today)
     lotto = forms.ModelChoiceField(queryset=None, required=False,
                                    empty_label="Prima quello che scade prima")  # fmt: skip
@@ -217,7 +222,13 @@ class AcquistoForm(_SezioneMixin, StileMixin, forms.Form):
 class RigaAcquistoForm(StileMixin, forms.Form):
     articolo = forms.ModelChoiceField(queryset=None, required=False)
     luogo = forms.ModelChoiceField(queryset=None, required=False)
-    quantita = forms.IntegerField(label="Quantità", min_value=1, required=False)
+    quantita = forms.DecimalField(
+        label="Quantità",
+        min_value=Decimal("0.001"),
+        max_digits=12,
+        decimal_places=3,
+        required=False,
+    )
     costo_unitario = forms.DecimalField(label="Prezzo unitario (€, IVA compresa)", min_value=0,
                                         decimal_places=4, required=False)  # fmt: skip
     lotto = forms.CharField(max_length=60, required=False, help_text="Solo per gli articoli con "
@@ -288,7 +299,8 @@ class ContaForm(StileMixin, forms.Form):
         self.righe = righe
         for r in righe:
             nome = self.chiave(r)
-            self.fields[nome] = forms.IntegerField(
+            self.fields[nome] = forms.DecimalField(
+                max_digits=12, decimal_places=3,
                 label=f"{r['articolo']}" + (f" · lotto {r['lotto'].codice}" if r["lotto"] else ""),
                 min_value=0, required=False,
             )  # fmt: skip

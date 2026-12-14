@@ -3,7 +3,7 @@
   Descrizione: DPI del servizio (distribuzione, ritiro con esito) e resoconto: nella scheda del servizio e nell'area personale del responsabile (area=True)
   Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
 {% endcomment %}
-{% if area or dpi_richiesti or dpi_righe or dpi_consumati or dpi_gestisce or resoconto or servizio.ordine_numero %}
+{% if area or dpi_richiesti or dpi_righe or dpi_consumati or dpi_gestisce or resoconto or servizio.ordine_numero or scorte_righe or scorte_registrabili %}
 <div class="card {% if area %}mb-3{% else %}mt-3{% endif %}" id="{% if area %}servizio-{{ servizio.pk }}{% else %}dpi{% endif %}">
   <div class="card-header">{% if area %}<div><h2 class="card-title"><i class="ti ti-user-star me-1"></i>Sei responsabile: {{ servizio.titolo }}</h2><div class="small text-secondary">{{ servizio.inizio|date:"D d/m/Y H:i" }}–{{ servizio.fine|date:"H:i" }}{% if servizio.luogo %} · {{ servizio.luogo }}{% endif %} · partecipanti: {% for p in servizio.iscritti %}{{ p.soggetto.nome_completo }}{% if not forloop.last %}, {% endif %}{% empty %}nessuno{% endfor %}</div></div>{% else %}<h3 class="card-title"><i class="ti ti-shield-half me-1"></i>DPI e resoconto</h3>{% endif %}
     {% if not area %}<div class="card-actions"><a class="btn btn-sm" href="{% url 'volontariato:resoconto_pdf' servizio.pk %}" target="_blank" rel="noopener" data-stampa><i class="ti ti-file-type-pdf me-1"></i>Resoconto PDF</a></div>{% endif %}
@@ -14,6 +14,24 @@
     <a class="btn btn-sm" href="{% if area %}{% url 'area:ordine' servizio.pk %}{% else %}{% url 'volontariato:ordine_pdf' servizio.pk %}{% endif %}" target="_blank" rel="noopener" data-stampa><i class="ti ti-file-type-pdf me-1"></i>{% if servizio.ordine_numero %}Ordine PDF{% else %}Anteprima{% endif %}</a>
     {% if ordine_gestisce %}<form method="post" action="{% if area %}{% url 'area:impiego' servizio.pk 'ordine' %}{% else %}{% url 'volontariato:impiego' servizio.pk 'ordine' %}{% endif %}">{% csrf_token %}<button class="btn btn-sm" type="submit"><i class="ti ti-stamp me-1"></i>{% if servizio.ordine_numero %}Aggiorna{% else %}Emetti{% endif %}</button></form>
     <form method="post" action="{% if area %}{% url 'area:impiego' servizio.pk 'ordine_invia' %}{% else %}{% url 'volontariato:impiego' servizio.pk 'ordine_invia' %}{% endif %}">{% csrf_token %}<button class="btn btn-sm" type="submit" data-conferma="Inviare l'ordine di servizio per email agli iscritti e al responsabile?"><i class="ti ti-send me-1"></i>Invia ai partecipanti</button></form>{% endif %}
+  </div>{% endif %}
+  {% if scorte_righe or scorte_altre %}<div class="card-body border-bottom">
+    <div class="small text-secondary mb-1">Materiale di consumo (Scorte){% if scorte_registrabili %}: indica quanto è stato preso e da dove, si scarica dalle scorte{% endif %}</div>
+    <form method="post" action="{% if area %}{% url 'area:impiego' servizio.pk 'consumi' %}{% else %}{% url 'volontariato:impiego' servizio.pk 'consumi' %}{% endif %}">{% csrf_token %}
+    <div class="table-responsive"><table class="table table-sm table-vcenter mb-2">
+      <thead><tr><th>Articolo</th><th class="text-end">Previsto</th><th class="text-end">Consumato</th>{% if scorte_registrabili %}<th>Preso da</th><th>Quantità</th>{% else %}<th class="text-end">Disponibile</th>{% endif %}</tr></thead>
+      <tbody>{% for r in scorte_righe %}<tr>
+        <td>{{ r.articolo.nome }}{% if r.quantita %} <span class="small text-secondary">{{ r.quantita|floatformat:"-3" }}{% if r.a_persona %} a persona{% endif %}</span>{% endif %}</td>
+        <td class="text-end">{% if r.previsto is not None %}{{ r.previsto|floatformat:"-3" }}{% else %}—{% endif %}</td>
+        <td class="text-end">{{ r.consumato|floatformat:"-3" }} {{ r.articolo.get_unita_display }}</td>
+        {% if scorte_registrabili %}<td>{% if r.luoghi %}<select class="form-select form-select-sm" name="l_{{ r.articolo.pk }}" aria-label="Luogo di {{ r.articolo.nome }}">{% for lu, q in r.luoghi %}<option value="{{ lu.pk }}">{{ lu.nome }} ({{ q|floatformat:"-3" }})</option>{% endfor %}</select>{% else %}<span class="badge bg-red-lt">esaurito</span>{% endif %}</td>
+        <td>{% if r.luoghi %}<input class="form-control form-control-sm" type="number" min="0" step="any" name="q_{{ r.articolo.pk }}" value="{% if r.da_registrare %}{{ r.da_registrare|floatformat:'-3' }}{% endif %}" aria-label="Quantità di {{ r.articolo.nome }}">{% endif %}</td>
+        {% else %}<td class="text-end">{{ r.disponibile|floatformat:"-3" }}</td>{% endif %}
+      </tr>{% endfor %}
+      {% if scorte_altre %}<tr><td colspan="3"><select class="form-select form-select-sm" name="x" aria-label="Altro materiale"><option value="">Altro materiale…</option>{% for valore, etichetta in scorte_altre %}<option value="{{ valore }}">{{ etichetta }}</option>{% endfor %}</select></td><td colspan="2"><input class="form-control form-control-sm" type="number" min="0" step="any" name="xq" aria-label="Quantità di altro materiale"></td></tr>{% endif %}</tbody>
+    </table></div>
+    {% if scorte_registrabili %}<button class="btn btn-sm" type="submit"><i class="ti ti-package-export me-1"></i>Registra i consumi</button>{% endif %}
+    </form>
   </div>{% endif %}
   {% if dpi_richiesti %}<div class="card-body border-bottom">
     <div class="small text-secondary mb-1">Dispositivi richiesti: individuali e monouso a ogni partecipante, collettivi al servizio</div>

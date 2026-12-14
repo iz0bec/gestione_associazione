@@ -18,7 +18,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Case, F, IntegerField, Q, Sum, When
+from django.db.models import Case, DecimalField, F, Q, Sum, When
 
 from apps.core.audit import Azione, campi_modificati, registra
 
@@ -37,6 +37,12 @@ class OperazioneNonValida(ValidationError):
     pass
 
 
+def _testo(numero):
+    """Quantità per le righe della conta (JSON): senza zeri inutili, es. «2.5», «10»."""
+    testo = f"{Decimal(numero).normalize():f}"
+    return "0" if testo in ("-0", "0") else testo
+
+
 def _q(valore):
     return (valore or Decimal("0")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
@@ -46,7 +52,8 @@ def _q(valore):
 
 def _con_segno():
     return Sum(Case(When(causale__in=Movimento.CARICHI, then=F("quantita")),
-                    default=-F("quantita"), output_field=IntegerField()))  # fmt: skip
+                    default=-F("quantita"),
+                    output_field=DecimalField(max_digits=15, decimal_places=3)))  # fmt: skip
 
 
 def validi():
@@ -156,8 +163,8 @@ def _controlla(articolo, luogo, quantita, data):
         raise OperazioneNonValida(f"Il luogo «{luogo}» non è più in uso.")
     if articolo.sezione_id != luogo.sezione_id:
         raise OperazioneNonValida("Il luogo appartiene a un'altra sezione.")
-    if not quantita or quantita < 1:
-        raise OperazioneNonValida("Indicare una quantità di almeno 1.")
+    if not quantita or quantita <= 0:
+        raise OperazioneNonValida("Indicare una quantità maggiore di zero.")
     if data > date.today():
         raise OperazioneNonValida("La data non può essere futura.")
 
@@ -468,8 +475,8 @@ def registra_conta(luogo, *, data, eseguita_da, conteggi, utente, note=""):
                     lotto=r["lotto"], conta=conta, motivo="Conta", audit=False)  # fmt: skip
         a.refresh_from_db()
         righe.append({"articolo": a.nome, "unita": a.unita,
-                      "lotto": str(r["lotto"]) if r["lotto"] else "", "attesa": attesa,
-                      "contata": contata, "differenza": diff,
+                      "lotto": str(r["lotto"]) if r["lotto"] else "", "attesa": _testo(attesa),
+                      "contata": _testo(contata), "differenza": _testo(diff) if diff else "",
                       "valore_differenza": str(_q((a.costo_medio or 0) * diff))
                       if a.costo_medio is not None and diff else ""})  # fmt: skip
     if not righe:

@@ -16,7 +16,7 @@
 <p>Conta del {{ conta.data|date:"d/m/Y" }} eseguita da {{ conta.eseguita_da }}{% if conta.sezione %} ({{ conta.sezione }}){% endif %}.</p>
 <table>
   <thead><tr><th>Articolo</th><th>Lotto</th><th class="num">Atteso</th><th class="num">Contato</th><th class="num">Differenza</th><th class="num">Valore della differenza</th></tr></thead>
-  <tbody>{% for r in conta.righe %}<tr><td>{{ r.articolo }}</td><td>{{ r.lotto }}</td><td class="num">{{ r.attesa }} {{ r.unita }}</td><td class="num">{{ r.contata }}</td><td class="num">{% if r.differenza %}{% if r.differenza > 0 %}+{% endif %}{{ r.differenza }}{% endif %}</td><td class="num">{% if r.valore_differenza %}{{ r.valore_differenza }} €{% endif %}</td></tr>{% endfor %}</tbody>
+  <tbody>{% for r in conta.righe %}<tr><td>{{ r.articolo }}</td><td>{{ r.lotto }}</td><td class="num">{{ r.attesa }} {{ r.unita }}</td><td class="num">{{ r.contata }}</td><td class="num">{% if r.differenza %}{% if r.differenza|first != "-" %}+{% endif %}{{ r.differenza }}{% endif %}</td><td class="num">{% if r.valore_differenza %}{{ r.valore_differenza }} €{% endif %}</td></tr>{% endfor %}</tbody>
 </table>
 {% if conta.note %}<p>{{ conta.note|linebreaksbr }}</p>{% endif %}
 <p class="piccolo">Le differenze sono state registrate come rettifiche di conta nel registro dei movimenti.</p>

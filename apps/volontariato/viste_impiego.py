@@ -24,7 +24,7 @@ from apps.core.views import PermessoMixin
 from apps.patrimonio import dpi
 from apps.patrimonio.models import DistribuzioneDPI
 
-from . import ordine, servizi
+from . import consumi, ordine, servizi
 from .forms import DistribuzioneForm, ResocontoForm, TipoServizioForm
 from .models import Resoconto, Servizio, TipoServizio
 
@@ -53,7 +53,12 @@ def contesto(servizio, *, utente=None, soggetto=None):
     except Resoconto.DoesNotExist:
         resoconto = None
     aperto = servizio.stato == Servizio.Stato.PROGRAMMATO
+    scorte = consumi.riepilogo(servizio) if consumi.attivo() else []
+    scorte_registrabili = (consumi.attivo() and gestisce
+                           and servizio.stato != Servizio.Stato.ANNULLATO)  # fmt: skip
     return {
+        "scorte_righe": scorte, "scorte_registrabili": scorte_registrabili,
+        "scorte_altre": _altre_scorte(servizio, scorte) if scorte_registrabili else [],
         "dpi_righe": [d for d in righe if not d.monouso],
         "dpi_individuali": [d for d in righe if not (d.collettivo or d.monouso)],
         "dpi_collettivi": [d for d in righe if d.collettivo],
@@ -70,6 +75,61 @@ def contesto(servizio, *, utente=None, soggetto=None):
         "resoconto_scrivibile": gestisce and servizio.stato != Servizio.Stato.ANNULLATO
         and servizio.inizio <= timezone.now(),
     }  # fmt: skip
+
+
+def _altre_scorte(servizio, righe):
+    """Articoli in giacenza non ancora fra le righe: (valore «articolo:luogo», etichetta)."""
+    from collections import defaultdict
+    from decimal import Decimal
+
+    from django.db.models import Q
+
+    from apps.magazzino.servizi import giacenze_articolo
+
+    gia = {r["articolo"].pk for r in righe}
+    scelte = []
+    for a in consumi.articoli().filter(Q(sezione__isnull=True) | Q(sezione=servizio.sezione)):
+        if a.pk in gia:
+            continue
+        per_luogo = defaultdict(Decimal)
+        for g in giacenze_articolo(a):
+            per_luogo[g["luogo"]] += g["quantita"]
+        scelte += [(f"{a.pk}:{lu.pk}", f"{a.nome} · {lu.nome} ({q:g} {a.get_unita_display()})")
+                   for lu, q in per_luogo.items() if q > 0]  # fmt: skip
+    return scelte
+
+
+def _righe_consumo(servizio, dati):
+    """Dal modulo «Registra i consumi»: [(articolo, luogo, quantità)]."""
+    from decimal import Decimal, InvalidOperation
+
+    from django.db.models import Q
+
+    from apps.magazzino.models import Articolo, Luogo
+
+    def numero(testo):
+        try:
+            q = Decimal((testo or "").replace(",", ".").strip() or "0")
+        except InvalidOperation:
+            raise servizi.OperazioneNonValida(f"Quantità non valida: «{testo}».") from None
+        if q < 0:
+            raise servizi.OperazioneNonValida("Le quantità non possono essere negative.")
+        return q
+
+    articoli = Articolo.objects.filter(Q(sezione__isnull=True) | Q(sezione=servizio.sezione))
+    coppie = [(k[2:], dati.get(k), dati.get(f"l_{k[2:]}")) for k in dati if k.startswith("q_")]
+    if (x := dati.get("x", "")) and ":" in x:
+        coppie.append((x.split(":")[0], dati.get("xq"), x.split(":")[1]))
+    righe = []
+    for art, q, luogo in coppie:
+        q = numero(q)
+        if not q:
+            continue
+        if not (str(art).isdigit() and str(luogo or "").isdigit()):
+            raise servizi.OperazioneNonValida("Scegli il luogo da cui è stato preso il materiale.")
+        a = get_object_or_404(articoli, pk=art)
+        righe.append((a, get_object_or_404(Luogo, pk=luogo, sezione_id=a.sezione_id), q))
+    return righe
 
 
 def esegui(servizio, azione, dati, *, utente=None, soggetto=None):
@@ -123,6 +183,10 @@ def esegui(servizio, azione, dati, *, utente=None, soggetto=None):
                                     dati.get("res-criticita", ""), utente=utente,
                                     soggetto=soggetto)  # fmt: skip
             msg.append(("success", "Resoconto salvato."))
+        elif azione == "consumi":
+            fatti = consumi.registra(servizio, _righe_consumo(servizio, dati), utente=utente,
+                                     soggetto=soggetto)  # fmt: skip
+            msg.append(("success", f"Consumi registrati nelle Scorte: {fatti}."))
         elif azione == "ordine":
             s = ordine.emetti(servizio, utente=utente, soggetto=soggetto)
             msg.append(("success", f"Ordine di servizio n. {s.codice_ordine} emesso: "
@@ -191,6 +255,7 @@ def dati_pdf(servizio):
     return {
         "servizio": servizio, "resoconto": resoconto, "righe": righe, "conta": conta,
         "presenti": presenti, "iscritti": iscritti, "organizzazione": Organizzazione.corrente(),
+        "consumo": consumi.riepilogo(servizio),
         "oggi": date.today(),
     }  # fmt: skip
 

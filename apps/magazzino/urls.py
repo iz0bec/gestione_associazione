@@ -30,6 +30,7 @@ urlpatterns = [
     path("movimenti/", views.MovimentiView.as_view(), name="movimenti"),
     path("movimenti/<int:pk>/annulla/", views.AnnullaView.as_view(), name="annulla"),
     path("luoghi/", views.LuoghiView.as_view(), name="luoghi"),
+    path("monouso/", views.MonousoView.as_view(), name="monouso"),
     path("luoghi/nuovo/", views.LuogoNuovoView.as_view(), name="luogo_nuovo"),
     path("luoghi/<int:pk>/", views.LuogoModificaView.as_view(), name="luogo"),
     path("acquisti/", views.AcquistiView.as_view(), name="acquisti"),

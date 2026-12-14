@@ -9,6 +9,7 @@
 # ******************************************************
 
 from datetime import date
+from decimal import Decimal
 
 from django import forms
 from django.db.models import Q
@@ -125,7 +126,48 @@ class _QuantitaDpi:
                 r.save(update_fields=["quantita"])
 
 
-class ServizioForm(_QuantitaDpi, StileMixin, forms.ModelForm):
+class _ScorteRichieste:
+    """Materiale di consumo delle Scorte (se il modulo è acceso): casella per articolo e
+    quantità, a persona per i monouso e per il servizio per il resto."""
+
+    def _prepara_scorte(self, articoli, iniziali=None):
+        from . import consumi
+
+        self.con_scorte = consumi.attivo()
+        if not self.con_scorte:
+            return
+        attuali = {}
+        if self.instance.pk:
+            attuali = {r.articolo_id: r.quantita for r in self.instance.scorte_richieste.all()}
+            articoli = articoli | articoli.model.objects.filter(pk__in=list(attuali))
+        iniziali = iniziali or (self.initial or {}).get("quantita_scorte", {})
+        self.fields["scorte_richieste"] = forms.ModelMultipleChoiceField(
+            label="Materiale di consumo (Scorte)", queryset=articoli.distinct(), required=False,
+            widget=forms.CheckboxSelectMultiple, initial=list(attuali) or list(iniziali),
+            help_text="Si propone nell'ordine di servizio e si scarica con «Registra i consumi».",
+        )  # fmt: skip
+        for a in self.fields["scorte_richieste"].queryset:
+            a_persona = consumi.a_persona_di(a)
+            self.fields[f"sq_{a.pk}"] = forms.DecimalField(
+                label=f"{'Quantità a persona' if a_persona else 'Quantità'}: {a.nome}",
+                min_value=Decimal("0.001"), max_digits=10, decimal_places=3, required=False,
+                initial=attuali.get(a.pk) or iniziali.get(a.pk) or 1,
+                help_text=f"In {a.get_unita_display()}, se l'articolo è richiesto: "
+                + ("a ogni partecipante." if a_persona else "per tutto il servizio."),
+            )  # fmt: skip
+
+    def salva_scorte(self, istanza):
+        if not getattr(self, "con_scorte", False):
+            return
+        from . import consumi
+
+        scelti = self.cleaned_data.get("scorte_richieste") or []
+        consumi.salva_richiesti(
+            istanza, {a: self.cleaned_data.get(f"sq_{a.pk}") or Decimal(1) for a in scelti}
+        )
+
+
+class ServizioForm(_ScorteRichieste, _QuantitaDpi, StileMixin, forms.ModelForm):
     class Meta:
         model = Servizio
         fields = ["titolo", "tipo", "ambito", "sezione", "inizio", "fine", "luogo", "posti",
@@ -182,6 +224,9 @@ class ServizioForm(_QuantitaDpi, StileMixin, forms.ModelForm):
             _in_turno(attivi) | Q(pk=self.instance.responsabile_id or 0)
         )
         self.fields["sezione"].queryset = sezioni
+        from . import consumi
+
+        self._prepara_scorte(consumi.articoli(sezioni))
         self.fields["evento"].queryset = Evento.objects.filter(annullato=False).order_by("-inizio")
         self.fields["evento"].help_text = "Facoltativo: l'evento dell'associazione a cui serve."
 
@@ -248,7 +293,7 @@ class ImpostazioniForm(StileMixin, forms.ModelForm):
 ACCETTA_ATTESTATO = "application/pdf,image/*"
 
 
-class TipoServizioForm(_QuantitaDpi, StileMixin, forms.ModelForm):
+class TipoServizioForm(_ScorteRichieste, _QuantitaDpi, StileMixin, forms.ModelForm):
     class Meta:
         model = TipoServizio
         fields = ["nome", "titolo", "ambito", "luogo", "testo", "note_servizio", "ora_inizio",
@@ -274,6 +319,9 @@ class TipoServizioForm(_QuantitaDpi, StileMixin, forms.ModelForm):
             .order_by("nome")
         )
         self.fields["qualifiche_richieste"].queryset = TipoQualifica.objects.filter(attivo=True)
+        from . import consumi
+
+        self._prepara_scorte(consumi.articoli())
         self.fields["ambito"].queryset = _ambiti()
         self.fields["durata_ore"].widget.attrs["step"] = "0.25"
         self.fields["ore_viaggio"].widget.attrs["step"] = "0.25"

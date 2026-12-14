@@ -18,7 +18,7 @@
   <thead><tr><th>Articolo</th><th>Categoria</th><th class="num">Giacenza</th><th class="num">Costo medio</th><th class="num">Valore</th><th>Note</th></tr></thead>
   <tbody>{% for a in righe %}<tr>
     <td>{{ a.nome }}{% if a.sezione and not sezione %}<br><span class="piccolo">{{ a.sezione }}</span>{% endif %}</td><td>{{ a.get_categoria_display }}</td>
-    <td class="num">{{ a.giacenza }} {{ a.unita }}</td>
+    <td class="num">{{ a.giacenza|floatformat:"-3" }} {{ a.unita }}</td>
     <td class="num">{% if a.costo_medio is not None %}{{ a.costo_medio|floatformat:"2g" }} €{% endif %}</td>
     <td class="num">{% if a.valore is not None %}{{ a.valore|floatformat:"2g" }} €{% endif %}</td>
     <td>{% if a.da_riordinare %}da riordinare (minimo {{ a.scorta_minima }}){% endif %}{% for lt in a.scaduti %} lotto {{ lt.codice }} scaduto il {{ lt.scadenza|date:"d/m/Y" }}{% endfor %}{% for lt in a.in_scadenza %} lotto {{ lt.codice }} scade il {{ lt.scadenza|date:"d/m/Y" }}{% endfor %}</td>

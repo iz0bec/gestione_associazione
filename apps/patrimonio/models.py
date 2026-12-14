@@ -221,6 +221,7 @@ class Uscita(ModelloBase):
         RESTITUZIONE = "restituzione", "Restituzione al proprietario (comodato)"
         DISMISSIONE = "dismissione", "Dismissione / distruzione"
         SMARRIMENTO = "smarrimento", "Smarrimento o furto"
+        SCORTE = "scorte", "Passato alle Scorte (materiale di consumo)"
 
     class Rientro(models.TextChoices):
         INTEGRO = "integro", "Integro"

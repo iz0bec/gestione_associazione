@@ -18,13 +18,25 @@
       {% if perms.magazzino.view_conta %}<a class="dropdown-item" href="{% url 'magazzino:conte' %}"><i class="ti ti-list-check me-2"></i>Conte</a>{% endif %}
       {% if perms.magazzino.view_luogo %}<a class="dropdown-item" href="{% url 'magazzino:luoghi' %}"><i class="ti ti-map-pin me-2"></i>Luoghi</a>{% endif %}
       {% if perms.magazzino.view_delegato %}<a class="dropdown-item" href="{% url 'magazzino:delegato' %}"><i class="ti ti-user-check me-2"></i>Delegato al magazzino</a>{% endif %}
+      {% if perms.magazzino.movimenta_scorte and perms.patrimonio.change_bene %}<a class="dropdown-item" href="{% url 'magazzino:monouso' %}"><i class="ti ti-arrows-exchange me-2"></i>DPI monouso dal Patrimonio</a>{% endif %}
     </div>
   </div>
+  {% if perms.magazzino.view_luogo %}<a class="btn" href="{% url 'magazzino:luoghi' %}"><i class="ti ti-map-pin me-1"></i>Luoghi</a>{% endif %}
   {% if perms.magazzino.movimenta_scorte %}<a class="btn" href="{% url 'magazzino:acquisto_nuovo' %}"><i class="ti ti-shopping-cart me-1"></i>Nuovo acquisto</a>{% endif %}
   {% if perms.magazzino.add_articolo %}<a class="btn btn-primary" href="{% url 'magazzino:articolo_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo articolo</a>{% endif %}
 </div>
 {% endblock %}
 {% block contenuto %}
+{% if senza_luoghi or senza_articoli %}<div class="card mb-3"><div class="card-body">
+  <h3 class="card-title">Per cominciare</h3>
+  <ol class="mb-2">
+    <li class="mb-1">{% if senza_luoghi %}<strong>Crea i luoghi</strong> dove tieni il materiale (sede, deposito, mezzo, zaino):{% if perms.magazzino.add_luogo %} <a class="btn btn-sm ms-1" href="{% url 'magazzino:luogo_nuovo' %}"><i class="ti ti-map-pin me-1"></i>Nuovo luogo</a>{% endif %}{% else %}<span class="text-secondary">Luoghi creati</span> (<a href="{% url 'magazzino:luoghi' %}">elenco</a>).{% endif %}</li>
+    <li class="mb-1">{% if senza_articoli %}<strong>Crea gli articoli</strong> (guanti, garze, carta…) con unità e scorta minima:{% if perms.magazzino.add_articolo %} <a class="btn btn-sm ms-1" href="{% url 'magazzino:articolo_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo articolo</a>{% endif %}{% else %}<span class="text-secondary">Articoli creati.</span>{% endif %}</li>
+    <li class="mb-1">Dalla scheda di ogni articolo, <strong>Carico</strong> con causale «Giacenza iniziale» per ogni luogo: le quantità nascono solo dai movimenti.</li>
+    {% if perms.magazzino.movimenta_scorte and perms.patrimonio.change_bene %}<li>Se nel Patrimonio hai DPI <strong>monouso</strong>, portali qui: <a href="{% url 'magazzino:monouso' %}">DPI monouso dal Patrimonio</a>.</li>{% endif %}
+  </ol>
+  <div class="small text-secondary">Uso o consumo? Lo spiega il manuale (pulsante <strong>?</strong> in alto).</div>
+</div></div>{% endif %}
 {% if acquisti_da_registrare %}<div class="alert alert-info"><a href="{% url 'magazzino:acquisti' %}?stato=da_registrare">{{ acquisti_da_registrare }} acquist{{ acquisti_da_registrare|pluralize:"o,i" }}</a> in attesa della registrazione in prima nota.</div>{% endif %}
 <div class="row row-cards mb-3">
   <div class="col-sm-4"><div class="card"><div class="card-body"><div class="subheader">Da riordinare</div><div class="h1 mb-0">{{ da_riordinare }}</div></div></div></div>
@@ -50,7 +62,7 @@
         {% for a in righe %}
           <tr>
             <td><a class="text-reset fw-medium" href="{{ a.get_absolute_url }}">{{ a.nome }}</a>{% if not a.attivo %} <span class="badge bg-secondary-lt">non in uso</span>{% endif %}<div class="small text-secondary">{% if a.sezione %}{{ a.sezione }} · {% endif %}{{ a.get_categoria_display }}{% if a.codice %} · {{ a.codice }}{% endif %}</div></td>
-            <td class="text-end text-nowrap">{{ a.giacenza }} {{ a.unita }}{% if a.scorta_minima is not None %}<div class="small text-secondary">minimo {{ a.scorta_minima }}</div>{% endif %}</td>
+            <td class="text-end text-nowrap">{{ a.giacenza|floatformat:"-3" }} {{ a.unita }}{% if a.scorta_minima is not None %}<div class="small text-secondary">minimo {{ a.scorta_minima }}</div>{% endif %}</td>
             <td class="text-end d-none d-md-table-cell text-nowrap">{% if a.valore is not None %}{{ a.valore|floatformat:"2g" }} €{% else %}—{% endif %}</td>
             <td>{% if a.da_riordinare %}<span class="badge bg-orange-lt">da riordinare</span> {% endif %}{% for lt in a.scaduti %}<span class="badge bg-red-lt" title="Scaduto il {{ lt.scadenza|date:'d/m/Y' }}">lotto {{ lt.codice }} scaduto</span> {% endfor %}{% for lt in a.in_scadenza %}<span class="badge bg-orange-lt" title="Scade il {{ lt.scadenza|date:'d/m/Y' }}">lotto {{ lt.codice }} in scadenza</span> {% endfor %}</td>
           </tr>

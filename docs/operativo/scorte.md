@@ -73,6 +73,12 @@ Scorte.
 
 ## Come si comincia
 
+Se nel menu non c'è la voce **Scorte**, il modulo è spento: lo accende l'amministratore (o il
+segretario) in *Sistema → Organizzazione*, riquadro **Moduli facoltativi**, casella **Scorte**, poi
+**Salva**. La voce compare nel gruppo *Amministrazione* del menu; finché non ci sono luoghi e articoli
+la pagina mostra i passi per cominciare. I **luoghi** hanno il loro pulsante in alto nella pagina
+delle Scorte.
+
 1. **Accendere il modulo** in *Sistema → Organizzazione → Moduli facoltativi*.
 2. **Luoghi** (*Scorte → Altro → Luoghi*): dove si tiene il materiale. Tipi: sede, deposito o
    magazzino, mezzo, zaino o borsa, altro. Un solo livello: «Deposito», non «Deposito, scaffale 3».
@@ -122,7 +128,7 @@ importante: le stampe, i costi dei servizi e dei progetti e i controlli dipendon
 | Causale | Quando | Cosa indicare |
 |---|---|---|
 | **Consumo** | uso generico per l'attività ordinaria (es. carta in sede) | note facoltative |
-| **Consumo in un servizio** | materiale usato in un servizio o turno | il **servizio**: il costo finisce nel suo resoconto |
+| **Consumo in un servizio** | materiale usato in un servizio o turno (anche da *Registra i consumi* nel servizio) | il **servizio**: compare nel suo resoconto |
 | **Uso in un evento** | materiale per una cerimonia, una gita, una festa | l'**evento** |
 | **Dato a una persona** | materiale consegnato a qualcuno e non restituito (gadget, kit, materiale a un volontario) | la **persona** e il **motivo**, obbligatori: resta nella sua scheda |
 | **Ceduto a un'altra sezione** | materiale passato a un'altra sezione | dal **Trasferimento**, scegliendo un luogo dell'altra sezione |
@@ -156,6 +162,37 @@ I movimenti non si cancellano: si **annullano** (icona ✕ nella scheda dell'art
 Il movimento resta nel registro, barrato. Un trasferimento o una cessione si annullano insieme alla
 parte collegata. Non si annulla un carico già consumato (prima si annullano gli scarichi), né un
 acquisto già registrato in prima nota (prima si annulla il movimento in Tesoreria).
+
+## Nei servizi dei volontari
+
+Con le Scorte accese, nel **servizio** (e nel **modello di servizio**) si indica il **materiale di
+consumo** richiesto: per gli articoli di categoria *monouso* la quantità è **a persona** (es. 2 paia
+di guanti a ogni partecipante), per gli altri è **per tutto il servizio** (es. 1 flacone di
+disinfettante). Il materiale compare nell'**ordine di servizio** con il totale previsto.
+
+Nella scheda **DPI e resoconto** del servizio (e nell'area personale del responsabile) la tabella
+*Materiale di consumo* mostra previsto, già consumato e da dove prenderlo (il luogo più fornito per
+primo). **Registra i consumi** scarica le quantità indicate con la causale «Consumo in un servizio»;
+la riga *Altro materiale* aggiunge ciò che non era previsto. Il consumato finisce nel **resoconto**.
+Lo possono fare la segreteria del volontariato e il **responsabile del servizio** dal telefono (lo
+scarico porta il suo nome), anche se non hanno il permesso di movimentare le scorte.
+
+### I DPI monouso del Patrimonio
+
+Prima delle Scorte i guanti e le mascherine si registravano nel Patrimonio come **DPI monouso**. Una
+volta accese le Scorte conviene portarli qui: *Scorte → Altro → DPI monouso dal Patrimonio* mostra
+l'**anteprima** (pezzi di oggi, già consumati, servizi e modelli che li chiedono) e, scelto il luogo,
+**Passa nelle Scorte**:
+
+- per ogni DPI monouso nasce un **articolo** (o si usa quello con lo stesso nome) con la scorta minima;
+- la **giacenza iniziale** è pezzi di oggi + già consumati, al valore di acquisizione, e i **consumi
+  dei servizi** diventano scarichi: la giacenza resta quella di oggi e la storia non si perde;
+- servizi e modelli passano dal DPI richiesto al **materiale di consumo** richiesto;
+- il bene esce dal Patrimonio con l'uscita **«Passato alle Scorte»** (resta nello storico con le
+  distribuzioni).
+
+Si può ripetere: i beni già passati non si toccano. Chi non accende le Scorte continua a usare i DPI
+monouso del Patrimonio come prima.
 
 ## Acquisti e prima nota
 
@@ -213,6 +250,7 @@ mostrano «—».
 - **Rendiconto per cassa** (Mod. D o E): il valore delle scorte **non** ci entra. L'acquisto è
   un'uscita il giorno in cui si paga; le rimanenze non si registrano. Il gestionale non scrive mai da
   solo in Tesoreria consumi, rimanenze o donazioni.
+- **Quantità con decimali**: per litri, kg e metri si scrive anche 0,5 (fino a tre decimali).
 - **Bilancio per competenza**: chi lo adotta trova nella **stampa della situazione** il prospetto delle
   **rimanenze** al costo medio, da consegnare a chi lo redige.
 

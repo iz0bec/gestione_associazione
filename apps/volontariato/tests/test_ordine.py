@@ -117,8 +117,8 @@ def test_materiale_di_consumo_dalle_scorte(segr):
     scorte.scarica(guanti, luogo, Decimal(20), causale="servizio", servizio=s,
                    data=date.today(), utente=segr)  # fmt: skip
     righe = ordine.materiale_di_consumo(s)
-    assert [(r["articolo"].nome, r["quantita"], r["luoghi"]) for r in righe] == [
-        ("Guanti in nitrile", Decimal(20), "Deposito")
+    assert [(r["articolo"].nome, r["consumato"], r["previsto"]) for r in righe] == [
+        ("Guanti in nitrile", Decimal(20), None)
     ]
 
 

@@ -108,7 +108,9 @@ DB di sviluppo: `compose.dev.yaml` (Docker, 127.0.0.1:55432) oppure cluster loca
   numero di inventario; giacenze solo calcolate dai movimenti, operazioni solo da `magazzino.servizi`
   (mai cancellare: `annulla`); acquisti → proposta di prima nota registrata dalla tesoreria
   (`registra_in_prima_nota`/`aggancia_movimento`), mai il contrario; delegato al magazzino o, in
-  mancanza, tesoriere (`servizi.responsabile`, firma `"magazzino|tesoriere"`).
+  mancanza, tesoriere (`servizi.responsabile`, firma `"magazzino|tesoriere"`). Quantità decimali.
+  Nei servizi: materiale richiesto `ScortaRichiesta`/`ScortaModello`, consumi solo con
+  `volontariato.consumi.registra`; DPI monouso → scorte solo con `magazzino.monouso.porta`.
 - Documenti: modelli di stampa in `apps/documenti` (testi con segnaposto via `comunicazioni.servizi.componi`,
   HTML dell'utente neutralizzato prima del Markdown); stampa solo con `documenti.servizi.stampa`.
 - Codice fiscale: calcolo, controllo e correzioni solo da `apps/anagrafica/codice_fiscale.py` (luoghi dalla

@@ -73,7 +73,7 @@
     </div>{% empty %}<div class="list-group-item text-secondary">Nessun servizio in programma con iscrizioni aperte.</div>{% endfor %}
   </div>
 </div>{% endif %}
-{% for servizio, ctx in responsabile_di %}{% include "volontariato/_impiego.html" with area=True dpi_righe=ctx.dpi_righe dpi_individuali=ctx.dpi_individuali dpi_collettivi=ctx.dpi_collettivi dpi_consumati=ctx.dpi_consumati dpi_conta=ctx.dpi_conta dpi_richiesti=ctx.dpi_richiesti dpi_gestisce=ctx.dpi_gestisce dpi_distribuibile=ctx.dpi_distribuibile dpi_esiti=ctx.dpi_esiti form_distribuzione=ctx.form_distribuzione resoconto=ctx.resoconto form_resoconto=ctx.form_resoconto resoconto_scrivibile=ctx.resoconto_scrivibile ordine_gestisce=ctx.ordine_gestisce %}{% endfor %}
+{% for servizio, ctx in responsabile_di %}{% include "volontariato/_impiego.html" with area=True dpi_righe=ctx.dpi_righe dpi_individuali=ctx.dpi_individuali dpi_collettivi=ctx.dpi_collettivi dpi_consumati=ctx.dpi_consumati dpi_conta=ctx.dpi_conta dpi_richiesti=ctx.dpi_richiesti dpi_gestisce=ctx.dpi_gestisce dpi_distribuibile=ctx.dpi_distribuibile dpi_esiti=ctx.dpi_esiti form_distribuzione=ctx.form_distribuzione resoconto=ctx.resoconto form_resoconto=ctx.form_resoconto resoconto_scrivibile=ctx.resoconto_scrivibile ordine_gestisce=ctx.ordine_gestisce scorte_righe=ctx.scorte_righe scorte_registrabili=ctx.scorte_registrabili scorte_altre=ctx.scorte_altre %}{% endfor %}
 {% if qualifiche_area %}<div class="card mb-3">
   <div class="card-header"><h2 class="card-title">Le tue qualifiche</h2></div>
   <div class="list-group list-group-flush">

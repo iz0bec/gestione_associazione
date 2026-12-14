@@ -10,7 +10,7 @@
 {% block contenuto %}
 <form method="post" class="card" novalidate>{% csrf_token %}
   <div class="card-body">
-    <p><strong>{{ movimento.get_causale_display }}</strong> di {{ movimento.quantita }} {{ movimento.articolo.unita }} in {{ movimento.luogo }} del {{ movimento.data|date:"d/m/Y" }}.</p>
+    <p><strong>{{ movimento.get_causale_display }}</strong> di {{ movimento.quantita|floatformat:"-3" }} {{ movimento.articolo.unita }} in {{ movimento.luogo }} del {{ movimento.data|date:"d/m/Y" }}.</p>
     <p class="text-secondary small">Il movimento resta nel registro, barrato e con il motivo; un trasferimento o una cessione si annullano insieme alla parte collegata. Non si annulla un carico già consumato.</p>
     {{ form }}
   </div>

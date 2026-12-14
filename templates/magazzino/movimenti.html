@@ -27,7 +27,7 @@
         <td class="text-nowrap">{{ m.data|date:"d/m/Y" }}</td>
         <td><a href="{{ m.articolo.get_absolute_url }}">{{ m.articolo }}</a></td>
         <td>{{ m.get_causale_display }}</td>
-        <td class="text-end text-nowrap">{% if m.carico %}+{% else %}−{% endif %}{{ m.quantita }} {{ m.articolo.unita }}</td>
+        <td class="text-end text-nowrap">{% if m.carico %}+{% else %}−{% endif %}{{ m.quantita|floatformat:"-3" }} {{ m.articolo.unita }}</td>
         <td>{{ m.luogo }}{% if m.lotto %}<div class="small text-secondary">lotto {{ m.lotto.codice }}</div>{% endif %}</td>
         <td class="small">{% if m.soggetto %}{{ m.soggetto.nome_completo }}{% elif m.controparte_testo %}{{ m.controparte_testo }}{% endif %}{% if m.servizio %} · {{ m.servizio }}{% endif %}{% if m.evento %} · {{ m.evento }}{% endif %}{% if m.progetto %} · {{ m.progetto }}{% endif %}{% if m.motivo %}<div class="text-secondary">{{ m.motivo }}</div>{% endif %}</td>
       </tr>{% empty %}<tr><td colspan="6" class="text-secondary py-4 text-center">Nessun movimento.</td></tr>{% endfor %}</tbody>

@@ -184,7 +184,7 @@ def test_conta_con_rettifiche(segr, deposito):
     assert servizi.giacenza(a) == 8 and servizi.giacenza(b) == 3
     assert len(conta.differenze) == 2 and conta.rettifiche.count() == 2
     riga = next(r for r in conta.righe if r["articolo"] == "Guanti in nitrile")
-    assert riga["differenza"] == -2 and riga["valore_differenza"] == "-4.00"
+    assert riga["differenza"] == "-2" and riga["valore_differenza"] == "-4.00"
 
 
 def test_delegato_o_tesoriere_firme_e_avvisi(segr, deposito, settings):

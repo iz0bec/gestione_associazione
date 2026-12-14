@@ -143,6 +143,11 @@ emette solo per un servizio ancora da svolgere.
 
 ## DPI nei servizi e resoconto
 
+Con il modulo [Scorte](scorte.md) acceso, servizi e modelli indicano anche il **materiale di
+consumo** (guanti, garze, disinfettante), a persona o per il servizio, e nella stessa scheda si
+**registrano i consumi**, che si scaricano dalle scorte: vedi [Nei servizi dei
+volontari](scorte.md#nei-servizi-dei-volontari).
+
 Nel servizio (o nel modello) i **dispositivi richiesti** sono di tre tipi: gli **individuali** vanno a
 ogni partecipante, i **monouso** a ogni partecipante nella quantità indicata («Quantità a persona»,
 es. 2 paia di guanti), i **collettivi** al servizio nella quantità indicata (es. 8 coni). La scheda

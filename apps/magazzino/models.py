@@ -100,6 +100,10 @@ class Articolo(ModelloBase):
         help_text="Costo medio ponderato dei carichi con un prezzo o un valore (IVA compresa).",
     )  # fmt: skip
     avvisato_scorta_il = models.DateField(null=True, blank=True, editable=False)
+    bene_origine = models.OneToOneField(
+        "patrimonio.Bene", null=True, blank=True, on_delete=models.PROTECT, editable=False,
+        related_name="articolo_scorte", verbose_name="DPI monouso d'origine",
+    )  # fmt: skip
 
     class Meta:
         verbose_name = "articolo"
@@ -230,7 +234,8 @@ class Movimento(ModelloBase):
                               related_name="movimenti")  # fmt: skip
     data = models.DateField()
     causale = models.CharField(max_length=15, choices=Causale.choices)
-    quantita = models.PositiveIntegerField("quantità", validators=[MinValueValidator(1)])
+    quantita = models.DecimalField("quantità", max_digits=12, decimal_places=3,
+                                   validators=[MinValueValidator(Decimal("0.001"))])  # fmt: skip
     costo_unitario = models.DecimalField(
         "costo unitario", max_digits=12, decimal_places=4, null=True, blank=True,
         help_text="Carichi: prezzo d'acquisto o valore della donazione (IVA compresa). "

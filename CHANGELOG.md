@@ -23,6 +23,13 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   consumo dalle Scorte) e le **note di servizio** (anche standard nei modelli); numero annuale stabile,
   emissione e **invio per email ai partecipanti** dalla scheda del servizio o dall'area personale del
   responsabile.
+- **Materiale di consumo nei servizi** (Scorte accese): servizi e modelli indicano gli articoli
+  richiesti (a persona per i monouso, per il servizio per il resto); la segreteria o il responsabile
+  dall'area personale **registrano i consumi**, scaricati dalle scorte; previsto e consumato
+  nell'ordine di servizio e nel resoconto.
+- **DPI monouso dal Patrimonio alle Scorte**: anteprima e passaggio rieseguibile (articolo, giacenza
+  iniziale con i consumi passati, materiale richiesto da servizi e modelli, uscita «Passato alle
+  Scorte»).
 - Patrimonio: il **luogo** del bene si sceglie dall'elenco dei luoghi (l'ubicazione resta come
   dettaglio).
 - *Sistema → Organizzazione*: si accendono e si spengono i **moduli facoltativi** anche dopo la

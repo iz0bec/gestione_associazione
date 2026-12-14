@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scorte: anteprima e passaggio dei DPI monouso del Patrimonio nelle Scorte (giacenza, consumi dei servizi, materiale richiesto)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}DPI monouso dal Patrimonio{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'magazzino:scorte' %}">Scorte</a></div>{% endblock %}
+{% block titolo_pagina %}DPI monouso dal Patrimonio{% endblock %}
+{% block contenuto %}
+<div class="card mb-3"><div class="card-body">
+  <p>Guanti, mascherine e gli altri DPI <strong>monouso</strong> si consumano: il loro posto è nelle <strong>Scorte</strong>, non nell'inventario. Per ogni DPI monouso il gestionale:</p>
+  <ul class="mb-0">
+    <li>crea l'<strong>articolo</strong> (o usa quello con lo stesso nome) nel luogo scelto, con la scorta minima del DPI;</li>
+    <li>carica la <strong>giacenza iniziale</strong> (pezzi attuali + già consumati, al valore di acquisizione) e riporta i <strong>consumi dei servizi</strong> come scarichi: la giacenza resta quella di oggi;</li>
+    <li>sposta il DPI dal materiale richiesto di <strong>servizi e modelli</strong> al materiale di consumo;</li>
+    <li>registra l'<strong>uscita</strong> del bene «Passato alle Scorte»: resta nello storico del Patrimonio con le distribuzioni.</li>
+  </ul>
+</div></div>
+<div class="card">
+  <div class="card-header"><form method="get" class="d-flex gap-2 align-items-center"><label class="form-label mb-0" for="luogo">Luogo delle scorte</label>
+    <select class="form-select w-auto" id="luogo" name="luogo" data-invio-automatico>{% for lu in luoghi %}<option value="{{ lu.pk }}"{% if lu == scelto %} selected{% endif %}>{{ lu.nome }}{% if lu.sezione %} · {{ lu.sezione }}{% endif %}</option>{% endfor %}</select>
+    <noscript><button class="btn btn-sm" type="submit">Mostra</button></noscript></form></div>
+  <div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>DPI monouso</th><th class="text-end">Pezzi oggi</th><th class="text-end">Già consumati</th><th class="text-end">Servizi</th><th class="text-end">Modelli</th><th>Articolo</th></tr></thead>
+    <tbody>{% for r in righe %}<tr>
+      <td>{{ r.bene.nome }} <span class="small text-secondary">{{ r.bene.codice }}</span></td>
+      <td class="text-end">{{ r.giacenza }}</td><td class="text-end">{{ r.consumato }}</td>
+      <td class="text-end">{{ r.servizi }}</td><td class="text-end">{{ r.modelli }}</td>
+      <td>{% if r.articolo %}si aggiunge a «{{ r.articolo.nome }}»{% else %}nuovo{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6" class="text-secondary py-4 text-center">Nessun DPI monouso nel Patrimonio.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if righe %}<div class="card-footer">{% if scelto %}<form method="post">{% csrf_token %}<input type="hidden" name="luogo" value="{{ scelto.pk }}"><button class="btn btn-primary" type="submit" data-conferma="Passare {{ righe|length }} DPI monouso nelle Scorte, nel luogo «{{ scelto.nome }}»?"><i class="ti ti-arrows-exchange me-1"></i>Passa nelle Scorte</button></form>{% else %}<span class="text-secondary">Prima crea un <a href="{% url 'magazzino:luogo_nuovo' %}">luogo</a> delle scorte.</span>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}
