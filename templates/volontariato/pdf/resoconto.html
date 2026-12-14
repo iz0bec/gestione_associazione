@@ -1,0 +1,48 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Resoconto di un servizio dei volontari: presenze, DPI distribuiti e ritirati con l'esito, andamento e criticità, firme
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}{% load firme %}
+{% block titolo %}Resoconto - {{ servizio.titolo }}{% endblock %}
+{% block stile %}
+  h1 { font-size: 14pt; margin: 0 0 4pt; }
+  h2 { font-size: 11pt; margin: 12pt 0 4pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 4pt; }
+  th, td { border: .6pt solid #999; padding: 4pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #eee; font-size: 8.5pt; }
+  .testo { white-space: pre-line; }
+  .chiusura { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18pt; }
+  .firma { text-align: center; min-width: 40%; }
+{% endblock %}
+{% block contenuto %}
+<h1>Resoconto di servizio · {{ servizio.titolo }}</h1>
+<p>{{ servizio.inizio|date:"l d/m/Y" }}, dalle {{ servizio.inizio|date:"H:i" }} alle {{ servizio.fine|date:"H:i" }}{% if servizio.luogo %} · {{ servizio.luogo }}{% endif %}{% if servizio.tipo %} · {{ servizio.tipo }}{% endif %}<br>
+Responsabile: <strong>{{ servizio.responsabile.nome_completo|default:"non indicato" }}</strong> · {{ servizio.get_stato_display }}</p>
+
+<h2>Volontari</h2>
+{% if presenti %}<table><thead><tr><th>Presente</th><th>Ore</th></tr></thead><tbody>
+{% for p in presenti %}<tr><td>{{ p.soggetto.nome_completo }}</td><td>{{ p.ore|floatformat:"-2"|default:"—" }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p>Presenze non ancora confermate. Iscritti: {% for p in iscritti %}{{ p.soggetto.nome_completo }}{% if not forloop.last %}, {% endif %}{% empty %}nessuno{% endfor %}.</p>{% endif %}
+
+<h2>Dispositivi di protezione individuale</h2>
+{% if righe %}<table><thead><tr><th>Volontario</th><th>DPI</th><th>Restituito</th><th>Esito e note</th></tr></thead><tbody>
+{% for d in righe %}<tr><td>{{ d.soggetto.nome_completo }}</td><td>{{ d.bene.nome }} ({{ d.bene.codice }}){% if d.motivo_forzatura %}<br><em>forzato: {{ d.motivo_forzatura }}</em>{% endif %}</td>
+<td>{% if d.restituito_il %}{{ d.restituito_il|date:"d/m/Y H:i" }}{% else %}<strong>non restituito</strong>{% endif %}</td>
+<td>{% if d.esito %}<strong>{{ d.get_esito_display }}</strong>{% if d.note_esito %}: {{ d.note_esito }}{% endif %}{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+<p class="piccolo">Distribuiti {{ conta.distribuiti }} · efficienti {{ conta.efficiente }} · danneggiati {{ conta.danneggiato }} · smarriti {{ conta.smarrito }}{% if conta.in_corso %} · da ritirare {{ conta.in_corso }}{% endif %}{% if conta.forzati %} · forzati {{ conta.forzati }}{% endif %}</p>
+{% else %}<p>Nessun DPI distribuito per il servizio.</p>{% endif %}
+
+<h2>Andamento del servizio</h2>
+{% if resoconto %}<p class="testo">{{ resoconto.andamento }}</p>
+<h2>Problemi e incidenti</h2>
+<p class="testo">{{ resoconto.criticita|default:"Nessuno segnalato." }}</p>
+<p class="piccolo">Compilato da {{ resoconto.autore|default:"—" }} il {{ resoconto.compilato_il|date:"d/m/Y H:i" }}.</p>
+{% else %}<p>Resoconto non ancora compilato.</p>{% endif %}
+
+<div class="chiusura">
+  <div class="firma">Il responsabile del servizio<br>{{ servizio.responsabile.nome_completo }}<br><br>______________________</div>
+  {% firme "presidente" giorno=oggi immagini=False %}
+</div>
+{% endblock %}

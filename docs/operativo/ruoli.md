@@ -165,13 +165,15 @@ anagrafica, protocollo, organi e calendario.
 
 ### Volontariato
 
-| Ruolo | Consulta registro, servizi, ore, riepiloghi, attestati e qualifiche | Iscrive volontari (anche più soci), gestisce servizi, presenze, ore e qualifiche (registra, rinnova, approva gli attestati dall'area personale) | Impostazioni e tipi di qualifica |
+| Ruolo | Consulta registro, servizi, ore, riepiloghi, attestati, qualifiche e resoconti | Iscrive volontari (anche più soci), gestisce servizi (anche da modello o duplicando), presenze, ore, qualifiche, DPI distribuiti nei servizi e resoconti | Impostazioni, tipi di qualifica e modelli di servizio |
 |---|---|---|---|
 | Amministratore di sistema, Presidente, Segretario | sì | sì | sì |
 | Presidente di sezione | sì (la propria sezione) | sì (la propria sezione) | - |
 | Tesoriere, Consigliere, Revisore | sì | - | - |
 
 Il riepilogo notturno delle qualifiche in scadenza va a chi gestisce il volontariato (seconda colonna).
+Il **responsabile del servizio** (un volontario, anche senza utente) distribuisce e ritira i DPI e scrive
+il resoconto dalla sua area personale, solo per i servizi di cui è responsabile.
 
 ### Presenze
 
@@ -198,6 +200,12 @@ Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'ammi
 | Presidente | sì | - | sì |
 | Consigliere, Revisore | sì | - | - |
 | Addetto protocollo | - | - | - |
+
+**Forzare un DPI bloccato** (scaduto, da verificare, da riparare, fuori uso) con una motivazione
+scritta spetta a chi ha il permesso «Può consegnare un DPI bloccato»: Presidente e Amministratore di
+sistema. Il presidente lo fa nella distribuzione ai servizi; nella consegna personale serve anche il
+permesso di movimentare i beni. La motivazione e il nome restano nella consegna, nel resoconto e nel
+registro attività.
 
 ### Documenti
 

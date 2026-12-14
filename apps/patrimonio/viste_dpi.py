@@ -117,19 +117,22 @@ class ConsegnaDPIView(PermessoMixin, View):
 
     def post(self, request, pk):
         bene = _bene_dpi(pk)
-        form = ConsegnaDPIForm(request.POST, prefix="cons")
+        forzare = request.user.has_perm("patrimonio.forza_dpi")
+        form = ConsegnaDPIForm(request.POST, prefix="cons", puo_forzare=forzare)
         if not form.is_valid():
             messages.error(request, _errori(form))
             return redirect(bene)
         d = form.cleaned_data
         try:
             c, avviso = dpi.consegna(bene, d["soggetto"], request.user, data=d["data"],
-                                     note=d["note"])  # fmt: skip
+                                     note=d["note"], forza=d.get("forza", ""))  # fmt: skip
         except ValidationError as e:
             messages.error(request, " ".join(e.messages))
             return redirect(bene)
         messages.success(request, f"Consegnato a {c.soggetto.nome_completo}: stampa la ricevuta "
                                   "da far firmare.")  # fmt: skip
+        if c.motivo_forzatura:
+            messages.warning(request, f"Consegna forzata: {c.motivo_forzatura}.")
         if avviso:
             messages.warning(request, avviso)
         return redirect(bene)

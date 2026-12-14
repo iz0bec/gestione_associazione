@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Modelli di servizio dei volontari: dati che si ripetono, DPI e qualifiche richiesti, responsabile
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Modelli di servizio{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:servizi' %}">Servizi e turni</a></div>{% endblock %}
+{% block titolo_pagina %}Modelli di servizio{% endblock %}
+{% block contenuto %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th>Modello</th><th>Orario</th><th>DPI richiesti</th><th>Qualifiche</th><th></th></tr></thead>
+        <tbody>{% for t in tipi %}<tr{% if not t.attivo %} class="text-secondary"{% endif %}>
+          <td>{{ t.nome }}{% if not t.attivo %} <span class="badge bg-secondary-lt">non in uso</span>{% endif %}{% if t.responsabile_richiesto %} <span class="badge bg-azure-lt" title="Serve un responsabile del servizio"><i class="ti ti-user-star"></i></span>{% endif %}{% if t.descrizione %}<div class="small text-secondary">{{ t.descrizione }}</div>{% endif %}</td>
+          <td class="small text-nowrap">{% if t.ora_inizio %}{{ t.ora_inizio|time:"H:i" }}{% endif %}{% if t.durata_ore %} · {{ t.durata_ore|floatformat:"-2" }} h{% endif %}{% if t.luogo %}<div class="text-secondary">{{ t.luogo }}</div>{% endif %}</td>
+          <td class="small">{% for b in t.dpi_richiesti.all %}{{ b.nome }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+          <td class="small">{% for q in t.qualifiche_richieste.all %}{{ q }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+          <td class="text-end text-nowrap">{% if t.attivo and perms.volontariato.gestisci_volontariato %}<a class="btn btn-sm" href="{% url 'volontariato:servizio_nuovo' %}?modello={{ t.pk }}" title="Nuovo servizio da questo modello"><i class="ti ti-plus"></i><span class="visually-hidden">Nuovo servizio</span></a> {% endif %}<a class="btn btn-sm" href="?modifica={{ t.pk }}"><i class="ti ti-pencil"></i><span class="visually-hidden">Modifica</span></a></td>
+        </tr>{% empty %}<tr><td colspan="5" class="text-secondary">Nessun modello. Puoi crearne uno qui o da un servizio già fatto («Crea modello»).</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="card-footer small text-secondary">Un nuovo servizio creato dal modello parte con tutti questi dati: basta scegliere il giorno e controllare. Nel singolo servizio si cambia tutto. I DPI si scelgono fra i beni della categoria DPI del patrimonio.</div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <form method="post" class="card" novalidate>{% csrf_token %}
+      <div class="card-header"><h3 class="card-title">{% if istanza %}Modifica «{{ istanza }}»{% else %}Nuovo modello{% endif %}</h3></div>
+      <div class="card-body">{{ form }}</div>
+      <div class="card-footer d-flex">{% if istanza %}<a class="btn btn-link" href="?">Annulla</a>{% endif %}<button class="btn btn-primary ms-auto" type="submit">Salva</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

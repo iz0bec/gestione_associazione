@@ -76,8 +76,14 @@ persona.
 - **Verifica**: data, esito (**idoneo**, **da riparare**, **fuori uso**), chi l'ha fatta (persona
   formata dell'associazione o ditta esterna) e il verbale. **Registro** stampa la scheda con tutte le
   verifiche e le consegne.
-- Un DPI **scaduto**, con la **verifica da fare**, **da riparare** o **fuori uso** non si consegna. Un
-  DPI fuori uso esce dal patrimonio con *Prestito o uscita → Dismissione*, dopo le restituzioni.
+- Un DPI **scaduto**, con la **verifica da fare**, **da riparare** o **fuori uso** non si consegna. Chi
+  ha il permesso di **forzare** (presidente, amministratore) può consegnarlo scrivendo la
+  motivazione, che resta nella consegna e nel registro attività. Un DPI fuori uso esce dal
+  patrimonio con *Prestito o uscita → Dismissione*, dopo le restituzioni.
+- **Nei servizi**: i DPI si distribuiscono ai partecipanti e si ritirano a fine servizio con l'esito
+  (vedi [Volontariato → DPI nei servizi](volontariato.md#dpi-nei-servizi-e-resoconto)). La scheda del
+  bene mostra i pezzi in uso nei servizi, i pezzi danneggiati o smarriti ancora da sistemare (che
+  bloccano il DPI finché una verifica «Idoneo» non lo rimette in uso) e lo storico.
 - **Altro → DPI: scadenze e verifiche** elenca quelli da sistemare (o tutti), in PDF e CSV; scadenze
   e verifiche compaiono anche nel **calendario**. La scheda del volontario e la sua area personale
   mostrano i DPI ricevuti.

@@ -18,7 +18,15 @@ from apps.anagrafica.models import Soggetto
 from apps.core.forms import StileMixin
 from apps.eventi.forms import CampoDataOra
 
-from .models import Ambito, Impostazioni, Servizio, TipoQualifica, Volontario
+from .models import (
+    Ambito,
+    Impostazioni,
+    Resoconto,
+    Servizio,
+    TipoQualifica,
+    TipoServizio,
+    Volontario,
+)
 
 
 def _persone():
@@ -80,12 +88,13 @@ class CessazioneForm(StileMixin, forms.Form):
 class ServizioForm(StileMixin, forms.ModelForm):
     class Meta:
         model = Servizio
-        fields = ["titolo", "ambito", "sezione", "inizio", "fine", "luogo", "posti", "descrizione",
-                  "qualifiche_richieste", "aperto_area", "evento", "protocollo_invito",
-                  "ore_viaggio"]  # fmt: skip
+        fields = ["titolo", "tipo", "ambito", "sezione", "inizio", "fine", "luogo", "posti",
+                  "descrizione", "responsabile", "qualifiche_richieste", "dpi_richiesti",
+                  "aperto_area", "evento", "protocollo_invito", "ore_viaggio"]  # fmt: skip
         widgets = {"inizio": CampoDataOra, "fine": CampoDataOra,
                    "descrizione": forms.Textarea(attrs={"rows": 3}),
-                   "qualifiche_richieste": forms.CheckboxSelectMultiple}  # fmt: skip
+                   "qualifiche_richieste": forms.CheckboxSelectMultiple,
+                   "dpi_richiesti": forms.CheckboxSelectMultiple}  # fmt: skip
 
     def __init__(self, *args, sezioni, utente=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -107,6 +116,25 @@ class ServizioForm(StileMixin, forms.ModelForm):
         attuali = self.instance.qualifiche_richieste.all() if self.instance.pk else []
         self.fields["qualifiche_richieste"].queryset = TipoQualifica.objects.filter(
             Q(attivo=True) | Q(pk__in=[t.pk for t in attuali])
+        )
+        self.fields["tipo"].queryset = TipoServizio.objects.filter(
+            Q(attivo=True) | Q(pk=self.instance.tipo_id or 0)
+        )
+        self.fields[
+            "tipo"
+        ].help_text = (
+            "Facoltativo. Se qualifiche e DPI richiesti restano vuoti, si prendono dal modello."
+        )
+        from apps.patrimonio.models import Bene
+
+        dpi_attuali = self.instance.dpi_richiesti.all() if self.instance.pk else []
+        self.fields["dpi_richiesti"].queryset = Bene.objects.filter(
+            Q(categoria__dpi=True, stato=Bene.Stato.IN_DOTAZIONE)
+            | Q(pk__in=[b.pk for b in dpi_attuali])
+        ).order_by("nome")
+        attivi = Volontario.objects.attivi().values("soggetto")
+        self.fields["responsabile"].queryset = _persone().filter(
+            _in_turno(attivi) | Q(pk=self.instance.responsabile_id or 0)
         )
         self.fields["sezione"].queryset = sezioni
         self.fields["evento"].queryset = Evento.objects.filter(annullato=False).order_by("-inizio")
@@ -173,6 +201,76 @@ class ImpostazioniForm(StileMixin, forms.ModelForm):
 # --- qualifiche ----------------------------------------------------------------------------------
 
 ACCETTA_ATTESTATO = "application/pdf,image/*"
+
+
+class TipoServizioForm(StileMixin, forms.ModelForm):
+    class Meta:
+        model = TipoServizio
+        fields = ["nome", "titolo", "ambito", "luogo", "testo", "ora_inizio", "durata_ore",
+                  "posti", "ore_viaggio", "aperto_area", "responsabile", "responsabile_richiesto",
+                  "dpi_richiesti", "qualifiche_richieste", "descrizione", "ordine",
+                  "attivo"]  # fmt: skip
+        widgets = {"dpi_richiesti": forms.CheckboxSelectMultiple,
+                   "qualifiche_richieste": forms.CheckboxSelectMultiple,
+                   "testo": forms.Textarea(attrs={"rows": 3}),
+                   "ora_inizio": forms.TimeInput(attrs={"type": "time"},
+                                                 format="%H:%M")}  # fmt: skip
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.patrimonio.models import Bene
+
+        self.fields["dpi_richiesti"].queryset = (
+            Bene.objects.filter(categoria__dpi=True)
+            .exclude(stato=Bene.Stato.USCITO)
+            .order_by("nome")
+        )
+        self.fields["qualifiche_richieste"].queryset = TipoQualifica.objects.filter(attivo=True)
+        self.fields["ambito"].queryset = _ambiti()
+        self.fields["durata_ore"].widget.attrs["step"] = "0.25"
+        self.fields["ore_viaggio"].widget.attrs["step"] = "0.25"
+        attivi = Volontario.objects.attivi().values("soggetto")
+        self.fields["responsabile"].queryset = _persone().filter(
+            _in_turno(attivi) | Q(pk=self.instance.responsabile_id or 0)
+        )
+        self.fields[
+            "qualifiche_richieste"
+        ].help_text = "Si segnala chi partecipa senza averle valide."
+
+
+class ResocontoForm(StileMixin, forms.ModelForm):
+    class Meta:
+        model = Resoconto
+        fields = ["andamento", "criticita"]
+        widgets = {"andamento": forms.Textarea(attrs={"rows": 4}),
+                   "criticita": forms.Textarea(attrs={"rows": 3})}  # fmt: skip
+
+
+class DistribuzioneForm(StileMixin, forms.Form):
+    """Un DPI a un partecipante (la segreteria può forzare un DPI bloccato)."""
+
+    soggetto = forms.ModelChoiceField(label="Partecipante", queryset=Soggetto.objects.none())
+    bene = forms.ModelChoiceField(label="DPI", queryset=None)
+    forza = forms.CharField(
+        label="Forza: motivazione", max_length=200, required=False,
+        help_text="Solo per un DPI bloccato; resta annotata con il tuo nome.",
+    )  # fmt: skip
+
+    def __init__(self, *args, servizio, puo_forzare=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.patrimonio.models import Bene
+
+        from .models import Partecipazione
+
+        fuori = [Partecipazione.Stato.RITIRATO, Partecipazione.Stato.ASSENTE]
+        self.fields["soggetto"].queryset = Soggetto.objects.filter(
+            pk__in=servizio.partecipazioni.exclude(stato__in=fuori).values("soggetto")
+        ).order_by("cognome", "nome")
+        self.fields["bene"].queryset = Bene.objects.filter(
+            categoria__dpi=True, stato=Bene.Stato.IN_DOTAZIONE
+        ).order_by("nome")
+        if not puo_forzare:
+            del self.fields["forza"]
 
 
 class TipoQualificaForm(StileMixin, forms.ModelForm):

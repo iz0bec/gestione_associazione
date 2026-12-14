@@ -37,6 +37,7 @@ from .forms import (
     ServizioForm,
 )
 from .models import Ambito, Partecipazione, Prestazione, Servizio, Volontario
+from .viste_impiego import contesto as contesto_impiego
 
 LETTURA = "volontariato.view_volontario"
 GESTIONE = "volontariato.gestisci_volontariato"
@@ -257,15 +258,36 @@ class ServiziView(PermessoMixin, TemplateView):
 class ServizioModuloView(PermessoMixin, View):
     permission_required = GESTIONE
 
-    def _form(self, pk, dati=None):
+    def _form(self, pk, dati=None, initial=None):
         istanza = get_object_or_404(_servizi(self.request.user), pk=pk) if pk else None
         return ServizioForm(dati, instance=istanza, sezioni=sezioni.sezioni_di(self.request.user),
-                            utente=self.request.user)  # fmt: skip
+                            utente=self.request.user, initial=initial)  # fmt: skip
+
+    def _iniziali(self, request):
+        """?modello=<id>&giorno=AAAA-MM-GG (nuovo dal modello) o ?da=<id> (duplica)."""
+        from .models import TipoServizio
+
+        if (m := request.GET.get("modello", "")).isdigit():
+            modello = get_object_or_404(TipoServizio, pk=m, attivo=True)
+            try:
+                giorno = date.fromisoformat(request.GET.get("giorno", ""))
+            except ValueError:
+                giorno = timezone.localdate()
+            return servizi.iniziali_da_modello(modello, giorno), modello
+        if (d := request.GET.get("da", "")).isdigit():
+            origine = get_object_or_404(_servizi(request.user), pk=d)
+            return servizi.iniziali_da_servizio(origine), origine
+        return None, None
 
     def get(self, request, pk=None):
-        form = self._form(pk)
-        return render(request, "volontariato/servizio_modulo.html",
-                      {"form": form, "servizio": form.instance if pk else None})  # fmt: skip
+        from .models import TipoServizio
+
+        iniziali, origine = (None, None) if pk else self._iniziali(request)
+        form = self._form(pk, initial=iniziali)
+        return render(request, "volontariato/servizio_modulo.html", {
+            "form": form, "servizio": form.instance if pk else None, "origine": origine,
+            "modelli": [] if pk else TipoServizio.objects.filter(attivo=True),
+        })  # fmt: skip
 
     def post(self, request, pk=None):
         form = self._form(pk, request.POST)
@@ -308,6 +330,8 @@ class ServizioView(PermessoMixin, View):
             "si_chiude": s.stato == Servizio.Stato.PROGRAMMATO and s.inizio <= timezone.now(),
             "con_timbrature": bool(timbrate),
             "imp": servizi.impostazioni(),
+            "avvisi": servizi.avvisi_servizio(s),
+            **contesto_impiego(s, utente=request.user),
         })  # fmt: skip
 
 

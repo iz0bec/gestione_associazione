@@ -393,6 +393,40 @@ for persona in volontari[:3]:
 dpi.registra_verifica(beni_dpi["Imbracatura anticaduta"], admin, data=OGGI - timedelta(days=330),
                       esito="idoneo", eseguita_da="Ditta di verifiche DPI")  # fmt: skip
 
+# modello di servizio, il presidio futuro dal modello, un servizio di ieri con DPI e resoconto
+from apps.volontariato.models import TipoServizio  # noqa: E402
+
+modello = TipoServizio.objects.create(
+    nome="Assistenza a manifestazioni", titolo="Assistenza alla manifestazione",
+    luogo="Piazza principale", testo="Ritrovo in sede 30 minuti prima con la giacca.",
+    ora_inizio=time(9), durata_ore=4, posti=4, responsabile=volontari[0],
+)  # fmt: skip
+modello.dpi_richiesti.add(beni_dpi["Giacca ad alta visibilità"])
+modello.qualifiche_richieste.add(blsd)
+presidio.tipo, presidio.responsabile = modello, volontari[0]
+presidio.save(update_fields=["tipo", "responsabile"])
+presidio.dpi_richiesti.add(beni_dpi["Giacca ad alta visibilità"])
+ieri = timezone.make_aware(datetime.combine(OGGI - timedelta(days=1), time(15)))
+fatto = Servizio.objects.create(
+    titolo="Assistenza al concerto in piazza", tipo=modello, inizio=ieri,
+    fine=ieri + timedelta(hours=4), luogo="Piazza principale", sezione=Sezione.predefinita(),
+    responsabile=volontari[3], creato_da=admin,
+)  # fmt: skip
+fatto.dpi_richiesti.add(beni_dpi["Giacca ad alta visibilità"])
+for persona in volontari[3:6]:
+    volontariato.iscrivi_a_servizio(fatto, persona, utente=admin)
+dpi.distribuisci_a_tutti(fatto, utente=admin)
+for d, (esito, nota) in zip(
+    fatto.distribuzioni_dpi.order_by("pk"),
+    [("efficiente", ""), ("efficiente", ""), ("danneggiato", "Cerniera rotta")],
+    strict=True,
+):
+    dpi.ritira(d, esito, note=nota, da_soggetto=volontari[3])
+volontariato.salva_resoconto(
+    fatto, "Servizio regolare: deflusso del pubblico senza problemi, punto informazioni attivo.",
+    "Una giacca con la cerniera rotta, da riparare.", soggetto=volontari[3],
+)  # fmt: skip
+
 print(
     "Dati dimostrativi pronti:",
     Soggetto.objects.count(),

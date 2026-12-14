@@ -6,7 +6,7 @@
 {% endcomment %}
 {% block titolo %}Servizi e turni{% endblock %}
 {% block titolo_pagina %}Volontariato{% endblock %}
-{% block azioni %}{% if perms.volontariato.gestisci_volontariato %}<a class="btn btn-primary" href="{% url 'volontariato:servizio_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo servizio</a>{% endif %}{% endblock %}
+{% block azioni %}{% if perms.volontariato.gestisci_volontariato %}<div class="btn-list">{% if perms.volontariato.change_impostazioni %}<a class="btn" href="{% url 'volontariato:tipi_servizio' %}"><i class="ti ti-template me-1"></i>Modelli</a>{% endif %}<a class="btn btn-primary" href="{% url 'volontariato:servizio_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo servizio</a></div>{% endif %}{% endblock %}
 {% block contenuto %}
 {% include "volontariato/_schede.html" %}
 {% if da_chiudere %}<div class="card mb-3 border-orange"><div class="card-header"><h3 class="card-title"><i class="ti ti-clipboard-check me-1"></i>Da chiudere: conferma chi c'era</h3></div>

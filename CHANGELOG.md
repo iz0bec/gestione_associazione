@@ -5,6 +5,19 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Modelli di servizio** (*Volontariato → Servizi e turni → Modelli*): i dati che si ripetono (titolo,
+  ambito, luogo, descrizione, orario e durata, posti, viaggio, responsabile, qualifiche e DPI
+  richiesti); nuovo servizio da modello scegliendo solo il giorno, **Duplica** un servizio al prossimo
+  giorno uguale della settimana, **Crea modello** da un servizio già fatto.
+- **DPI nei servizi**: responsabile del servizio, distribuzione dei DPI richiesti ai partecipanti
+  (anche a tutti insieme) e ritiro con l'esito (efficiente, danneggiato: DPI bloccato fino a una
+  verifica idonea; smarrito: pezzo tolto dalla quantità), **resoconto** di fine servizio con problemi
+  e incidenti, in PDF con le firme. Il responsabile fa tutto dalla sua area personale.
+- **Forzatura dei DPI bloccati** con motivazione scritta, riservata a chi ha il nuovo permesso
+  (Presidente e Amministratore di sistema), annotata nella consegna o distribuzione e nel registro.
+
 ## [1.17.0] - 2026-12-14
 
 ### Aggiunto

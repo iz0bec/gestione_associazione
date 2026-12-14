@@ -305,6 +305,7 @@ RUOLI = {
         *COMUNICAZIONI_GESTIONE,
         *TESORERIA_GESTIONE,
         *PATRIMONIO_GESTIONE,
+        "patrimonio.forza_dpi",  # consegna di un DPI bloccato, con motivazione
         *DOCUMENTI_GESTIONE,
         *PROGETTI_GESTIONE,
         "progetti.gestisci_mcp",
@@ -336,6 +337,7 @@ RUOLI = {
         *COMUNICAZIONI_INVIO,
         *TESORERIA_LETTURA,
         *PATRIMONIO_LETTURA,
+        "patrimonio.forza_dpi",  # consegna di un DPI bloccato, con motivazione
         "patrimonio.add_passaggioconsegne",
         *DOCUMENTI_STAMPA,
         *PROGETTI_GESTIONE,

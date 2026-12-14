@@ -4,7 +4,8 @@
 # * Email:       info@iz0bec.info
 # * Descrizione: Volontariato: iscrizione e cessazione nel registro (anche di più soci insieme e
 # *              automatica), copertura assicurativa, servizi con iscrizioni e conferma delle
-# *              presenze, ore, riepiloghi. Le viste chiamano solo queste funzioni.
+# *              presenze, ore, riepiloghi, tipi di servizio e resoconto del responsabile. Le viste
+# *              chiamano solo queste funzioni.
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
@@ -20,7 +21,14 @@ from django.utils import timezone
 from apps.core.audit import Azione, registra
 from apps.core.numerazione import prossimo_numero
 
-from .models import Impostazioni, Partecipazione, Prestazione, Servizio, Volontario
+from .models import (
+    Impostazioni,
+    Partecipazione,
+    Prestazione,
+    Resoconto,
+    Servizio,
+    Volontario,
+)
 
 SEQUENZA = "registro_volontari"
 
@@ -184,9 +192,125 @@ def salva_servizio(form, utente):
         servizio.creato_da = utente
     servizio.modificato_da = utente
     servizio.save()
-    form.save_m2m()  # qualifiche richieste
+    form.save_m2m()  # qualifiche e DPI richiesti
+    if nuovo and servizio.tipo_id:  # vuoti: quelli del tipo
+        if not servizio.qualifiche_richieste.exists():
+            servizio.qualifiche_richieste.set(servizio.tipo.qualifiche_richieste.all())
+        if not servizio.dpi_richiesti.exists():
+            servizio.dpi_richiesti.set(servizio.tipo.dpi_richiesti.all())
     registra(Azione.CREAZIONE if nuovo else Azione.MODIFICA, servizio, utente=utente)
     return servizio
+
+
+def _quando(giorno, ora, durata):
+    from datetime import datetime, time, timedelta
+
+    inizio = timezone.make_aware(datetime.combine(giorno, ora or time(9, 0)))
+    return inizio, inizio + timedelta(hours=float(durata or 2))
+
+
+def iniziali_da_modello(modello, giorno):
+    """Valori proposti per un nuovo servizio creato dal modello, nel giorno indicato."""
+    inizio, fine = _quando(giorno, modello.ora_inizio, modello.durata_ore)
+    return {
+        "tipo": modello.pk, "titolo": modello.titolo or modello.nome,
+        "ambito": modello.ambito_id, "luogo": modello.luogo, "descrizione": modello.testo,
+        "inizio": inizio, "fine": fine, "posti": modello.posti,
+        "ore_viaggio": modello.ore_viaggio, "aperto_area": modello.aperto_area,
+        "responsabile": modello.responsabile_id,
+        "qualifiche_richieste": [t.pk for t in modello.qualifiche_richieste.all()],
+        "dpi_richiesti": [b.pk for b in modello.dpi_richiesti.all()],
+    }  # fmt: skip
+
+
+def iniziali_da_servizio(servizio):
+    """Valori per duplicare un servizio: stessi dati e orari, nel prossimo giorno della settimana
+    uguale a quello del servizio (da domani in poi)."""
+    from datetime import timedelta
+
+    inizio = timezone.localtime(servizio.inizio)
+    domani = timezone.localdate() + timedelta(days=1)
+    giorno = domani + timedelta(days=(inizio.weekday() - domani.weekday()) % 7)
+    nuovo_inizio = timezone.make_aware(
+        inizio.replace(year=giorno.year, month=giorno.month, day=giorno.day, tzinfo=None)
+    )
+    return {
+        "tipo": servizio.tipo_id, "titolo": servizio.titolo, "ambito": servizio.ambito_id,
+        "sezione": servizio.sezione_id, "luogo": servizio.luogo,
+        "descrizione": servizio.descrizione, "inizio": nuovo_inizio,
+        "fine": nuovo_inizio + (servizio.fine - servizio.inizio), "posti": servizio.posti,
+        "ore_viaggio": servizio.ore_viaggio, "aperto_area": servizio.aperto_area,
+        "responsabile": servizio.responsabile_id, "evento": None,
+        "qualifiche_richieste": [t.pk for t in servizio.qualifiche_richieste.all()],
+        "dpi_richiesti": [b.pk for b in servizio.dpi_richiesti.all()],
+    }  # fmt: skip
+
+
+def modello_da_servizio(servizio):
+    """Valori per creare un modello partendo da un servizio già fatto."""
+    inizio = timezone.localtime(servizio.inizio)
+    return {
+        "nome": servizio.titolo[:100], "titolo": servizio.titolo, "ambito": servizio.ambito_id,
+        "luogo": servizio.luogo, "testo": servizio.descrizione, "ora_inizio": inizio.time(),
+        "durata_ore": servizio.ore_previste, "posti": servizio.posti,
+        "ore_viaggio": servizio.ore_viaggio, "aperto_area": servizio.aperto_area,
+        "responsabile": servizio.responsabile_id,
+        "qualifiche_richieste": [t.pk for t in servizio.qualifiche_richieste.all()],
+        "dpi_richiesti": [b.pk for b in servizio.dpi_richiesti.all()],
+    }  # fmt: skip
+
+
+def avvisi_servizio(servizio):
+    """Cose da sistemare nella scheda del servizio (responsabile mancante, DPI non ritirati)."""
+    avvisi = []
+    if servizio.tipo_id and servizio.tipo.responsabile_richiesto and not servizio.responsabile_id:
+        avvisi.append(f"Il modello «{servizio.tipo}» richiede un responsabile del servizio.")
+    if servizio.stato != Servizio.Stato.ANNULLATO:
+        aperti = servizio.distribuzioni_dpi.filter(restituito_il__isnull=True).count()
+        if aperti and servizio.fine <= timezone.now():
+            avvisi.append(f"{aperti} DPI non ancora ritirati.")
+    return avvisi
+
+
+@transaction.atomic
+def salva_tipo_servizio(form, utente):
+    from apps.core.audit import campi_modificati
+
+    nuovo = form.instance.pk is None
+    dettagli = {} if nuovo else campi_modificati(form)
+    tipo = form.save()
+    registra(Azione.CREAZIONE if nuovo else Azione.MODIFICA, tipo, utente=utente, **dettagli)
+    return tipo
+
+
+def puo_resocontare(servizio, *, utente=None, soggetto=None):
+    if utente is not None:
+        return utente.has_perm("volontariato.gestisci_volontariato")
+    return soggetto is not None and servizio.responsabile_id == soggetto.pk
+
+
+@transaction.atomic
+def salva_resoconto(servizio, andamento, criticita="", *, utente=None, soggetto=None):
+    """Resoconto di fine servizio: la segreteria (utente) o il responsabile (soggetto, dall'area
+    personale). Si scrive dall'inizio del servizio in poi, anche dopo la chiusura."""
+    if not puo_resocontare(servizio, utente=utente, soggetto=soggetto):
+        raise OperazioneNonValida("Solo il responsabile del servizio o la segreteria.")
+    if servizio.stato == Servizio.Stato.ANNULLATO:
+        raise OperazioneNonValida("Il servizio è annullato.")
+    if servizio.inizio > timezone.now():
+        raise OperazioneNonValida("Il resoconto si scrive dopo l'inizio del servizio.")
+    andamento = (andamento or "").strip()
+    if not andamento:
+        raise OperazioneNonValida("Descrivi com'è andato il servizio.")
+    r, nuovo = Resoconto.objects.update_or_create(
+        servizio=servizio,
+        defaults={"andamento": andamento, "criticita": (criticita or "").strip(),
+                  "compilato_da": utente, "compilato_da_soggetto": soggetto},
+    )  # fmt: skip
+    registra(Azione.CREAZIONE if nuovo else Azione.MODIFICA, servizio, utente=utente,
+             resoconto=True, **({"da": soggetto.nome_completo} if soggetto else {}),
+             **({"criticita": True} if r.criticita else {}))  # fmt: skip
+    return r
 
 
 @transaction.atomic
@@ -298,6 +422,9 @@ def chiudi_servizio(servizio, utente, ore_presenti):
     from apps.presenze.servizi import dopo_chiusura_servizio
 
     dopo_chiusura_servizio(servizio)
+    if aperti := servizio.distribuzioni_dpi.filter(restituito_il__isnull=True).count():
+        avvisi.append(f"{aperti} DPI distribuiti non sono ancora stati ritirati: registra la "
+                      "restituzione con l'esito.")  # fmt: skip
     registra(Azione.MODIFICA, servizio, utente=utente, stato="svolto",
              presenti=len(ore_presenti))  # fmt: skip
     return avvisi

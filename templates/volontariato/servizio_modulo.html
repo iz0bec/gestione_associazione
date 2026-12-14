@@ -8,6 +8,8 @@
 {% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:servizi' %}">Servizi e turni</a></div>{% endblock %}
 {% block titolo_pagina %}{% if servizio %}{{ servizio.titolo }}{% else %}Nuovo servizio{% endif %}{% endblock %}
 {% block contenuto %}
+{% if origine %}<div class="alert alert-info">Dati proposti da «{{ origine }}»: controlla soprattutto data e orari, poi salva.</div>
+{% elif modelli %}<div class="card mb-3"><div class="card-body d-flex flex-wrap gap-2 align-items-center"><span class="text-secondary me-1"><i class="ti ti-template me-1"></i>Parti da un modello:</span>{% for m in modelli %}<a class="btn btn-sm" href="?modello={{ m.pk }}">{{ m.nome }}</a>{% endfor %}</div></div>{% endif %}
 <form method="post" class="card" novalidate>{% csrf_token %}
   <div class="card-body">{{ form }}</div>
   <div class="card-footer text-end"><a class="btn" href="{% if servizio %}{{ servizio.get_absolute_url }}{% else %}{% url 'volontariato:servizi' %}{% endif %}">Annulla</a> <button class="btn btn-primary" type="submit">Salva</button></div>

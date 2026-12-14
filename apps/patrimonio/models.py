@@ -150,6 +150,7 @@ class Bene(ModelloBase):
         permissions = [
             ("movimenta_bene", "Può registrare prestiti, restituzioni e uscite dei beni"),
             ("valuta_bene", "Può registrare le valutazioni dei beni"),
+            ("forza_dpi", "Può consegnare un DPI bloccato, con motivazione"),
         ]
 
     def __str__(self):
@@ -348,6 +349,9 @@ class ConsegnaDPI(ModelloBase):
     note = models.CharField(max_length=255, blank=True, help_text="Es. taglia o numero del pezzo.")
     restituito_il = models.DateField("restituito il", null=True, blank=True)
     note_restituzione = models.CharField(max_length=255, blank=True)
+    motivo_forzatura = models.CharField(max_length=255, blank=True, editable=False)
+    forzata_da = models.ForeignKey("accounts.Utente", null=True, blank=True, editable=False,
+                                   on_delete=models.SET_NULL, related_name="+")  # fmt: skip
 
     class Meta:
         verbose_name = "consegna di DPI"
@@ -390,3 +394,48 @@ class VerificaDPI(ModelloBase):
 
     def __str__(self):
         return f"Verifica {self.bene.codice} del {self.data:%d/%m/%Y}: {self.get_esito_display()}"
+
+
+class DistribuzioneDPI(ModelloBase):
+    """Un pezzo del DPI dato a un partecipante per un servizio e ritirato alla fine, con la
+    dichiarazione di efficienza, danno o smarrimento."""
+
+    class Esito(models.TextChoices):
+        EFFICIENTE = "efficiente", "Efficiente"
+        DANNEGGIATO = "danneggiato", "Danneggiato"
+        SMARRITO = "smarrito", "Smarrito"
+
+    bene = models.ForeignKey(Bene, on_delete=models.PROTECT, related_name="distribuzioni_dpi")
+    servizio = models.ForeignKey("volontariato.Servizio", on_delete=models.PROTECT,
+                                 related_name="distribuzioni_dpi")  # fmt: skip
+    soggetto = models.ForeignKey(Soggetto, on_delete=models.PROTECT, related_name="+")
+    distribuito_il = models.DateTimeField()
+    distribuito_da_soggetto = models.ForeignKey(
+        Soggetto, null=True, blank=True, editable=False, on_delete=models.SET_NULL,
+        related_name="+",
+    )  # fmt: skip
+    restituito_il = models.DateTimeField(null=True, blank=True)
+    esito = models.CharField(max_length=12, choices=Esito.choices, blank=True)
+    note_esito = models.CharField("note", max_length=255, blank=True)
+    ritirato_da_soggetto = models.ForeignKey(
+        Soggetto, null=True, blank=True, editable=False, on_delete=models.SET_NULL,
+        related_name="+",
+    )  # fmt: skip
+    riparato_il = models.DateTimeField(
+        null=True, blank=True, help_text="Pezzo danneggiato rimesso in uso da una verifica."
+    )
+    motivo_forzatura = models.CharField(max_length=255, blank=True, editable=False)
+    forzata_da = models.ForeignKey("accounts.Utente", null=True, blank=True, editable=False,
+                                   on_delete=models.SET_NULL, related_name="+")  # fmt: skip
+
+    class Meta:
+        verbose_name = "distribuzione di DPI"
+        verbose_name_plural = "distribuzioni di DPI"
+        ordering = ["soggetto__cognome", "soggetto__nome", "bene__nome", "pk"]
+
+    def __str__(self):
+        return f"{self.bene.nome} a {self.soggetto} ({self.servizio})"
+
+    @property
+    def in_corso(self):
+        return self.restituito_il is None

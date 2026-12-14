@@ -153,6 +153,62 @@ class Volontario(ModelloBase):
         return getattr(self.soggetto, "socio", None)
 
 
+class TipoServizio(models.Model):
+    """Modello di servizio (es. presidio al monumento del sabato, assistenza sanitaria): i dati
+    che si ripetono, proposti a ogni nuovo servizio creato dal modello (si cambiano nel singolo
+    servizio), con DPI e qualifiche richiesti e responsabile."""
+
+    nome = models.CharField(max_length=100, unique=True)
+    descrizione = models.CharField(
+        "nota sul modello", max_length=255, blank=True, help_text="Solo per chi gestisce i modelli."
+    )
+    titolo = models.CharField(
+        "titolo del servizio", max_length=200, blank=True, help_text="Vuoto: il nome del modello."
+    )
+    ambito = models.ForeignKey(Ambito, null=True, blank=True, on_delete=models.SET_NULL,
+                               related_name="+")  # fmt: skip
+    luogo = models.CharField(max_length=200, blank=True)
+    testo = models.TextField(
+        "descrizione del servizio", blank=True,
+        help_text="Cosa fare, punto d'incontro, cosa portare.",
+    )  # fmt: skip
+    ora_inizio = models.TimeField("ora di inizio", null=True, blank=True)
+    durata_ore = models.DecimalField(
+        "durata (ore)", max_digits=4, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal("0.25")), MaxValueValidator(24)],
+    )  # fmt: skip
+    posti = models.PositiveSmallIntegerField("volontari richiesti", null=True, blank=True)
+    ore_viaggio = models.DecimalField("ore di viaggio", max_digits=4, decimal_places=2,
+                                      default=0)  # fmt: skip
+    aperto_area = models.BooleanField("iscrizioni dall'area personale", default=True)
+    responsabile = models.ForeignKey(
+        Soggetto, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        verbose_name="responsabile abituale",
+    )  # fmt: skip
+    dpi_richiesti = models.ManyToManyField(
+        "patrimonio.Bene", blank=True, related_name="tipi_servizio",
+        verbose_name="DPI richiesti", limit_choices_to={"categoria__dpi": True},
+        help_text="Dispositivi da distribuire a ogni partecipante.",
+    )  # fmt: skip
+    qualifiche_richieste = models.ManyToManyField("volontariato.TipoQualifica", blank=True,
+                                                  related_name="+")  # fmt: skip
+    responsabile_richiesto = models.BooleanField(
+        "serve un responsabile", default=True,
+        help_text="Distribuisce e ritira i DPI, dichiara efficienza o danni e compila il "
+        "resoconto.",
+    )  # fmt: skip
+    attivo = models.BooleanField(default=True)
+    ordine = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "modello di servizio"
+        verbose_name_plural = "modelli di servizio"
+        ordering = ["ordine", "nome"]
+
+    def __str__(self):
+        return self.nome
+
+
 class Servizio(ModelloBase):
     """Un'attività in calendario con i volontari che servono (presidio, cerimonia, segreteria…)."""
 
@@ -162,6 +218,18 @@ class Servizio(ModelloBase):
         ANNULLATO = "annullato", "Annullato"
 
     titolo = models.CharField(max_length=200)
+    tipo = models.ForeignKey(TipoServizio, null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name="servizi", verbose_name="modello")  # fmt: skip
+    responsabile = models.ForeignKey(
+        Soggetto, null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+        verbose_name="responsabile del servizio",
+        help_text="Distribuisce e ritira i DPI e compila il resoconto, anche dall'area personale.",
+    )  # fmt: skip
+    dpi_richiesti = models.ManyToManyField(
+        "patrimonio.Bene", blank=True, related_name="servizi", verbose_name="DPI richiesti",
+        limit_choices_to={"categoria__dpi": True},
+        help_text="Vuoto con un modello: quelli del modello.",
+    )  # fmt: skip
     ambito = models.ForeignKey(Ambito, null=True, blank=True, on_delete=models.SET_NULL,
                                related_name="servizi")  # fmt: skip
     sezione = models.ForeignKey("soci.Sezione", on_delete=models.PROTECT, related_name="+")
@@ -227,6 +295,37 @@ class Servizio(ModelloBase):
         if self.posti is None:
             return None
         return max(self.posti - self.iscritti().count(), 0)
+
+
+class Resoconto(models.Model):
+    """Resoconto di fine servizio del responsabile (o della segreteria)."""
+
+    servizio = models.OneToOneField(Servizio, on_delete=models.CASCADE, related_name="resoconto")
+    andamento = models.TextField(help_text="Com'è andato il servizio, attività svolte.")
+    criticita = models.TextField(
+        "problemi e incidenti", blank=True,
+        help_text="Infortuni, danni, reclami, mancanze di materiale: vuoto se nessuno.",
+    )  # fmt: skip
+    compilato_il = models.DateTimeField(auto_now=True)
+    compilato_da = models.ForeignKey("accounts.Utente", null=True, blank=True,
+                                     on_delete=models.SET_NULL, related_name="+")  # fmt: skip
+    compilato_da_soggetto = models.ForeignKey(
+        Soggetto, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = "resoconto di servizio"
+        verbose_name_plural = "resoconti di servizio"
+
+    def __str__(self):
+        return f"Resoconto di {self.servizio}"
+
+    @property
+    def autore(self):
+        if self.compilato_da_soggetto_id:
+            return self.compilato_da_soggetto.nome_completo
+        return (self.compilato_da.get_full_name() or self.compilato_da.username
+                if self.compilato_da else "")  # fmt: skip
 
 
 class Partecipazione(models.Model):

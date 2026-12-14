@@ -97,6 +97,47 @@ alla chiusura, **chi ha confermato le presenze** e quando, e la **copertura assi
 [Registri e libri](registri.md), con chi era senza copertura evidenziato. Per i servizi chiusi prima di
 questa funzione la conferma e la copertura sono ricostruite e indicate come tali.
 
+## Modelli di servizio
+
+Per i servizi che si ripetono (il presidio del sabato, l'assistenza alle gare…) si prepara un
+**modello** in *Servizi e turni → Modelli*: titolo, ambito, luogo, descrizione, ora di inizio,
+durata, volontari richiesti, ore di viaggio, iscrizioni dall'area personale, responsabile abituale,
+**qualifiche** e **DPI richiesti** e se serve un **responsabile**.
+
+- **Nuovo servizio** propone in alto i modelli: se ne sceglie uno, il modulo è già compilato e basta
+  controllare giorno e orari. Dalla tabella dei modelli il pulsante **+** fa lo stesso.
+- **Duplica** (dalla pagina di un servizio) propone gli stessi dati nel prossimo giorno uguale della
+  settimana (es. il sabato successivo).
+- **Crea modello** (dalla pagina di un servizio fatto senza modello) salva i suoi dati come modello.
+
+Nel singolo servizio si può cambiare tutto; se qualifiche e DPI restano vuoti si prendono dal modello.
+
+## DPI nei servizi e resoconto
+
+Se il servizio ha **DPI richiesti**, nella sua pagina la scheda **DPI e resoconto** mostra i DPI
+richiesti con i pezzi liberi e quelli bloccati, e permette di:
+
+- **Distribuire a tutti i partecipanti** i DPI richiesti, saltando chi li ha già (anche in dotazione
+  personale dal Patrimonio) e i DPI bloccati; oppure distribuire un DPI a una persona. Chi non ha
+  l'addestramento richiesto dal DPI viene segnalato.
+- A fine servizio **registrare le restituzioni**, pezzo per pezzo, con l'esito: **efficiente**,
+  **danneggiato** (il DPI resta bloccato finché una verifica «Idoneo» non lo rimette in uso) o
+  **smarrito** (il pezzo esce dalla quantità; se era l'unico, il DPI resta bloccato finché la
+  segreteria non decide). Per danneggiato e smarrito si descrive cosa è successo.
+- Scrivere il **resoconto**: andamento del servizio e problemi o incidenti (infortuni, danni,
+  reclami). **Resoconto PDF** stampa presenze, DPI con gli esiti, resoconto e firme del responsabile
+  e del presidente.
+
+Il **responsabile del servizio** (scelto nel servizio fra volontari e soci) fa tutto questo **dalla sua
+area personale**, dal telefono: vede «Sei responsabile» per i servizi dagli ultimi 7 giorni ai prossimi
+30 (e finché ci sono DPI da ritirare). Chiudendo le presenze con DPI ancora fuori, il gestionale lo
+segnala.
+
+**DPI bloccati**: un DPI scaduto, con la verifica da fare, da riparare o fuori uso non si distribuisce.
+Chi ha il permesso di **forzare** (di norma il presidente) può distribuirlo scrivendo la
+**motivazione**: resta annotata con il suo nome nella distribuzione, nel resoconto e nel registro
+attività. Il responsabile dall'area personale non può forzare.
+
 ## Ore
 
 Con le [Presenze](presenze.md) (lettori di badge o banco della segreteria) le ore arrivano dalle

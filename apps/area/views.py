@@ -15,6 +15,7 @@ from django.contrib import messages
 from django.core import signing
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
@@ -126,6 +127,7 @@ class AreaView(_SocioMixin, TemplateView):
 
         return super().get_context_data(
             **_volontariato(s), **_qualifiche(s), in_corso=servizi_in_corso(s),
+            responsabile_di=_responsabile_di(s),
             soggetto=s, socio=socio,
             tessere=socio.tessere.filter(annullata=False).order_by("-anno") if socio else [],
             consensi=consensi.values(), eventi=eventi,
@@ -154,6 +156,47 @@ def _volontariato(soggetto):
         "servizi_aperti": [(s, mie.get(s.pk)) for s in vol.servizi_aperti(soggetto)],
         "ore_anno": sum(r["ore"] for r in righe), "anno": anno,
     }  # fmt: skip
+
+
+def servizi_da_responsabile(soggetto):
+    """Servizi di cui la persona è responsabile: da 7 giorni fa ai prossimi 30, più quelli con
+    DPI ancora da ritirare."""
+    from datetime import timedelta
+
+    from django.db.models import Q
+
+    from apps.volontariato.models import Servizio
+
+    adesso = timezone.now()
+    return (
+        Servizio.objects.filter(responsabile=soggetto)
+        .exclude(stato=Servizio.Stato.ANNULLATO)
+        .filter(
+            Q(inizio__gte=adesso - timedelta(days=7), inizio__lte=adesso + timedelta(days=30))
+            | Q(distribuzioni_dpi__restituito_il__isnull=True, distribuzioni_dpi__isnull=False)
+        )
+        .distinct()
+        .order_by("inizio")
+    )
+
+
+def _responsabile_di(soggetto):
+    from apps.volontariato.viste_impiego import contesto
+
+    return [(s, contesto(s, soggetto=soggetto)) for s in servizi_da_responsabile(soggetto)]
+
+
+class ImpiegoView(_SocioMixin, View):
+    """Il responsabile distribuisce e ritira i DPI e scrive il resoconto dal telefono."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk, azione):
+        from apps.volontariato.viste_impiego import esegui, mostra
+
+        servizio = get_object_or_404(servizi_da_responsabile(self.soggetto), pk=pk)
+        mostra(request, esegui(servizio, azione, request.POST, soggetto=self.soggetto))
+        return redirect(reverse("area:area") + f"#servizio-{servizio.pk}")
 
 
 def _qualifiche(soggetto, form=None):

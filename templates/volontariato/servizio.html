@@ -7,19 +7,24 @@
 {% block titolo %}{{ servizio }}{% endblock %}
 {% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:servizi' %}">Servizi e turni</a></div>{% endblock %}
 {% block titolo_pagina %}{{ servizio.titolo }}{% endblock %}
-{% block azioni %}<div class="btn-list"><a class="btn" href="{% url 'volontariato:foglio_firme' servizio.pk %}"><i class="ti ti-writing-sign me-1"></i>Foglio firme</a>{% if perms.volontariato.gestisci_volontariato and servizio.stato == "programmato" %}
+{% block azioni %}<div class="btn-list"><a class="btn" href="{% url 'volontariato:foglio_firme' servizio.pk %}"><i class="ti ti-writing-sign me-1"></i>Foglio firme</a>{% if perms.volontariato.gestisci_volontariato %}
+  <a class="btn" href="{% url 'volontariato:servizio_nuovo' %}?da={{ servizio.pk }}" title="Nuovo servizio con gli stessi dati"><i class="ti ti-copy me-1"></i>Duplica</a>{% endif %}{% if perms.volontariato.change_impostazioni and not servizio.tipo %}
+  <a class="btn" href="{% url 'volontariato:tipi_servizio' %}?da={{ servizio.pk }}" title="Salva questi dati come modello per i prossimi servizi"><i class="ti ti-template me-1"></i>Crea modello</a>{% endif %}{% if perms.volontariato.gestisci_volontariato and servizio.stato == "programmato" %}
   <a class="btn" href="{% url 'volontariato:servizio_modifica' servizio.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>
   <form method="post" action="{% url 'volontariato:servizio_azione' servizio.pk 'annulla' %}" data-conferma="Annullare il servizio?">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Annulla il servizio</button></form>
 {% endif %}</div>{% endblock %}
 {% block contenuto %}
 {% include "volontariato/_schede.html" %}
+{% for a in avvisi %}<div class="alert alert-warning">{{ a }}</div>{% endfor %}
 <div class="row g-3">
   <div class="col-lg-4"><div class="card"><div class="card-body">
     <div class="mb-2"><span class="badge {% if servizio.stato == 'svolto' %}bg-green-lt{% elif servizio.stato == 'annullato' %}bg-secondary-lt{% else %}bg-azure-lt{% endif %}">{{ servizio.get_stato_display }}</span></div>
     <dl class="row mb-0">
       <dt class="col-4">Quando</dt><dd class="col-8">{{ servizio.inizio|date:"D d/m/Y" }}<br>{{ servizio.inizio|date:"H:i" }}–{{ servizio.fine|date:"H:i" }} ({{ servizio.ore_previste|floatformat:"-2" }} ore)</dd>
       {% if servizio.luogo %}<dt class="col-4">Dove</dt><dd class="col-8">{{ servizio.luogo }}</dd>{% endif %}
+      {% if servizio.tipo %}<dt class="col-4">Tipo</dt><dd class="col-8">{{ servizio.tipo }}</dd>{% endif %}
       {% if servizio.ambito %}<dt class="col-4">Ambito</dt><dd class="col-8">{{ servizio.ambito }}</dd>{% endif %}
+      {% if servizio.responsabile %}<dt class="col-4">Responsabile</dt><dd class="col-8">{{ servizio.responsabile.nome_completo }}</dd>{% endif %}
       {% with richieste=servizio.qualifiche_richieste.all %}{% if richieste %}<dt class="col-4">Qualifiche</dt><dd class="col-8">{% for t in richieste %}{{ t }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}{% endwith %}
       <dt class="col-4">Posti</dt><dd class="col-8">{% if servizio.posti %}{{ servizio.posti }} ({{ servizio.posti_liberi }} liberi){% else %}senza limite{% endif %}</dd>
       {% if servizio.evento %}<dt class="col-4">Evento</dt><dd class="col-8"><a href="{{ servizio.evento.get_absolute_url }}">{{ servizio.evento }}</a></dd>{% endif %}
@@ -61,6 +66,7 @@
         <div class="small text-secondary mt-1">Si propongono i volontari del registro e i soci attivi.</div>
       </div>{% endif %}
     </div>
+    {% include "volontariato/_impiego.html" %}
   </div>
 </div>
 {% endblock %}

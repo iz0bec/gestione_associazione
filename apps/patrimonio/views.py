@@ -151,13 +151,22 @@ class BeneView(PermessoMixin, DetailView):
             ctx.update(
                 dpi=dpi.scheda(b), stato_dpi=stato, etichetta_dpi=dpi.ETICHETTE[stato],
                 motivo_dpi=motivo, prossima_verifica=prossima, consegne_dpi=consegne,
-                liberi_dpi=b.quantita - len(consegne),
-                consegnabile=(stato not in dpi.NON_CONSEGNABILI
-                              and b.stato == Bene.Stato.IN_DOTAZIONE),
+                liberi_dpi=dpi.disponibili(b),
+                distribuiti_dpi=list(dpi.distribuzioni_in_corso(b)
+                                     .select_related("soggetto", "servizio")),
+                guasti_dpi=list(dpi.guasti_aperti(b).select_related("soggetto")),
+                storico_servizi_dpi=b.distribuzioni_dpi.filter(restituito_il__isnull=False)
+                .select_related("soggetto", "servizio").order_by("-restituito_il")[:20],
+                consegnabile=b.stato == Bene.Stato.IN_DOTAZIONE and (
+                    stato not in dpi.NON_CONSEGNABILI
+                    or self.request.user.has_perm("patrimonio.forza_dpi")),
+                bloccato_dpi=stato in dpi.NON_CONSEGNABILI,
                 verifiche_dpi=b.verifiche_dpi.all()[:20],
                 storico_dpi=b.consegne_dpi.filter(restituito_il__isnull=False)
                 .select_related("soggetto")[:20],
-                form_consegna=ConsegnaDPIForm(prefix="cons"),
+                form_consegna=ConsegnaDPIForm(
+                    prefix="cons", puo_forzare=self.request.user.has_perm("patrimonio.forza_dpi")
+                    and stato in dpi.NON_CONSEGNABILI),
                 form_verifica=VerificaDPIForm(prefix="ver", initial={"data": date.today()}),
             )  # fmt: skip
         return ctx

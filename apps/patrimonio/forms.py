@@ -158,9 +158,16 @@ class ConsegnaDPIForm(StileMixin, forms.Form):
     note = forms.CharField(
         max_length=255, required=False, help_text="Es. taglia o numero del pezzo."
     )
+    forza = forms.CharField(
+        label="Forza la consegna: motivazione", max_length=200, required=False,
+        help_text="Solo per un DPI bloccato (scaduto, da verificare, da riparare): resta "
+        "annotata con il tuo nome nella consegna e nel registro attività.",
+    )  # fmt: skip
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, puo_forzare=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if not puo_forzare:
+            del self.fields["forza"]
         from apps.volontariato.forms import _in_turno, _persone
         from apps.volontariato.models import Volontario
 

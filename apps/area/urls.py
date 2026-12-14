@@ -35,6 +35,7 @@ urlpatterns = [
         views.AttestatoVolontariatoView.as_view(),
         name="attestato",
     ),
+    path("volontariato/<int:pk>/dpi/<str:azione>/", views.ImpiegoView.as_view(), name="impiego"),
     path("volontariato/<int:pk>/presenza/", views.PresenzaView.as_view(), name="presenza"),
     path(
         "volontariato/qualifiche/",
