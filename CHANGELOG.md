@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.18.0] - 2026-12-14
+
 ### Aggiunto
 
 - **Modelli di servizio** (*Volontariato → Servizi e turni → Modelli*): i dati che si ripetono (titolo,
