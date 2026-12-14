@@ -162,6 +162,20 @@
     }
   });
 
+  // Riquadri nascosti che un pulsante mostra: data-mostra="#id"; con data-carica="url" il primo
+  // riquadro (iframe) dentro carica l'indirizzo (anteprima dell'email)
+  document.addEventListener("click", function (ev) {
+    var pulsante = ev.target.closest("[data-mostra]");
+    if (!pulsante) return;
+    var riquadro = document.querySelector(pulsante.getAttribute("data-mostra"));
+    if (!riquadro) return;
+    riquadro.hidden = false;
+    var url = pulsante.getAttribute("data-carica");
+    var cornice = riquadro.querySelector("iframe");
+    if (url && cornice && !cornice.getAttribute("src")) cornice.setAttribute("src", url);
+    if (!url) riquadro.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
   // Campi file multipli: le scelte successive si aggiungono alle precedenti (il browser le
   // sostituirebbe) e sotto il campo compare l'elenco dei file, ognuno con il pulsante per toglierlo
   (function () {

@@ -235,6 +235,84 @@ class InvioNuovoView(PermessoMixin, FormView):
         return redirect(invio)
 
 
+# --- anteprima dell'email ----------------------------------------------------------------------
+
+CSP_ANTEPRIMA = (
+    "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; "
+    "frame-ancestors 'self'; sandbox"
+)
+
+
+def _risposta_anteprima(html):
+    """L'email in un riquadro della pagina: CSP propria (solo stili in linea), niente script."""
+    risposta = HttpResponse(html)
+    risposta["Content-Security-Policy"] = CSP_ANTEPRIMA
+    risposta["X-Frame-Options"] = "SAMEORIGIN"
+    return risposta
+
+
+class AnteprimaInvioView(PermessoMixin, View):
+    """Una comunicazione salvata come la vede un destinatario (?destinatario=<id>, altrimenti il
+    primo raggiungibile)."""
+
+    permission_required = "comunicazioni.view_invio"
+
+    def get(self, request, pk):
+        invio = get_object_or_404(Invio, pk=pk)
+        destinatari = invio.destinatari.select_related("soggetto__socio")
+        scelto = request.GET.get("destinatario", "")
+        destinatario = (
+            destinatari.filter(pk=scelto).first() if scelto.isdigit() else None
+        ) or destinatari.filter(stato__in=["in_attesa", "inviato"]).first()
+        return _risposta_anteprima(servizi.anteprima_html(invio, destinatario))
+
+
+class AnteprimaModuloView(PermessoMixin, View):
+    """Il testo che si sta scrivendo (nuova comunicazione o modifica della bozza, inviato con
+    formtarget al riquadro dell'anteprima), per il primo destinatario scelto o una persona
+    d'esempio. Non salva nulla."""
+
+    permission_required = "comunicazioni.add_invio"
+    http_method_names = ["post"]
+
+    def post(self, request):
+        p = request.POST
+        invio = Invio(
+            oggetto=p.get("oggetto", "").strip() or "(senza oggetto)",
+            corpo=p.get("corpo", "") or p.get("testo_breve", "") or "",
+            finalita=p.get("finalita") or "istituzionale",
+        )
+        destinatario = None
+        if (pk := p.get("invio", "")).isdigit():  # modifica di una bozza: i suoi dati e destinatari
+            salvato = get_object_or_404(Invio, pk=pk)
+            invio.contesto, invio.finalita = salvato.contesto, salvato.finalita
+            destinatario = (
+                salvato.destinatari.select_related("soggetto__socio")
+                .filter(stato__in=["in_attesa", "inviato"])
+                .first()
+            )
+        else:
+            destinatario = self._primo_destinatario(p)
+        return _risposta_anteprima(servizi.anteprima_html(invio, destinatario))
+
+    @staticmethod
+    def _primo_destinatario(p):
+        soggetto = None
+        if ids := [v for v in p.getlist("soggetti") if v.isdigit()]:
+            soggetto = Soggetto.objects.filter(pk=ids[0]).select_related("socio").first()
+        liste = [v for v in p.getlist("liste") if v.isdigit()]
+        if soggetto is None and liste and (lista := Lista.objects.filter(pk=liste[0]).first()):
+            soggetto = next(iter(servizi.soggetti_lista(lista)), None)
+        if soggetto is not None:
+            return Destinatario(soggetto=soggetto, nome=soggetto.nome_completo,
+                                email=soggetto.email or "")  # fmt: skip
+        validi, _ = servizi.leggi_indirizzi(p.get("indirizzi", ""))
+        if validi:
+            nome, email = validi[0]
+            return Destinatario(nome=nome, email=email)
+        return None
+
+
 class CercaSoggettiView(PermessoMixin, TemplateView):
     permission_required = "comunicazioni.add_invio"
     template_name = "comunicazioni/_cerca_soggetti.html"

@@ -647,6 +647,49 @@ def messaggio(invio, destinatario, org=None):
     return veste_email.veste(email, org, testo=testo, avviso=avviso)
 
 
+ESEMPIO_ANTEPRIMA = {"nome": "Mario", "cognome": "Rossi", "nome_completo": "Mario Rossi",
+                     "saluto": "Caro"}  # fmt: skip
+
+
+def anteprima_html(invio, destinatario=None, org=None):
+    """L'email come la vedrà il destinatario (veste HTML, logo dal sito), anche per un invio non
+    ancora salvato: senza destinatario si usa una persona d'esempio. In testa una fascia con
+    destinatario, oggetto e gli eventuali segnaposto sconosciuti (rimasti visibili nel testo)."""
+    from django.utils.html import escape
+
+    from apps.core import veste_email
+
+    org = org or Organizzazione.corrente()
+    if destinatario is None:
+        destinatario = Destinatario(
+            nome="Mario Rossi (esempio)", email="", contesto=ESEMPIO_ANTEPRIMA
+        )
+    contesto = contesto_destinatario(invio, destinatario)
+    oggetto = " ".join(componi(invio.oggetto, contesto).split())
+    testo = componi(invio.corpo, contesto)
+    piede = render_to_string(
+        "comunicazioni/email/piede.txt", {"organizzazione": org, "finalita": invio.finalita}
+    )
+    avviso = piede.splitlines()[-1] if invio.finalita == Finalita.ISTITUZIONALE else ""
+    documento = veste_email.html(
+        org, titolo=oggetto, corpo_html=veste_email.testo_html(testo, org=org), avviso=avviso,
+        anteprima=True,
+    )  # fmt: skip
+    righe = [f"<strong>A:</strong> {escape(destinatario.nome)}" + (
+        f" {escape(f'<{destinatario.email}>')}" if destinatario.email else "")]  # fmt: skip
+    righe.append(f"<strong>Oggetto:</strong> {escape(oggetto)}")
+    if ignoti := segnaposto_sconosciuti(invio.oggetto + invio.corpo):
+        righe.append(
+            '<span style="color:#b42318"><strong>Segnaposto sconosciuti:</strong> '
+            f"{escape(', '.join(ignoti))} (la conferma li rifiuterà)</span>"
+        )
+    fascia = (
+        '<div style="font:13px/1.5 system-ui,sans-serif;background:#f6f8fb;color:#1d273b;'
+        'border-bottom:1px solid #dce1e7;padding:8px 12px">' + "<br>".join(righe) + "</div>"
+    )
+    return re.sub(r"(<body[^>]*>)", lambda m: m[1] + fascia, documento, count=1)
+
+
 def invio_attivo():
     """Interruttore generale dell'invio delle email (Sistema -> Servizi di posta)."""
     return Organizzazione.corrente().invio_email

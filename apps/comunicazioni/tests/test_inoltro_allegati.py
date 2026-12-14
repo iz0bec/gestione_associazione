@@ -147,3 +147,35 @@ def test_allegati_nella_modifica_della_bozza(client, admin):
     evento = EventoAudit.objects.filter(azione="modifica").latest("pk")
     assert evento.dettagli["allegati_tolti"] == ["uno.txt"]
     assert sorted(evento.dettagli["allegati_aggiunti"]) == ["quattro.txt", "tre.txt"]
+
+
+def test_anteprima_del_modulo_e_della_bozza(client, admin):
+    socio = Soggetto.objects.create(tipo="persona", cognome="Bianchi", nome="Luca", sesso="M",
+                                    email="luca@example.org")  # fmt: skip
+    client.force_login(admin)
+    assert (
+        'formtarget="anteprima-email"'
+        in client.get(reverse("comunicazioni:nuovo")).content.decode()
+    )
+    url = reverse("comunicazioni:anteprima_modulo")
+    r = client.post(url, {"oggetto": "Festa per {{ nome }}", "corpo": "{{ saluto }} {{ nome }},\nci vediamo. {{ boh }}",
+                          "finalita": "istituzionale", "soggetti": [socio.pk]})  # fmt: skip
+    pagina = r.content.decode()
+    assert r.status_code == 200 and "sandbox" in r["Content-Security-Policy"]
+    assert r["X-Frame-Options"] == "SAMEORIGIN" and "<script" not in pagina
+    assert "Festa per Luca" in pagina and "Caro Luca" in pagina and "luca@example.org" in pagina
+    assert "Segnaposto sconosciuti" in pagina and "boh" in pagina
+    assert Invio.objects.count() == 0  # l'anteprima non salva nulla
+    # senza destinatari: una persona d'esempio
+    r = client.post(url, {"oggetto": "Avviso", "corpo": "{{ saluto }} {{ nome }},"})
+    assert "Caro Mario" in r.content.decode() and "esempio" in r.content.decode()
+    # una bozza salvata: primo destinatario, anche dalla pagina di modifica
+    invio = servizi.crea_invio(admin, oggetto="Ciao {{ nome }}", corpo="Testo",
+                               finalita="istituzionale", soggetti=[socio])  # fmt: skip
+    r = client.get(reverse("comunicazioni:anteprima", args=[invio.pk]))
+    assert r.status_code == 200 and "Ciao Luca" in r.content.decode()
+    r = client.post(url, {"invio": invio.pk, "oggetto": "Nuovo {{ nome }}", "corpo": "Testo"})
+    assert "Nuovo Luca" in r.content.decode()
+    assert "data-carica" in client.get(invio.get_absolute_url()).content.decode()
+    modifica = client.get(reverse("comunicazioni:modifica", args=[invio.pk])).content.decode()
+    assert reverse("comunicazioni:anteprima_modulo") in modifica

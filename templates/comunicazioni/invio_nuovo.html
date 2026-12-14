@@ -23,7 +23,12 @@
         {% if form.documenti %}{{ form.documenti.as_field_group }}{% else %}<p class="small text-secondary">Il protocollo non ha documenti da allegare.</p>{% endif %}
         {% endif %}
         {{ form.allegati.as_field_group }}
+        <button class="btn" type="submit" formaction="{% url 'comunicazioni:anteprima_modulo' %}" formtarget="anteprima-email" data-mostra="#riquadro-anteprima"><i class="ti ti-eye me-1"></i>Anteprima</button>
       </div>
+    </div>
+    <div class="card mt-3" id="riquadro-anteprima" hidden>
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-eye me-2"></i>Anteprima dell'email</h2><span class="card-subtitle ms-2">come la vedrà il primo destinatario (o una persona d'esempio); gli allegati non sono mostrati</span></div>
+      <iframe class="anteprima-email" name="anteprima-email" sandbox title="Anteprima dell'email"></iframe>
     </div>
   </div>
   <div class="col-lg-4">
