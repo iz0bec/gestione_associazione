@@ -1,0 +1,31 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Qualifiche dei volontari in PDF: da rinnovare (in scadenza e scadute) o tutte
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Qualifiche dei volontari{% endblock %}
+{% block formato %}A4 landscape{% endblock %}
+{% block stile %}
+  @page { @bottom-right { content: "Pagina " counter(page) " di " counter(pages); font-size: 8pt; } }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th, td { border: .5pt solid #888; padding: 3pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  h1 { font-size: 14pt; margin: 0 0 4pt; }
+  .scaduta { font-weight: bold; }
+{% endblock %}
+{% block contenuto %}
+<h1>{% if tutte %}Qualifiche dei volontari{% else %}Qualifiche da rinnovare{% endif %}</h1>
+<p class="piccolo">{% if tutte %}Volontari attivi, ultima qualifica registrata per tipo{% else %}In scadenza (entro il preavviso) e scadute{% endif %} · situazione al {{ oggi|date:"d/m/Y" }}</p>
+<table>
+  <thead><tr><th>Volontario</th><th>Recapiti</th><th>Qualifica</th><th>Conseguita</th><th>Scadenza</th><th>Stato</th><th>Ente e attestato</th></tr></thead>
+  <tbody>{% for q in righe %}<tr>
+    <td>{{ q.soggetto.cognome }} {{ q.soggetto.nome }}</td>
+    <td>{{ q.soggetto.cellulare|default:q.soggetto.telefono }}{% if q.soggetto.email %}<br>{{ q.soggetto.email }}{% endif %}</td>
+    <td>{{ q.tipo }}</td><td>{{ q.conseguita_il|date:"d/m/Y" }}</td>
+    <td>{{ q.scadenza|date:"d/m/Y"|default:"—" }}</td>
+    <td{% if q.stato_oggi == 'scaduta' %} class="scaduta"{% endif %}>{{ q.etichetta }}</td>
+    <td>{{ q.ente }}{% if q.numero_attestato %} n. {{ q.numero_attestato }}{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="7">Nessuna qualifica {% if not tutte %}da rinnovare{% endif %}.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

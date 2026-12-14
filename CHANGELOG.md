@@ -13,7 +13,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   rinnovi con lo storico; elenco delle qualifiche in scadenza e scadute; qualifiche richieste dai
   servizi con avviso a chi si iscrive senza; riepilogo notturno a chi gestisce il volontariato ed
   email facoltativa al volontario (`avvisi_qualifiche` nel pianificatore); caricamento degli
-  attestati dall'area personale con approvazione della segreteria.
+  attestati dall'area personale con approvazione della segreteria; elenco delle scadenze in PDF e
+  CSV e scadenze nel calendario.
 
 ### Corretto
 

@@ -123,7 +123,9 @@ antincendio, sicurezza (D.Lgs. 81/2008), HACCP, patente di servizio e quelle che
   nulla si cancella. La matita corregge date, ente e attestato.
 - La scheda **Qualifiche** elenca quelle **in scadenza** (dentro il preavviso) e **scadute** dei
   volontari attivi; *Tutte* mostra anche quelle valide. Per ogni persona e tipo conta l'ultima
-  registrata.
+  registrata. **PDF** e **CSV** esportano l'elenco mostrato, con i recapiti (ad esempio per
+  organizzare il corso di aggiornamento). Le scadenze compaiono anche nel **calendario** (e nel
+  calendario sul telefono) di chi vede il registro dei volontari.
 - Nel **servizio** si scelgono le **qualifiche richieste** (es. BLSD per un'assistenza sanitaria).
   Chi si iscrive senza averle valide alla data del servizio viene **segnalato** (avviso
   all'iscrizione e badge arancione fra gli iscritti), ma l'iscrizione resta possibile.

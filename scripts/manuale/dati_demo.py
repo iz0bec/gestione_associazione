@@ -12,7 +12,7 @@
 
 import random
 import sys
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from email.message import EmailMessage
 
@@ -326,6 +326,39 @@ for titolo, ordine in (("Statuto sociale", 1), ("Regolamento", 2)):
     )
     d.file.save("documento.pdf", ContentFile(pdf), save=False)
     d.save()
+
+# volontariato: registro, un servizio che richiede il BLSD e qualifiche in scadenza
+from apps.volontariato import qualifiche  # noqa: E402
+from apps.volontariato import servizi as volontariato  # noqa: E402
+from apps.volontariato.models import Servizio, TipoQualifica  # noqa: E402
+
+volontari = tutti[:6]
+for persona in volontari:
+    volontariato.iscrivi(persona, admin)
+blsd = TipoQualifica.objects.get(nome="BLSD/DAE")
+primo_soccorso = TipoQualifica.objects.get(nome="Primo soccorso")
+for persona, tipo, giorni_fa in (
+    (volontari[0], blsd, 200),
+    (volontari[1], blsd, 700),  # in scadenza
+    (volontari[2], blsd, 760),  # scaduta
+    (volontari[3], primo_soccorso, 300),
+    (volontari[0], primo_soccorso, 1060),  # in scadenza
+):
+    qualifiche.registra_qualifica(persona, tipo, OGGI - timedelta(days=giorni_fa), admin,
+                                  ente="Azienda sanitaria")  # fmt: skip
+qualifiche.proponi_da_area(
+    volontari[4], blsd, OGGI - timedelta(days=5),
+    ContentFile(HTML(string="<h1>Attestato BLSD/DAE</h1>").write_pdf(), name="attestato.pdf"),
+    ente="Croce Rossa",
+)  # fmt: skip
+inizio = timezone.make_aware(datetime.combine(OGGI + timedelta(days=9), time(9)))
+presidio = Servizio.objects.create(
+    titolo="Assistenza alla corsa podistica", inizio=inizio, fine=inizio + timedelta(hours=4),
+    luogo="Piazza principale", sezione=Sezione.predefinita(), creato_da=admin,
+)  # fmt: skip
+presidio.qualifiche_richieste.add(blsd)
+for persona in volontari[:3]:
+    volontariato.iscrivi_a_servizio(presidio, persona, utente=admin)
 
 print(
     "Dati dimostrativi pronti:",

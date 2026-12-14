@@ -8,12 +8,18 @@
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
 
+import csv
+import io
+from datetime import date
+
 from django.contrib import messages
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 
 from apps.anagrafica.models import Soggetto
+from apps.core.models import Organizzazione
+from apps.core.pdf import risposta_pdf
 from apps.core.views import PermessoMixin
 from apps.soci import sezioni
 
@@ -52,6 +58,14 @@ class QualificheView(PermessoMixin, View):
     def get(self, request):
         tutte = request.GET.get("vista") == "tutte"
         righe = qualifiche.scadenze(request.user, tutte=tutte)
+        formato = request.GET.get("formato")
+        if formato == "csv":
+            return self._csv(righe, tutte)
+        if formato == "pdf":
+            return risposta_pdf("volontariato/pdf/qualifiche.html", {
+                "righe": righe, "tutte": tutte, "oggi": date.today(),
+                "organizzazione": Organizzazione.corrente(),
+            }, "qualifiche_volontari.pdf" if tutte else "qualifiche_da_rinnovare.pdf")  # fmt: skip
         return render(request, "volontariato/qualifiche.html", {
             "righe": righe, "tutte": tutte,
             "proposte": qualifiche.da_approvare(request.user),
@@ -59,6 +73,22 @@ class QualificheView(PermessoMixin, View):
             "n_scadute": sum(1 for q in righe if q.stato_oggi == qualifiche.Stato.SCADUTA),
             "n_in_scadenza": sum(1 for q in righe if q.stato_oggi == qualifiche.Stato.IN_SCADENZA),
         })  # fmt: skip
+
+    def _csv(self, righe, tutte):
+        buffer = io.StringIO()
+        w = csv.writer(buffer, delimiter=";")
+        w.writerow(["Cognome", "Nome", "Email", "Telefono", "Qualifica", "Conseguita il",
+                    "Scadenza", "Stato", "Ente", "Numero attestato"])  # fmt: skip
+        for q in righe:
+            s = q.soggetto
+            w.writerow([s.cognome, s.nome, s.email, s.cellulare or s.telefono, q.tipo.nome,
+                        f"{q.conseguita_il:%d/%m/%Y}",
+                        f"{q.scadenza:%d/%m/%Y}" if q.scadenza else "", q.etichetta, q.ente,
+                        q.numero_attestato])  # fmt: skip
+        r = HttpResponse("\ufeff" + buffer.getvalue(), content_type="text/csv; charset=utf-8")
+        nome = "qualifiche_volontari" if tutte else "qualifiche_da_rinnovare"
+        r["Content-Disposition"] = f'attachment; filename="{nome}.csv"'
+        return r
 
 
 class QualificaNuovaView(PermessoMixin, View):

@@ -3,8 +3,8 @@
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
 # * Descrizione: Test delle qualifiche dei volontari: scadenza calcolata e rinnovo con lo storico,
-# *              stati, requisiti dei servizi, proposte dall'area personale, avvisi, pagine e
-# *              attestati.
+# *              stati, requisiti dei servizi, proposte dall'area personale, avvisi, pagine,
+# *              attestati, esportazioni CSV/PDF e calendario.
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
@@ -189,3 +189,25 @@ def test_pagine_e_permessi(client, segr, crea_utente, blsd):
     client.force_login(estraneo)
     assert client.get(reverse("volontariato:qualifiche")).status_code == 403
     assert client.get(reverse("volontariato:qualifica_attestato", args=[q.pk])).status_code == 403
+
+
+def test_esportazioni_e_calendario(client, segr, blsd):
+    from apps.calendario import servizi as calendario
+
+    s = _volontario(segr)
+    q = qualifiche.registra_qualifica(s, blsd, OGGI - timedelta(days=700), segr, ente="ASP")
+    client.force_login(segr)
+    r = client.get(reverse("volontariato:qualifiche") + "?formato=csv")
+    testo = r.content.decode("utf-8-sig")
+    assert r["Content-Disposition"].endswith('qualifiche_da_rinnovare.csv"')
+    assert "Bianchi;Anna;anna@example.org" in testo and "in scadenza" in testo
+    r = client.get(reverse("volontariato:qualifiche") + "?vista=tutte&formato=pdf")
+    assert r.status_code == 200 and r["Content-Type"] == "application/pdf"
+    voci = calendario.eventi(segr, dal=q.scadenza - timedelta(days=1), al=q.scadenza)
+    assert any(e.uid == f"qualifica-{q.pk}" and e.inizio == q.scadenza for e in voci)
+    assert not any(
+        e.uid.startswith("qualifica-")
+        for e in calendario.eventi(
+            segr, dal=q.scadenza + timedelta(days=1), al=q.scadenza + timedelta(days=30)
+        )
+    )

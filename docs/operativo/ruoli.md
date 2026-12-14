@@ -165,11 +165,13 @@ anagrafica, protocollo, organi e calendario.
 
 ### Volontariato
 
-| Ruolo | Consulta registro, servizi, ore, riepiloghi e attestati | Iscrive volontari (anche più soci), gestisce servizi, presenze e ore | Impostazioni |
+| Ruolo | Consulta registro, servizi, ore, riepiloghi, attestati e qualifiche | Iscrive volontari (anche più soci), gestisce servizi, presenze, ore e qualifiche (registra, rinnova, approva gli attestati dall'area personale) | Impostazioni e tipi di qualifica |
 |---|---|---|---|
 | Amministratore di sistema, Presidente, Segretario | sì | sì | sì |
 | Presidente di sezione | sì (la propria sezione) | sì (la propria sezione) | - |
 | Tesoriere, Consigliere, Revisore | sì | - | - |
+
+Il riepilogo notturno delle qualifiche in scadenza va a chi gestisce il volontariato (seconda colonna).
 
 ### Presenze
 

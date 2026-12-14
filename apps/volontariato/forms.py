@@ -172,6 +172,8 @@ class ImpostazioniForm(StileMixin, forms.ModelForm):
 
 # --- qualifiche ----------------------------------------------------------------------------------
 
+ACCETTA_ATTESTATO = "application/pdf,image/*"
+
 
 class TipoQualificaForm(StileMixin, forms.ModelForm):
     class Meta:
@@ -192,8 +194,10 @@ class QualificaForm(StileMixin, forms.Form):
     ente = forms.CharField(label="Ente rilasciante", max_length=200, required=False)
     numero_attestato = forms.CharField(label="Numero dell'attestato", max_length=100,
                                        required=False)  # fmt: skip
-    file = forms.FileField(label="Attestato", required=False,
-                           help_text="PDF o immagine dell'attestato.")  # fmt: skip
+    file = forms.FileField(
+        label="Attestato", required=False, help_text="PDF o immagine dell'attestato.",
+        widget=forms.FileInput(attrs={"accept": ACCETTA_ATTESTATO}),
+    )  # fmt: skip
     note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}))
 
     def __init__(self, *args, modifica=False, **kwargs):
@@ -216,7 +220,9 @@ class PropostaQualificaForm(StileMixin, forms.Form):
     ente = forms.CharField(label="Ente rilasciante", max_length=200, required=False)
     numero_attestato = forms.CharField(label="Numero dell'attestato", max_length=100,
                                        required=False)  # fmt: skip
-    file = forms.FileField(label="Attestato (PDF o foto)")
+    file = forms.FileField(
+        label="Attestato (PDF o foto)", widget=forms.FileInput(attrs={"accept": ACCETTA_ATTESTATO})
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

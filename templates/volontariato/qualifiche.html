@@ -7,7 +7,7 @@
 {% block titolo %}Qualifiche dei volontari{% endblock %}
 {% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'volontariato:registro' %}">Volontariato</a></div>{% endblock %}
 {% block titolo_pagina %}Qualifiche{% endblock %}
-{% block azioni %}{% if perms.volontariato.change_impostazioni %}<a class="btn" href="{% url 'volontariato:tipi_qualifica' %}"><i class="ti ti-list-details me-1"></i>Tipi di qualifica</a>{% endif %}{% endblock %}
+{% block azioni %}<div class="btn-list"><a class="btn" href="?{% if tutte %}vista=tutte&amp;{% endif %}formato=pdf"><i class="ti ti-file-type-pdf me-1"></i>PDF</a><a class="btn" href="?{% if tutte %}vista=tutte&amp;{% endif %}formato=csv"><i class="ti ti-file-spreadsheet me-1"></i>CSV</a>{% if perms.volontariato.change_impostazioni %}<a class="btn" href="{% url 'volontariato:tipi_qualifica' %}"><i class="ti ti-list-details me-1"></i>Tipi di qualifica</a>{% endif %}</div>{% endblock %}
 {% block contenuto %}
 {% include "volontariato/_schede.html" %}
 {% if proposte %}

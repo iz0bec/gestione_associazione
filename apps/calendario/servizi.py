@@ -204,6 +204,19 @@ def _servizi_volontari(dal, al):
         )  # fmt: skip
 
 
+def _scadenze_qualifiche(utente, dal, al):
+    """Scadenze delle qualifiche dei volontari attivi visibili all'utente (l'ultima per tipo)."""
+    from apps.volontariato import qualifiche
+
+    for q in qualifiche.scadenze(utente, tutte=True):
+        if q.scadenza and dal <= q.scadenza <= al:
+            yield Evento(
+                uid=f"qualifica-{q.pk}", titolo=f"Scade {q.tipo}: {q.soggetto.nome_completo}",
+                inizio=q.scadenza, percorso=reverse("volontariato:qualifiche"),
+                categoria="Volontariato", icona="certificate-2",
+            )  # fmt: skip
+
+
 def _eventi_condivisi(dal, al):
     from apps.eventi.models import EventoCondiviso
 
@@ -313,6 +326,8 @@ def eventi(utente, *, dal, al, compleanni=False):
         elenco += _rinnovi(dal, al)
     if utente.has_perm("volontariato.view_servizio"):
         elenco += _servizi_volontari(dal, al)
+    if utente.has_perm("volontariato.view_volontario"):
+        elenco += _scadenze_qualifiche(utente, dal, al)
     if utente.has_perm("progetti.view_progetto"):
         elenco += _scadenze_progetti(dal, al)
         elenco += _attivita_progetti(dal, al)
