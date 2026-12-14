@@ -269,11 +269,13 @@ Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, n
   - C2 tutela (oltre 70 anni, verifica dell'interesse culturale, avviso su prestiti e uscite);
   - C3 armi storiche o disattivate (estremi della denuncia, custodia riservata);
   - C4 esposizioni e prestiti con autorizzazioni; C5 catalogo pubblico facoltativo.
-- **Magazzini** (Patrimonio, analisi del 14/12/2026 in
-  [`docs/analisi/magazzini.md`](analisi/magazzini.md), domande aperte da decidere):
+- ✅ **Magazzini** (Patrimonio, analisi e sviluppo del 14/12/2026 in
+  [`docs/analisi/magazzini.md`](analisi/magazzini.md); sul ramo `innovazioni`, da rilasciare):
   - M1 luoghi (sede, deposito, mezzi, zaini) con spostamenti; M2 scorte di materiale di consumo
     (carichi, scarichi, giacenze, scorta minima, lotti, conta); M3 monouso spostati nelle scorte;
     M4 «Attrezzature e DPI»; M5 acquisti in prima nota, eventi, progetti, passaggio di consegne.
+- ✅ **Ordine di servizio** (Volontariato, 14/12/2026): PDF numerato con dove, quando, chi e con cosa,
+  note di servizio dai modelli, invio ai partecipanti; facoltativo e non bloccante.
 - **Raccolte fondi** (Tesoreria):
   - R1 raccolta occasionale/abituale con occasione, finalità, date, evento o progetto;
   - R2 movimenti di prima nota attribuiti alla raccolta (e beni in natura);
