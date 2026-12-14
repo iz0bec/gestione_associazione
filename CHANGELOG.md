@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.16.0] - 2026-12-14
+
 ### Aggiunto
 
 - **Rendiconto per cassa in forma aggregata (Modello E**, D.M. 18/02/2026, circolare MLPS 6/2026):
@@ -22,7 +24,6 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 - **Più allegati** nelle comunicazioni: le scelte di file successive si sommano (elenco con la x per
   togliere, in tutti i campi a più file del gestionale) e nella modifica della bozza si aggiungono o
   tolgono allegati.
-
 - **Mandati di pagamento con doppia firma congiunta** (*Tesoreria → Mandati di pagamento*, opzione
   in *Sistema → Organizzazione → Tesoreria* e nella configurazione guidata, spenta di base): mandato
   numerato per anno con beneficiario, importo (anche in lettere), modalità, causale, voce e conto; PDF
