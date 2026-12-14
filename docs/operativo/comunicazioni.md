@@ -60,7 +60,9 @@ l'oggetto con la sezione («… – Sezione di Ruoti»).
      paragrafo** lasciando una riga vuota;
    - gli indirizzi web ed email diventano **collegamenti**, anche se spezzati dopo una `/`;
    - si possono usare `**grassetto**`, `*corsivo*` ed elenchi con `-` o `1.` (dopo una riga vuota).
-3. **Documenti** da allegare (es. un programma in PDF).
+3. **Documenti** da allegare (es. un programma in PDF). Se ne possono aggiungere più d'uno, anche
+   scegliendoli in più volte: sotto il campo compare l'elenco, con la **x** per togliere un file.
+   Nella **modifica della bozza** si possono ancora aggiungere o togliere allegati.
 4. **Destinatari**: una o più **liste**, persone ed enti cercati in anagrafica, altri indirizzi scritti a
    mano (uno per riga: `Mario Rossi <mario@example.org>`).
 5. **Spedisci da**: il server generale (predefinito) o un altro servizio di invio configurato in

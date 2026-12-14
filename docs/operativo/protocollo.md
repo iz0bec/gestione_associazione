@@ -66,6 +66,14 @@ Dalla scheda di un protocollo in entrata, **Rispondi** apre una registrazione in
 con oggetto, destinatari e **mezzo** dell'originale precompilati (a una PEC si risponde per PEC). Dalla scheda anagrafica di un ente o di una persona si vedono i
 suoi protocolli e si può registrare direttamente un'entrata o un'uscita.
 
+**Inoltra** (nella scheda di un protocollo non annullato, per chi può scrivere comunicazioni) apre una
+nuova comunicazione per inoltrarlo a **persone, enti o liste**: oggetto e testo già pronti (con il testo
+originale citato), i **documenti del protocollo** e l'**email originale** (.eml) da spuntare, più
+eventuali altri file. Come ogni comunicazione resta in bozza finché non si conferma e si può
+**protocollare in uscita**. Un protocollo **riservato** lo inoltra solo chi lo vede, e la comunicazione
+resta riservata. L'inoltro è scritto nel registro attività; nell'elenco delle comunicazioni c'è il filtro
+*Inoltri dal protocollo*.
+
 **Ricevuta**: PDF con numero, data, oggetto e corrispondenti, da consegnare a chi porta un documento
 a mano o da apporre sul documento cartaceo.
 
