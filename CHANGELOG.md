@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.17.0] - 2026-12-14
+
 ### Aggiunto
 
 - **Qualifiche dei volontari** (*Volontariato → Qualifiche*): tipi con validità e preavviso (BLSD/DAE,
