@@ -3,11 +3,18 @@
   Descrizione: DPI del servizio (distribuzione, ritiro con esito) e resoconto: nella scheda del servizio e nell'area personale del responsabile (area=True)
   Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
 {% endcomment %}
-{% if area or dpi_richiesti or dpi_righe or dpi_consumati or dpi_gestisce or resoconto %}
+{% if area or dpi_richiesti or dpi_righe or dpi_consumati or dpi_gestisce or resoconto or servizio.ordine_numero %}
 <div class="card {% if area %}mb-3{% else %}mt-3{% endif %}" id="{% if area %}servizio-{{ servizio.pk }}{% else %}dpi{% endif %}">
   <div class="card-header">{% if area %}<div><h2 class="card-title"><i class="ti ti-user-star me-1"></i>Sei responsabile: {{ servizio.titolo }}</h2><div class="small text-secondary">{{ servizio.inizio|date:"D d/m/Y H:i" }}–{{ servizio.fine|date:"H:i" }}{% if servizio.luogo %} · {{ servizio.luogo }}{% endif %} · partecipanti: {% for p in servizio.iscritti %}{{ p.soggetto.nome_completo }}{% if not forloop.last %}, {% endif %}{% empty %}nessuno{% endfor %}</div></div>{% else %}<h3 class="card-title"><i class="ti ti-shield-half me-1"></i>DPI e resoconto</h3>{% endif %}
     {% if not area %}<div class="card-actions"><a class="btn btn-sm" href="{% url 'volontariato:resoconto_pdf' servizio.pk %}" target="_blank" rel="noopener" data-stampa><i class="ti ti-file-type-pdf me-1"></i>Resoconto PDF</a></div>{% endif %}
   </div>
+  {% if ordine_gestisce or servizio.ordine_numero %}<div class="card-body border-bottom d-flex flex-wrap align-items-center gap-2">
+    <div class="me-auto"><strong>Ordine di servizio</strong>
+      <div class="small text-secondary">{% if servizio.ordine_numero %}n. {{ servizio.codice_ordine }}, emesso il {{ servizio.ordine_emesso_il|date:"d/m/Y H:i" }}{% if servizio.ordine_inviato_il %} · inviato il {{ servizio.ordine_inviato_il|date:"d/m/Y H:i" }}{% endif %}{% else %}dove, quando, chi e con cosa, con le note di servizio: da emettere prima del servizio{% endif %}</div></div>
+    <a class="btn btn-sm" href="{% if area %}{% url 'area:ordine' servizio.pk %}{% else %}{% url 'volontariato:ordine_pdf' servizio.pk %}{% endif %}" target="_blank" rel="noopener" data-stampa><i class="ti ti-file-type-pdf me-1"></i>{% if servizio.ordine_numero %}Ordine PDF{% else %}Anteprima{% endif %}</a>
+    {% if ordine_gestisce %}<form method="post" action="{% if area %}{% url 'area:impiego' servizio.pk 'ordine' %}{% else %}{% url 'volontariato:impiego' servizio.pk 'ordine' %}{% endif %}">{% csrf_token %}<button class="btn btn-sm" type="submit"><i class="ti ti-stamp me-1"></i>{% if servizio.ordine_numero %}Aggiorna{% else %}Emetti{% endif %}</button></form>
+    <form method="post" action="{% if area %}{% url 'area:impiego' servizio.pk 'ordine_invia' %}{% else %}{% url 'volontariato:impiego' servizio.pk 'ordine_invia' %}{% endif %}">{% csrf_token %}<button class="btn btn-sm" type="submit" data-conferma="Inviare l'ordine di servizio per email agli iscritti e al responsabile?"><i class="ti ti-send me-1"></i>Invia ai partecipanti</button></form>{% endif %}
+  </div>{% endif %}
   {% if dpi_richiesti %}<div class="card-body border-bottom">
     <div class="small text-secondary mb-1">Dispositivi richiesti: individuali e monouso a ogni partecipante, collettivi al servizio</div>
     <div class="d-flex flex-wrap gap-1">{% for b in dpi_richiesti %}<span class="badge {% if b.bloccato %}bg-red-lt{% elif b.liberi <= 0 %}bg-orange-lt{% else %}bg-secondary-lt{% endif %}" title="{{ b.motivo_dpi|default:'utilizzabile' }}">{{ b.nome }}{% if b.collettivo %} ×{{ b.richiesti }} (collettivo){% elif b.monouso %} ×{{ b.richiesti }} a persona (monouso){% endif %} · {{ b.liberi }} liberi{% if b.bloccato %} · bloccato{% endif %}</span>{% endfor %}</div>

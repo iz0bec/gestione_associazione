@@ -208,7 +208,7 @@ def carica(articolo, luogo, quantita, *, causale, data, utente, lotto="", scaden
                conta=conta)  # fmt: skip
     ricalcola_costo(articolo)
     if audit:
-        registra(Azione.CREAZIONE, m, utente=utente, causale=causale, quantita=quantita)
+        registra(Azione.CREAZIONE, m, utente=utente, causale=causale, quantita=str(quantita))
     return m
 
 
@@ -239,7 +239,7 @@ def scarica(articolo, luogo, quantita, *, causale, data, utente, lotto=None, sog
         ))  # fmt: skip
     if audit:
         registra(Azione.MODIFICA, articolo, utente=utente, descrizione="Scarico",
-                 causale=causale, quantita=quantita, luogo=str(luogo))  # fmt: skip
+                 causale=causale, quantita=str(quantita), luogo=str(luogo))  # fmt: skip
     return movimenti
 
 
@@ -261,7 +261,7 @@ def trasferisci(articolo, da, a, quantita, *, data, utente, lotto=None, motivo="
         p.collegato = arrivo
         p.save(update_fields=["collegato"])
     registra(Azione.MODIFICA, articolo, utente=utente, descrizione="Trasferimento",
-             quantita=quantita, da=str(da), a=str(a))  # fmt: skip
+             quantita=str(quantita), da=str(da), a=str(a))  # fmt: skip
     return partenze
 
 
@@ -298,7 +298,7 @@ def cedi(articolo, da, quantita, *, luogo_arrivo, data, utente, lotto=None, moti
         p.collegato = arrivo
         p.save(update_fields=["collegato"])
     registra(Azione.MODIFICA, articolo, utente=utente, descrizione="Cessione a un'altra sezione",
-             quantita=quantita, a=str(altra or "Ente"))  # fmt: skip
+             quantita=str(quantita), a=str(altra or "Ente"))  # fmt: skip
     return partenze
 
 

@@ -199,6 +199,17 @@ class ImpiegoView(_SocioMixin, View):
         return redirect(reverse("area:area") + f"#servizio-{servizio.pk}")
 
 
+class OrdineView(_SocioMixin, View):
+    """Il responsabile scarica l'ordine di servizio per stamparlo."""
+
+    def get(self, request, pk):
+        from apps.volontariato import ordine
+
+        servizio = get_object_or_404(servizi_da_responsabile(self.soggetto), pk=pk)
+        return risposta_pdf("volontariato/pdf/ordine.html", ordine.dati(servizio),
+                            ordine.nome_file(servizio))  # fmt: skip
+
+
 def _qualifiche(soggetto, form=None):
     """Le qualifiche del volontario (iscritto nel registro) e il modulo per caricarne una."""
     from apps.volontariato import qualifiche

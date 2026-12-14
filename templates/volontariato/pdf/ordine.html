@@ -1,0 +1,59 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Ordine di servizio: dove, quando, chi e con cosa (DPI, attrezzatura collettiva, materiale di consumo), qualifiche richieste, descrizione e note di servizio, firme
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}{% load firme %}
+{% block titolo %}Ordine di servizio{% if servizio.ordine_numero %} n. {{ servizio.codice_ordine }}{% endif %} - {{ servizio.titolo }}{% endblock %}
+{% block stile %}
+  h1 { font-size: 14pt; margin: 0 0 2pt; }
+  h2 { font-size: 11pt; margin: 12pt 0 4pt; }
+  .bozza { font-size: 9pt; letter-spacing: .1em; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 4pt; }
+  th, td { border: .6pt solid #999; padding: 4pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #eee; font-size: 8.5pt; }
+  table.dati th { width: 28%; }
+  .testo { white-space: pre-line; }
+  .chiusura { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18pt; }
+  .firma { text-align: center; min-width: 40%; }
+{% endblock %}
+{% block contenuto %}
+<h1>Ordine di servizio{% if servizio.ordine_numero %} n. {{ servizio.codice_ordine }}{% endif %}</h1>
+{% if not servizio.ordine_numero %}<p class="bozza">Anteprima · non ancora emesso</p>{% endif %}
+
+<table class="dati"><tbody>
+  <tr><th>Servizio</th><td><strong>{{ servizio.titolo }}</strong>{% if servizio.tipo %} · {{ servizio.tipo }}{% endif %}{% if servizio.ambito %} · {{ servizio.ambito }}{% endif %}</td></tr>
+  <tr><th>Quando</th><td>{{ servizio.inizio|date:"l d/m/Y" }}, dalle {{ servizio.inizio|date:"H:i" }} alle {{ servizio.fine|date:"H:i" }}{% if servizio.fine|date:"Ymd" != servizio.inizio|date:"Ymd" %} del {{ servizio.fine|date:"d/m/Y" }}{% endif %}</td></tr>
+  <tr><th>Dove</th><td>{{ servizio.luogo|default:"da indicare" }}</td></tr>
+  {% if servizio.evento %}<tr><th>Evento</th><td>{{ servizio.evento }}</td></tr>{% endif %}
+  {% if servizio.protocollo_invito %}<tr><th>Su invito</th><td>prot. {{ servizio.protocollo_invito }}</td></tr>{% endif %}
+  <tr><th>Responsabile</th><td><strong>{{ servizio.responsabile.nome_completo|default:"non indicato" }}</strong>{% if servizio.responsabile.cellulare %} · {{ servizio.responsabile.cellulare }}{% endif %}</td></tr>
+  <tr><th>Sezione</th><td>{{ servizio.sezione }}</td></tr>
+</tbody></table>
+
+{% if servizio.descrizione %}<h2>Compiti e punto d'incontro</h2>
+<p class="testo">{{ servizio.descrizione }}</p>{% endif %}
+
+<h2>Partecipanti{% if servizio.posti %} ({{ iscritti|length }} di {{ servizio.posti }} richiesti){% endif %}</h2>
+{% if iscritti %}<table><thead><tr><th>N.</th><th>Volontario</th><th>Cellulare</th><th>Firma per presa visione</th></tr></thead><tbody>
+{% for p in iscritti %}<tr><td>{{ forloop.counter }}</td><td>{{ p.soggetto.nome_completo }}{% if p.soggetto_id == servizio.responsabile_id %} · <em>responsabile</em>{% endif %}</td><td>{{ p.soggetto.cellulare|default:"" }}</td><td></td></tr>{% endfor %}
+</tbody></table>{% else %}<p>Nessun iscritto.</p>{% endif %}
+{% if qualifiche %}<p class="piccolo">Qualifiche richieste: {% for q in qualifiche %}{{ q }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+
+<h2>Con cosa</h2>
+{% if dpi_individuali or dpi_monouso or dpi_collettivi or consumo %}<table><thead><tr><th>Dotazione</th><th>Tipo</th><th>Quantità</th></tr></thead><tbody>
+{% for b in dpi_individuali %}<tr><td>{{ b.nome }}</td><td>DPI individuale</td><td>uno a persona</td></tr>{% endfor %}
+{% for b in dpi_monouso %}<tr><td>{{ b.nome }}</td><td>DPI monouso</td><td>{{ b.richiesti }} a persona</td></tr>{% endfor %}
+{% for b in dpi_collettivi %}<tr><td>{{ b.nome }}</td><td>attrezzatura del servizio (affidata al responsabile)</td><td>{{ b.richiesti }}</td></tr>{% endfor %}
+{% for r in consumo %}<tr><td>{{ r.articolo.nome }}</td><td>materiale di consumo · da {{ r.luoghi }}</td><td>{{ r.quantita|floatformat:"-3" }} {{ r.articolo.get_unita_display }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p>Nessuna dotazione indicata.</p>{% endif %}
+
+{% if servizio.note_servizio %}<h2>Note di servizio</h2>
+<p class="testo">{{ servizio.note_servizio }}</p>{% endif %}
+
+<div class="chiusura">
+  <div class="firma">Il responsabile del servizio<br>{{ servizio.responsabile.nome_completo }}<br><br>______________________</div>
+  {% firme "presidente" giorno=oggi immagini=False %}
+</div>
+<p class="piccolo">{% if servizio.ordine_emesso_il %}Emesso il {{ servizio.ordine_emesso_il|date:"d/m/Y H:i" }}{% if servizio.ordine_emesso_da %} da {{ servizio.ordine_emesso_da }}{% endif %}.{% else %}Stampato il {{ oggi|date:"d/m/Y" }}.{% endif %}</p>
+{% endblock %}

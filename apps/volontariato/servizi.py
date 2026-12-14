@@ -221,6 +221,7 @@ def iniziali_da_modello(modello, giorno):
     return {
         "tipo": modello.pk, "titolo": modello.titolo or modello.nome,
         "ambito": modello.ambito_id, "luogo": modello.luogo, "descrizione": modello.testo,
+        "note_servizio": modello.note_servizio,
         "inizio": inizio, "fine": fine, "posti": modello.posti,
         "ore_viaggio": modello.ore_viaggio, "aperto_area": modello.aperto_area,
         "responsabile": modello.responsabile_id,
@@ -244,7 +245,8 @@ def iniziali_da_servizio(servizio):
     return {
         "tipo": servizio.tipo_id, "titolo": servizio.titolo, "ambito": servizio.ambito_id,
         "sezione": servizio.sezione_id, "luogo": servizio.luogo,
-        "descrizione": servizio.descrizione, "inizio": nuovo_inizio,
+        "descrizione": servizio.descrizione, "note_servizio": servizio.note_servizio,
+        "inizio": nuovo_inizio,
         "fine": nuovo_inizio + (servizio.fine - servizio.inizio), "posti": servizio.posti,
         "ore_viaggio": servizio.ore_viaggio, "aperto_area": servizio.aperto_area,
         "responsabile": servizio.responsabile_id, "evento": None,
@@ -259,7 +261,8 @@ def modello_da_servizio(servizio):
     inizio = timezone.localtime(servizio.inizio)
     return {
         "nome": servizio.titolo[:100], "titolo": servizio.titolo, "ambito": servizio.ambito_id,
-        "luogo": servizio.luogo, "testo": servizio.descrizione, "ora_inizio": inizio.time(),
+        "luogo": servizio.luogo, "testo": servizio.descrizione,
+        "note_servizio": servizio.note_servizio, "ora_inizio": inizio.time(),
         "durata_ore": servizio.ore_previste, "posti": servizio.posti,
         "ore_viaggio": servizio.ore_viaggio, "aperto_area": servizio.aperto_area,
         "responsabile": servizio.responsabile_id,

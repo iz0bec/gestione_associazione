@@ -102,7 +102,8 @@ questa funzione la conferma e la copertura sono ricostruite e indicate come tali
 Per i servizi che si ripetono (il presidio del sabato, l'assistenza alle gare…) si prepara un
 **modello** in *Servizi e turni → Modelli*: titolo, ambito, luogo, descrizione, ora di inizio,
 durata, volontari richiesti, ore di viaggio, iscrizioni dall'area personale, responsabile abituale,
-**qualifiche** e **DPI richiesti** e se serve un **responsabile**.
+**qualifiche** e **DPI richiesti**, se serve un **responsabile** e le **note di servizio** standard
+(es. canale radio, abbigliamento, regole di comportamento) che finiscono nell'ordine di servizio.
 
 - **Nuovo servizio** propone in alto i modelli: se ne sceglie uno, il modulo è già compilato e basta
   controllare giorno e orari. Dalla tabella dei modelli il pulsante **+** fa lo stesso.
@@ -111,6 +112,29 @@ durata, volontari richiesti, ore di viaggio, iscrizioni dall'area personale, res
 - **Crea modello** (dalla pagina di un servizio fatto senza modello) salva i suoi dati come modello.
 
 Nel singolo servizio si può cambiare tutto; se qualifiche e DPI restano vuoti si prendono dal modello.
+
+## Ordine di servizio
+
+Prima del servizio, l'**ordine di servizio** riassume in un PDF **dove, quando, chi e con cosa**:
+servizio, orari, luogo, responsabile con il cellulare, compiti e punto d'incontro, partecipanti (con
+lo spazio per la firma di presa visione), qualifiche richieste, **dotazioni** (DPI individuali e
+monouso, attrezzatura del servizio affidata al responsabile e, con il modulo [Scorte](scorte.md)
+acceso, il materiale di consumo già scaricato per il servizio) e le **note di servizio**.
+
+Le **note di servizio** si scrivono nel servizio (campo «Note di servizio») da chi lo predispone:
+partono da quelle del modello e si possono cambiare per la singola occasione.
+
+Nella scheda **DPI e resoconto** del servizio (e nell'area personale del responsabile):
+
+- **Anteprima** mostra il PDF prima di emetterlo;
+- **Emetti** dà il **numero** (progressivo dell'anno del servizio, es. `3/2027`): se si cambia il
+  servizio e si preme **Aggiorna**, il numero resta lo stesso e cambia la data di emissione;
+- **Invia ai partecipanti** emette l'ordine e lo manda per email, in allegato, agli iscritti e al
+  responsabile (comunicazione istituzionale).
+
+Lo emettono e lo inviano la segreteria (chi gestisce il volontariato) e il **responsabile del
+servizio**, dalla sua area personale; tutti quelli che consultano il volontariato lo scaricano. Si
+emette solo per un servizio ancora da svolgere.
 
 ## DPI nei servizi e resoconto
 

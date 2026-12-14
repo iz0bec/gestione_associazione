@@ -129,10 +129,12 @@ class ServizioForm(_QuantitaDpi, StileMixin, forms.ModelForm):
     class Meta:
         model = Servizio
         fields = ["titolo", "tipo", "ambito", "sezione", "inizio", "fine", "luogo", "posti",
-                  "descrizione", "responsabile", "qualifiche_richieste", "dpi_richiesti",
-                  "aperto_area", "evento", "protocollo_invito", "ore_viaggio"]  # fmt: skip
+                  "descrizione", "note_servizio", "responsabile", "qualifiche_richieste",
+                  "dpi_richiesti", "aperto_area", "evento", "protocollo_invito",
+                  "ore_viaggio"]  # fmt: skip
         widgets = {"inizio": CampoDataOra, "fine": CampoDataOra,
                    "descrizione": forms.Textarea(attrs={"rows": 3}),
+                   "note_servizio": forms.Textarea(attrs={"rows": 3}),
                    "qualifiche_richieste": forms.CheckboxSelectMultiple,
                    "dpi_richiesti": forms.CheckboxSelectMultiple}  # fmt: skip
 
@@ -249,10 +251,10 @@ ACCETTA_ATTESTATO = "application/pdf,image/*"
 class TipoServizioForm(_QuantitaDpi, StileMixin, forms.ModelForm):
     class Meta:
         model = TipoServizio
-        fields = ["nome", "titolo", "ambito", "luogo", "testo", "ora_inizio", "durata_ore",
-                  "posti", "ore_viaggio", "aperto_area", "responsabile", "responsabile_richiesto",
-                  "dpi_richiesti", "qualifiche_richieste", "descrizione", "ordine",
-                  "attivo"]  # fmt: skip
+        fields = ["nome", "titolo", "ambito", "luogo", "testo", "note_servizio", "ora_inizio",
+                  "durata_ore", "posti", "ore_viaggio", "aperto_area", "responsabile",
+                  "responsabile_richiesto", "dpi_richiesti", "qualifiche_richieste",
+                  "descrizione", "ordine", "attivo"]  # fmt: skip
         widgets = {"dpi_richiesti": forms.CheckboxSelectMultiple,
                    "qualifiche_richieste": forms.CheckboxSelectMultiple,
                    "testo": forms.Textarea(attrs={"rows": 3}),

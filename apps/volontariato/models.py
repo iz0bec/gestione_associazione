@@ -172,6 +172,11 @@ class TipoServizio(models.Model):
         "descrizione del servizio", blank=True,
         help_text="Cosa fare, punto d'incontro, cosa portare.",
     )  # fmt: skip
+    note_servizio = models.TextField(
+        "note di servizio", blank=True,
+        help_text="Disposizioni standard per l'ordine di servizio (es. dotazioni, comportamento, "
+        "comunicazioni radio): si copiano nel servizio e si possono cambiare.",
+    )  # fmt: skip
     ora_inizio = models.TimeField("ora di inizio", null=True, blank=True)
     durata_ore = models.DecimalField(
         "durata (ore)", max_digits=4, decimal_places=2, null=True, blank=True,
@@ -240,6 +245,18 @@ class Servizio(ModelloBase):
     descrizione = models.TextField(
         blank=True, help_text="Cosa fare, punto d'incontro, cosa portare."
     )
+    note_servizio = models.TextField(
+        "note di servizio", blank=True,
+        help_text="Disposizioni di chi predispone il servizio: compaiono nell'ordine di servizio.",
+    )  # fmt: skip
+    ordine_numero = models.PositiveIntegerField("numero dell'ordine di servizio", null=True,
+                                                blank=True, editable=False)  # fmt: skip
+    ordine_anno = models.PositiveIntegerField(null=True, blank=True, editable=False)
+    ordine_emesso_il = models.DateTimeField(null=True, blank=True, editable=False)
+    ordine_emesso_da = models.ForeignKey("accounts.Utente", null=True, blank=True,
+                                         on_delete=models.SET_NULL, related_name="+",
+                                         editable=False)  # fmt: skip
+    ordine_inviato_il = models.DateTimeField(null=True, blank=True, editable=False)
     posti = models.PositiveSmallIntegerField(
         "volontari richiesti", null=True, blank=True, help_text="Vuoto: senza limite."
     )
@@ -281,6 +298,10 @@ class Servizio(ModelloBase):
 
     def get_absolute_url(self):
         return reverse("volontariato:servizio", args=[self.pk])
+
+    @property
+    def codice_ordine(self):
+        return f"{self.ordine_numero}/{self.ordine_anno}" if self.ordine_numero else ""
 
     @property
     def ore_previste(self):

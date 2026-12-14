@@ -37,7 +37,7 @@ PUBBLICHE = {
     "area:area", "area:accesso", "area:inviato", "area:entra", "area:ricevuta", "area:aderisci",
     "area:rinuncia", "area:richiesta", "area:telegram", "area:esci",
     "area:servizio_iscrivi", "area:servizio_ritira", "area:attestato", "area:presenza",
-    "area:badge", "area:qualifica_proponi", "area:impiego",
+    "area:badge", "area:qualifica_proponi", "area:impiego", "area:ordine",
 }  # fmt: skip
 
 # chi ha il primo permesso deve avere anche il secondo (la funzione lo usa)

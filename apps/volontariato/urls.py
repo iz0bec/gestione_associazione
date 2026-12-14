@@ -52,6 +52,9 @@ urlpatterns = [
         "servizi/<int:pk>/resoconto.pdf",
         viste_impiego.ResocontoPdfView.as_view(),
         name="resoconto_pdf",
+    ),
+    path(
+        "servizi/<int:pk>/ordine.pdf", viste_impiego.OrdinePdfView.as_view(), name="ordine_pdf"
     ),  # fmt: skip
     path(
         "qualifiche/<int:pk>/modifica/",

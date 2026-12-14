@@ -24,7 +24,7 @@ from apps.core.views import PermessoMixin
 from apps.patrimonio import dpi
 from apps.patrimonio.models import DistribuzioneDPI
 
-from . import servizi
+from . import ordine, servizi
 from .forms import DistribuzioneForm, ResocontoForm, TipoServizioForm
 from .models import Resoconto, Servizio, TipoServizio
 
@@ -60,6 +60,7 @@ def contesto(servizio, *, utente=None, soggetto=None):
         "dpi_consumati": [d for d in righe if d.monouso],
         "dpi_conta": conta, "dpi_richiesti": richiesti,
         "dpi_gestisce": gestisce, "dpi_distribuibile": gestisce and aperto,
+        "ordine_gestisce": gestisce and aperto,
         "dpi_esiti": [e for e in DistribuzioneDPI.Esito.choices
                       if e[0] != DistribuzioneDPI.Esito.CONSUMATO],
         "form_distribuzione": DistribuzioneForm(servizio=servizio, puo_forzare=puo_forzare,
@@ -122,6 +123,13 @@ def esegui(servizio, azione, dati, *, utente=None, soggetto=None):
                                     dati.get("res-criticita", ""), utente=utente,
                                     soggetto=soggetto)  # fmt: skip
             msg.append(("success", "Resoconto salvato."))
+        elif azione == "ordine":
+            s = ordine.emetti(servizio, utente=utente, soggetto=soggetto)
+            msg.append(("success", f"Ordine di servizio n. {s.codice_ordine} emesso: "
+                                   "scaricalo e stampalo."))  # fmt: skip
+        elif azione == "ordine_invia":
+            _invio, quanti = ordine.invia(servizio, utente=utente, soggetto=soggetto)
+            msg.append(("success", f"Ordine di servizio inviato a {quanti} persone."))
         else:
             raise Http404
     except ERRORI as e:
@@ -144,6 +152,16 @@ class ImpiegoAzioneView(PermessoMixin, View):
         s = get_object_or_404(_servizi(request.user), pk=pk)
         mostra(request, esegui(s, azione, request.POST, utente=request.user))
         return redirect(s.get_absolute_url() + "#dpi")
+
+
+class OrdinePdfView(PermessoMixin, View):
+    permission_required = LETTURA
+
+    def get(self, request, pk):
+        from .views import _servizi
+
+        s = get_object_or_404(_servizi(request.user), pk=pk)
+        return risposta_pdf("volontariato/pdf/ordine.html", ordine.dati(s), ordine.nome_file(s))
 
 
 class ResocontoPdfView(PermessoMixin, View):

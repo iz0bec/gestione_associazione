@@ -19,6 +19,10 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   con il motivo; **delegato al magazzino** (in mancanza il tesoriere) che riceve gli avvisi e firma
   le stampe (`magazzino|tesoriere`); ruolo **Magazziniere** senza tesoreria. Manuale con la
   differenza fra **uso e consumo**.
+- **Ordine di servizio**: PDF con dove, quando, chi e con cosa (DPI, attrezzatura, materiale di
+  consumo dalle Scorte) e le **note di servizio** (anche standard nei modelli); numero annuale stabile,
+  emissione e **invio per email ai partecipanti** dalla scheda del servizio o dall'area personale del
+  responsabile.
 - Patrimonio: il **luogo** del bene si sceglie dall'elenco dei luoghi (l'ubicazione resta come
   dettaglio).
 - *Sistema → Organizzazione*: si accendono e si spengono i **moduli facoltativi** anche dopo la

@@ -36,7 +36,7 @@ Per chi usa l'applicazione ogni giorno: segreteria, presidenza, tesoreria, consi
 19. [Rinnovo degli organi](rinnovo-organi.md) - procedura elettorale guidata: indizione, convocazione, liste, voto, proclamazione, nomine, consegne
 20. [Idee, necessità e progetti](progetti.md) - idee anche da protocollo e posta, valutazione pesata, progetti con stati, gruppo, scadenze e documenti; bandi con requisiti verificati e candidature, raccolta automatica da feed e pagine web; quadro, cronoprogramma, partner e piano economico con i limiti del bando
 21. [Bacheca avvisi](bacheca.md) - avvisi del direttivo agli utenti, con allegati, destinatari per ruolo e letture
-22. [Volontariato](volontariato.md) - registro dei volontari, copertura assicurativa, servizi e turni, ore, riepiloghi e attestati
+22. [Volontariato](volontariato.md) - registro dei volontari, copertura assicurativa, servizi e turni, **ordine di servizio**, ore, riepiloghi e attestati
 23. [Presenze](presenze.md) - entrate e uscite con lettori di badge o dal banco, correzioni, dalle presenze alle ore di volontariato
 24. [Registri e libri](registri.md) - tutti i registri in anteprima, PDF con pagine numerate e firme, CSV; libri delle adunanze dai verbali conservati
 25. [Privacy](privacy.md) - richieste degli interessati con scadenze, violazioni dei dati, registro dei trattamenti
