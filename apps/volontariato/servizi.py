@@ -22,6 +22,8 @@ from apps.core.audit import Azione, registra
 from apps.core.numerazione import prossimo_numero
 
 from .models import (
+    DpiModello,
+    DpiRichiesto,
     Impostazioni,
     Partecipazione,
     Prestazione,
@@ -192,12 +194,16 @@ def salva_servizio(form, utente):
         servizio.creato_da = utente
     servizio.modificato_da = utente
     servizio.save()
-    form.save_m2m()  # qualifiche e DPI richiesti
-    if nuovo and servizio.tipo_id:  # vuoti: quelli del tipo
+    form.save_m2m()  # qualifiche e dispositivi richiesti
+    form.salva_quantita(servizio)
+    if nuovo and servizio.tipo_id:  # vuoti: quelli del modello
         if not servizio.qualifiche_richieste.exists():
             servizio.qualifiche_richieste.set(servizio.tipo.qualifiche_richieste.all())
         if not servizio.dpi_richiesti.exists():
-            servizio.dpi_richiesti.set(servizio.tipo.dpi_richiesti.all())
+            DpiRichiesto.objects.bulk_create(
+                DpiRichiesto(servizio=servizio, bene_id=r.bene_id, quantita=r.quantita)
+                for r in DpiModello.objects.filter(modello_id=servizio.tipo_id)
+            )
     registra(Azione.CREAZIONE if nuovo else Azione.MODIFICA, servizio, utente=utente)
     return servizio
 
@@ -220,6 +226,7 @@ def iniziali_da_modello(modello, giorno):
         "responsabile": modello.responsabile_id,
         "qualifiche_richieste": [t.pk for t in modello.qualifiche_richieste.all()],
         "dpi_richiesti": [b.pk for b in modello.dpi_richiesti.all()],
+        "quantita_dpi": _quantita(DpiModello, modello=modello),
     }  # fmt: skip
 
 
@@ -243,6 +250,7 @@ def iniziali_da_servizio(servizio):
         "responsabile": servizio.responsabile_id, "evento": None,
         "qualifiche_richieste": [t.pk for t in servizio.qualifiche_richieste.all()],
         "dpi_richiesti": [b.pk for b in servizio.dpi_richiesti.all()],
+        "quantita_dpi": _quantita(DpiRichiesto, servizio=servizio),
     }  # fmt: skip
 
 
@@ -257,6 +265,7 @@ def modello_da_servizio(servizio):
         "responsabile": servizio.responsabile_id,
         "qualifiche_richieste": [t.pk for t in servizio.qualifiche_richieste.all()],
         "dpi_richiesti": [b.pk for b in servizio.dpi_richiesti.all()],
+        "quantita_dpi": _quantita(DpiRichiesto, servizio=servizio),
     }  # fmt: skip
 
 
@@ -279,8 +288,13 @@ def salva_tipo_servizio(form, utente):
     nuovo = form.instance.pk is None
     dettagli = {} if nuovo else campi_modificati(form)
     tipo = form.save()
+    form.salva_quantita(tipo)
     registra(Azione.CREAZIONE if nuovo else Azione.MODIFICA, tipo, utente=utente, **dettagli)
     return tipo
+
+
+def _quantita(attraverso, **filtro):
+    return {r.bene_id: r.quantita for r in attraverso.objects.filter(**filtro)}
 
 
 def puo_resocontare(servizio, *, utente=None, soggetto=None):

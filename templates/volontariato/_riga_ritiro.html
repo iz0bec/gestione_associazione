@@ -1,0 +1,11 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Cella della restituzione di un dispositivo distribuito nel servizio (esito, quantità per i collettivi, note)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% if d.in_corso %}{% if dpi_gestisce %}<div class="d-flex flex-wrap gap-1">
+  <select class="form-select form-select-sm w-auto" name="esito_{{ d.pk }}" aria-label="Esito della restituzione"><option value="">in uso</option>{% for v, e in dpi_esiti %}<option value="{{ v }}">{{ e }}</option>{% endfor %}</select>
+  {% if d.quantita > 1 %}<input class="form-control form-control-sm w-auto" type="number" min="1" max="{{ d.quantita }}" value="{{ d.quantita }}" name="qta_{{ d.pk }}" aria-label="Quanti pezzi con questo esito">{% endif %}
+  <input class="form-control form-control-sm w-auto" size="18" name="note_{{ d.pk }}" maxlength="255" placeholder="Danno o smarrimento" aria-label="Note sulla restituzione">
+</div>{% else %}<span class="badge bg-azure-lt">in uso</span>{% endif %}
+{% else %}<span class="badge {% if d.esito == 'efficiente' %}bg-green-lt{% else %}bg-red-lt{% endif %}">{{ d.get_esito_display }}</span>{% if d.note_esito %} <span class="small">{{ d.note_esito }}</span>{% endif %} <span class="small text-secondary">{{ d.restituito_il|date:"d/m H:i" }}</span>{% endif %}

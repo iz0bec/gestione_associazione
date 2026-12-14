@@ -186,9 +186,9 @@ class TipoServizio(models.Model):
         verbose_name="responsabile abituale",
     )  # fmt: skip
     dpi_richiesti = models.ManyToManyField(
-        "patrimonio.Bene", blank=True, related_name="tipi_servizio",
-        verbose_name="DPI richiesti", limit_choices_to={"categoria__dpi": True},
-        help_text="Dispositivi da distribuire a ogni partecipante.",
+        "patrimonio.Bene", blank=True, related_name="tipi_servizio", through="DpiModello",
+        verbose_name="dispositivi richiesti", limit_choices_to={"categoria__dpi": True},
+        help_text="Individuali: uno a ogni partecipante. Collettivi: la quantità indicata sotto.",
     )  # fmt: skip
     qualifiche_richieste = models.ManyToManyField("volontariato.TipoQualifica", blank=True,
                                                   related_name="+")  # fmt: skip
@@ -226,9 +226,10 @@ class Servizio(ModelloBase):
         help_text="Distribuisce e ritira i DPI e compila il resoconto, anche dall'area personale.",
     )  # fmt: skip
     dpi_richiesti = models.ManyToManyField(
-        "patrimonio.Bene", blank=True, related_name="servizi", verbose_name="DPI richiesti",
-        limit_choices_to={"categoria__dpi": True},
-        help_text="Vuoto con un modello: quelli del modello.",
+        "patrimonio.Bene", blank=True, related_name="servizi", through="DpiRichiesto",
+        verbose_name="dispositivi richiesti", limit_choices_to={"categoria__dpi": True},
+        help_text="Individuali: uno a ogni partecipante. Collettivi: la quantità indicata sotto. "
+        "Vuoto con un modello: quelli del modello.",
     )  # fmt: skip
     ambito = models.ForeignKey(Ambito, null=True, blank=True, on_delete=models.SET_NULL,
                                related_name="servizi")  # fmt: skip
@@ -295,6 +296,34 @@ class Servizio(ModelloBase):
         if self.posti is None:
             return None
         return max(self.posti - self.iscritti().count(), 0)
+
+
+class DpiModello(models.Model):
+    modello = models.ForeignKey(TipoServizio, on_delete=models.CASCADE, related_name="+")
+    bene = models.ForeignKey("patrimonio.Bene", on_delete=models.CASCADE, related_name="+")
+    quantita = models.PositiveIntegerField("quantità", default=1, validators=[MinValueValidator(1)])
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["modello", "bene"], name="dpi_modello_unico")
+        ]
+
+    def __str__(self):
+        return f"{self.bene} ×{self.quantita}"
+
+
+class DpiRichiesto(models.Model):
+    servizio = models.ForeignKey(Servizio, on_delete=models.CASCADE, related_name="+")
+    bene = models.ForeignKey("patrimonio.Bene", on_delete=models.CASCADE, related_name="+")
+    quantita = models.PositiveIntegerField("quantità", default=1, validators=[MinValueValidator(1)])
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["servizio", "bene"], name="dpi_richiesto_unico")
+        ]
+
+    def __str__(self):
+        return f"{self.bene} ×{self.quantita}"
 
 
 class Resoconto(models.Model):

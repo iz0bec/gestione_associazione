@@ -15,6 +15,11 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   (anche a tutti insieme) e ritiro con l'esito (efficiente, danneggiato: DPI bloccato fino a una
   verifica idonea; smarrito: pezzo tolto dalla quantità), **resoconto** di fine servizio con problemi
   e incidenti, in PDF con le firme. Il responsabile fa tutto dalla sua area personale.
+- **Dispositivi individuali, collettivi e monouso**: i collettivi (transenne, coni, estintori, zaino
+  di primo soccorso…) si affidano al servizio in quantità, di norma al responsabile, e rientrano
+  contando i pezzi per esito; i monouso (guanti, mascherine) si distribuiscono a persona e si
+  consumano scalando la scorta, con la **scorta minima** che segnala «da riordinare». Quantità
+  richieste anche nei modelli di servizio.
 - **Forzatura dei DPI bloccati** con motivazione scritta, riservata a chi ha il nuovo permesso
   (Presidente e Amministratore di sistema), annotata nella consegna o distribuzione e nel registro.
 

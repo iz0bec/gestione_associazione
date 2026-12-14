@@ -133,6 +133,9 @@ ACCETTA_DOCUMENTO = "application/pdf,image/*"
 
 
 class SchedaDPIForm(StileMixin, forms.ModelForm):
+    def clean_uso(self):
+        return self.cleaned_data.get("uso") or SchedaDPI.Uso.INDIVIDUALE
+
     file_istruzioni = forms.FileField(
         label="Istruzioni del fabbricante", required=False,
         widget=forms.FileInput(attrs={"accept": ACCETTA_DOCUMENTO}),
@@ -141,12 +144,13 @@ class SchedaDPIForm(StileMixin, forms.ModelForm):
 
     class Meta:
         model = SchedaDPI
-        fields = ["categoria_dpi", "norma", "taglia", "numero_serie", "fabbricato_il", "scadenza",
-                  "verifica_mesi", "qualifica_richiesta"]  # fmt: skip
+        fields = ["uso", "scorta_minima", "categoria_dpi", "norma", "taglia", "numero_serie",
+                  "fabbricato_il", "scadenza", "verifica_mesi", "qualifica_richiesta"]  # fmt: skip
         widgets = {"fabbricato_il": CampoData, "scadenza": CampoData}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["uso"].required = False
         from apps.volontariato.models import TipoQualifica
 
         self.fields["qualifica_richiesta"].queryset = TipoQualifica.objects.filter(attivo=True)

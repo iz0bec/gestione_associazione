@@ -24,12 +24,12 @@
     <thead><tr><th>Inventario</th><th>DPI</th><th>Scadenza</th><th>Prossima verifica</th><th>Stato</th><th>Pezzi</th></tr></thead>
     <tbody>{% for b in righe %}<tr>
       <td class="text-nowrap"><a href="{{ b.get_absolute_url }}">{{ b.codice }}</a></td>
-      <td>{{ b.nome }}{% if b.dpi.categoria_dpi %} <span class="small text-secondary">· cat. {{ b.dpi.categoria_dpi }}{% if b.dpi.taglia %} · taglia {{ b.dpi.taglia }}{% endif %}</span>{% endif %}</td>
+      <td>{{ b.nome }}{% if b.dpi.uso != "individuale" %} <span class="badge bg-secondary-lt">{{ b.dpi.uso }}</span>{% endif %}{% if b.dpi.categoria_dpi %} <span class="small text-secondary">· cat. {{ b.dpi.categoria_dpi }}{% if b.dpi.taglia %} · taglia {{ b.dpi.taglia }}{% endif %}</span>{% endif %}</td>
       <td>{{ b.dpi.scadenza|date:"d/m/Y"|default:"—" }}</td>
       <td>{{ b.prossima_verifica|date:"d/m/Y"|default:"—" }}</td>
       <td><span class="badge {% if b.stato_dpi == 'idoneo' %}bg-green-lt{% elif b.stato_dpi == 'in_scadenza' %}bg-orange-lt{% else %}bg-red-lt{% endif %}" title="{{ b.motivo_dpi }}">{{ b.etichetta_dpi }}</span></td>
-      <td>{{ b.consegnati }}/{{ b.quantita }} consegnati</td>
-    </tr>{% empty %}<tr><td colspan="6" class="text-secondary">{% if tutti %}Nessun DPI nel patrimonio: crea un bene in una categoria di DPI.{% else %}Nessun DPI scaduto, da verificare o in scadenza.{% endif %}</td></tr>{% endfor %}</tbody>
+      <td class="text-nowrap">{% if b.dpi.uso == "individuale" %}{{ b.consegnati }} consegnati · {% endif %}{% if b.distribuiti %}{{ b.distribuiti }} nei servizi · {% endif %}{{ b.liberi }} liberi{% if b.sotto_scorta %} <span class="badge bg-orange-lt" title="Sotto la scorta minima di {{ b.dpi.scorta_minima }}">da riordinare</span>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6" class="text-secondary">{% if tutti %}Nessun DPI nel patrimonio: crea un bene in una categoria di DPI.{% else %}Nessun DPI scaduto, da verificare, in scadenza o da riordinare.{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
   <div class="card-footer small text-secondary">Un DPI scaduto, con la verifica da fare, da riparare o fuori uso non si consegna. «In scadenza»: scadenza o verifica entro 60 giorni. Le date compaiono anche nel calendario.</div>
 </div>

@@ -157,7 +157,11 @@ class BeneView(PermessoMixin, DetailView):
                 guasti_dpi=list(dpi.guasti_aperti(b).select_related("soggetto")),
                 storico_servizi_dpi=b.distribuzioni_dpi.filter(restituito_il__isnull=False)
                 .select_related("soggetto", "servizio").order_by("-restituito_il")[:20],
-                consegnabile=b.stato == Bene.Stato.IN_DOTAZIONE and (
+                collettivo=dpi.e_collettivo(b) or dpi.e_monouso(b),
+                monouso=dpi.e_monouso(b), sotto_scorta=dpi.sotto_scorta(b),
+                in_uso_servizi=dpi.in_uso_nei_servizi(b),
+                consegnabile=b.stato == Bene.Stato.IN_DOTAZIONE
+                and dpi.scheda(b).uso == "individuale" and (
                     stato not in dpi.NON_CONSEGNABILI
                     or self.request.user.has_perm("patrimonio.forza_dpi")),
                 bloccato_dpi=stato in dpi.NON_CONSEGNABILI,

@@ -25,14 +25,15 @@ Responsabile: <strong>{{ servizio.responsabile.nome_completo|default:"non indica
 {% for p in presenti %}<tr><td>{{ p.soggetto.nome_completo }}</td><td>{{ p.ore|floatformat:"-2"|default:"—" }}</td></tr>{% endfor %}
 </tbody></table>{% else %}<p>Presenze non ancora confermate. Iscritti: {% for p in iscritti %}{{ p.soggetto.nome_completo }}{% if not forloop.last %}, {% endif %}{% empty %}nessuno{% endfor %}.</p>{% endif %}
 
-<h2>Dispositivi di protezione individuale</h2>
-{% if righe %}<table><thead><tr><th>Volontario</th><th>DPI</th><th>Restituito</th><th>Esito e note</th></tr></thead><tbody>
-{% for d in righe %}<tr><td>{{ d.soggetto.nome_completo }}</td><td>{{ d.bene.nome }} ({{ d.bene.codice }}){% if d.motivo_forzatura %}<br><em>forzato: {{ d.motivo_forzatura }}</em>{% endif %}</td>
-<td>{% if d.restituito_il %}{{ d.restituito_il|date:"d/m/Y H:i" }}{% else %}<strong>non restituito</strong>{% endif %}</td>
+<h2>Dispositivi di protezione</h2>
+{% if righe %}<table><thead><tr><th>Volontario o affidatario</th><th>Dispositivo</th><th>Q.tà</th><th>Restituito</th><th>Esito e note</th></tr></thead><tbody>
+{% for d in righe %}<tr><td>{{ d.soggetto.nome_completo }}</td><td>{{ d.bene.nome }} ({{ d.bene.codice }}){% if d.collettivo %} · collettivo{% elif d.monouso %} · monouso{% endif %}{% if d.motivo_forzatura %}<br><em>forzato: {{ d.motivo_forzatura }}</em>{% endif %}</td>
+<td>{{ d.quantita }}</td>
+<td>{% if d.monouso %}—{% elif d.restituito_il %}{{ d.restituito_il|date:"d/m/Y H:i" }}{% else %}<strong>non restituito</strong>{% endif %}</td>
 <td>{% if d.esito %}<strong>{{ d.get_esito_display }}</strong>{% if d.note_esito %}: {{ d.note_esito }}{% endif %}{% endif %}</td></tr>{% endfor %}
 </tbody></table>
-<p class="piccolo">Distribuiti {{ conta.distribuiti }} · efficienti {{ conta.efficiente }} · danneggiati {{ conta.danneggiato }} · smarriti {{ conta.smarrito }}{% if conta.in_corso %} · da ritirare {{ conta.in_corso }}{% endif %}{% if conta.forzati %} · forzati {{ conta.forzati }}{% endif %}</p>
-{% else %}<p>Nessun DPI distribuito per il servizio.</p>{% endif %}
+<p class="piccolo">Pezzi distribuiti {{ conta.distribuiti }} · efficienti {{ conta.efficiente }} · danneggiati {{ conta.danneggiato }} · smarriti {{ conta.smarrito }}{% if conta.consumato %} · monouso consumati {{ conta.consumato }}{% endif %}{% if conta.in_corso %} · da ritirare {{ conta.in_corso }}{% endif %}{% if conta.forzati %} · forzati {{ conta.forzati }}{% endif %}</p>
+{% else %}<p>Nessun dispositivo distribuito per il servizio.</p>{% endif %}
 
 <h2>Andamento del servizio</h2>
 {% if resoconto %}<p class="testo">{{ resoconto.andamento }}</p>

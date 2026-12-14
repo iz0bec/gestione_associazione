@@ -85,7 +85,47 @@ class CessazioneForm(StileMixin, forms.Form):
     motivo = forms.CharField(label="Motivo", max_length=255, required=False)
 
 
-class ServizioForm(StileMixin, forms.ModelForm):
+class _QuantitaDpi:
+    """Dispositivi richiesti: casella per ogni dispositivo e, per collettivi e monouso, la
+    quantità (per il servizio o a persona)."""
+
+    attraverso = None  # modello intermedio (DpiRichiesto o DpiModello)
+    chiave = ""
+    ETICHETTE = {"collettivo": " — collettivo", "monouso": " — monouso"}
+
+    def _prepara_dpi(self, beni):
+        campo = self.fields["dpi_richiesti"]
+        campo.queryset = beni.select_related("dpi")
+        campo.label_from_instance = self._etichetta
+        attuali = {}
+        if self.instance.pk:
+            filtro = {self.chiave: self.instance}
+            attuali = {r.bene_id: r.quantita for r in self.attraverso.objects.filter(**filtro)}
+        iniziali = (self.initial or {}).get("quantita_dpi", {})
+        for b in campo.queryset.filter(dpi__uso__in=["collettivo", "monouso"]):
+            monouso = b.dpi.uso == "monouso"
+            self.fields[f"qta_{b.pk}"] = forms.IntegerField(
+                label=f"{'Quantità a persona' if monouso else 'Quantità'}: {b.nome}",
+                min_value=1, required=False,
+                initial=attuali.get(b.pk) or iniziali.get(b.pk) or 1,
+                help_text="Se il dispositivo è richiesto: "
+                + ("pezzi a ogni partecipante (si consumano)." if monouso
+                   else "pezzi per il servizio."),
+            )  # fmt: skip
+
+    def _etichetta(self, bene):
+        uso = getattr(getattr(bene, "dpi", None), "uso", "")
+        return f"{bene}{self.ETICHETTE.get(uso, '')}"
+
+    def salva_quantita(self, istanza):
+        for r in self.attraverso.objects.filter(**{self.chiave: istanza}):
+            q = self.cleaned_data.get(f"qta_{r.bene_id}")
+            if q and q != r.quantita:
+                r.quantita = q
+                r.save(update_fields=["quantita"])
+
+
+class ServizioForm(_QuantitaDpi, StileMixin, forms.ModelForm):
     class Meta:
         model = Servizio
         fields = ["titolo", "tipo", "ambito", "sezione", "inizio", "fine", "luogo", "posti",
@@ -127,11 +167,14 @@ class ServizioForm(StileMixin, forms.ModelForm):
         )
         from apps.patrimonio.models import Bene
 
+        from .models import DpiRichiesto
+
+        self.attraverso, self.chiave = DpiRichiesto, "servizio"
         dpi_attuali = self.instance.dpi_richiesti.all() if self.instance.pk else []
-        self.fields["dpi_richiesti"].queryset = Bene.objects.filter(
+        self._prepara_dpi(Bene.objects.filter(
             Q(categoria__dpi=True, stato=Bene.Stato.IN_DOTAZIONE)
             | Q(pk__in=[b.pk for b in dpi_attuali])
-        ).order_by("nome")
+        ).order_by("nome"))  # fmt: skip
         attivi = Volontario.objects.attivi().values("soggetto")
         self.fields["responsabile"].queryset = _persone().filter(
             _in_turno(attivi) | Q(pk=self.instance.responsabile_id or 0)
@@ -203,7 +246,7 @@ class ImpostazioniForm(StileMixin, forms.ModelForm):
 ACCETTA_ATTESTATO = "application/pdf,image/*"
 
 
-class TipoServizioForm(StileMixin, forms.ModelForm):
+class TipoServizioForm(_QuantitaDpi, StileMixin, forms.ModelForm):
     class Meta:
         model = TipoServizio
         fields = ["nome", "titolo", "ambito", "luogo", "testo", "ora_inizio", "durata_ore",
@@ -220,7 +263,10 @@ class TipoServizioForm(StileMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         from apps.patrimonio.models import Bene
 
-        self.fields["dpi_richiesti"].queryset = (
+        from .models import DpiModello
+
+        self.attraverso, self.chiave = DpiModello, "modello"
+        self._prepara_dpi(
             Bene.objects.filter(categoria__dpi=True)
             .exclude(stato=Bene.Stato.USCITO)
             .order_by("nome")
@@ -249,8 +295,15 @@ class ResocontoForm(StileMixin, forms.ModelForm):
 class DistribuzioneForm(StileMixin, forms.Form):
     """Un DPI a un partecipante (la segreteria può forzare un DPI bloccato)."""
 
-    soggetto = forms.ModelChoiceField(label="Partecipante", queryset=Soggetto.objects.none())
-    bene = forms.ModelChoiceField(label="DPI", queryset=None)
+    soggetto = forms.ModelChoiceField(
+        label="A chi", queryset=Soggetto.objects.none(),
+        help_text="Per i collettivi: chi ne risponde (di norma il responsabile).",
+    )  # fmt: skip
+    bene = forms.ModelChoiceField(label="Dispositivo", queryset=None)
+    quantita = forms.IntegerField(
+        label="Quantità", min_value=1, initial=1,
+        help_text="Per collettivi e monouso; gli individuali sono sempre 1.",
+    )  # fmt: skip
     forza = forms.CharField(
         label="Forza: motivazione", max_length=200, required=False,
         help_text="Solo per un DPI bloccato; resta annotata con il tuo nome.",
@@ -264,8 +317,10 @@ class DistribuzioneForm(StileMixin, forms.Form):
 
         fuori = [Partecipazione.Stato.RITIRATO, Partecipazione.Stato.ASSENTE]
         self.fields["soggetto"].queryset = Soggetto.objects.filter(
-            pk__in=servizio.partecipazioni.exclude(stato__in=fuori).values("soggetto")
+            Q(pk__in=servizio.partecipazioni.exclude(stato__in=fuori).values("soggetto"))
+            | Q(pk=servizio.responsabile_id or 0)
         ).order_by("cognome", "nome")
+        self.fields["soggetto"].initial = servizio.responsabile_id
         self.fields["bene"].queryset = Bene.objects.filter(
             categoria__dpi=True, stato=Bene.Stato.IN_DOTAZIONE
         ).order_by("nome")

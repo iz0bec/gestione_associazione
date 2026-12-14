@@ -49,7 +49,8 @@
         {% if motivo_dpi %}<div class="alert {% if stato_dpi == 'in_scadenza' %}alert-warning{% else %}alert-danger{% endif %} py-2">{{ motivo_dpi|capfirst }}{% if not consegnabile %}: non si consegna{% endif %}.</div>{% endif %}
         {% if not dpi.pk %}<p class="text-secondary">Scheda non ancora compilata: indica scadenza e verifiche con <em>Scheda</em>.</p>{% endif %}
         <div class="datagrid">
-          <div class="datagrid-item"><div class="datagrid-title">Categoria DPI</div><div class="datagrid-content">{{ dpi.get_categoria_dpi_display }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Uso</div><div class="datagrid-content">{% if monouso %}monouso (si consuma nei servizi){% elif collettivo %}collettivo (si affida ai servizi){% else %}individuale{% endif %}</div></div>
+          {% if dpi.categoria_dpi %}<div class="datagrid-item"><div class="datagrid-title">Categoria DPI</div><div class="datagrid-content">{{ dpi.get_categoria_dpi_display }}</div></div>{% endif %}
           {% if dpi.norma %}<div class="datagrid-item"><div class="datagrid-title">Norma</div><div class="datagrid-content">{{ dpi.norma }}</div></div>{% endif %}
           {% if dpi.taglia %}<div class="datagrid-item"><div class="datagrid-title">Taglia</div><div class="datagrid-content">{{ dpi.taglia }}</div></div>{% endif %}
           {% if dpi.numero_serie %}<div class="datagrid-item"><div class="datagrid-title">Serie o lotto</div><div class="datagrid-content">{{ dpi.numero_serie }}</div></div>{% endif %}
@@ -57,11 +58,11 @@
           <div class="datagrid-item"><div class="datagrid-title">Scadenza</div><div class="datagrid-content">{{ dpi.scadenza|date:"d/m/Y"|default:"non scade" }}</div></div>
           <div class="datagrid-item"><div class="datagrid-title">Verifiche</div><div class="datagrid-content">{% if dpi.verifica_mesi %}ogni {{ dpi.verifica_mesi }} mesi{% if prossima_verifica %}<div class="small text-secondary">prossima entro il {{ prossima_verifica|date:"d/m/Y" }}</div>{% endif %}{% else %}nessuna periodica{% endif %}</div></div>
           {% if dpi.qualifica_richiesta %}<div class="datagrid-item"><div class="datagrid-title">Addestramento</div><div class="datagrid-content">{{ dpi.qualifica_richiesta }}</div></div>{% endif %}
-          <div class="datagrid-item"><div class="datagrid-title">Pezzi</div><div class="datagrid-content">{{ consegne_dpi|length }} in dotazione, {{ distribuiti_dpi|length }} nei servizi, {{ liberi_dpi }} liberi</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Pezzi</div><div class="datagrid-content">{% if not collettivo %}{{ consegne_dpi|length }} in dotazione, {% endif %}{% if not monouso %}{{ in_uso_servizi }} nei servizi, {% endif %}{{ liberi_dpi }} liberi{% if sotto_scorta %} <span class="badge bg-orange-lt">sotto la scorta minima ({{ dpi.scorta_minima }}): da riordinare</span>{% endif %}</div></div>
           {% if dpi.istruzioni %}<div class="datagrid-item"><div class="datagrid-title">Istruzioni</div><div class="datagrid-content"><a href="{% url 'patrimonio:dpi_istruzioni' bene.pk %}">{{ dpi.nome_istruzioni }}</a></div></div>{% endif %}
         </div>
       </div>
-      <div class="card-header border-top"><h3 class="card-title">Consegnato a</h3></div>
+      {% if not collettivo %}<div class="card-header border-top"><h3 class="card-title">Consegnato a</h3></div>
       <div class="list-group list-group-flush">
         {% for c in consegne_dpi %}<div class="list-group-item">
           <div class="d-flex flex-wrap gap-2 align-items-center">
@@ -74,12 +75,12 @@
           </div>
         </div>{% empty %}<div class="list-group-item text-secondary">Nessun pezzo consegnato.</div>{% endfor %}
         {% if storico_dpi %}<div class="list-group-item small text-secondary">Restituiti: {% for c in storico_dpi %}{{ c.soggetto.nome_completo }} ({{ c.consegnato_il|date:"d/m/Y" }}–{{ c.restituito_il|date:"d/m/Y" }}{% if c.note_restituzione %}, {{ c.note_restituzione }}{% endif %}){% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
-      </div>
+      </div>{% endif %}
       {% if distribuiti_dpi or storico_servizi_dpi or guasti_dpi %}<div class="card-header border-top"><h3 class="card-title">Nei servizi</h3></div>
       <div class="list-group list-group-flush">
-        {% for g in guasti_dpi %}<div class="list-group-item"><span class="badge bg-red-lt me-1">{{ g.get_esito_display }}</span> {{ g.soggetto.nome_completo }} · <a href="{{ g.servizio.get_absolute_url }}">{{ g.servizio }}</a>{% if g.note_esito %} · {{ g.note_esito }}{% endif %} <span class="small text-secondary">— resta bloccato fino a una verifica «Idoneo»</span></div>{% endfor %}
-        {% for d in distribuiti_dpi %}<div class="list-group-item"><span class="badge bg-azure-lt me-1">in uso</span> {{ d.soggetto.nome_completo }} · <a href="{{ d.servizio.get_absolute_url }}">{{ d.servizio }}</a>{% if d.motivo_forzatura %} <span class="badge bg-orange-lt">forzata</span>{% endif %}</div>{% endfor %}
-        {% if storico_servizi_dpi %}<div class="list-group-item small text-secondary">Restituiti: {% for d in storico_servizi_dpi %}{{ d.soggetto.nome_completo }} ({{ d.servizio.inizio|date:"d/m/Y" }}, {{ d.get_esito_display|lower }}{% if d.note_esito %}: {{ d.note_esito }}{% endif %}){% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+        {% for g in guasti_dpi %}<div class="list-group-item"><span class="badge bg-red-lt me-1">{{ g.get_esito_display }}{% if g.quantita > 1 %} ×{{ g.quantita }}{% endif %}</span> {{ g.soggetto.nome_completo }} · <a href="{{ g.servizio.get_absolute_url }}">{{ g.servizio }}</a>{% if g.note_esito %} · {{ g.note_esito }}{% endif %} <span class="small text-secondary">— resta bloccato fino a una verifica «Idoneo»</span></div>{% endfor %}
+        {% for d in distribuiti_dpi %}<div class="list-group-item"><span class="badge bg-azure-lt me-1">in uso{% if d.quantita > 1 %} ×{{ d.quantita }}{% endif %}</span> {{ d.soggetto.nome_completo }} · <a href="{{ d.servizio.get_absolute_url }}">{{ d.servizio }}</a>{% if d.motivo_forzatura %} <span class="badge bg-orange-lt">forzata</span>{% endif %}</div>{% endfor %}
+        {% if storico_servizi_dpi %}<div class="list-group-item small text-secondary">Restituiti: {% for d in storico_servizi_dpi %}{{ d.soggetto.nome_completo }} ({{ d.servizio.inizio|date:"d/m/Y" }}, {% if d.quantita > 1 %}{{ d.quantita }} {% endif %}{{ d.get_esito_display|lower }}{% if d.note_esito %}: {{ d.note_esito }}{% endif %}){% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
       </div>{% endif %}
       <div class="card-header border-top"><h3 class="card-title">Verifiche e manutenzioni</h3></div>
       <div class="list-group list-group-flush">

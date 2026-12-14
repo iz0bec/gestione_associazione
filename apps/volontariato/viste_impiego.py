@@ -54,9 +54,14 @@ def contesto(servizio, *, utente=None, soggetto=None):
         resoconto = None
     aperto = servizio.stato == Servizio.Stato.PROGRAMMATO
     return {
-        "dpi_righe": righe, "dpi_conta": conta, "dpi_richiesti": richiesti,
+        "dpi_righe": [d for d in righe if not d.monouso],
+        "dpi_individuali": [d for d in righe if not (d.collettivo or d.monouso)],
+        "dpi_collettivi": [d for d in righe if d.collettivo],
+        "dpi_consumati": [d for d in righe if d.monouso],
+        "dpi_conta": conta, "dpi_richiesti": richiesti,
         "dpi_gestisce": gestisce, "dpi_distribuibile": gestisce and aperto,
-        "dpi_esiti": DistribuzioneDPI.Esito.choices,
+        "dpi_esiti": [e for e in DistribuzioneDPI.Esito.choices
+                      if e[0] != DistribuzioneDPI.Esito.CONSUMATO],
         "form_distribuzione": DistribuzioneForm(servizio=servizio, puo_forzare=puo_forzare,
                                                 prefix="dis") if gestisce and aperto else None,
         "resoconto": resoconto,
@@ -80,10 +85,12 @@ def esegui(servizio, azione, dati, *, utente=None, soggetto=None):
             if not form.is_valid():
                 raise servizi.OperazioneNonValida("Scegli il partecipante e il DPI.")
             d, avviso = dpi.distribuisci(servizio, form.cleaned_data["bene"],
-                                         form.cleaned_data["soggetto"], utente=utente,
+                                         form.cleaned_data["soggetto"],
+                                         quantita=form.cleaned_data["quantita"], utente=utente,
                                          da_soggetto=soggetto,
                                          forza=form.cleaned_data.get("forza", ""))  # fmt: skip
-            msg.append(("success", f"{d.bene.nome} a {d.soggetto.nome_completo}."))
+            msg.append(("success", f"{d.bene.nome}{f' ×{d.quantita}' if d.quantita > 1 else ''} "
+                                   f"a {d.soggetto.nome_completo}."))  # fmt: skip
             if d.motivo_forzatura:
                 msg.append(("warning", f"Distribuzione forzata: {d.motivo_forzatura}."))
             if avviso:
@@ -99,7 +106,9 @@ def esegui(servizio, azione, dati, *, utente=None, soggetto=None):
                 if not esito:
                     continue
                 try:
-                    dpi.ritira(d, esito, note=dati.get(f"note_{d.pk}", ""), utente=utente,
+                    qta = dati.get(f"qta_{d.pk}", "")
+                    dpi.ritira(d, esito, quantita=int(qta) if qta.isdigit() else None,
+                               note=dati.get(f"note_{d.pk}", ""), utente=utente,
                                da_soggetto=soggetto)  # fmt: skip
                     fatti += 1
                 except ERRORI as e:

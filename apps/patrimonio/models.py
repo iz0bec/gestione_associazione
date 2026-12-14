@@ -300,7 +300,15 @@ def percorso_documento_dpi(istanza, nome):
 
 
 class SchedaDPI(models.Model):
-    """Dati del DPI (Reg. UE 2016/425, D.Lgs. 81/2008 art. 77) di un bene dell'inventario."""
+    """Dati del dispositivo di protezione di un bene dell'inventario: individuale (DPI, Reg. UE
+    2016/425, D.Lgs. 81/2008 art. 77: si consegna alla persona) o collettivo (transenne, coni,
+    estintori, zaino di primo soccorso…: si affida al servizio, in quantità) o monouso (guanti,
+    mascherine: si consuma e scala la scorta)."""
+
+    class Uso(models.TextChoices):
+        INDIVIDUALE = "individuale", "Individuale (a ogni persona)"
+        COLLETTIVO = "collettivo", "Collettivo (al servizio, in quantità)"
+        MONOUSO = "monouso", "Monouso (si consuma, non si restituisce)"
 
     class Categoria(models.TextChoices):
         PRIMA = "I", "I – rischi minimi"
@@ -308,8 +316,15 @@ class SchedaDPI(models.Model):
         TERZA = "III", "III – rischi gravi o mortali"
 
     bene = models.OneToOneField(Bene, on_delete=models.CASCADE, related_name="dpi")
-    categoria_dpi = models.CharField("categoria del DPI", max_length=3, choices=Categoria.choices,
-                                     default=Categoria.SECONDA)  # fmt: skip
+    uso = models.CharField(max_length=12, choices=Uso.choices, default=Uso.INDIVIDUALE)
+    scorta_minima = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text="Sotto questa quantità libera si segnala di riordinare (utile per i monouso).",
+    )  # fmt: skip
+    categoria_dpi = models.CharField(
+        "categoria del DPI", max_length=3, choices=Categoria.choices, default=Categoria.SECONDA,
+        blank=True, help_text="Per i DPI individuali; vuota per i dispositivi collettivi.",
+    )  # fmt: skip
     norma = models.CharField(max_length=100, blank=True, help_text="Es. EN 397, EN ISO 20471.")
     taglia = models.CharField(max_length=30, blank=True)
     numero_serie = models.CharField("numero di serie o lotto", max_length=100, blank=True)
@@ -404,11 +419,16 @@ class DistribuzioneDPI(ModelloBase):
         EFFICIENTE = "efficiente", "Efficiente"
         DANNEGGIATO = "danneggiato", "Danneggiato"
         SMARRITO = "smarrito", "Smarrito"
+        CONSUMATO = "consumato", "Consumato (monouso)"
 
     bene = models.ForeignKey(Bene, on_delete=models.PROTECT, related_name="distribuzioni_dpi")
     servizio = models.ForeignKey("volontariato.Servizio", on_delete=models.PROTECT,
                                  related_name="distribuzioni_dpi")  # fmt: skip
     soggetto = models.ForeignKey(Soggetto, on_delete=models.PROTECT, related_name="+")
+    quantita = models.PositiveIntegerField(
+        "quantità", default=1, validators=[MinValueValidator(1)],
+        help_text="Per i dispositivi collettivi; per gli individuali è sempre 1.",
+    )  # fmt: skip
     distribuito_il = models.DateTimeField()
     distribuito_da_soggetto = models.ForeignKey(
         Soggetto, null=True, blank=True, editable=False, on_delete=models.SET_NULL,

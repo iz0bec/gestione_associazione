@@ -63,8 +63,18 @@ numero per gli altri) da stampare e applicare.
 
 Caschi, guanti, giacche ad alta visibilità, imbracature…: sono beni dell'inventario in una categoria
 segnata come **DPI** (già pronta «Dispositivi di protezione individuale (DPI)»; in *Altro → Categorie*
-se ne possono segnare altre). Un bene può avere più **pezzi** (quantità): ognuno si consegna a una
-persona.
+se ne possono segnare altre). Un bene può avere più **pezzi** (quantità). Nella scheda si sceglie
+l'**uso**:
+
+- **individuale** (casco, giacca, imbracatura): ogni pezzo va a una persona, in dotazione personale
+  o per un servizio, e torna indietro;
+- **collettivo** (transenne, coni, estintori, zaino di primo soccorso, DAE, radio): si affida al
+  servizio in quantità, di norma al responsabile, e rientra contando i pezzi per esito;
+- **monouso** (guanti, mascherine, tute usa e getta): si distribuisce a persona nei servizi e si
+  **consuma**, cioè esce subito dalla scorta. Con la **scorta minima** l'elenco dei DPI segnala
+  «da riordinare».
+
+Collettivi e monouso non si consegnano in dotazione personale.
 
 - **Scheda** (dalla pagina del bene): categoria del DPI (I, II, III del Reg. UE 2016/425), norma (es.
   EN 397), taglia, serie o lotto, data di fabbricazione, **scadenza** e **periodicità delle verifiche**

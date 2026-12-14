@@ -241,3 +241,67 @@ def test_resoconto_area_responsabile_e_pdf(client, segr):
     assert r.status_code == 200 and r["Content-Type"] == "application/pdf"
     assert client.get(reverse("volontariato:tipi_servizio")).status_code == 200
     assert TipoServizio.objects.count() == 0
+
+
+def test_collettivi_e_monouso(client, segr):
+    coni = _dpi(segr, "Coni stradali", quantita=10, uso="collettivo", categoria_dpi="")
+    guanti = _dpi(segr, "Guanti monouso", quantita=20, uso="monouso", scorta_minima=15)
+    resp, a, b = (_persona(segr, n) for n in ("Rossi", "Verdi", "Neri"))
+    with pytest.raises(ValidationError, match="collettivo"):
+        dpi.consegna(coni, a, segr)
+    with pytest.raises(ValidationError, match="monouso"):
+        dpi.consegna(guanti, a, segr)
+
+    # modello con quantità: 8 coni per il servizio, 2 paia di guanti a persona
+    f = TipoServizioForm({"nome": "Gara", "ore_viaggio": "0", "ordine": 0, "attivo": "on",
+                          "dpi_richiesti": [coni.pk, guanti.pk], f"qta_{coni.pk}": 8,
+                          f"qta_{guanti.pk}": 2})  # fmt: skip
+    assert f.is_valid(), f.errors
+    modello = servizi.salva_tipo_servizio(f, segr)
+    assert servizi.iniziali_da_modello(modello, OGGI)["quantita_dpi"] == {coni.pk: 8, guanti.pk: 2}
+    s = _servizio(segr, ore_fa=-1, tipo=modello)
+    for p in (a, b):
+        servizi.iscrivi_a_servizio(s, p, utente=segr)
+    richiesti = {x.pk: x.richiesti for x in dpi.richiesti_dal_servizio(s)}
+    assert richiesti == {coni.pk: 8, guanti.pk: 2}
+
+    # senza responsabile i collettivi non partono da soli
+    fatte, avvisi = dpi.distribuisci_a_tutti(s, utente=segr)
+    assert fatte == 2 and any("indica il responsabile" in m for m in avvisi)
+    guanti.refresh_from_db()
+    assert guanti.quantita == 16 and dpi.disponibili(guanti) == 16
+    s.responsabile = resp
+    s.save()
+    fatte, avvisi = dpi.distribuisci_a_tutti(s, utente=segr)
+    assert fatte == 1  # i coni al responsabile; i guanti già dati non si ripetono
+    d = s.distribuzioni_dpi.get(bene=coni)
+    assert d.soggetto == resp and d.quantita == 8 and dpi.disponibili(coni) == 2
+    with pytest.raises(ValidationError, match="solo 2 pezzi"):
+        dpi.distribuisci(s, coni, a, quantita=3, utente=segr)
+    with pytest.raises(ValidationError, match="un pezzo a persona"):
+        dpi.distribuisci(s, _dpi(segr, "Casco"), a, quantita=2, utente=segr)
+
+    # ritiro parziale: 7 efficienti, poi 1 smarrito
+    dpi.ritira(d, "efficiente", quantita=7)
+    resto = s.distribuzioni_dpi.get(bene=coni, restituito_il__isnull=True)
+    assert resto.quantita == 1
+    dpi.ritira(resto, "smarrito", note="Investito da un'auto")
+    coni.refresh_from_db()
+    assert coni.quantita == 9 and dpi.disponibili(coni) == 9
+    assert dpi.stato_di(coni)[0] == dpi.Stato.IDONEO
+
+    # sotto scorta dopo un'altra distribuzione di guanti
+    c = _persona(segr, "Bruni")
+    servizi.iscrivi_a_servizio(s, c, utente=segr)
+    _, avviso = dpi.distribuisci(s, guanti, c, quantita=2, utente=segr)
+    assert "sotto la scorta minima" in avviso
+    assert any(x.pk == guanti.pk and x.sotto_scorta for x in dpi.situazione(solo_problemi=True))
+    _, conta = dpi.riepilogo_servizio(s)
+    assert conta["consumato"] == 6 and conta["efficiente"] == 7 and conta["smarrito"] == 1
+
+    client.force_login(segr)
+    pagina = client.get(s.get_absolute_url()).content.decode()
+    assert "Attrezzatura del servizio" in pagina and "Monouso consumati" in pagina
+    r = client.get(reverse("volontariato:resoconto_pdf", args=[s.pk]))
+    assert r.status_code == 200
+    assert "da riordinare" in client.get(reverse("patrimonio:dpi")).content.decode()

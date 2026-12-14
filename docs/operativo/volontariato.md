@@ -114,16 +114,23 @@ Nel singolo servizio si può cambiare tutto; se qualifiche e DPI restano vuoti s
 
 ## DPI nei servizi e resoconto
 
-Se il servizio ha **DPI richiesti**, nella sua pagina la scheda **DPI e resoconto** mostra i DPI
-richiesti con i pezzi liberi e quelli bloccati, e permette di:
+Nel servizio (o nel modello) i **dispositivi richiesti** sono di tre tipi: gli **individuali** vanno a
+ogni partecipante, i **monouso** a ogni partecipante nella quantità indicata («Quantità a persona»,
+es. 2 paia di guanti), i **collettivi** al servizio nella quantità indicata (es. 8 coni). La scheda
+**DPI e resoconto** della pagina del servizio mostra i dispositivi richiesti con i pezzi liberi e
+quelli bloccati, e permette di:
 
-- **Distribuire a tutti i partecipanti** i DPI richiesti, saltando chi li ha già (anche in dotazione
-  personale dal Patrimonio) e i DPI bloccati; oppure distribuire un DPI a una persona. Chi non ha
-  l'addestramento richiesto dal DPI viene segnalato.
+- **Distribuire a tutti i partecipanti** i dispositivi richiesti: gli individuali e i monouso a ogni
+  persona (saltando chi ha già il dispositivo, anche in dotazione personale), i collettivi al
+  **responsabile**. Si può anche dare un dispositivo a una persona scelta, con la quantità: per
+  l'attrezzatura, chi ne risponde (es. chi guida il mezzo). Chi non ha l'addestramento richiesto
+  viene segnalato. I monouso si consumano subito e non si ritirano.
 - A fine servizio **registrare le restituzioni**, pezzo per pezzo, con l'esito: **efficiente**,
   **danneggiato** (il DPI resta bloccato finché una verifica «Idoneo» non lo rimette in uso) o
   **smarrito** (il pezzo esce dalla quantità; se era l'unico, il DPI resta bloccato finché la
-  segreteria non decide). Per danneggiato e smarrito si descrive cosa è successo.
+  segreteria non decide). Per danneggiato e smarrito si descrive cosa è successo. Per
+  l'**attrezzatura** si indica quanti pezzi hanno l'esito scelto (es. 9 coni efficienti, poi 1
+  smarrito): gli altri restano da ritirare.
 - Scrivere il **resoconto**: andamento del servizio e problemi o incidenti (infortuni, danni,
   reclami). **Resoconto PDF** stampa presenze, DPI con gli esiti, resoconto e firme del responsabile
   e del presidente.

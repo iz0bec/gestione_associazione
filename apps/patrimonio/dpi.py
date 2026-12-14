@@ -16,6 +16,7 @@ from datetime import date, timedelta
 
 from django.core.files.base import ContentFile
 from django.db import transaction
+from django.db.models import Sum
 from django.utils import timezone
 
 from apps.core.audit import Azione, registra
@@ -48,6 +49,23 @@ NON_CONSEGNABILI = {Stato.DA_VERIFICARE, Stato.SCADUTO, Stato.DA_RIPARARE, Stato
 
 def e_dpi(bene):
     return bene.categoria.dpi
+
+
+def e_collettivo(bene):
+    """Dispositivo collettivo (transenne, coni, estintori…): si affida al servizio in quantità."""
+    return scheda(bene).uso == SchedaDPI.Uso.COLLETTIVO
+
+
+def e_monouso(bene):
+    """Monouso (guanti, mascherine…): si distribuisce a persona e si consuma (scala la scorta)."""
+    return scheda(bene).uso == SchedaDPI.Uso.MONOUSO
+
+
+def sotto_scorta(bene, liberi=None):
+    s = scheda(bene)
+    if s.scorta_minima is None:
+        return False
+    return (disponibili(bene) if liberi is None else liberi) < s.scorta_minima
 
 
 def scheda(bene):
@@ -128,9 +146,13 @@ def distribuzioni_in_corso(bene):
     return bene.distribuzioni_dpi.filter(restituito_il__isnull=True)
 
 
+def in_uso_nei_servizi(bene):
+    return distribuzioni_in_corso(bene).aggregate(n=Sum("quantita"))["n"] or 0
+
+
 def disponibili(bene):
     """Pezzi liberi: né in dotazione personale né distribuiti in un servizio in corso."""
-    return bene.quantita - consegne_in_corso(bene).count() - distribuzioni_in_corso(bene).count()
+    return bene.quantita - consegne_in_corso(bene).count() - in_uso_nei_servizi(bene)
 
 
 def _controlla_stato(bene, giorno, utente, forza):
@@ -215,6 +237,12 @@ def controlla_consegna(bene, soggetto, giorno=None, *, utente=None, forza=""):
         raise OperazioneNonValida(
             "Il DPI non è in dotazione (in prestito o uscito dal patrimonio)."
         )
+    if e_collettivo(bene):
+        raise OperazioneNonValida(
+            "È un dispositivo collettivo: si affida ai servizi (o si presta), non alla persona."
+        )
+    if e_monouso(bene):
+        raise OperazioneNonValida("È un dispositivo monouso: si distribuisce nei servizi.")
     forzatura = _controlla_stato(bene, giorno, utente, forza)
     if soggetto.tipo != soggetto.Tipo.PERSONA:
         raise OperazioneNonValida("I DPI si consegnano solo alle persone.")
@@ -288,11 +316,21 @@ def registra_verifica(bene, utente, *, data, esito, eseguita_da, note="", docume
 
 
 def richiesti_dal_servizio(servizio):
-    """I DPI richiesti dal servizio (o, se non indicati, dal suo tipo)."""
-    beni = servizio.dpi_richiesti.all()
-    if not beni.exists() and servizio.tipo_id:
-        beni = servizio.tipo.dpi_richiesti.all()
-    return list(beni.exclude(stato=Bene.Stato.USCITO).select_related("categoria", "dpi"))
+    """I dispositivi richiesti dal servizio (o, se non indicati, dal suo modello), ciascuno con
+    `collettivo` e `richiesti` (quantità per il servizio; 1 a persona per gli individuali)."""
+    from apps.volontariato.models import DpiModello, DpiRichiesto
+
+    righe = DpiRichiesto.objects.filter(servizio=servizio)
+    if not righe.exists() and servizio.tipo_id:
+        righe = DpiModello.objects.filter(modello_id=servizio.tipo_id)
+    beni = []
+    for r in righe.exclude(bene__stato=Bene.Stato.USCITO).select_related(
+            "bene__categoria", "bene__dpi").order_by("bene__nome"):  # fmt: skip
+        b = r.bene
+        b.collettivo, b.monouso = e_collettivo(b), e_monouso(b)
+        b.richiesti = r.quantita if (b.collettivo or b.monouso) else 1
+        beni.append(b)
+    return beni
 
 
 def distribuzioni(servizio):
@@ -301,9 +339,12 @@ def distribuzioni(servizio):
 
 
 @transaction.atomic
-def distribuisci(servizio, bene, soggetto, *, utente=None, da_soggetto=None, forza=""):
-    """Dà un pezzo del DPI a un partecipante per il servizio. Restituisce (distribuzione, avviso).
-    La forzatura di un DPI bloccato è riservata agli utenti con patrimonio.forza_dpi."""
+def distribuisci(servizio, bene, soggetto, *, quantita=1, utente=None, da_soggetto=None,
+                 forza=""):  # fmt: skip
+    """Dà un pezzo del DPI individuale a un partecipante, o affida `quantita` pezzi di un
+    dispositivo collettivo a un partecipante (di norma il responsabile), per il servizio.
+    Restituisce (distribuzione, avviso). La forzatura di un dispositivo bloccato è riservata agli
+    utenti con patrimonio.forza_dpi."""
     from apps.volontariato.models import Partecipazione, Servizio
 
     servizio = Servizio.objects.select_for_update().get(pk=servizio.pk)
@@ -313,35 +354,58 @@ def distribuisci(servizio, bene, soggetto, *, utente=None, da_soggetto=None, for
     if servizio.stato == Servizio.Stato.SVOLTO:
         raise OperazioneNonValida("Il servizio è già chiuso.")
     fuori = [Partecipazione.Stato.RITIRATO, Partecipazione.Stato.ASSENTE]
-    if not servizio.partecipazioni.filter(soggetto=soggetto).exclude(stato__in=fuori).exists():
+    partecipa = servizio.partecipazioni.filter(soggetto=soggetto).exclude(stato__in=fuori)
+    if not partecipa.exists() and servizio.responsabile_id != soggetto.pk:
         raise OperazioneNonValida(f"{soggetto.nome_completo} non partecipa al servizio.")
     if not e_dpi(bene):
         raise OperazioneNonValida("Il bene non è in una categoria di DPI.")
     if bene.stato != Bene.Stato.IN_DOTAZIONE:
         raise OperazioneNonValida(f"{bene.nome}: non è in dotazione.")
+    collettivo, monouso = e_collettivo(bene), e_monouso(bene)
+    if not (collettivo or monouso) and quantita != 1:
+        raise OperazioneNonValida(f"{bene.nome}: un DPI individuale si dà un pezzo a persona.")
+    if quantita < 1:
+        raise OperazioneNonValida("Indica quanti pezzi.")
     giorno = timezone.localdate()
     forzatura = _controlla_stato(bene, giorno, utente, forza)
-    if consegne_in_corso(bene).filter(soggetto=soggetto).exists():
-        raise OperazioneNonValida(f"{soggetto.nome_completo} ha già {bene.nome} in dotazione.")
-    if distribuzioni_in_corso(bene).filter(servizio=servizio, soggetto=soggetto).exists():
-        raise OperazioneNonValida(f"{soggetto.nome_completo} ha già ricevuto {bene.nome}.")
-    if disponibili(bene) <= 0:
-        raise OperazioneNonValida(f"{bene.nome}: non ci sono pezzi liberi.")
+    if not (collettivo or monouso):
+        if consegne_in_corso(bene).filter(soggetto=soggetto).exists():
+            raise OperazioneNonValida(f"{soggetto.nome_completo} ha già {bene.nome} in dotazione.")
+        if distribuzioni_in_corso(bene).filter(servizio=servizio, soggetto=soggetto).exists():
+            raise OperazioneNonValida(f"{soggetto.nome_completo} ha già ricevuto {bene.nome}.")
+    liberi = disponibili(bene)
+    if liberi < quantita:
+        raise OperazioneNonValida(
+            f"{bene.nome}: non ci sono pezzi liberi."
+            if liberi <= 0
+            else f"{bene.nome}: solo {liberi} pezzi liberi."
+        )
+    adesso = timezone.now()
+    if monouso:  # si consuma subito: esce dalla scorta
+        bene.quantita -= quantita
+        bene.save(update_fields=["quantita"])
     d = DistribuzioneDPI.objects.create(
-        bene=bene, servizio=servizio, soggetto=soggetto, distribuito_il=timezone.now(),
+        bene=bene, servizio=servizio, soggetto=soggetto, quantita=quantita,
+        distribuito_il=adesso,
+        **({"restituito_il": adesso, "esito": DistribuzioneDPI.Esito.CONSUMATO,
+            "riparato_il": adesso} if monouso else {}),
         distribuito_da_soggetto=da_soggetto, motivo_forzatura=forzatura,
         forzata_da=utente if forzatura else None, creato_da=utente, modificato_da=utente,
     )  # fmt: skip
     registra(Azione.CREAZIONE, d, utente=utente, bene=bene.codice, a=soggetto.nome_completo,
-             servizio=str(servizio),
+             servizio=str(servizio), quantita=quantita,
              **({"da": da_soggetto.nome_completo} if da_soggetto else {}),
              **({"forzatura": forzatura} if forzatura else {}))  # fmt: skip
-    return d, _avviso_qualifica(bene, soggetto, giorno)
+    avvisi = [] if collettivo else [_avviso_qualifica(bene, soggetto, giorno)]
+    if sotto_scorta(bene):
+        avvisi.append(f"{bene.nome}: restano {disponibili(bene)} pezzi, sotto la scorta minima.")
+    return d, " ".join(a for a in avvisi if a) or None
 
 
 def distribuisci_a_tutti(servizio, *, utente=None, da_soggetto=None):
-    """Distribuisce i DPI richiesti a ogni partecipante che non li ha ancora (né in dotazione
-    personale). Mai forzature. Restituisce (quante distribuzioni, messaggi sui saltati)."""
+    """Distribuisce i dispositivi richiesti: gli individuali a ogni partecipante che non li ha
+    ancora (né in dotazione personale), i collettivi al responsabile fino alla quantità richiesta.
+    Mai forzature. Restituisce (quante distribuzioni, messaggi sui saltati)."""
     from apps.volontariato.models import Partecipazione
 
     fatte, messaggi = 0, []
@@ -349,66 +413,99 @@ def distribuisci_a_tutti(servizio, *, utente=None, da_soggetto=None):
         stato__in=[Partecipazione.Stato.RITIRATO, Partecipazione.Stato.ASSENTE]
     ).select_related("soggetto")]  # fmt: skip
     for bene in richiesti_dal_servizio(servizio):
-        for soggetto in persone:
-            ha_gia = consegne_in_corso(bene).filter(soggetto=soggetto).exists()
-            ha_gia = ha_gia or (
-                distribuzioni_in_corso(bene).filter(servizio=servizio, soggetto=soggetto).exists()
+        if bene.monouso:
+            gia = set(
+                servizio.distribuzioni_dpi.filter(bene=bene).values_list("soggetto_id", flat=True)
             )
-            if ha_gia:
+            richieste = [(p, bene.richiesti) for p in persone if p.pk not in gia]
+        elif bene.collettivo:
+            gia = distribuzioni_in_corso(bene).filter(servizio=servizio).aggregate(
+                n=Sum("quantita"))["n"] or 0  # fmt: skip
+            mancano = bene.richiesti - gia
+            if mancano <= 0:
                 continue
+            if not servizio.responsabile_id:
+                messaggi.append(f"{bene.nome}: indica il responsabile del servizio o affidalo "
+                                "a mano a un partecipante.")  # fmt: skip
+                continue
+            mancano = min(mancano, max(disponibili(bene), 0)) or mancano
+            richieste = [(servizio.responsabile, mancano)]
+        else:
+            richieste = [(p, 1) for p in persone
+                         if not consegne_in_corso(bene).filter(soggetto=p).exists()
+                         and not distribuzioni_in_corso(bene).filter(
+                             servizio=servizio, soggetto=p).exists()]  # fmt: skip
+        for soggetto, quantita in richieste:
             try:
-                _, avviso = distribuisci(servizio, bene, soggetto, utente=utente,
-                                         da_soggetto=da_soggetto)  # fmt: skip
+                _, avviso = distribuisci(servizio, bene, soggetto, quantita=quantita,
+                                         utente=utente, da_soggetto=da_soggetto)  # fmt: skip
             except OperazioneNonValida as e:
                 messaggi.append(" ".join(e.messages))
                 continue
             fatte += 1
+            if bene.collettivo and quantita < bene.richiesti:
+                messaggi.append(f"{bene.nome}: affidati {quantita} pezzi su {bene.richiesti} "
+                                "richiesti (gli altri non sono liberi).")  # fmt: skip
             if avviso:
                 messaggi.append(avviso)
     return fatte, list(dict.fromkeys(messaggi))
 
 
 @transaction.atomic
-def ritira(distribuzione, esito, *, note="", utente=None, da_soggetto=None):
+def ritira(distribuzione, esito, *, quantita=None, note="", utente=None, da_soggetto=None):
     """Registra la restituzione a fine servizio con la dichiarazione: efficiente, danneggiato
-    (il DPI resta bloccato finché una verifica non lo rimette idoneo) o smarrito (il pezzo esce
-    dalla quantità; se era l'unico, il DPI resta bloccato finché la segreteria non decide)."""
+    (il dispositivo resta bloccato finché una verifica non lo rimette idoneo) o smarrito (i pezzi
+    escono dalla quantità; se erano tutti, resta bloccato finché la segreteria non decide).
+    Per i collettivi `quantita` indica quanti pezzi hanno quell'esito: gli altri restano da
+    ritirare (es. 9 efficienti, poi 1 smarrito)."""
     d = DistribuzioneDPI.objects.select_for_update().get(pk=distribuzione.pk)
     if not d.in_corso:
         raise OperazioneNonValida(f"{d.bene.nome} di {d.soggetto.nome_completo}: già ritirato.")
     if esito not in DistribuzioneDPI.Esito.values:
         raise OperazioneNonValida("Esito non valido.")
+    quantita = d.quantita if quantita in (None, "") else int(quantita)
+    if not 1 <= quantita <= d.quantita:
+        raise OperazioneNonValida(f"{d.bene.nome}: quantità da 1 a {d.quantita}.")
     note = (note or "").strip()[:255]
     if esito != DistribuzioneDPI.Esito.EFFICIENTE and not note:
         raise OperazioneNonValida(
             f"{d.bene.nome} di {d.soggetto.nome_completo}: descrivi il danno o lo smarrimento."
         )
+    if quantita < d.quantita:  # il resto resta da ritirare in una riga a parte
+        resto = DistribuzioneDPI.objects.get(pk=d.pk)
+        resto.pk = None
+        resto.quantita = d.quantita - quantita
+        resto.save()
+        d.quantita = quantita
     d.restituito_il, d.esito, d.note_esito = timezone.now(), esito, note
     d.ritirato_da_soggetto, d.modificato_da = da_soggetto, utente
     dettagli = {}
     if esito == DistribuzioneDPI.Esito.SMARRITO:
         bene = Bene.objects.select_for_update().get(pk=d.bene_id)
-        if bene.quantita > 1:
-            bene.quantita -= 1
+        if bene.quantita > quantita:
+            bene.quantita -= quantita
             bene.save(update_fields=["quantita"])
-            d.riparato_il = d.restituito_il  # nulla da riparare: il pezzo non c'è più
+            d.riparato_il = d.restituito_il  # nulla da riparare: i pezzi non ci sono più
             dettagli["quantita"] = bene.quantita
     d.save()
     registra(Azione.MODIFICA, d, utente=utente, esito=d.get_esito_display(), note=note,
-             **({"da": da_soggetto.nome_completo} if da_soggetto else {}), **dettagli)  # fmt: skip
+             pezzi=quantita, **({"da": da_soggetto.nome_completo} if da_soggetto else {}),
+             **dettagli)  # fmt: skip
     if esito == DistribuzioneDPI.Esito.SMARRITO and dettagli:
         registra(Azione.MODIFICA, d.bene, utente=utente, quantita=dettagli["quantita"],
-                 motivo=f"pezzo smarrito nel servizio {d.servizio}")  # fmt: skip
+                 motivo=f"{quantita} pezzi smarriti nel servizio {d.servizio}")  # fmt: skip
     return d
 
 
 def riepilogo_servizio(servizio):
-    """Conteggi per la scheda e il resoconto."""
-    righe = distribuzioni(servizio)
-    conta = {"distribuiti": len(righe), "in_corso": 0, "efficiente": 0, "danneggiato": 0,
-             "smarrito": 0, "forzati": 0}  # fmt: skip
+    """Righe (individuali e collettivi a parte) e conteggi in pezzi per scheda e resoconto."""
+    righe = list(distribuzioni(servizio).select_related("bene__dpi"))
+    conta = {"distribuiti": 0, "in_corso": 0, "efficiente": 0, "danneggiato": 0,
+             "smarrito": 0, "consumato": 0, "forzati": 0}  # fmt: skip
     for d in righe:
-        conta["in_corso" if d.in_corso else d.esito] += 1
+        d.collettivo, d.monouso = e_collettivo(d.bene), e_monouso(d.bene)
+        conta["distribuiti"] += d.quantita
+        conta["in_corso" if d.in_corso else d.esito] += d.quantita
         conta["forzati"] += bool(d.motivo_forzatura)
     return righe, conta
 
@@ -426,9 +523,10 @@ def situazione(oggi=None, *, solo_problemi=False):
         b.stato_dpi, b.motivo_dpi, b.prossima_verifica = stato_di(b, oggi)
         b.etichetta_dpi = ETICHETTE[b.stato_dpi]
         b.consegnati = consegne_in_corso(b).count()
-        b.distribuiti = distribuzioni_in_corso(b).count()
+        b.distribuiti = in_uso_nei_servizi(b)
         b.liberi = b.quantita - b.consegnati - b.distribuiti
-        if not solo_problemi or b.stato_dpi != Stato.IDONEO:
+        b.sotto_scorta = sotto_scorta(b, b.liberi)
+        if not solo_problemi or b.stato_dpi != Stato.IDONEO or b.sotto_scorta:
             righe.append(b)
     ordine = [Stato.FUORI_USO, Stato.DA_RIPARARE, Stato.SCADUTO, Stato.DA_VERIFICARE,
               Stato.IN_SCADENZA, Stato.IDONEO]  # fmt: skip

@@ -377,6 +377,9 @@ for nome, quantita, giorni_fa, scheda in (
                                         "qualifica_richiesta": antincendio.pk}),
     ("Casco di protezione", 2, 2000, {"categoria_dpi": "II", "norma": "EN 397",
                                       "scadenza": OGGI - timedelta(days=20)}),
+    ("Coni stradali", 12, 500, {"uso": "collettivo", "categoria_dpi": ""}),
+    ("Guanti in nitrile monouso (paia)", 40, 60, {"uso": "monouso", "categoria_dpi": "III",
+                                                   "norma": "EN 374", "scorta_minima": 30}),
 ):  # fmt: skip
     form = BeneForm({"nome": nome, "categoria": categoria_dpi.pk, "quantita": quantita,
                      "conservazione": "buono", "acquisizione": "acquisto",
@@ -402,6 +405,9 @@ modello = TipoServizio.objects.create(
     ora_inizio=time(9), durata_ore=4, posti=4, responsabile=volontari[0],
 )  # fmt: skip
 modello.dpi_richiesti.add(beni_dpi["Giacca ad alta visibilità"])
+modello.dpi_richiesti.add(beni_dpi["Coni stradali"], through_defaults={"quantita": 6})
+modello.dpi_richiesti.add(beni_dpi["Guanti in nitrile monouso (paia)"],
+                          through_defaults={"quantita": 2})  # fmt: skip
 modello.qualifiche_richieste.add(blsd)
 presidio.tipo, presidio.responsabile = modello, volontari[0]
 presidio.save(update_fields=["tipo", "responsabile"])
@@ -413,15 +419,22 @@ fatto = Servizio.objects.create(
     responsabile=volontari[3], creato_da=admin,
 )  # fmt: skip
 fatto.dpi_richiesti.add(beni_dpi["Giacca ad alta visibilità"])
+fatto.dpi_richiesti.add(beni_dpi["Coni stradali"], through_defaults={"quantita": 6})
+fatto.dpi_richiesti.add(beni_dpi["Guanti in nitrile monouso (paia)"],
+                        through_defaults={"quantita": 2})  # fmt: skip
 for persona in volontari[3:6]:
     volontariato.iscrivi_a_servizio(fatto, persona, utente=admin)
 dpi.distribuisci_a_tutti(fatto, utente=admin)
 for d, (esito, nota) in zip(
-    fatto.distribuzioni_dpi.order_by("pk"),
+    fatto.distribuzioni_dpi.filter(bene=beni_dpi["Giacca ad alta visibilità"]).order_by("pk"),
     [("efficiente", ""), ("efficiente", ""), ("danneggiato", "Cerniera rotta")],
     strict=True,
 ):
     dpi.ritira(d, esito, note=nota, da_soggetto=volontari[3])
+coni_fatto = fatto.distribuzioni_dpi.get(bene=beni_dpi["Coni stradali"])
+dpi.ritira(coni_fatto, "efficiente", quantita=5, da_soggetto=volontari[3])
+dpi.ritira(fatto.distribuzioni_dpi.get(bene=beni_dpi["Coni stradali"], restituito_il__isnull=True),
+           "smarrito", note="Non ritrovato a fine serata", da_soggetto=volontari[3])  # fmt: skip
 volontariato.salva_resoconto(
     fatto, "Servizio regolare: deflusso del pubblico senza problemi, punto informazioni attivo.",
     "Una giacca con la cerniera rotta, da riparare.", soggetto=volontari[3],

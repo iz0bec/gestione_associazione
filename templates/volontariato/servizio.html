@@ -22,7 +22,7 @@
     <dl class="row mb-0">
       <dt class="col-4">Quando</dt><dd class="col-8">{{ servizio.inizio|date:"D d/m/Y" }}<br>{{ servizio.inizio|date:"H:i" }}–{{ servizio.fine|date:"H:i" }} ({{ servizio.ore_previste|floatformat:"-2" }} ore)</dd>
       {% if servizio.luogo %}<dt class="col-4">Dove</dt><dd class="col-8">{{ servizio.luogo }}</dd>{% endif %}
-      {% if servizio.tipo %}<dt class="col-4">Tipo</dt><dd class="col-8">{{ servizio.tipo }}</dd>{% endif %}
+      {% if servizio.tipo %}<dt class="col-4">Modello</dt><dd class="col-8">{{ servizio.tipo }}</dd>{% endif %}
       {% if servizio.ambito %}<dt class="col-4">Ambito</dt><dd class="col-8">{{ servizio.ambito }}</dd>{% endif %}
       {% if servizio.responsabile %}<dt class="col-4">Responsabile</dt><dd class="col-8">{{ servizio.responsabile.nome_completo }}</dd>{% endif %}
       {% with richieste=servizio.qualifiche_richieste.all %}{% if richieste %}<dt class="col-4">Qualifiche</dt><dd class="col-8">{% for t in richieste %}{{ t }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}{% endwith %}
