@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Emissione di un mandato di pagamento
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Nuovo mandato di pagamento{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'tesoreria:mandati' %}">Mandati di pagamento</a></div>{% endblock %}
+{% block titolo_pagina %}Nuovo mandato di pagamento{% endblock %}
+{% block contenuto %}
+<form method="post" class="card" novalidate>{% csrf_token %}{% if beneficiario %}<input type="hidden" name="soggetto" value="{{ beneficiario.pk }}">{% endif %}
+  <div class="card-body">
+    {% for a in avvisi %}<div class="alert alert-warning py-2">{{ a }}</div>{% endfor %}
+    {% if beneficiario %}<div class="alert alert-info py-2">Collegato alla scheda di <a href="{{ beneficiario.get_absolute_url }}">{{ beneficiario }}</a>.</div>{% endif %}
+    {{ form }}
+    <p class="small text-secondary mb-0">Il mandato prende il numero successivo dell'anno. Si stampa, lo firmano entrambi (a mano o con la firma digitale) e si carica la copia firmata: solo allora si può registrare il pagamento in prima nota.</p>
+  </div>
+  <div class="card-footer d-flex"><a class="btn btn-link" href="{% url 'tesoreria:mandati' %}">Annulla</a><button class="btn btn-primary ms-auto" type="submit"><i class="ti ti-file-dollar me-1"></i>Emetti il mandato</button></div>
+</form>
+{% endblock %}

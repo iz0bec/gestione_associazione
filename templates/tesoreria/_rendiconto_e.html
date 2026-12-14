@@ -1,0 +1,30 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Rendiconto per cassa in forma aggregata (Modello E) nella pagina del rendiconto
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+<p class="text-secondary">Rendiconto per cassa in forma aggregata (Modello E, D.M. 18 febbraio 2026): le stesse sezioni del Modello D con i soli totali; giroconti e movimenti annullati non sono conteggiati.{% if not precedente %} L'esercizio precedente non è registrato: la colonna {{ esercizio.anno|add:-1 }} è vuota.{% endif %}</p>
+<div class="card mb-3">
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter mb-0">
+      <thead><tr><th>Uscite</th><th class="text-end">{{ esercizio.anno }}</th><th class="text-end">{{ esercizio.anno|add:-1 }}</th><th>Entrate</th><th class="text-end">{{ esercizio.anno }}</th><th class="text-end">{{ esercizio.anno|add:-1 }}</th></tr></thead>
+      <tbody>
+      {% for s, uscite, entrate, avanzo in righe_e %}
+        <tr><td>{{ uscite }}</td><td class="text-end">{{ s.tot_uscite|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ s.tot_uscite_prec|floatformat:"2g" }}</td>
+            <td>{{ entrate }}</td><td class="text-end">{{ s.tot_entrate|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ s.tot_entrate_prec|floatformat:"2g" }}</td></tr>
+        {% if avanzo %}<tr class="small"><td colspan="3"></td><td class="fst-italic">{{ avanzo }}</td><td class="text-end">{{ s.avanzo|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ s.avanzo_prec|floatformat:"2g" }}</td></tr>{% endif %}
+      {% endfor %}
+        <tr class="fw-bold"><td>Totale uscite della gestione</td><td class="text-end">{{ tot_uscite|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ tot_uscite_prec|floatformat:"2g" }}</td><td>Totale entrate della gestione</td><td class="text-end">{{ tot_entrate|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ tot_entrate_prec|floatformat:"2g" }}</td></tr>
+        <tr class="fw-bold"><td colspan="3"></td><td>Avanzo/disavanzo d'esercizio prima delle imposte</td><td class="text-end">{{ avanzo|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ avanzo_prec|floatformat:"2g" }}</td></tr>
+        <tr><td colspan="3"></td><td>Imposte</td><td class="text-end">{{ imposte.tot_uscite|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ imposte.tot_uscite_prec|floatformat:"2g" }}</td></tr>
+        <tr class="fw-bold"><td colspan="3"></td><td>Avanzo/disavanzo prima di investimenti e disinvestimenti</td><td class="text-end">{{ avanzo_dopo_imposte|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ avanzo_dopo_imposte_prec|floatformat:"2g" }}</td></tr>
+        <tr><td>Uscite da investimenti in immobilizzazioni o da deflussi di capitale di terzi</td><td class="text-end">{{ investimenti.tot_uscite|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ investimenti.tot_uscite_prec|floatformat:"2g" }}</td><td>Entrate da disinvestimenti in immobilizzazioni o da flussi di capitale di terzi</td><td class="text-end">{{ investimenti.tot_entrate|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ investimenti.tot_entrate_prec|floatformat:"2g" }}</td></tr>
+        <tr class="fw-bold"><td colspan="3"></td><td>Avanzo/disavanzo da investimenti e disinvestimenti</td><td class="text-end">{{ investimenti.avanzo|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ investimenti.avanzo_prec|floatformat:"2g" }}</td></tr>
+        <tr class="fw-bold"><td colspan="3"></td><td>Avanzo/disavanzo complessivo</td><td class="text-end">{{ avanzo_complessivo|floatformat:"2g" }}</td><td class="text-end text-secondary">{{ avanzo_complessivo_prec|floatformat:"2g" }}</td></tr>
+        <tr><td colspan="3"></td><td>Cassa al 31/12</td><td class="text-end">{{ cassa|floatformat:"2g" }}</td><td class="text-end text-secondary">{% if cassa_prec is not None %}{{ cassa_prec|floatformat:"2g" }}{% endif %}</td></tr>
+        <tr><td colspan="3"></td><td>Depositi bancari e postali al 31/12</td><td class="text-end">{{ banca|floatformat:"2g" }}</td><td class="text-end text-secondary">{% if banca_prec is not None %}{{ banca_prec|floatformat:"2g" }}{% endif %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="small text-secondary">Il prospetto facoltativo dei costi e proventi figurativi non è compilato dal gestionale.</p>

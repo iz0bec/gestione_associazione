@@ -660,3 +660,71 @@ def esporta_csv(queryset, destinazione, utente):
         n += 1
     registra(Azione.ESPORTAZIONE, utente=utente, descrizione=f"Protocollo CSV ({n} righe)", righe=n)
     return n
+
+
+# --- inoltro di un protocollo come comunicazione ------------------------------------------------
+
+ORIGINE_INOLTRO = "protocollo_inoltro"
+
+
+def documenti_inoltrabili(protocollo):
+    """Documenti di un protocollo che si possono allegare a un inoltro: [(chiave, etichetta)].
+
+    Le chiavi sono «a<id>» per i documenti protocollati e «m<id>» per i messaggi email originali
+    (file .eml scaricato dalla casella) da cui il protocollo è nato.
+    """
+    scelte = []
+    for a in protocollo.allegati.all():
+        principale = " · documento principale" if a.principale else ""
+        scelte.append((f"a{a.pk}", f"{a.nome} ({_kb(a.dimensione)}){principale}"))
+    for m in protocollo.messaggi.exclude(file_eml=""):
+        etichetta = f"Messaggio email originale: {m.oggetto or '(senza oggetto)'}"
+        scelte.append((f"m{m.pk}", etichetta[:200]))
+    return scelte
+
+
+def _kb(n):
+    return f"{max(1, round(n / 1024))} kB" if n < 1024 * 1024 else f"{n / 1024 / 1024:.1f} MB"
+
+
+def contenuti_inoltro(protocollo, chiavi):
+    """I file scelti fra `documenti_inoltrabili`: [(nome, bytes)] da passare a crea_invio."""
+    chiavi = set(chiavi)
+    file = []
+    for a in protocollo.allegati.all():
+        if f"a{a.pk}" in chiavi:
+            with a.file.open("rb") as f:
+                file.append((a.nome, f.read()))
+    messaggi = [m for m in protocollo.messaggi.exclude(file_eml="") if f"m{m.pk}" in chiavi]
+    for i, m in enumerate(messaggi, start=1):
+        nome = "messaggio-originale.eml" if len(messaggi) == 1 else f"messaggio-originale-{i}.eml"
+        with m.file_eml.open("rb") as f:
+            file.append((nome, f.read()))
+    return file
+
+
+def testo_inoltro(protocollo):
+    """Oggetto e testo proposti per inoltrare il protocollo (modificabili prima dell'invio)."""
+    p = protocollo
+    oggetto = f"Inoltro: {p.oggetto}"[:180] + f" (prot. {p.segnatura})"
+    righe = [
+        "{{ saluto }} {{ nome }},",
+        "",
+        f"si inoltra il documento protocollato al n. {p.segnatura} del "
+        f"{timezone.localtime(p.registrato_il):%d/%m/%Y} ({p.get_direzione_display().lower()}).",
+    ]
+    if mittenti := ", ".join(c.descrizione for c in p.mittenti if c.descrizione):
+        righe.append(f"Mittente: {mittenti}.")
+    righe.append(f"Oggetto: {p.oggetto}")
+    if p.testo.strip():
+        # il testo originale va riportato com'è: «{{» non deve sembrare un segnaposto
+        citato = p.testo.strip().replace("{{", "{ {").replace("}}", "} }")
+        righe += ["", "----- Testo originale -----", citato]
+    righe += ["", "Cordiali saluti", "{{ organizzazione }}"]
+    return oggetto, "\n".join(righe)
+
+
+def registra_inoltro(protocollo, invio, utente):
+    registra(Azione.CONSULTAZIONE, protocollo, utente=utente,
+             descrizione=f"Inoltro del protocollo preparato nella comunicazione n. {invio.pk}",
+             comunicazione=invio.pk, allegati=invio.allegati.count())  # fmt: skip

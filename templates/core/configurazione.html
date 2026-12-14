@@ -149,6 +149,7 @@
       </div>
       {% endfor %}
       <p class="form-hint">Altri conti (postale, carta prepagata) si aggiungono in Tesoreria › Conti.</p>
+      {{ form.mandati_pagamento.as_field_group }}
     {% endif %}
   </div>
   <div class="card-footer d-flex gap-2">

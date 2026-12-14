@@ -60,16 +60,22 @@ l'oggetto con la sezione («… – Sezione di Ruoti»).
      paragrafo** lasciando una riga vuota;
    - gli indirizzi web ed email diventano **collegamenti**, anche se spezzati dopo una `/`;
    - si possono usare `**grassetto**`, `*corsivo*` ed elenchi con `-` o `1.` (dopo una riga vuota).
-3. **Documenti** da allegare (es. un programma in PDF).
+3. **Documenti** da allegare (es. un programma in PDF). Se ne possono aggiungere più d'uno, anche
+   scegliendoli in più volte: sotto il campo compare l'elenco, con la **x** per togliere un file.
+   Nella **modifica della bozza** si possono ancora aggiungere o togliere allegati.
 4. **Destinatari**: una o più **liste**, persone ed enti cercati in anagrafica, altri indirizzi scritti a
    mano (uno per riga: `Mario Rossi <mario@example.org>`).
 5. **Spedisci da**: il server generale (predefinito) o un altro servizio di invio configurato in
    *Sistema → Servizi di posta* (vedi sotto per la **PEC**); **Anche su Telegram**, **Anche per SMS**,
    **Anche su WhatsApp**, se i rispettivi servizi sono attivi, con il **testo breve** per SMS e WhatsApp.
 6. **Finalità**, eventuale data di **invio programmato**, **protocolla in uscita** al termine.
-7. **Prepara e controlla**: nulla parte ancora. La pagina mostra l'**anteprima** del messaggio come lo
+7. **Anteprima** (sotto il testo, facoltativo): mostra l'email **come apparirà**, con la veste grafica,
+   per il primo destinatario scelto (o una persona d'esempio, *Mario Rossi*) e segnala i segnaposto
+   sconosciuti. Non salva nulla: si può correggere e riprovare. C'è anche nella modifica della bozza, e
+   nella pagina della bozza il pulsante **Come apparirà** apre la stessa vista.
+8. **Prepara e controlla**: nulla parte ancora. La pagina mostra l'**anteprima** del messaggio come lo
    riceverà il primo destinatario e l'elenco dei destinatari con gli **esclusi** e il motivo.
-8. **Conferma e invia**. I primi messaggi partono subito, gli altri a gruppi nei minuti successivi.
+9. **Conferma e invia**. I primi messaggi partono subito, gli altri a gruppi nei minuti successivi.
 
 Finché è una **bozza**, una comunicazione si corregge con **Modifica**: oggetto, testo, testo breve,
 data di invio e protocollazione. Si possono anche togliere destinatari e aggiungere altri indirizzi.

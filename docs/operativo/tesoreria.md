@@ -13,7 +13,10 @@
 
 La tesoreria segue il **principio di cassa**: si registrano le entrate e le uscite quando il denaro
 entra o esce davvero. A fine anno produce il **rendiconto per cassa** degli Enti del Terzo Settore
-(Modello D, D.M. 5 marzo 2020), previsto per gli enti con entrate inferiori a 220.000 euro.
+(Modello D, D.M. 5 marzo 2020), previsto per gli enti senza personalità giuridica con entrate non
+superiori a 300.000 euro (art. 13 c. 2 CTS, come modificato dalla L. 104/2024). Gli enti fino a
+60.000 euro possono usare, in alternativa, il rendiconto in forma aggregata (**Modello E**, D.M. 18
+febbraio 2026, dal rendiconto 2026), anche se hanno la personalità giuridica: vedi *Rendiconto*.
 
 ## Prima volta
 
@@ -82,6 +85,38 @@ Per una quota si può anche **annullare il tesseramento**. La ricevuta originale
 i **totali per metodo** e **per conto** da confrontare con la cassa contata e con l'estratto conto; gli
 storni sono in negativo. Si scarica in PDF (con la firma del tesoriere) ed Excel.
 
+## Mandati di pagamento (doppia firma)
+
+Se lo statuto o il regolamento chiedono che ogni pagamento sia autorizzato con la **doppia firma
+congiunta**, si attiva l'opzione in **Sistema → Organizzazione → Tesoreria** (o nel passo *Tesoreria*
+della configurazione guidata), scegliendo chi firma: di norma il **presidente** e il **tesoriere** (se
+manca, il segretario). Le deleghe di firma per gli atti contabili (*Organi sociali → Deleghe e
+sostituzioni*) valgono anche per i mandati. Spenta, la tesoreria funziona come prima.
+
+**Tesoreria → Mandati di pagamento → Nuovo mandato**: beneficiario (con codice fiscale o partita IVA),
+importo, modalità (bonifico, assegno, contanti, carta), IBAN o riferimento, causale, documento di spesa,
+voce di uscita e conto da cui pagare. Il mandato prende il numero successivo dell'anno e passa per
+questi stati:
+
+1. **da firmare**: si stampa il *mandato da firmare* (con l'importo anche in lettere) e lo firmano
+   entrambi, a mano oppure con la **firma digitale** sul PDF;
+2. si carica la **copia firmata**: un PDF (o .p7m) con **due firme digitali** integre di due persone
+   diverse, oppure la **scansione** del mandato firmato a mano (va dichiarato). Con una sola firma
+   digitale il programma lo rifiuta;
+3. **firmato, da pagare**: *Registra il pagamento* indica la data (non prima del mandato) e,
+   facoltativo, il giustificativo; l'uscita va in prima nota sul conto del mandato, con il documento
+   «mandato n. …». Il pagamento materiale si esegue anche a firma singola;
+4. **pagato**.
+
+**Mandato a posteriori**: per le spese già pagate (fuori sede, urgenze), dalla scheda del movimento di
+uscita si emette il mandato con gli stessi dati; si stampa, si firma e si carica come gli altri.
+L'elenco dei mandati mostra anche le **uscite dell'esercizio senza mandato** (per esempio le piccole
+spese del fondo cassa).
+
+**Annullamento** (con il motivo): il numero resta usato. Un mandato pagato si annulla solo dopo aver
+annullato il movimento in prima nota; annullando un mandato a posteriori, l'uscita torna fra quelle
+senza mandato e se ne può emettere uno corretto.
+
 ## Piano dei conti
 
 Le voci sono quelle ufficiali del Modello D, divise in sezioni: **A** attività di interesse generale,
@@ -116,6 +151,27 @@ precedente, l'effettivo dell'anno e la differenza. Si modifica finché l'eserciz
 l'avanzo o disavanzo di ogni sezione e complessivo, le imposte, gli investimenti, la cassa e i depositi
 al 31 dicembre. Si stampa in **PDF** (con lo spazio per le firme di tesoriere e presidente) o si esporta
 in **CSV**. Finché l'esercizio è aperto è indicato come *provvisorio*.
+
+**Rendiconto per cassa in forma aggregata (Modello E)**: le stesse sezioni con i soli **totali** (niente
+voci di dettaglio), come nello schema allegato al D.M. 18 febbraio 2026; i movimenti si registrano
+esattamente come per il Modello D (circolare MLPS n. 6/2026: cambia solo l'esposizione). In alto si
+passa da un modello all'altro per vederli entrambi; PDF e CSV seguono quello mostrato.
+
+In fondo alla pagina, chi può chiudere l'esercizio sceglie il **modello adottato** per l'anno:
+
+- il **Modello E** si può scegliere dal rendiconto **2026** se le entrate della gestione (sezioni A-E,
+  esclusi i disinvestimenti) dell'**esercizio precedente** non superano **60.000 €**. Se l'esercizio
+  precedente non è registrato nel gestionale la soglia va verificata a mano;
+- non possono usarlo le **imprese sociali** e gli enti che operano principalmente in forma d'impresa
+  commerciale: il gestionale non lo controlla;
+- una volta scelto, lo schema è vincolante: non si aggiungono né si tolgono righe.
+
+Sempre lì si scrive l'**annotazione sulle attività diverse** (art. 13 c. 6 CTS): se ci sono movimenti
+nella sezione B, la pagina lo ricorda e il PDF (D o E) la riporta in calce; se manca, nel PDF resta
+«[da indicare]». Se le entrate dell'anno precedente superano 300.000 € la pagina avvisa che serve il
+bilancio di esercizio. Con movimenti di raccolta fondi ricorda il rendiconto specifico delle raccolte
+pubbliche occasionali (art. 48 c. 3 e 87 c. 6 CTS), da allegare a parte. Il prospetto facoltativo dei
+costi e proventi figurativi non è compilato.
 
 ## Chiusura dell'esercizio
 

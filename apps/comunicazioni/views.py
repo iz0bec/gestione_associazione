@@ -74,7 +74,9 @@ ORIGINI = {
     "domanda": ("Domande di iscrizione", ("domanda",)),
     "tessera": ("Tessere ai soci", ("tessera",)),
     "credenziali": ("Credenziali di accesso", ("utenti-cariche", "consigli-")),
+    "inoltro": ("Inoltri dal protocollo", ("protocollo_inoltro",)),
 }
+ORIGINE_INOLTRO = "protocollo_inoltro"  # = apps.protocollo.servizi.ORIGINE_INOLTRO
 
 
 def _filtro_origine(chiave):
@@ -139,8 +141,32 @@ class InvioNuovoView(PermessoMixin, FormView):
     form_class = InvioForm
     template_name = "comunicazioni/invio_nuovo.html"
 
+    def dispatch(self, request, *args, **kwargs):
+        # ?inoltra=<id>: inoltro di un protocollo (solo se l'utente lo può vedere)
+        self.inoltro = None
+        if pk := request.GET.get("inoltra") or request.POST.get("inoltra"):
+            from apps.protocollo.models import Protocollo
+
+            if not request.user.has_perm("protocollo.view_protocollo"):
+                raise PermissionDenied
+            self.inoltro = get_object_or_404(
+                Protocollo.objects.visibili_a(request.user), pk=pk if str(pk).isdigit() else 0
+            )
+            if self.inoltro.annullato:
+                messages.error(request, "Il protocollo è annullato: non si inoltra.")
+                return redirect(self.inoltro)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "inoltro": self.inoltro}
+
     def get_initial(self):
         iniziali = {}
+        if self.inoltro is not None:
+            from apps.protocollo.servizi import testo_inoltro
+
+            oggetto, corpo = testo_inoltro(self.inoltro)
+            iniziali.update(oggetto=oggetto, corpo=corpo, finalita="istituzionale")
         if modello := Modello.objects.filter(pk=self.request.GET.get("modello") or 0).first():
             iniziali.update(modello=modello, oggetto=modello.oggetto, corpo=modello.corpo)
             if modello.uso in ("compleanno", "onomastico", "anzianita", "ricorrenza"):
@@ -157,6 +183,7 @@ class InvioNuovoView(PermessoMixin, FormView):
         ctx["scelti"] = Soggetto.objects.filter(pk__in=[getattr(v, "pk", v) for v in valore])
         ctx["modelli"] = Modello.objects.filter(attivo=True)
         ctx["segnaposto"] = servizi.SEGNAPOSTO
+        ctx["inoltro"] = self.inoltro
         return ctx
 
     def form_valid(self, form):
@@ -164,6 +191,12 @@ class InvioNuovoView(PermessoMixin, FormView):
         soggetti = list(d["soggetti"])
         for lista in d["liste"]:
             soggetti += list(servizi.soggetti_lista(lista))
+        allegati = []
+        if self.inoltro is not None:
+            from apps.protocollo.servizi import contenuti_inoltro
+
+            allegati += contenuti_inoltro(self.inoltro, d.get("documenti") or [])
+        allegati += [(f.name, f.read()) for f in d["allegati"]]
         try:
             invio = servizi.crea_invio(
                 self.request.user,
@@ -174,7 +207,7 @@ class InvioNuovoView(PermessoMixin, FormView):
                 soggetti=soggetti,
                 indirizzi=form.indirizzi_validi,
                 modello=d["modello"],
-                allegati=[(f.name, f.read()) for f in d["allegati"]],
+                allegati=allegati,
                 protocolla=d["protocolla"],
                 programmato_il=d["programmato_il"],
                 servizio=form.servizio(),
@@ -187,11 +220,97 @@ class InvioNuovoView(PermessoMixin, FormView):
                 contesto={"liste": ", ".join(lista.nome for lista in d["liste"])}
                 if d["liste"]
                 else None,
+                origine=ORIGINE_INOLTRO if self.inoltro else "",
+                origine_id=self.inoltro.pk if self.inoltro else None,
             )
         except OperazioneNonValida as e:
             form.add_error(None, e)
             return self.form_invalid(form)
+        if self.inoltro is not None:
+            from apps.protocollo.servizi import registra_inoltro
+
+            if self.inoltro.riservato:  # resta riservato anche negli inoltri della casella
+                Invio.objects.filter(pk=invio.pk).update(riservato=True)
+            registra_inoltro(self.inoltro, invio, self.request.user)
         return redirect(invio)
+
+
+# --- anteprima dell'email ----------------------------------------------------------------------
+
+CSP_ANTEPRIMA = (
+    "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; "
+    "frame-ancestors 'self'; sandbox"
+)
+
+
+def _risposta_anteprima(html):
+    """L'email in un riquadro della pagina: CSP propria (solo stili in linea), niente script."""
+    risposta = HttpResponse(html)
+    risposta["Content-Security-Policy"] = CSP_ANTEPRIMA
+    risposta["X-Frame-Options"] = "SAMEORIGIN"
+    return risposta
+
+
+class AnteprimaInvioView(PermessoMixin, View):
+    """Una comunicazione salvata come la vede un destinatario (?destinatario=<id>, altrimenti il
+    primo raggiungibile)."""
+
+    permission_required = "comunicazioni.view_invio"
+
+    def get(self, request, pk):
+        invio = get_object_or_404(Invio, pk=pk)
+        destinatari = invio.destinatari.select_related("soggetto__socio")
+        scelto = request.GET.get("destinatario", "")
+        destinatario = (
+            destinatari.filter(pk=scelto).first() if scelto.isdigit() else None
+        ) or destinatari.filter(stato__in=["in_attesa", "inviato"]).first()
+        return _risposta_anteprima(servizi.anteprima_html(invio, destinatario))
+
+
+class AnteprimaModuloView(PermessoMixin, View):
+    """Il testo che si sta scrivendo (nuova comunicazione o modifica della bozza, inviato con
+    formtarget al riquadro dell'anteprima), per il primo destinatario scelto o una persona
+    d'esempio. Non salva nulla."""
+
+    permission_required = "comunicazioni.add_invio"
+    http_method_names = ["post"]
+
+    def post(self, request):
+        p = request.POST
+        invio = Invio(
+            oggetto=p.get("oggetto", "").strip() or "(senza oggetto)",
+            corpo=p.get("corpo", "") or p.get("testo_breve", "") or "",
+            finalita=p.get("finalita") or "istituzionale",
+        )
+        destinatario = None
+        if (pk := p.get("invio", "")).isdigit():  # modifica di una bozza: i suoi dati e destinatari
+            salvato = get_object_or_404(Invio, pk=pk)
+            invio.contesto, invio.finalita = salvato.contesto, salvato.finalita
+            destinatario = (
+                salvato.destinatari.select_related("soggetto__socio")
+                .filter(stato__in=["in_attesa", "inviato"])
+                .first()
+            )
+        else:
+            destinatario = self._primo_destinatario(p)
+        return _risposta_anteprima(servizi.anteprima_html(invio, destinatario))
+
+    @staticmethod
+    def _primo_destinatario(p):
+        soggetto = None
+        if ids := [v for v in p.getlist("soggetti") if v.isdigit()]:
+            soggetto = Soggetto.objects.filter(pk=ids[0]).select_related("socio").first()
+        liste = [v for v in p.getlist("liste") if v.isdigit()]
+        if soggetto is None and liste and (lista := Lista.objects.filter(pk=liste[0]).first()):
+            soggetto = next(iter(servizi.soggetti_lista(lista)), None)
+        if soggetto is not None:
+            return Destinatario(soggetto=soggetto, nome=soggetto.nome_completo,
+                                email=soggetto.email or "")  # fmt: skip
+        validi, _ = servizi.leggi_indirizzi(p.get("indirizzi", ""))
+        if validi:
+            nome, email = validi[0]
+            return Destinatario(nome=nome, email=email)
+        return None
 
 
 class CercaSoggettiView(PermessoMixin, TemplateView):
@@ -236,6 +355,12 @@ class InvioView(PermessoMixin, DetailView):
             ctx["anteprima"] = {"a": email.to[0], "oggetto": email.subject, "testo": email.body}
         ctx["filtro"] = filtro or ""
         ctx["su_carta"] = carta.righe(inv)
+        if inv.origine == ORIGINE_INOLTRO:
+            from apps.protocollo.models import Protocollo
+
+            ctx["inoltrato"] = (
+                Protocollo.objects.visibili_a(self.request.user).filter(pk=inv.origine_id).first()
+            )
         ctx["incompleti"] = [r for r in ctx["su_carta"] if r["Avviso"]]
         ctx["senza_consenso"] = carta.senza_consenso(inv)
         return ctx
@@ -351,6 +476,8 @@ class ModificaBozzaView(PermessoMixin, FormView):
                 testo_breve=d.get("testo_breve", self.invio.testo_breve),
                 programmato_il=d["programmato_il"], protocolla=d["protocolla"],
                 togli=d["togli"], aggiungi=d["indirizzi"],
+                allegati_togli=d.get("togli_allegati") or (),
+                allegati_aggiungi=[(f.name, f.read()) for f in d["nuovi_allegati"]],
             )  # fmt: skip
         except OperazioneNonValida as e:
             form.add_error(None, " ".join(e.messages))

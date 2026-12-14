@@ -469,9 +469,11 @@ def _campi_bozza(invio):
 
 @transaction.atomic
 def modifica_bozza(invio, utente, *, oggetto, corpo, testo_breve="", programmato_il=None,
-                   protocolla=False, togli=(), aggiungi=()):  # fmt: skip
-    """Modifica una bozza prima della conferma: testi, programmazione, protocollazione e
-    destinatari (togli: destinatari da rimuovere; aggiungi: [(nome, email)] liberi)."""
+                   protocolla=False, togli=(), aggiungi=(), allegati_togli=(),
+                   allegati_aggiungi=()):  # fmt: skip
+    """Modifica una bozza prima della conferma: testi, programmazione, protocollazione,
+    destinatari (togli: destinatari da rimuovere; aggiungi: [(nome, email)] liberi) e allegati
+    (allegati_togli: AllegatoInvio da togliere; allegati_aggiungi: [(nome, bytes)])."""
     invio = Invio.objects.select_for_update().get(pk=invio.pk)
     if invio.stato != Invio.Stato.BOZZA:
         raise OperazioneNonValida("Si modificano solo le bozze.")
@@ -508,11 +510,18 @@ def modifica_bozza(invio, utente, *, oggetto, corpo, testo_breve="", programmato
         nuovi.append(Destinatario(invio=invio, nome=nome[:200], email=indirizzo, canale=canale))
         gia.add(indirizzo.lower())
     Destinatario.objects.bulk_create(nuovi)
+    allegati_tolti = []
+    for a in invio.allegati.filter(pk__in=[a.pk for a in allegati_togli]):
+        allegati_tolti.append(a.nome)
+        a.file.delete(save=False)
+        a.delete()
+    allegati_nuovi = [_allega(invio, nome, dati).nome for nome, dati in allegati_aggiungi]
     dopo = _campi_bozza(invio)
     campi = {k: {"prima": prima[k], "dopo": v} for k, v in dopo.items() if prima[k] != v}
-    if campi or tolti or nuovi:
+    if campi or tolti or nuovi or allegati_tolti or allegati_nuovi:
         registra(Azione.MODIFICA, invio, utente=utente, campi=campi, destinatari_tolti=tolti,
-                 destinatari_aggiunti=[d.email for d in nuovi])  # fmt: skip
+                 destinatari_aggiunti=[d.email for d in nuovi], allegati_tolti=allegati_tolti,
+                 allegati_aggiunti=allegati_nuovi)  # fmt: skip
     return invio
 
 
@@ -636,6 +645,49 @@ def messaggio(invio, destinatario, org=None):
     # nell'HTML i dati dell'ente stanno nella firma: in calce solo il perché dell'istituzionale
     avviso = piede.splitlines()[-1] if invio.finalita == Finalita.ISTITUZIONALE else ""
     return veste_email.veste(email, org, testo=testo, avviso=avviso)
+
+
+ESEMPIO_ANTEPRIMA = {"nome": "Mario", "cognome": "Rossi", "nome_completo": "Mario Rossi",
+                     "saluto": "Caro"}  # fmt: skip
+
+
+def anteprima_html(invio, destinatario=None, org=None):
+    """L'email come la vedrà il destinatario (veste HTML, logo dal sito), anche per un invio non
+    ancora salvato: senza destinatario si usa una persona d'esempio. In testa una fascia con
+    destinatario, oggetto e gli eventuali segnaposto sconosciuti (rimasti visibili nel testo)."""
+    from django.utils.html import escape
+
+    from apps.core import veste_email
+
+    org = org or Organizzazione.corrente()
+    if destinatario is None:
+        destinatario = Destinatario(
+            nome="Mario Rossi (esempio)", email="", contesto=ESEMPIO_ANTEPRIMA
+        )
+    contesto = contesto_destinatario(invio, destinatario)
+    oggetto = " ".join(componi(invio.oggetto, contesto).split())
+    testo = componi(invio.corpo, contesto)
+    piede = render_to_string(
+        "comunicazioni/email/piede.txt", {"organizzazione": org, "finalita": invio.finalita}
+    )
+    avviso = piede.splitlines()[-1] if invio.finalita == Finalita.ISTITUZIONALE else ""
+    documento = veste_email.html(
+        org, titolo=oggetto, corpo_html=veste_email.testo_html(testo, org=org), avviso=avviso,
+        anteprima=True,
+    )  # fmt: skip
+    righe = [f"<strong>A:</strong> {escape(destinatario.nome)}" + (
+        f" {escape(f'<{destinatario.email}>')}" if destinatario.email else "")]  # fmt: skip
+    righe.append(f"<strong>Oggetto:</strong> {escape(oggetto)}")
+    if ignoti := segnaposto_sconosciuti(invio.oggetto + invio.corpo):
+        righe.append(
+            '<span style="color:#b42318"><strong>Segnaposto sconosciuti:</strong> '
+            f"{escape(', '.join(ignoti))} (la conferma li rifiuterà)</span>"
+        )
+    fascia = (
+        '<div style="font:13px/1.5 system-ui,sans-serif;background:#f6f8fb;color:#1d273b;'
+        'border-bottom:1px solid #dce1e7;padding:8px 12px">' + "<br>".join(righe) + "</div>"
+    )
+    return re.sub(r"(<body[^>]*>)", lambda m: m[1] + fascia, documento, count=1)
 
 
 def invio_attivo():

@@ -224,3 +224,61 @@ class StornoForm(StileMixin, forms.Form):
         label="Annulla anche il tesseramento", required=False,
         help_text="Solo per le quote: la tessera dell'anno risulta annullata.",
     )  # fmt: skip
+
+
+class MandatoForm(StileMixin, forms.Form):
+    """Mandato di pagamento: a chi, quanto, come, perché, da quale conto e su quale voce."""
+
+    from .models import MODALITA_MANDATO
+
+    data = forms.DateField(widget=CampoData, initial=date.today, label="Data del mandato")
+    nominativo = forms.CharField(
+        max_length=200, label="Beneficiario", help_text="Persona, ditta o ente da pagare."
+    )
+    codice_fiscale = forms.CharField(
+        max_length=16, required=False, label="Codice fiscale o partita IVA"
+    )
+    importo = forms.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0.01"))
+    modalita = forms.ChoiceField(
+        label="Modalità di pagamento", choices=MODALITA_MANDATO, initial="bonifico"
+    )
+    riferimento = forms.CharField(
+        max_length=100, required=False, label="IBAN o riferimento",
+        help_text="IBAN del beneficiario, numero dell'assegno…",
+    )  # fmt: skip
+    causale = forms.CharField(max_length=255, help_text="Es. «Corone per il 4 novembre».")
+    documento = forms.CharField(
+        max_length=100, required=False, label="Documento di spesa",
+        help_text="Es. fattura n. 12/2026 del 10/03/2026.",
+    )  # fmt: skip
+    voce = SceltaVoce(queryset=Voce.objects.none(), label="Voce del rendiconto")
+    conto = forms.ModelChoiceField(queryset=Conto.objects.none(), label="Paga dal conto")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["voce"].queryset = (
+            Voce.objects.filter(attiva=True, tipo="uscita")
+            .select_related("padre")
+            .order_by("sezione", "numero", "padre_id", "descrizione")
+        )
+        self.fields["conto"].queryset = Conto.objects.filter(attivo=True)
+        self.fields["importo"].widget.attrs.update({"min": "0.01", "step": "0.01"})
+
+
+class PagamentoMandatoForm(StileMixin, forms.Form):
+    data = forms.DateField(widget=CampoData, initial=date.today, label="Data del pagamento")
+    file = forms.FileField(
+        label="Giustificativo", required=False,
+        help_text="Ricevuta del bonifico, quietanza, fattura quietanzata (PDF o immagine).",
+    )  # fmt: skip
+
+
+class MandatoFirmatoForm(StileMixin, forms.Form):
+    file = forms.FileField(
+        label="Mandato firmato",
+        help_text="PDF con le due firme digitali (o .p7m), oppure la scansione del mandato "
+        "firmato a mano.",
+    )
+    autografa = forms.BooleanField(
+        label="È la scansione del mandato firmato a mano da entrambi", required=False
+    )

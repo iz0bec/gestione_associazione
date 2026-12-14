@@ -244,13 +244,67 @@ Da fare (02/12/2026):
   problema si scopre solo dagli errori: successo a Ruoti, Bernalda, Pisticci e Genzano, sistemati il
   04/12/2026). Con un solo servizio di invio, proporre di segnarlo come generale con un clic.
 
-## Innovazioni in analisi (dal 06/12/2026) — in sospeso
+## Innovazioni da sviluppare (dal 12/12/2026)
 
-**Solo un'idea, in sospeso**: nessuno sviluppo finché non viene ripresa espressamente.
+Chieste dall'utente il 12/12/2026 (riprendono anche cinque per mille e servizio civile, in sospeso dal
+06/12). Funzioni **facoltative, spente per default** (interruttore per installazione); sviluppo sul
+ramo `innovazioni` (CT 105), produzione solo con il via. Analisi, norme e domande aperte in
+[`docs/analisi/qualifiche-dpi-cimeli-raccolte.md`](analisi/qualifiche-dpi-cimeli-raccolte.md) e
+[`docs/analisi/servizio-civile-e-cinque-per-mille.md`](analisi/servizio-civile-e-cinque-per-mille.md).
+Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, nessun codice copiato).
 
-Funzioni **facoltative, spente per default** (interruttore per installazione); analisi, norme e
-domande aperte in [`docs/analisi/servizio-civile-e-cinque-per-mille.md`](analisi/servizio-civile-e-cinque-per-mille.md).
-Sviluppo sul ramo `innovazioni` (CT 105), produzione solo con il via.
+- **Qualifiche dei volontari** (prima; Volontariato):
+  - Q1 tipi di qualifica con validità in mesi e preavviso (es. BLSD/DAE, primo soccorso, antincendio, HACCP);
+  - Q2 qualifiche del volontario con attestato, scadenza calcolata e rinnovi (storico conservato);
+  - Q3 scadenze in elenco, calendario e cruscotto, promemoria con il pianificatore;
+  - Q4 qualifiche richieste dai servizi, con avviso all'iscrizione;
+  - Q5 qualifiche e attestati nell'area personale.
+- **DPI** (Patrimonio):
+  - D1 beni DPI con categoria I/II/III, norma, serie/lotto, fabbricazione, scadenza, periodicità delle verifiche;
+  - D2 consegna al volontario con ricevuta firmata e restituzione (III cat.: addestramento dalle qualifiche);
+  - D3 verifiche e manutenzioni con esito e registro stampabile;
+  - D4 scadenze e verifiche scadute; DPI scaduto o non idoneo non consegnabile.
+- **Cimeli** (Patrimonio):
+  - C1 scheda del cimelio (datazione, provenienza e storia, iscrizioni, materiali, più foto);
+  - C2 tutela (oltre 70 anni, verifica dell'interesse culturale, avviso su prestiti e uscite);
+  - C3 armi storiche o disattivate (estremi della denuncia, custodia riservata);
+  - C4 esposizioni e prestiti con autorizzazioni; C5 catalogo pubblico facoltativo.
+- **Raccolte fondi** (Tesoreria):
+  - R1 raccolta occasionale/abituale con occasione, finalità, date, evento o progetto;
+  - R2 movimenti di prima nota attribuiti alla raccolta (e beni in natura);
+  - R3 rendiconto e relazione della singola raccolta (Allegato 1 DM 9/6/2022), protocollabili;
+  - R4 controlli di coerenza; R5 tracciabilità delle liberalità per il donatore.
+- **Presenze del servizio civile**, a parte dai volontari (riprende SC4):
+  - SP1 operatore volontario con progetto, sede, OLP, monte ore; dati delicati riservati;
+  - SP2 foglio presenze (anche dal terminale Presenze), permessi, malattia, recuperi;
+  - SP3 controlli sui limiti; SP4 foglio mensile da firmare e riepilogo per l'ente titolare.
+
+- ✅ **Modello E** (Tesoreria, fatto il 14/12/2026): rendiconto per cassa in forma aggregata (art. 13 c. 2-bis CTS, DM
+  18/02/2026, G.U. n. 67 del 21/03/2026; circolare MLPS n. 6 del 17/04/2026), **facoltativo** per gli
+  ETS con entrate non superiori a 60.000 € (soglia sull'esercizio precedente), dal rendiconto 2026:
+  - E1 generazione del Mod. E dalla stessa prima nota del Mod. D (righe aggregate), PDF con le firme;
+  - E2 scelta D/E per esercizio, con avviso se le entrate superano 60.000 € (e, per il Mod. D, se
+    superano 300.000 € o l'ente ha personalità giuridica);
+  - E3 prima di sviluppare: leggere DM e circolare 6/2026 (limiti per gli enti con personalità
+    giuridica, calcolo della soglia, voci aggregate).
+
+- **Pratica RUNTS** (iscrizione al Registro unico nazionale del Terzo settore e adempimenti dopo):
+  - RU1 verifica dei requisiti calcolata dai dati (soci persone fisiche, volontari e lavoratori,
+    cariche complete, rendiconti approvati), con semaforo per requisito e sezione scelta (APS, ODV, altri ETS);
+  - RU2 controllo guidato dello statuto: clausole obbligatorie del CTS da spuntare (denominazione con
+    ETS/APS/ODV, attività dell'art. 5, divieto di distribuzione degli utili, devoluzione del patrimonio…),
+    senza sostituire notaio o consulente;
+  - RU3 fascicolo per il portale RUNTS: statuto, atto costitutivo, verbali, rendiconti, elenco delle
+    cariche con i dati richiesti, relazione sulle attività; domanda e ricevute protocollate (PEC);
+  - RU4 dopo l'iscrizione: scadenze nel calendario (deposito del rendiconto entro 180 giorni dalla
+    chiusura, variazioni di cariche e statuto, 5x1000, rendiconti delle raccolte, scelta Mod. D/E).
+  - Prima di sviluppare: scegliere chi si iscrive (federazione, singole sezioni o tramite la nazionale:
+    dipende dallo statuto ANCR); confermare sul portale e sul DM 106/2020 coordinato con il DM 13/2026
+    documenti, dati richiesti e termini (requisiti art. 32–36 CTS da verificare). Fuori dal gestionale:
+    PEC dell'ente (le sezioni ANCR oggi non l'hanno), firma digitale e SPID/CIE del rappresentante legale.
+
+Ordine proposto: Q → D → C → R e 5M → SP; il Modello E (piccolo) e la pratica RUNTS si possono fare
+in qualunque momento (la pratica dopo aver deciso chi si iscrive). Le voci 5M e SC qui sotto restano valide.
 
 - **Cinque per mille** (prima):
   - 5M1 annualità, data di percezione, scadenze calcolate (12 mesi; per ≥ 20.000 €: +30, +60, +7 giorni; accantonamento 36 mesi);

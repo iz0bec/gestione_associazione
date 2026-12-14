@@ -162,6 +162,73 @@
     }
   });
 
+  // Riquadri nascosti che un pulsante mostra: data-mostra="#id"; con data-carica="url" il primo
+  // riquadro (iframe) dentro carica l'indirizzo (anteprima dell'email)
+  document.addEventListener("click", function (ev) {
+    var pulsante = ev.target.closest("[data-mostra]");
+    if (!pulsante) return;
+    var riquadro = document.querySelector(pulsante.getAttribute("data-mostra"));
+    if (!riquadro) return;
+    riquadro.hidden = false;
+    var url = pulsante.getAttribute("data-carica");
+    var cornice = riquadro.querySelector("iframe");
+    if (url && cornice && !cornice.getAttribute("src")) cornice.setAttribute("src", url);
+    if (!url) riquadro.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // Campi file multipli: le scelte successive si aggiungono alle precedenti (il browser le
+  // sostituirebbe) e sotto il campo compare l'elenco dei file, ognuno con il pulsante per toglierlo
+  (function () {
+    if (typeof DataTransfer === "undefined") return;
+    function dimensione(n) {
+      return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " kB"
+        : (n / 1024 / 1024).toFixed(1).replace(".", ",") + " MB";
+    }
+    function prepara(campo) {
+      var scelti = [];
+      var elenco = document.createElement("ul");
+      elenco.className = "list-unstyled small mt-2 mb-0";
+      campo.insertAdjacentElement("afterend", elenco);
+      function aggiorna() {
+        var dt = new DataTransfer();
+        scelti.forEach(function (f) { dt.items.add(f); });
+        campo.files = dt.files;
+        elenco.textContent = "";
+        scelti.forEach(function (f, i) {
+          var riga = document.createElement("li");
+          riga.className = "d-flex align-items-center gap-2";
+          var icona = document.createElement("i");
+          icona.className = "ti ti-paperclip text-secondary";
+          var nome = document.createElement("span");
+          nome.className = "text-truncate";
+          nome.textContent = f.name + " (" + dimensione(f.size) + ")";
+          var togli = document.createElement("button");
+          togli.type = "button";
+          togli.className = "btn btn-sm btn-ghost-danger ms-auto";
+          togli.title = "Togli " + f.name;
+          togli.setAttribute("aria-label", "Togli " + f.name);
+          togli.innerHTML = '<i class="ti ti-x"></i>';
+          togli.addEventListener("click", function () { scelti.splice(i, 1); aggiorna(); });
+          riga.append(icona, nome, togli);
+          elenco.appendChild(riga);
+        });
+      }
+      campo.addEventListener("change", function () {
+        Array.prototype.forEach.call(campo.files, function (f) {
+          var doppio = scelti.some(function (g) {
+            return g.name === f.name && g.size === f.size && g.lastModified === f.lastModified;
+          });
+          if (!doppio) scelti.push(f);
+        });
+        aggiorna();
+      });
+      if (campo.form) campo.form.addEventListener("reset", function () { scelti = []; aggiorna(); });
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll('input[type="file"][multiple]').forEach(prepara);
+    });
+  })();
+
   // Finestre modali: aperte al caricamento (data-modale-aperto) o all'invio di un modulo
   // (data-modale-invio="#id"), es. avanzamento delle importazioni
   function apriModale(el) {

@@ -1,0 +1,70 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Rendiconto per cassa in forma aggregata (Modello E, D.M. 18/02/2026) in PDF
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% load firme %}
+{% block titolo %}Rendiconto per cassa in forma aggregata {{ esercizio.anno }}{% endblock %}
+{% block stile %}
+  table.mod { width: 100%; margin-bottom: 8pt; }
+  table.mod th, table.mod td { padding: 2pt 3pt; vertical-align: top; }
+  td.n, th.n { text-align: right; white-space: nowrap; width: 11%; }
+  td.voce { width: 28%; }
+  td.av { text-align: right; font-style: italic; }
+  tr.tot td { font-weight: bold; border-top: .5pt solid #888; }
+  tr.forte td { font-weight: bold; }
+  h2 { font-size: 10.5pt; margin: 10pt 0 3pt; color: #1d4e89; }
+  .provvisorio { color: #b00; font-weight: bold; }
+  .annotazione { white-space: pre-line; }
+{% endblock %}
+{% block contenuto %}
+<h1>Mod. E – Rendiconto per cassa in forma aggregata – esercizio {{ esercizio.anno }}{% if esercizio.aperto %} <span class="provvisorio">(provvisorio)</span>{% endif %}</h1>
+<p class="piccolo">Schema allegato al D.M. 18 febbraio 2026 (art. 13 c. 2-bis D.Lgs. 117/2017). Importi in euro.{% if esercizio.approvazione %} {{ esercizio.approvazione }}.{% endif %}</p>
+{% with t=esercizio.anno p=esercizio.anno|add:-1 %}
+<table class="mod">
+  <thead><tr><th>USCITE</th><th class="n">{{ t }}</th><th class="n">{{ p }}</th><th>ENTRATE</th><th class="n">{{ t }}</th><th class="n">{{ p }}</th></tr></thead>
+  <tbody>
+  {% for s, uscite, entrate, avanzo in righe_e %}
+    <tr><td class="voce">{{ uscite }}</td><td class="n">{{ s.tot_uscite|floatformat:"2g" }}</td><td class="n">{{ s.tot_uscite_prec|floatformat:"2g" }}</td>
+        <td class="voce">{{ entrate }}</td><td class="n">{{ s.tot_entrate|floatformat:"2g" }}</td><td class="n">{{ s.tot_entrate_prec|floatformat:"2g" }}</td></tr>
+    {% if avanzo %}<tr><td colspan="3"></td><td class="av">{{ avanzo }}</td><td class="n">{{ s.avanzo|floatformat:"2g" }}</td><td class="n">{{ s.avanzo_prec|floatformat:"2g" }}</td></tr>{% endif %}
+  {% endfor %}
+    <tr class="tot"><td>Totale uscite della gestione</td><td class="n">{{ tot_uscite|floatformat:"2g" }}</td><td class="n">{{ tot_uscite_prec|floatformat:"2g" }}</td>
+        <td>Totale entrate della gestione</td><td class="n">{{ tot_entrate|floatformat:"2g" }}</td><td class="n">{{ tot_entrate_prec|floatformat:"2g" }}</td></tr>
+    <tr class="forte"><td colspan="3"></td><td class="av">Avanzo/disavanzo d'esercizio prima delle imposte</td><td class="n">{{ avanzo|floatformat:"2g" }}</td><td class="n">{{ avanzo_prec|floatformat:"2g" }}</td></tr>
+    <tr><td colspan="3"></td><td class="av">Imposte</td><td class="n">{{ imposte.tot_uscite|floatformat:"2g" }}</td><td class="n">{{ imposte.tot_uscite_prec|floatformat:"2g" }}</td></tr>
+    <tr class="forte"><td colspan="3"></td><td class="av">Avanzo/disavanzo d'esercizio prima di investimenti e disinvestimenti patrimoniali e finanziamenti</td><td class="n">{{ avanzo_dopo_imposte|floatformat:"2g" }}</td><td class="n">{{ avanzo_dopo_imposte_prec|floatformat:"2g" }}</td></tr>
+  </tbody>
+</table>
+<table class="mod">
+  <thead><tr><th></th><th class="n">{{ t }}</th><th class="n">{{ p }}</th><th></th><th class="n">{{ t }}</th><th class="n">{{ p }}</th></tr></thead>
+  <tbody>
+    <tr><td class="voce">Uscite da investimenti in immobilizzazioni o da deflussi di capitale di terzi</td><td class="n">{{ investimenti.tot_uscite|floatformat:"2g" }}</td><td class="n">{{ investimenti.tot_uscite_prec|floatformat:"2g" }}</td>
+        <td class="voce">Entrate da disinvestimenti in immobilizzazioni o da flussi di capitale di terzi</td><td class="n">{{ investimenti.tot_entrate|floatformat:"2g" }}</td><td class="n">{{ investimenti.tot_entrate_prec|floatformat:"2g" }}</td></tr>
+    <tr><td colspan="3"></td><td class="av">Imposte</td><td class="n">0,00</td><td class="n">0,00</td></tr>
+    <tr class="forte"><td colspan="3"></td><td class="av">Avanzo/disavanzo da entrate e uscite per investimenti e disinvestimenti patrimoniali e finanziamenti</td><td class="n">{{ investimenti.avanzo|floatformat:"2g" }}</td><td class="n">{{ investimenti.avanzo_prec|floatformat:"2g" }}</td></tr>
+  </tbody>
+</table>
+<table class="mod">
+  <thead><tr><th></th><th class="n">{{ t }}</th><th class="n">{{ p }}</th></tr></thead>
+  <tbody>
+    <tr><td>Avanzo/disavanzo d'esercizio prima di investimenti e disinvestimenti patrimoniali e finanziamenti</td><td class="n">{{ avanzo_dopo_imposte|floatformat:"2g" }}</td><td class="n">{{ avanzo_dopo_imposte_prec|floatformat:"2g" }}</td></tr>
+    <tr><td>Avanzo/disavanzo da entrate e uscite per investimenti e disinvestimenti patrimoniali e finanziamenti</td><td class="n">{{ investimenti.avanzo|floatformat:"2g" }}</td><td class="n">{{ investimenti.avanzo_prec|floatformat:"2g" }}</td></tr>
+    <tr class="tot"><td>Avanzo/disavanzo complessivo</td><td class="n">{{ avanzo_complessivo|floatformat:"2g" }}</td><td class="n">{{ avanzo_complessivo_prec|floatformat:"2g" }}</td></tr>
+  </tbody>
+</table>
+<table class="mod">
+  <thead><tr><th>Cassa e banca</th><th class="n">{{ t }}</th><th class="n">{{ p }}</th></tr></thead>
+  <tbody>
+    <tr><td>Cassa</td><td class="n">{{ cassa|floatformat:"2g" }}</td><td class="n">{% if cassa_prec is not None %}{{ cassa_prec|floatformat:"2g" }}{% endif %}</td></tr>
+    <tr><td>Depositi bancari e postali</td><td class="n">{{ banca|floatformat:"2g" }}</td><td class="n">{% if banca_prec is not None %}{{ banca_prec|floatformat:"2g" }}{% endif %}</td></tr>
+  </tbody>
+</table>
+{% endwith %}
+{% if con_attivita_diverse %}
+<h2>Annotazione prevista dall'articolo 13, comma 6 del D.Lgs. 117/2017 e s.m.i.</h2>
+<p class="annotazione">{{ esercizio.annotazione_attivita_diverse|default:"[da indicare: carattere secondario e strumentale delle attività diverse]" }}</p>
+{% endif %}
+{% firme "tesoriere?" "presidente" ambito="contabili" %}
+{% endblock %}

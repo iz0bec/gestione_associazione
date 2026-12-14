@@ -68,6 +68,14 @@ class CruscottoView(PermessoMixin, TemplateView):
             ctx["quote"] = servizi.quote_da_registrare(e).count() if e.aperto else 0
             ctx["confronto"] = servizi.confronto_preventivo(e)
             ctx["saldi_modificabili"] = servizi.saldi_iniziali_modificabili(e)
+        from . import mandati
+
+        if mandati.attivi():
+            ctx["mandati"] = {
+                "da_firmare": mandati.da_firmare().count(),
+                "da_pagare": mandati.da_pagare().count(),
+                "senza": mandati.uscite_senza_mandato(e).count() if e else 0,
+            }
         return ctx
 
 
@@ -268,6 +276,11 @@ class MovimentoView(PermessoMixin, DetailView):
     template_name = "tesoreria/movimento.html"
     context_object_name = "movimento"
 
+    def get_context_data(self, **kwargs):
+        from . import mandati
+
+        return super().get_context_data(mandati_attivi=mandati.attivi(), **kwargs)
+
 
 class MovimentoModificaView(PermessoMixin, UpdateView):
     permission_required = "tesoreria.change_movimento"
@@ -411,6 +424,26 @@ class RendicontiView(PermessoMixin, ListView):
     context_object_name = "esercizi"
 
 
+# righe del Modello E (allegato al D.M. 18/02/2026): uscite, entrate, avanzo di sezione
+ETICHETTE_MODELLO_E = {
+    "A": ("A) Uscite da attività di interesse generale",
+          "A) Entrate da attività di interesse generale",
+          "Avanzo/disavanzo attività di interesse generale"),
+    "B": ("B) Uscite da attività diverse", "B) Entrate da attività diverse",
+          "Avanzo/disavanzo attività diverse"),
+    "C": ("C) Uscite da attività di raccolta fondi", "C) Entrate da attività di raccolta fondi",
+          "Avanzo/disavanzo attività di raccolta fondi"),
+    "D": ("D) Uscite da attività finanziarie e patrimoniali",
+          "D) Entrate da attività finanziarie e patrimoniali",
+          "Avanzo/disavanzo attività finanziarie e patrimoniali"),
+    "E": ("E) Uscite di supporto generale", "E) Entrate di supporto generale", ""),
+}  # fmt: skip
+ETICHETTE_INVESTIMENTI_E = {
+    "INV": ("Uscite da investimenti in immobilizzazioni o da deflussi di capitale di terzi",
+            "Entrate da disinvestimenti in immobilizzazioni o da flussi di capitale di terzi"),
+}  # fmt: skip
+
+
 class RendicontoView(PermessoMixin, TemplateView):
     permission_required = "tesoreria.view_esercizio"
     template_name = "tesoreria/rendiconto.html"
@@ -420,6 +453,16 @@ class RendicontoView(PermessoMixin, TemplateView):
         e = get_object_or_404(Esercizio, anno=self.kwargs["anno"])
         ctx.update(servizi.rendiconto(e))
         ctx["organizzazione"] = Organizzazione.corrente()
+        # si può vedere l'altro modello (?modello=D o E); PDF e CSV seguono quello mostrato
+        if self.request.GET.get("modello") in ("D", "E"):
+            ctx["modello"] = self.request.GET["modello"]
+        ctx["verifica_e"] = verifica = servizi.verifica_modello_e(e)
+        # oltre 300.000 € il rendiconto per cassa non basta (art. 13 c. 1-2 CTS)
+        ctx["oltre_cassa"] = (verifica["entrate_prec"] or 0) > servizi.SOGLIA_RENDICONTO_CASSA
+        sezioni = {s.codice: s for s in ctx["gestione"]}
+        ctx["con_attivita_diverse"] = bool(sezioni["B"].tot_uscite or sezioni["B"].tot_entrate)
+        ctx["con_raccolta_fondi"] = bool(sezioni["C"].tot_uscite or sezioni["C"].tot_entrate)
+        ctx["righe_e"] = [(s, *ETICHETTE_MODELLO_E[s.codice]) for s in ctx["gestione"]]
         return ctx
 
     def get(self, request, *args, **kwargs):
@@ -431,10 +474,12 @@ class RendicontoView(PermessoMixin, TemplateView):
                 ctx["esercizio"],
                 descrizione=f"Rendiconto {ctx['esercizio'].anno} PDF",
             )
+            modello_e = ctx["modello"] == "E"
+            modello_pdf = "rendiconto_e" if modello_e else "rendiconto"
             return risposta_pdf(
-                "tesoreria/pdf/rendiconto.html",
+                f"tesoreria/pdf/{modello_pdf}.html",
                 ctx,
-                f"rendiconto_{ctx['esercizio'].anno}.pdf",
+                f"rendiconto_{ctx['esercizio'].anno}{'_aggregato' if modello_e else ''}.pdf",
                 sigilla=True,
             )
         if formato == "csv":
@@ -446,7 +491,22 @@ class RendicontoView(PermessoMixin, TemplateView):
         w = csv.writer(buffer, delimiter=";")
         anno = ctx["esercizio"].anno
         w.writerow(["sezione", "tipo", "voce", str(anno), str(anno - 1)])
-        for s in [*ctx["gestione"], ctx["investimenti"], ctx["imposte"]]:
+        if ctx["modello"] == "E":  # forma aggregata: i soli totali di sezione
+            for s in [*ctx["gestione"], ctx["investimenti"], ctx["imposte"]]:
+                righe = (("uscite", s.tot_uscite, s.tot_uscite_prec),
+                         ("entrate", s.tot_entrate, s.tot_entrate_prec))  # fmt: skip
+                etichette = ETICHETTE_MODELLO_E.get(s.codice) or ETICHETTE_INVESTIMENTI_E.get(
+                    s.codice, ("Imposte", "")
+                )
+                for i, (tipo, cor, prec) in enumerate(righe):
+                    if s.codice == "IMP" and tipo == "entrate":
+                        continue
+                    w.writerow([s.codice, tipo, etichette[i], str(cor).replace(".", ","),
+                                str(prec).replace(".", ",")])  # fmt: skip
+            sezioni = []
+        else:
+            sezioni = [*ctx["gestione"], ctx["investimenti"], ctx["imposte"]]
+        for s in sezioni:
             for tipo, righe in (("uscite", s.uscite), ("entrate", s.entrate)):
                 for v, cor, prec in righe:
                     w.writerow(
@@ -462,6 +522,25 @@ class RendicontoView(PermessoMixin, TemplateView):
         r = HttpResponse("﻿" + buffer.getvalue(), content_type="text/csv; charset=utf-8")
         r["Content-Disposition"] = f'attachment; filename="rendiconto_{anno}.csv"'
         return r
+
+
+class ModelloRendicontoView(PermessoMixin, View):
+    """Scelta del modello del rendiconto (D o E) e annotazione sulle attività diverse."""
+
+    permission_required = "tesoreria.chiudi_esercizio"
+    http_method_names = ["post"]
+
+    def post(self, request, anno):
+        e = get_object_or_404(Esercizio, anno=anno)
+        try:
+            servizi.scegli_modello_rendiconto(
+                e, request.POST.get("modello_rendiconto", ""), request.user,
+                annotazione=request.POST.get("annotazione_attivita_diverse"),
+            )  # fmt: skip
+            messages.success(request, f"Rendiconto {anno}: impostazioni salvate.")
+        except ValidationError as err:
+            _errore(request, err)
+        return redirect("tesoreria:rendiconto", anno=anno)
 
 
 # --- configurazione ------------------------------------------------------------------------------

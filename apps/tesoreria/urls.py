@@ -9,7 +9,7 @@
 
 from django.urls import path
 
-from . import views, viste_incassi
+from . import views, viste_incassi, viste_mandati
 
 app_name = "tesoreria"
 
@@ -20,6 +20,11 @@ urlpatterns = [
     path("esercizi/<int:anno>/chiusura/", views.ChiudiEsercizioView.as_view(), name="chiusura"),
     path("esercizi/<int:anno>/preventivo/", views.PreventivoView.as_view(), name="preventivo"),
     path("esercizi/<int:anno>/rendiconto/", views.RendicontoView.as_view(), name="rendiconto"),
+    path(
+        "esercizi/<int:anno>/rendiconto/modello/",
+        views.ModelloRendicontoView.as_view(),
+        name="rendiconto_modello",
+    ),
     path("rendiconti/", views.RendicontiView.as_view(), name="rendiconti"),
     path("prima-nota/", views.PrimaNotaView.as_view(), name="prima_nota"),
     path("prima-nota.csv", views.EsportaPrimaNotaView.as_view(), name="esporta"),
@@ -52,6 +57,26 @@ urlpatterns = [
     path("storni/nuovo/", viste_incassi.StornoView.as_view(), name="storno"),
     path("storni/<int:pk>.pdf", viste_incassi.NotaStornoView.as_view(), name="nota_storno"),
     path("registro-incassi/", viste_incassi.RegistroIncassiView.as_view(), name="registro_incassi"),
+    path("mandati/", viste_mandati.MandatiView.as_view(), name="mandati"),
+    path("mandati/nuovo/", viste_mandati.MandatoNuovoView.as_view(), name="mandato_nuovo"),
+    path("mandati/<int:pk>/", viste_mandati.MandatoView.as_view(), name="mandato"),
+    path("mandati/<int:pk>.pdf", viste_mandati.MandatoPdfView.as_view(), name="mandato_pdf"),
+    path(
+        "mandati/<int:pk>/firmato/",
+        viste_mandati.MandatoFirmatoView.as_view(),
+        name="mandato_firmato",
+    ),
+    path("mandati/<int:pk>/paga/", viste_mandati.MandatoPagaView.as_view(), name="mandato_paga"),
+    path(
+        "mandati/<int:pk>/annulla/",
+        viste_mandati.MandatoAnnullaView.as_view(),
+        name="mandato_annulla",
+    ),
+    path(
+        "movimenti/<int:pk>/mandato/",
+        viste_mandati.MandatoPosterioriView.as_view(),
+        name="mandato_posteriori",
+    ),
     path("conti/", views.ContiView.as_view(), name="conti"),
     path("conti/nuovo/", views.ContoNuovoView.as_view(), name="conto_nuovo"),
     path("conti/<int:pk>/", views.ContoModificaView.as_view(), name="conto"),

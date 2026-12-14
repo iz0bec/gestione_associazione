@@ -1,14 +1,24 @@
 {% extends "base.html" %}
 {% block titolo %}Rendiconto {{ esercizio.anno }}{% endblock %}
 {% block sopratitolo %}<div class="page-pretitle"><a href="{{ esercizio.get_absolute_url }}">Tesoreria</a></div>{% endblock %}
-{% block titolo_pagina %}Rendiconto per cassa {{ esercizio.anno }}{% if esercizio.aperto %} <span class="badge bg-yellow-lt fs-5 align-middle">provvisorio</span>{% endif %}{% endblock %}
+{% block titolo_pagina %}Rendiconto per cassa {% if modello == "E" %}in forma aggregata {% endif %}{{ esercizio.anno }}{% if esercizio.aperto %} <span class="badge bg-yellow-lt fs-5 align-middle">provvisorio</span>{% endif %}{% endblock %}
 {% block azioni %}
 <div class="btn-list">
-  <a class="btn" href="?formato=csv"><i class="ti ti-file-spreadsheet me-1"></i>CSV</a>
-  <a class="btn btn-primary" href="?formato=pdf" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>PDF</a>
+  <div class="btn-group" role="group" aria-label="Modello">
+    <a class="btn{% if modello == 'D' %} active{% endif %}" href="?modello=D" title="Rendiconto per cassa con tutte le voci (D.M. 5 marzo 2020)">Modello D</a>
+    <a class="btn{% if modello == 'E' %} active{% endif %}" href="?modello=E" title="Rendiconto per cassa in forma aggregata, totali di sezione (D.M. 18 febbraio 2026)">Modello E</a>
+  </div>
+  <a class="btn" href="?modello={{ modello }}&amp;formato=csv"><i class="ti ti-file-spreadsheet me-1"></i>CSV</a>
+  <a class="btn btn-primary" href="?modello={{ modello }}&amp;formato=pdf" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>PDF</a>
 </div>
 {% endblock %}
 {% block contenuto %}
+{% if modello != esercizio.modello_rendiconto %}<div class="alert alert-info">Stai vedendo il Modello {{ modello }}; il modello adottato per il {{ esercizio.anno }} è il <strong>Modello {{ esercizio.modello_rendiconto }}</strong>.</div>{% endif %}
+{% if oltre_cassa %}<div class="alert alert-warning">Le entrate del {{ esercizio.anno|add:-1 }} superano 300.000 €: il rendiconto per cassa non è sufficiente, serve il bilancio di esercizio (stato patrimoniale, rendiconto gestionale e relazione di missione, art. 13 c. 1 CTS).</div>{% endif %}
+{% if modello == "E" and not verifica_e.ammesso %}<div class="alert alert-warning">Il Modello E non è utilizzabile per il {{ esercizio.anno }}: {{ verifica_e.motivo }}.</div>{% endif %}
+{% if con_attivita_diverse and not esercizio.annotazione_attivita_diverse %}<div class="alert alert-warning">Ci sono movimenti nelle <strong>attività diverse</strong> (sezione B): in calce al rendiconto va documentato il loro carattere secondario e strumentale (art. 13 c. 6 CTS). Scrivi l'annotazione qui sotto.</div>{% endif %}
+{% if con_raccolta_fondi %}<div class="alert alert-info">Ci sono movimenti di <strong>raccolta fondi</strong> (sezione C): per le raccolte pubbliche occasionali (celebrazioni, ricorrenze, campagne) va allegato il rendiconto specifico previsto dall'art. 48 c. 3 e dall'art. 87 c. 6 CTS.</div>{% endif %}
+{% if modello == "E" %}{% include "tesoreria/_rendiconto_e.html" %}{% else %}
 <p class="text-secondary">Schema del rendiconto per cassa degli Enti del Terzo Settore (Modello D, D.M. 5 marzo 2020). Le sottovoci confluiscono nella voce del rendiconto; giroconti e movimenti annullati non sono conteggiati.{% if not precedente %} L'esercizio precedente non è registrato: la colonna {{ esercizio.anno|add:-1 }} è vuota.{% endif %}</p>
 {% for s in gestione %}{% include "tesoreria/_sezione.html" with anno=esercizio.anno %}{% endfor %}
 <div class="card mb-3">
@@ -37,4 +47,24 @@
     </table>
   </div>
 </div>
+{% endif %}
+{% if perms.tesoreria.chiudi_esercizio %}
+<form class="card mt-3" method="post" action="{% url 'tesoreria:rendiconto_modello' esercizio.anno %}">{% csrf_token %}
+  <div class="card-header"><h2 class="card-title">Impostazioni del rendiconto {{ esercizio.anno }}</h2></div>
+  <div class="card-body">
+    <div class="mb-3">
+      <div class="form-label">Modello adottato</div>
+      <label class="form-check"><input class="form-check-input" type="radio" name="modello_rendiconto" value="D"{% if esercizio.modello_rendiconto == "D" %} checked{% endif %}><span class="form-check-label">Modello D – rendiconto per cassa con tutte le voci</span></label>
+      <label class="form-check"><input class="form-check-input" type="radio" name="modello_rendiconto" value="E"{% if esercizio.modello_rendiconto == "E" %} checked{% endif %}{% if not verifica_e.ammesso %} disabled{% endif %}><span class="form-check-label">Modello E – in forma aggregata (solo i totali di sezione){% if not verifica_e.ammesso %} <span class="text-secondary">— non utilizzabile: {{ verifica_e.motivo }}</span>{% endif %}</span></label>
+      <div class="form-hint">Il Modello E è facoltativo per chi ha avuto entrate non superiori a 60.000 € nell'esercizio precedente{% if verifica_e.entrate_prec is not None %} (entrate {{ esercizio.anno|add:-1 }}: {{ verifica_e.entrate_prec|floatformat:"2g" }} €){% else %} (l'esercizio {{ esercizio.anno|add:-1 }} non è registrato: verificarlo a mano){% endif %}. Non possono usarlo le imprese sociali e gli enti che operano principalmente in forma d'impresa commerciale. Scelto il modello, lo schema è vincolante.</div>
+    </div>
+    <div>
+      <label class="form-label" for="annotazione">Annotazione sulle attività diverse (art. 13 c. 6 CTS)</label>
+      <textarea class="form-control" id="annotazione" name="annotazione_attivita_diverse" rows="3">{{ esercizio.annotazione_attivita_diverse }}</textarea>
+      <div class="form-hint">Va in calce al rendiconto (D ed E) quando ci sono movimenti nella sezione B.</div>
+    </div>
+  </div>
+  <div class="card-footer text-end"><button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy me-1"></i>Salva</button></div>
+</form>
+{% endif %}
 {% endblock %}

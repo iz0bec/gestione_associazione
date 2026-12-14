@@ -387,6 +387,11 @@ class TesseramentoForm(StileMixin, forms.Form):
 
 class TesoreriaForm(StileMixin, forms.Form):
     anno = forms.TypedChoiceField(label="Primo esercizio da gestire", coerce=int, choices=())
+    mandati_pagamento = forms.BooleanField(
+        label="Pagamenti autorizzati con mandato a doppia firma", required=False,
+        help_text="Se lo statuto o il regolamento lo chiede: ogni pagamento si autorizza con un "
+        "mandato firmato da due persone (di norma presidente e tesoriere) prima di pagarlo.",
+    )  # fmt: skip
 
     def __init__(self, *args, **kwargs):
         from apps.tesoreria.models import Conto
@@ -395,6 +400,7 @@ class TesoreriaForm(StileMixin, forms.Form):
         oggi = date.today().year
         self.fields["anno"].choices = [(a, str(a)) for a in (oggi - 1, oggi, oggi + 1)]
         self.fields["anno"].initial = oggi
+        self.fields["mandati_pagamento"].initial = Organizzazione.corrente().mandati_pagamento
         self.conti = list(Conto.objects.filter(attivo=True))
         for c in self.conti:
             self.fields[f"iban_{c.pk}"] = forms.CharField(
@@ -459,6 +465,12 @@ def _salva_tesoreria(form, utente):
             tesoreria.imposta_saldi_iniziali(
                 esercizio, {c: form.cleaned_data[f"saldo_{c.pk}"] for c in form.conti}, utente
             )
+        org = Organizzazione.corrente()
+        if org.mandati_pagamento != form.cleaned_data["mandati_pagamento"]:
+            org.mandati_pagamento = form.cleaned_data["mandati_pagamento"]
+            org.save(update_fields=["mandati_pagamento"])
+            registra(Azione.MODIFICA, org, utente=utente,
+                     mandati_pagamento=org.mandati_pagamento)  # fmt: skip
     return esercizio
 
 

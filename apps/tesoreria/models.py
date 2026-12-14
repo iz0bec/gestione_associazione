@@ -43,6 +43,23 @@ class Esercizio(models.Model):
         help_text="Es. «Assemblea dei soci del 20/04/2027, delibera ASS 2/2027».",
     )
     note = models.TextField(blank=True)
+    modello_rendiconto = models.CharField(
+        "modello del rendiconto",
+        max_length=1,
+        choices=[
+            ("D", "Modello D - rendiconto per cassa (D.M. 5 marzo 2020)"),
+            ("E", "Modello E - rendiconto per cassa in forma aggregata (D.M. 18 febbraio 2026)"),
+        ],
+        default="D",
+        help_text="Il Modello E è facoltativo, dal rendiconto 2026, per entrate non superiori a "
+        "60.000 € nell'esercizio precedente (art. 13 c. 2-bis CTS).",
+    )
+    annotazione_attivita_diverse = models.TextField(
+        "annotazione sulle attività diverse",
+        blank=True,
+        help_text="Carattere secondario e strumentale delle attività diverse (art. 13 c. 6 CTS): "
+        "va in calce al rendiconto se ci sono movimenti nella sezione B.",
+    )
 
     class Meta:
         verbose_name = "esercizio"
@@ -426,3 +443,98 @@ class Storno(ModelloBase):
     def ricevuta(self):
         documento = self.tessera or self.incasso
         return documento.codice_ricevuta
+
+
+def percorso_mandato(istanza, nome):
+    from apps.core.immagini import nome_casuale
+
+    estensione = "".join(c for c in Path(nome).suffix.lower() if c.isalnum())[:10] or "pdf"
+    return nome_casuale(f"tesoreria/mandati/{istanza.anno}", estensione)
+
+
+MODALITA_MANDATO = [
+    ("bonifico", "Bonifico"),
+    ("assegno", "Assegno"),
+    ("contanti", "Contanti"),
+    ("pos", "Carta / POS"),
+    ("altro", "Altro"),
+]
+
+
+class Mandato(ModelloBase):
+    """Mandato di pagamento: il documento che autorizza un pagamento e ne indica le modalità,
+    con la doppia firma congiunta. Firmato, si paga (anche a firma singola) e il pagamento entra
+    in prima nota; per le spese fuori sede si emette a posteriori su un'uscita già registrata."""
+
+    anno = models.PositiveIntegerField(editable=False)
+    numero = models.PositiveIntegerField(editable=False)
+    data = models.DateField()
+    beneficiario = models.ForeignKey(
+        Soggetto, null=True, blank=True, on_delete=models.SET_NULL, related_name="mandati"
+    )
+    nominativo = models.CharField("beneficiario", max_length=200)
+    codice_fiscale = models.CharField("codice fiscale o partita IVA", max_length=16, blank=True)
+    importo = models.DecimalField(
+        max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
+    )
+    modalita = models.CharField("modalità di pagamento", max_length=10, choices=MODALITA_MANDATO)
+    riferimento = models.CharField(
+        "IBAN o riferimento", max_length=100, blank=True,
+        help_text="IBAN del beneficiario, numero dell'assegno…",
+    )  # fmt: skip
+    causale = models.CharField(max_length=255)
+    documento = models.CharField(
+        "documento di spesa", max_length=100, blank=True, help_text="Es. fattura n. 12/2026."
+    )
+    voce = models.ForeignKey(Voce, on_delete=models.PROTECT, related_name="+")
+    conto = models.ForeignKey(Conto, on_delete=models.PROTECT, related_name="+")
+    a_posteriori = models.BooleanField(default=False, editable=False)
+    firmato_il = models.DateTimeField(null=True, blank=True, editable=False)
+    firmato = models.FileField(upload_to=percorso_mandato, max_length=255, blank=True)
+    firmato_nome = models.CharField(max_length=255, blank=True, editable=False)
+    impronta = models.CharField(max_length=64, blank=True, editable=False)
+    firma = models.JSONField(default=dict, blank=True, editable=False)  # esito della verifica
+    firmatari = models.CharField(
+        max_length=255, blank=True, editable=False,
+        help_text="Chi firma alla data del mandato (es. «Il Presidente X e Il Tesoriere Y»).",
+    )  # fmt: skip
+    movimento = models.OneToOneField(
+        Movimento, null=True, blank=True, on_delete=models.SET_NULL, related_name="mandato",
+        editable=False,
+    )  # fmt: skip
+    annullato = models.BooleanField(default=False, editable=False)
+    motivo_annullamento = models.CharField(max_length=255, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = "mandato di pagamento"
+        verbose_name_plural = "mandati di pagamento"
+        ordering = ["-anno", "-numero"]
+        constraints = [
+            models.UniqueConstraint(fields=["anno", "numero"], name="mandato_numero_unico"),
+        ]
+
+    def __str__(self):
+        return f"Mandato n. {self.codice} - {self.nominativo}"
+
+    def get_absolute_url(self):
+        return reverse("tesoreria:mandato", args=[self.pk])
+
+    @property
+    def codice(self):
+        return f"{self.anno}/{self.numero:04d}"
+
+    @property
+    def stato(self):
+        if self.annullato:
+            return "annullato"
+        if self.movimento_id and self.firmato_il:
+            return "pagato"
+        if self.movimento_id:
+            return "pagato_da_firmare"  # a posteriori: pagato, manca il mandato firmato
+        return "firmato" if self.firmato_il else "da_firmare"
+
+    @property
+    def nome_stato(self):
+        return {"annullato": "annullato", "pagato": "pagato",
+                "pagato_da_firmare": "pagato, da firmare", "firmato": "firmato, da pagare",
+                "da_firmare": "da firmare"}[self.stato]  # fmt: skip
