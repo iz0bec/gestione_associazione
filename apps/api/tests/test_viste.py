@@ -46,6 +46,8 @@ IMPLEMENTATI = {
     "elencaDocumenti": ("get", "/documenti", "/api/v1/documenti"),
     "scaricaDocumento": ("get", "/documenti/{id}/file", "/api/v1/documenti/1/file"),
     "organigramma": ("get", "/organigramma", "/api/v1/organigramma"),
+    "catalogoCimeli": ("get", "/cimeli", "/api/v1/cimeli"),
+    "fotoCimelio": ("get", "/cimeli/foto/{id}", "/api/v1/cimeli/foto/c-abc"),
     "verificaTessera": ("get", "/tessere/{codice}", "/api/v1/tessere/abc"),
     "postazioniPresenze": ("get", "/presenze/postazioni", "/api/v1/presenze/postazioni"),
     "inviaTimbrature": ("post", "/presenze/timbrature", "/api/v1/presenze/timbrature"),

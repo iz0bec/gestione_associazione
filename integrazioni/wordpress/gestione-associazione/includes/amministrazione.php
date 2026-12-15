@@ -131,9 +131,9 @@ final class GA_Amministrazione {
 			echo '<tr><th>' . esc_html__( 'Impronta', 'gestione-associazione' ) . '</th><td><code>' . esc_html( GA_Connettore::impronta() ) . '</code><p class="description">' . esc_html__( 'Deve coincidere con quella mostrata dal gestionale (Sistema → Collegamenti), da confrontare per telefono o di persona prima di attivare il collegamento.', 'gestione-associazione' ) . '</p></td></tr>';
 			echo '<tr><th>' . esc_html__( 'Abbinato il', 'gestione-associazione' ) . '</th><td>' . esc_html( wp_date( 'd/m/Y H:i', (int) $s['abbinato_il'] ) ) . '</td></tr></table>';
 			echo self::modulo( 'prova', '', __( 'Prova il collegamento', 'gestione-associazione' ), 'button-secondary' );
-			echo self::modulo( 'aggiorna', '', __( 'Aggiorna ora eventi e organigramma', 'gestione-associazione' ), 'button-secondary' );
+			echo self::modulo( 'aggiorna', '', __( 'Aggiorna ora eventi, organigramma e cimeli', 'gestione-associazione' ), 'button-secondary' );
 		} else {
-			echo '<p>' . esc_html__( 'Nel gestionale, in Sistema → Collegamenti, l\'amministratore crea un invito per un\'«integrazione esterna» con gli ambiti necessari (domande, contatti, eventi e adesioni, organigramma, verifica tessere) e vi comunica l\'indirizzo e il codice, valido 24 ore.', 'gestione-associazione' ) . '</p>';
+			echo '<p>' . esc_html__( 'Nel gestionale, in Sistema → Collegamenti, l\'amministratore crea un invito per un\'«integrazione esterna» con gli ambiti necessari (domande, contatti, eventi e adesioni, organigramma, verifica tessere, cimeli) e vi comunica l\'indirizzo e il codice, valido 24 ore.', 'gestione-associazione' ) . '</p>';
 			echo self::modulo( 'abbina',
 				'<table class="form-table"><tr><th><label for="ga-indirizzo">' . esc_html__( 'Indirizzo del gestionale', 'gestione-associazione' ) . '</label></th><td><input id="ga-indirizzo" class="regular-text" type="url" name="indirizzo" placeholder="https://gestionale.example.org" required></td></tr>'
 				. '<tr><th><label for="ga-invito">' . esc_html__( 'Codice d\'invito', 'gestione-associazione' ) . '</label></th><td><input id="ga-invito" class="regular-text" name="invito" required autocomplete="off"></td></tr>'
@@ -189,7 +189,7 @@ final class GA_Amministrazione {
 		}
 
 		$cache = get_option( GA_Eventi::CACHE, array() );
-		echo '<h2>' . esc_html__( 'Sul sito', 'gestione-associazione' ) . '</h2><p>' . esc_html( sprintf( __( 'Eventi in cache: %1$d (letti il %2$s). Shortcode: [ga_domanda sezione="codice" statuto="url" informativa="url"], [ga_contatti], [ga_eventi], [ga_organigramma sezione="codice"], [ga_verifica_tessera]; gli stessi sono disponibili come blocchi.', 'gestione-associazione' ),
+		echo '<h2>' . esc_html__( 'Sul sito', 'gestione-associazione' ) . '</h2><p>' . esc_html( sprintf( __( 'Eventi in cache: %1$d (letti il %2$s). Shortcode: [ga_domanda sezione="codice" statuto="url" informativa="url"], [ga_contatti], [ga_eventi], [ga_organigramma sezione="codice"], [ga_verifica_tessera], [ga_cimeli], [ga_cimelio id="…"]; gli stessi sono disponibili come blocchi.', 'gestione-associazione' ),
 			count( $cache['eventi'] ?? array() ), isset( $cache['letto_il'] ) ? wp_date( 'd/m/Y H:i', $cache['letto_il'] ) : '-' ) ) . '</p>';
 
 		if ( GA_Connettore::abbinato() ) {

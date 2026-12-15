@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Gestione Associazione
  * Plugin URI:        https://github.com/iz0bec/gestione_associazione
- * Description:       Collega il sito al gestionale Gestione Associazione (API v1, firmate e cifrate): domanda di iscrizione, modulo contatti, eventi con adesione e articoli, organigramma, verifica della tessera. Nessun dato personale dei soci sul sito.
- * Version:           0.2.0
+ * Description:       Collega il sito al gestionale Gestione Associazione (API v1, firmate e cifrate): domanda di iscrizione, modulo contatti, eventi con adesione e articoli, organigramma, verifica della tessera, catalogo dei cimeli. Nessun dato personale dei soci sul sito.
+ * Version:           0.3.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Bartolomeo Santoro aka IZ0BEC
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GA_VERSIONE', '0.2.0' );
+define( 'GA_VERSIONE', '0.3.0' );
 define( 'GA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GA_URL', plugin_dir_url( __FILE__ ) );
 
@@ -34,6 +34,7 @@ require_once GA_DIR . 'includes/connettore.php';
 require_once GA_DIR . 'includes/eventi.php';
 require_once GA_DIR . 'includes/moduli.php';
 require_once GA_DIR . 'includes/calendario.php';
+require_once GA_DIR . 'includes/cimeli.php';
 require_once GA_DIR . 'includes/amministrazione.php';
 
 // lavori periodici: ogni 15 minuti coda degli invii, eventi, organigramma, articoli
@@ -60,6 +61,7 @@ register_deactivation_hook( __FILE__, function () {
 
 GA_Moduli::avvia();
 GA_Calendario::avvia();
+GA_Cimeli::avvia();
 GA_Amministrazione::avvia();
 
 // blocchi dell'editor: gli stessi moduli degli shortcode, impaginati dal server
@@ -74,6 +76,8 @@ add_action( 'init', function () {
 		'verifica-tessera' => array(),
 		'calendario'       => array( 'vista' => 'string', 'quanti' => 'number' ),
 		'prossimi-eventi'  => array( 'quanti' => 'number' ),
+		'cimeli'           => array( 'categoria' => 'string' ),
+		'cimelio'          => array( 'id' => 'string' ),
 	);
 	foreach ( $blocchi as $nome => $attributi ) {
 		$shortcode = 'ga_' . str_replace( '-', '_', $nome );
@@ -82,7 +86,8 @@ add_action( 'init', function () {
 			'attributes'      => array_map( fn( $t ) => array( 'type' => $t ), $attributi ),
 			'render_callback' => function ( $a ) use ( $shortcode ) {
 				$metodo = 'mostra_' . substr( $shortcode, 3 );
-				$classe = method_exists( 'GA_Calendario', $metodo ) ? 'GA_Calendario' : 'GA_Moduli';
+				$classe = method_exists( 'GA_Cimeli', $metodo ) ? 'GA_Cimeli'
+					: ( method_exists( 'GA_Calendario', $metodo ) ? 'GA_Calendario' : 'GA_Moduli' );
 				return call_user_func( array( $classe, $metodo ), array_filter( $a, fn( $v ) => '' !== $v && null !== $v ) );
 			},
 		) );

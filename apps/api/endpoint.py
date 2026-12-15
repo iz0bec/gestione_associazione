@@ -650,6 +650,32 @@ def organigramma(request):
     return JsonResponse(rappresentazioni.organigramma(), safe=False)
 
 
+@endpoint(metodi=("GET",), ambito="cimeli:lettura")
+def cimeli(request):
+    """Catalogo pubblico dei cimeli: solo i dati della scheda pubblica (mai valori, ubicazioni,
+    tutela o custodia delle armi)."""
+    from apps.cimeli import servizi as cimeli_servizi
+
+    if not cimeli_servizi.attivo():
+        raise Problema("operazione-non-valida", 404, "Il catalogo dei cimeli non è attivo.")
+    return JsonResponse(rappresentazioni.catalogo_cimeli(), safe=False)
+
+
+@endpoint(metodi=("GET",), ambito="cimeli:lettura")
+def cimelio_foto(request, foto):
+    """Una foto pubblicata del catalogo, JPEG ripulito in base64 (identificativo dal catalogo)."""
+    import base64
+
+    from apps.cimeli import servizi as cimeli_servizi
+
+    file = rappresentazioni.file_foto_cimelio(foto) if cimeli_servizi.attivo() else None
+    if file is None:
+        raise Problema("operazione-non-valida", 404, "Foto inesistente o non pubblicata.")
+    with file.open("rb") as f_:
+        dati = f_.read()
+    return JsonResponse({"id": foto, "tipo": "image/jpeg", "dati": base64.b64encode(dati).decode()})
+
+
 @endpoint(metodi=("GET",), ambito="tessere:verifica")
 def verifica_tessera(request, codice):
     from apps.soci import tessera_digitale

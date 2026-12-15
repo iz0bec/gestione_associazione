@@ -819,6 +819,68 @@ paths:
                           nome: { type: string }
                           dal: { type: [string, "null"], format: date }
 
+  /cimeli:
+    get:
+      tags: [pubblici]
+      operationId: catalogoCimeli
+      summary: Catalogo pubblico dei cimeli
+      description: >-
+        Ambito `cimeli:lettura`, modulo Cimeli acceso (altrimenti 404). Solo i dati della scheda
+        pubblica: mai valori, ubicazioni, tutela o custodia delle armi.
+      parameters:
+        - $ref: "#/components/parameters/DestinatarioIstanza"
+      responses:
+        "200":
+          description: Cimeli del catalogo, per categoria e nome.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string, description: Token della scheda pubblica. }
+                    numero: { type: integer, description: Numero di inventario. }
+                    nome: { type: string }
+                    categoria: { type: string }
+                    datazione: { type: string }
+                    autore: { type: string }
+                    appartenuto_a: { type: string }
+                    materiali: { type: string }
+                    dimensioni: { type: string }
+                    descrizione: { type: string }
+                    foto:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          id: { type: string, description: "«b-…» foto del bene, «c-…» foto del cimelio." }
+                          didascalia: { type: string }
+
+  /cimeli/foto/{id}:
+    get:
+      tags: [pubblici]
+      operationId: fotoCimelio
+      summary: Una foto pubblicata del catalogo dei cimeli
+      description: Ambito `cimeli:lettura`. JPEG ripulito dai metadati, in base64.
+      parameters:
+        - $ref: "#/components/parameters/DestinatarioIstanza"
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: La foto.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  tipo: { type: string, const: image/jpeg }
+                  dati: { type: string, contentEncoding: base64 }
+
   /tessere/{codice}:
     get:
       tags: [pubblici]

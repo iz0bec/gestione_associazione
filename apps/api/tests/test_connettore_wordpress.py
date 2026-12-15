@@ -39,9 +39,10 @@ def php(**comando):
     return risultato
 
 
-def test_test_del_plugin():
+@pytest.mark.parametrize("prova", ["esegui.php", "cimeli.php"])
+def test_test_del_plugin(prova):
     uscita = subprocess.run(  # noqa: S603
-        [PHP, str(PLUGIN / "tests/esegui.php")], capture_output=True, text=True, timeout=60
+        [PHP, str(PLUGIN / "tests" / prova)], capture_output=True, text=True, timeout=60
     )
     assert uscita.returncode == 0, uscita.stderr + uscita.stdout
 

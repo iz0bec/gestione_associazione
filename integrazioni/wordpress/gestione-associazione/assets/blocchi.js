@@ -3,7 +3,7 @@
  * Autore:      Bartolomeo Santoro aka IZ0BEC
  * Email:       info@iz0bec.info
  * Descrizione: Blocchi dell'editor (senza compilazione): domanda, contatti, eventi,
- *              organigramma, verifica tessera, con l'anteprima impaginata dal server.
+ *              organigramma, verifica tessera, cimeli, con l'anteprima impaginata dal server.
  * Licenza:     CC0 1.0 Universal (pubblico dominio)
  * SPDX-License-Identifier: CC0-1.0
  */
@@ -20,7 +20,9 @@
 		'organigramma': { titolo: 'Organigramma', icona: 'groups', campi: { sezione: 'Codice della sezione (vuoto: l\'ente)' } },
 		'verifica-tessera': { titolo: 'Verifica della tessera', icona: 'yes-alt', campi: {} },
 		'calendario': { titolo: 'Calendario degli eventi', icona: 'calendar', campi: { vista: 'Vista iniziale (lista, mese, giorno)', quanti: 'Quanti eventi nell\'elenco' } },
-		'prossimi-eventi': { titolo: 'Prossimi eventi', icona: 'list-view', campi: { quanti: 'Quanti eventi' } }
+		'prossimi-eventi': { titolo: 'Prossimi eventi', icona: 'list-view', campi: { quanti: 'Quanti eventi' } },
+		'cimeli': { titolo: 'Catalogo dei cimeli', icona: 'awards', campi: { categoria: 'Solo questa categoria (vuoto: tutte)' } },
+		'cimelio': { titolo: 'Scheda di un cimelio', icona: 'format-image', campi: { id: 'Identificativo del cimelio (dal gestionale)' } }
 	};
 	Object.keys( blocchi ).forEach( function ( nome ) {
 		var b = blocchi[ nome ];

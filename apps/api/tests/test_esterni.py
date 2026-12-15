@@ -23,7 +23,8 @@ from apps.eventi.models import Adesione, Evento
 from .aiuti import Controparte
 
 TUTTI = ["eventi:lettura", "adesioni:lettura", "adesioni:scrittura", "domande:scrittura",
-         "contatti:scrittura", "documenti:lettura", "organigramma:lettura", "tessere:verifica"]  # fmt: skip
+         "contatti:scrittura", "documenti:lettura", "organigramma:lettura", "tessere:verifica",
+         "cimeli:lettura"]  # fmt: skip
 
 
 @pytest.fixture(autouse=True)
@@ -46,6 +47,16 @@ def _evento(**extra):
     dati = {"titolo": "Pranzo sociale", "inizio": timezone.now() + timedelta(days=5),
             "pubblico": True, "posti": 3, "accompagnatori": 1} | extra  # fmt: skip
     return Evento.objects.create(**dati)
+
+
+def _jpeg():
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", (40, 30), "red").save(buf, "JPEG")
+    return buf.getvalue()
 
 
 def _chiave(n=1):
@@ -214,6 +225,42 @@ class TestDatiPubblici:
         consiglio = next(o for o in dati if o["organo"] == organo.nome)
         assert {"ruolo": "presidente", "ruolo_descrizione": "Presidente", "nome": persona.nome_completo,
                 "dal": "2024-01-01"} in consiglio["componenti"]  # fmt: skip
+
+    def test_catalogo_cimeli(self, client, sito, crea_utente):
+        import base64
+
+        from apps.cimeli import servizi as cimeli
+        from apps.cimeli.models import SchedaCimelio
+        from apps.core.models import Organizzazione
+        from apps.patrimonio.models import Bene
+
+        assert sito.chiama(client, "GET", "/api/v1/cimeli").status_code == 404  # modulo spento
+        Organizzazione.objects.update(moduli_spenti=[])
+        from apps.cimeli.tests.test_cimeli import _bene
+
+        utente = crea_utente("magazzino", ruoli=["Amministratore di sistema"])
+        visibile = _bene(utente, "Labaro 1919")
+        nascosto = _bene(utente, "Moschetto")
+        Bene.objects.filter(pk=visibile.pk).update(pubblico=True,
+                                                   descrizione_pubblica="Labaro della sezione.")  # fmt: skip
+        visibile.refresh_from_db()
+        SchedaCimelio.objects.create(bene=visibile, datazione="1919", catalogo=True,
+                                     arma_custodia="Armadio blindato")  # fmt: skip
+        SchedaCimelio.objects.create(bene=nascosto, catalogo=True)
+        jpeg = _jpeg()
+        f = cimeli.aggiungi_foto(visibile, utente, file=ContentFile(jpeg, name="l.jpg"),
+                                 didascalia="Fronte", pubblica=True)  # fmt: skip
+        dati = sito.chiama(client, "GET", "/api/v1/cimeli").json()
+        assert [c["nome"] for c in dati] == ["Labaro 1919"]
+        c = dati[0]
+        assert c["datazione"] == "1919" and c["descrizione"] == "Labaro della sezione."
+        assert "valore" not in c and "Armadio" not in str(c)
+        assert c["foto"] == [{"id": f"c-{f.token}", "didascalia": "Fronte"}]
+        r = sito.chiama(client, "GET", f"/api/v1/cimeli/foto/c-{f.token}")
+        assert r.status_code == 200 and base64.b64decode(r.json()["dati"])[:2] == b"\xff\xd8"
+        f.pubblica = False
+        f.save()
+        assert sito.chiama(client, "GET", f"/api/v1/cimeli/foto/c-{f.token}").status_code == 404
 
     def test_verifica_tessera_senza_dati_personali(self, client, sito, crea_utente):
         from apps.anagrafica.models import Soggetto

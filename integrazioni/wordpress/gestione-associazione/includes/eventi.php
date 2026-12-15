@@ -64,6 +64,11 @@ final class GA_Eventi {
 		} catch ( GA_Errore_Connettore $e ) {
 			// organigramma non abilitato per questo collegamento: resta quello di prima
 		}
+		try {
+			GA_Cimeli::aggiorna();
+		} catch ( GA_Errore_Connettore $e ) {
+			// catalogo dei cimeli non raggiungibile ora: resta quello di prima
+		}
 		return $eventi;
 	}
 

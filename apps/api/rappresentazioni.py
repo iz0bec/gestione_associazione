@@ -109,6 +109,47 @@ def documento(request, d) -> dict:
     }
 
 
+def catalogo_cimeli() -> list:
+    """Cimeli del catalogo pubblico con i soli dati della scheda pubblica. Le foto hanno un
+    identificativo: «b-<token>» per la foto del bene, «c-<token>» per quelle del cimelio."""
+    from apps.cimeli import servizi as cimeli
+
+    elenco = []
+    for b in cimeli.catalogo():
+        c = b.cimelio
+        foto = []
+        if b.foto and b.foto_pubblica:
+            foto.append({"id": f"b-{b.token}", "didascalia": ""})
+        foto += [{"id": f"c-{f.token}", "didascalia": f.didascalia}
+                 for f in cimeli.foto_pubbliche(b).order_by("ordine", "pk")]  # fmt: skip
+        elenco.append({
+            "id": b.token, "numero": b.numero, "nome": b.nome, "categoria": b.categoria.nome,
+            "datazione": c.datazione or (str(c.anno) if c.anno else ""), "autore": c.autore,
+            "appartenuto_a": c.appartenuto_a, "materiali": c.materiali,
+            "dimensioni": c.dimensioni, "descrizione": b.descrizione_pubblica, "foto": foto,
+        })  # fmt: skip
+    return elenco
+
+
+def file_foto_cimelio(identificativo: str):
+    """File della foto pubblicata, o None (stesse regole delle pagine pubbliche)."""
+    from apps.cimeli import servizi as cimeli
+    from apps.cimeli.models import FotoCimelio
+
+    tipo, _, token = identificativo.partition("-")
+    if not token or len(token) > 64:
+        return None
+    pubblici = cimeli.catalogo()
+    if tipo == "b":
+        b = pubblici.filter(token=token, foto_pubblica=True).exclude(foto="").first()
+        return b.foto if b else None
+    if tipo == "c":
+        f = FotoCimelio.objects.filter(token=token, pubblica=True,
+                                       bene__in=pubblici.values("pk")).first()  # fmt: skip
+        return f.file if f else None
+    return None
+
+
 def organigramma() -> list:
     """Cariche in corso degli organi attivi (assemblee escluse): ruolo e nome, nient'altro."""
     from apps.organi.models import Organo

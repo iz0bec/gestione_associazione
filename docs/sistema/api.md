@@ -51,6 +51,7 @@ decisioni sono nell'[ADR-030](../architettura/decisioni.md), il contratto in
 | `/api/v1/contatti` (POST) | firma + `contatti:scrittura`, **cifrato** | messaggio tra la posta da protocollare |
 | `/api/v1/documenti`, `/api/v1/documenti/{id}/file` | firma + `documenti:lettura` | documenti pubblici |
 | `/api/v1/organigramma` | firma + `organigramma:lettura` | cariche in corso (ruolo e nome) |
+| `/api/v1/cimeli`, `/api/v1/cimeli/foto/{id}` | firma + `cimeli:lettura` | catalogo pubblico dei cimeli (dati della scheda pubblica) e foto pubblicate in base64; 404 con il modulo spento |
 | `/api/v1/tessere/{codice}` | firma + `tessere:verifica` | validità, anno e sezione di una tessera (nient'altro) |
 | `/api/v1/soci` | firma + `soci:lettura` + ruolo | soci della sezione della controparte (cifrati), per la *Verifica soci* e l'allineamento automatico |
 | `/api/v1/soci/foto?impronte=…` | firma + `soci:lettura` + ruolo | foto dei soci della sezione per impronta SHA-256 (al massimo 20, JPEG in base64, cifrate): l'elenco dei soci porta solo l'impronta e si chiedono solo le foto che mancano; nella consegna a spinta viaggiano nel campo `foto` le sole foto non ancora inviate |

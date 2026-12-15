@@ -23,6 +23,8 @@ esterna» delle [API di interoperabilità](api.md). Sul sito mette:
 | `[ga_verifica_tessera]` | verifica di una tessera dal codice della tessera digitale | solo validità, anno e sezione |
 | `[ga_calendario vista="lista\|mese\|giorno"]` | il calendario degli eventi del sito, con le viste | — |
 | `[ga_prossimi_eventi quanti="5"]` | i prossimi eventi, per la home o una barra laterale | — |
+| `[ga_cimeli categoria="…"]` | catalogo dei cimeli per categoria; con `?cimelio=…` la scheda (dalla 0.3.0) | cimeli con scheda pubblica e «nel catalogo» |
+| `[ga_cimelio id="…"]` | la scheda di un cimelio dentro una pagina (dalla 0.3.0) | — |
 
 ### Calendario degli eventi (dalla 0.2.0)
 
@@ -82,13 +84,15 @@ Requisiti: WordPress 6.4 o successivo, PHP 8.1 o successivo con le estensioni **
    allegato alla release) in `wp-content/plugins/` e attivare il plugin.
 2. Nel gestionale, **Sistema → Collegamenti → Nuovo invito**: tipo **Integrazione esterna**, con gli
    ambiti che servono: `domande:scrittura`, `contatti:scrittura`, `eventi:lettura`,
-   `adesioni:scrittura`, `organigramma:lettura`, `tessere:verifica`. Il codice vale 24 ore.
+   `adesioni:scrittura`, `organigramma:lettura`, `tessere:verifica` e, per il catalogo dei cimeli,
+   `cimeli:lettura`. Il codice vale 24 ore. Gli ambiti di un collegamento già attivo si cambiano dalla
+   sua scheda.
 3. In WordPress, **Impostazioni → Gestione Associazione**: indirizzo `https://` del gestionale e
    codice d'invito, poi **Abbina**.
 4. Confrontare per telefono o di persona l'**impronta** mostrata dalle due parti (otto gruppi di
    quattro caratteri) e **attivare** il collegamento nel gestionale.
 5. **Prova il collegamento** mostra firma, scarto dell'orologio, stato e ambiti;
-   **Aggiorna ora** legge subito eventi, organigramma e articoli (altrimenti ogni 15 minuti con il
+   **Aggiorna ora** legge subito eventi, organigramma, cimeli e articoli (altrimenti ogni 15 minuti con il
    cron di WordPress).
 
 Il collegamento si toglie da *Impostazioni → Gestione Associazione* e va revocato anche nel

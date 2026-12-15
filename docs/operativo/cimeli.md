@@ -96,6 +96,23 @@ autore, appartenuto a, materiali, dimensioni, testo pubblico e le foto pubbliche
 ubicazione, storia interna, dati della tutela o delle armi. Il collegamento si può mettere sul sito
 dell'associazione.
 
+### Sul sito WordPress
+
+Con il **connettore WordPress** (dalla versione 0.3.0) il catalogo compare direttamente nelle pagine
+del sito, con la grafica del tema:
+
+- `[ga_cimeli]` (o il blocco «Catalogo dei cimeli») mostra l'elenco per categoria; cliccando un
+  cimelio si apre la sua **scheda** nella stessa pagina. Con `categoria="Medaglie e decorazioni"`
+  mostra una sola categoria.
+- `[ga_cimelio id="…"]` (o il blocco «Scheda di un cimelio») mette la scheda di **un** cimelio dentro
+  una pagina o un articolo; l'identificativo è quello della scheda pubblica (la parte finale
+  dell'indirizzo del QR, `/beni/<identificativo>/`).
+
+Al collegamento del sito va dato l'ambito **`cimeli:lettura`** (*Sistema → Collegamenti*). Il sito
+copia i dati e le foto pubblicate ogni 15 minuti (o con *Aggiorna ora*): i visitatori non toccano il
+gestionale. Togliendo un cimelio dal catalogo, o una foto dalla pubblicazione, sparisce anche dal
+sito al giro successivo.
+
 ## Chi può fare cosa
 
 Chi consulta il Patrimonio vede i cimeli; chi inserisce e modifica i beni compila la scheda e gestisce

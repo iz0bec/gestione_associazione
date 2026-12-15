@@ -46,3 +46,18 @@ table.ga-cal-mese td { height: 5.5em; font-size: .85em; }
 .ga-annullato .ga-cal-testo a, .ga-cal-voce.ga-annullato { text-decoration: line-through; }
 .ga-contenitore { max-width: 1100px; margin: 2em auto; padding: 0 1em; }
 @media (max-width: 600px) { table.ga-cal-mese td { height: auto; } .ga-cal-voce { white-space: normal; } }
+
+/* catalogo dei cimeli (0.3.0) */
+.ga-cimeli-categoria { margin: 1.5em 0 .5em; }
+.ga-cimeli-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1em; }
+.ga-cimelio-scheda { display: flex; flex-direction: column; text-decoration: none; border: 1px solid #e3e3e3; border-radius: 4px; overflow: hidden; }
+.ga-cimelio-scheda img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.ga-cimelio-nome { font-weight: 600; padding: .5em .7em 0; }
+.ga-cimelio-data { font-size: .85em; opacity: .8; padding: 0 .7em .6em; }
+.ga-cimelio dl { display: grid; grid-template-columns: max-content 1fr; gap: .3em 1em; margin: 0 0 1em; }
+.ga-cimelio dt { font-weight: 600; }
+.ga-cimelio dd { margin: 0; }
+.ga-cimelio-foto { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1em; margin: 1em 0; }
+.ga-cimelio-foto figure { margin: 0; }
+.ga-cimelio-foto img { width: 100%; height: auto; display: block; }
+.ga-cimelio-foto figcaption { font-size: .85em; opacity: .8; margin-top: .3em; }
