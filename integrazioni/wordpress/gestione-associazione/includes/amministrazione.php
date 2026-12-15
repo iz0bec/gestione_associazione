@@ -189,8 +189,17 @@ final class GA_Amministrazione {
 		}
 
 		$cache = get_option( GA_Eventi::CACHE, array() );
-		echo '<h2>' . esc_html__( 'Sul sito', 'gestione-associazione' ) . '</h2><p>' . esc_html( sprintf( __( 'Eventi in cache: %1$d (letti il %2$s). Shortcode: [ga_domanda sezione="codice" statuto="url" informativa="url"], [ga_contatti], [ga_eventi], [ga_organigramma sezione="codice"], [ga_verifica_tessera], [ga_cimeli], [ga_cimelio id="…"]; gli stessi sono disponibili come blocchi.', 'gestione-associazione' ),
+		echo '<h2>' . esc_html__( 'Sul sito', 'gestione-associazione' ) . '</h2><p>' . esc_html( sprintf( __( 'Eventi in cache: %1$d (letti il %2$s). Shortcode: [ga_domanda sezione="codice" statuto="url" informativa="url"], [ga_contatti], [ga_eventi], [ga_organigramma sezione="codice"], [ga_verifica_tessera], [ga_cimeli], [ga_cimelio id="…"], [ga_foto_cimelio id="c-…"]; gli stessi sono disponibili come blocchi.', 'gestione-associazione' ),
 			count( $cache['eventi'] ?? array() ), isset( $cache['letto_il'] ) ? wp_date( 'd/m/Y H:i', $cache['letto_il'] ) : '-' ) ) . '</p>';
+
+		$foto = GA_Cimeli::foto_disponibili();
+		if ( $foto ) {
+			echo '<h2>' . esc_html__( 'Foto dei cimeli', 'gestione-associazione' ) . '</h2><p>' . esc_html__( 'Per mettere una foto in una pagina copiate il suo shortcode (o usate il blocco «Foto di un cimelio» con il codice).', 'gestione-associazione' ) . '</p><div class="ga-foto-admin">';
+			foreach ( $foto as $id => list( $nome, $didascalia, $url ) ) {
+				echo '<figure><img src="' . esc_url( $url ) . '" alt="" loading="lazy"><figcaption><strong>' . esc_html( $nome ) . '</strong>' . ( '' !== $didascalia ? ' · ' . esc_html( $didascalia ) : '' ) . '<br><code>[ga_foto_cimelio id="' . esc_html( $id ) . '"]</code></figcaption></figure>';
+			}
+			echo '</div><style>.ga-foto-admin{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.ga-foto-admin img{width:100%;aspect-ratio:4/3;object-fit:cover}.ga-foto-admin code{font-size:11px;user-select:all}</style>';
+		}
 
 		if ( GA_Connettore::abbinato() ) {
 			echo self::modulo( 'scollega', '', __( 'Togli il collegamento', 'gestione-associazione' ), 'button-link-delete' );

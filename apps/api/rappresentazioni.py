@@ -111,17 +111,18 @@ def documento(request, d) -> dict:
 
 def catalogo_cimeli() -> list:
     """Cimeli del catalogo pubblico con i soli dati della scheda pubblica. Le foto hanno un
-    identificativo: «b-<token>» per la foto del bene, «c-<token>» per quelle del cimelio."""
+    identificativo: «c-<token>» per quelle del cimelio (nell'ordine scelto, la prima è la
+    copertina), «b-<token>» per la foto del bene, in fondo."""
     from apps.cimeli import servizi as cimeli
 
     elenco = []
     for b in cimeli.catalogo():
         c = b.cimelio
-        foto = []
+        # nell'ordine scelto nel gestionale (la prima è la copertina), poi la foto del bene
+        foto = [{"id": f"c-{f.token}", "didascalia": f.didascalia}
+                for f in cimeli.foto_pubbliche(b).order_by("ordine", "pk")]  # fmt: skip
         if b.foto and b.foto_pubblica:
             foto.append({"id": f"b-{b.token}", "didascalia": ""})
-        foto += [{"id": f"c-{f.token}", "didascalia": f.didascalia}
-                 for f in cimeli.foto_pubbliche(b).order_by("ordine", "pk")]  # fmt: skip
         elenco.append({
             "id": b.token, "numero": b.numero, "nome": b.nome, "categoria": b.categoria.nome,
             "datazione": c.datazione or (str(c.anno) if c.anno else ""), "autore": c.autore,

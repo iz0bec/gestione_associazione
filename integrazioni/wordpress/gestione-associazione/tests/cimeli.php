@@ -24,6 +24,7 @@ function wp_delete_file( $f ) { @unlink( $f ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_attr( $s ) { return esc_html( $s ); }
 function esc_url( $s ) { return esc_html( $s ); }
+function esc_url_raw( $s ) { return preg_match( '#^https?://#', $s ) ? $s : ''; }
 function __( $s, $d = '' ) { return $s; }
 function esc_html__( $s, $d = '' ) { return esc_html( $s ); }
 function wpautop( $s ) { return '<p>' . $s . '</p>'; }
@@ -87,6 +88,15 @@ controlla( 'descrizione senza script', false === strpos( $scheda, '<script>' ) )
 $_GET = array();
 controlla( 'shortcode di una scheda', false !== strpos( GA_Cimeli::mostra_cimelio( array( 'id' => 'tok1' ) ), 'seta' ) );
 controlla( 'scheda inesistente', false !== strpos( GA_Cimeli::mostra_cimelio( array( 'id' => 'zzz' ) ), 'non disponibile' ) );
+
+$foto = GA_Cimeli::mostra_foto_cimelio( array( 'id' => 'c-abc' ) );
+controlla( 'foto precisa con la sua didascalia e il collegamento alla foto', false !== strpos( $foto, 'class="ga-foto-cimelio"' ) && false !== strpos( $foto, '<figcaption>Fronte' ) && false !== strpos( $foto, '<a href="https://sito.example/up/gestione-associazione/cimeli/c-abc.jpg">' ) );
+$foto = GA_Cimeli::mostra_foto_cimelio( array( 'id' => 'c-abc', 'didascalia' => 'Il <b>labaro</b>', 'allinea' => 'destra', 'collegamento' => 'nessuno' ) );
+controlla( 'didascalia propria, allineata, senza collegamento', false !== strpos( $foto, 'Il &lt;b&gt;labaro' ) && false !== strpos( $foto, 'alignright' ) && false === strpos( $foto, '<a ' ) );
+controlla( 'senza didascalia', false === strpos( GA_Cimeli::mostra_foto_cimelio( array( 'id' => 'c-abc', 'didascalia' => 'no' ) ), 'figcaption' ) );
+controlla( 'collegamento javascript scartato', false === strpos( GA_Cimeli::mostra_foto_cimelio( array( 'id' => 'c-abc', 'collegamento' => 'javascript:alert(1)' ) ), 'javascript' ) );
+controlla( 'foto inesistente o codice non valido', false !== strpos( GA_Cimeli::mostra_foto_cimelio( array( 'id' => 'c-zzz' ) ), 'non disponibile' ) && null === GA_Cimeli::trova_foto( '../x' ) );
+controlla( 'elenco per le impostazioni', array( 'c-abc' ) === array_keys( GA_Cimeli::foto_disponibili() ) );
 
 GA_Connettore::$risposte['/cimeli'] = new GA_Errore_Connettore( 'non abilitato', 403 );
 GA_Cimeli::aggiorna();

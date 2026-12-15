@@ -149,6 +149,16 @@ class FotoModificaView(PermessoMixin, View):
         return redirect(foto.bene)
 
 
+class FotoSpostaView(PermessoMixin, View):
+    permission_required = "cimeli.change_fotocimelio"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        foto = get_object_or_404(FotoCimelio.objects.select_related("bene"), pk=pk)
+        servizi.sposta_foto(foto, request.user, request.POST.get("direzione", ""))
+        return redirect(foto.bene)
+
+
 class FotoTogliView(PermessoMixin, View):
     permission_required = "cimeli.delete_fotocimelio"
     http_method_names = ["post"]

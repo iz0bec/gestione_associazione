@@ -22,7 +22,8 @@
 		'calendario': { titolo: 'Calendario degli eventi', icona: 'calendar', campi: { vista: 'Vista iniziale (lista, mese, giorno)', quanti: 'Quanti eventi nell\'elenco' } },
 		'prossimi-eventi': { titolo: 'Prossimi eventi', icona: 'list-view', campi: { quanti: 'Quanti eventi' } },
 		'cimeli': { titolo: 'Catalogo dei cimeli', icona: 'awards', campi: { categoria: 'Solo questa categoria (vuoto: tutte)' } },
-		'cimelio': { titolo: 'Scheda di un cimelio', icona: 'format-image', campi: { id: 'Identificativo del cimelio (dal gestionale)' } }
+		'cimelio': { titolo: 'Scheda di un cimelio', icona: 'format-image', campi: { id: 'Identificativo del cimelio (dal gestionale)' } },
+		'foto-cimelio': { titolo: 'Foto di un cimelio', icona: 'format-image', campi: { id: 'Codice della foto (c-…, dalla scheda del cimelio)', didascalia: 'Didascalia: si, no o un testo', allinea: 'Allineamento: sinistra, centro, destra', collegamento: 'Collegamento: foto, nessuno o un indirizzo' } }
 	};
 	Object.keys( blocchi ).forEach( function ( nome ) {
 		var b = blocchi[ nome ];

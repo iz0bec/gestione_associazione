@@ -20,4 +20,5 @@ urlpatterns = [
     path("foto/<int:pk>/", views.FotoView.as_view(), name="foto"),
     path("foto/<int:pk>/modifica/", views.FotoModificaView.as_view(), name="foto_modifica"),
     path("foto/<int:pk>/togli/", views.FotoTogliView.as_view(), name="foto_togli"),
+    path("foto/<int:pk>/sposta/", views.FotoSpostaView.as_view(), name="foto_sposta"),
 ]

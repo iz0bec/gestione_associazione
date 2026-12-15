@@ -11,6 +11,7 @@
 
 from datetime import date
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
 
@@ -143,6 +144,31 @@ def cambia_foto(foto, utente, *, didascalia, pubblica):
     foto.save(update_fields=["didascalia", "pubblica"])
     registra(Azione.MODIFICA, foto.bene, utente=utente, foto_cimelio="modificata",
              didascalia=didascalia, pubblica=pubblica)  # fmt: skip
+
+
+@transaction.atomic
+def sposta_foto(foto, utente, direzione):
+    """Cambia l'ordine delle foto del cimelio: «su», «giu» o «prima» (copertina del catalogo:
+    la prima foto pubblicata)."""
+    if direzione not in ("su", "giu", "prima"):
+        raise ValidationError("Spostamento non valido.")
+    foto_bene = list(FotoCimelio.objects.select_for_update().filter(bene_id=foto.bene_id)
+                     .order_by("ordine", "pk"))  # fmt: skip
+    i = next(n for n, f in enumerate(foto_bene) if f.pk == foto.pk)
+    corrente = foto_bene.pop(i)
+    nuovo = {"su": max(i - 1, 0), "giu": min(i + 1, len(foto_bene)), "prima": 0}[direzione]
+    foto_bene.insert(nuovo, corrente)
+    for n, f in enumerate(foto_bene):
+        if f.ordine != n:
+            f.ordine = n
+            f.save(update_fields=["ordine"])
+    registra(Azione.MODIFICA, foto.bene, utente=utente, foto_cimelio="ordine",
+             didascalia=foto.didascalia, posizione=nuovo + 1)  # fmt: skip
+
+
+def codice_sito(foto):
+    """Identificativo della foto per il sito collegato (shortcode [ga_foto_cimelio])."""
+    return f"c-{foto.token}"
 
 
 @transaction.atomic

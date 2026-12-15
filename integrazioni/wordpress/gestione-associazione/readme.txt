@@ -39,6 +39,7 @@ Richiede le estensioni PHP sodium e openssl (presenti nelle installazioni comuni
 == Changelog ==
 
 = 0.3.0 =
+* Foto di un cimelio: [ga_foto_cimelio id="c-…" didascalia="si|no|testo" allinea="sinistra|centro|destra" collegamento="foto|nessuno|indirizzo"] e blocco «Foto di un cimelio» per mettere in una pagina proprio quella foto; nelle impostazioni l'elenco delle foto disponibili con lo shortcode da copiare.
 * Catalogo dei cimeli (ambito «cimeli:lettura», modulo Cimeli del gestionale): shortcode e blocchi [ga_cimeli categoria="…"] (elenco per categoria; con ?cimelio=… la scheda) e [ga_cimelio id="…"] (una scheda in una pagina). Solo i dati pubblicati; le foto si copiano in wp-content/uploads/gestione-associazione/cimeli e si tolgono quando non sono più pubblicate.
 
 = 0.2.0 =

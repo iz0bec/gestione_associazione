@@ -25,6 +25,7 @@ esterna» delle [API di interoperabilità](api.md). Sul sito mette:
 | `[ga_prossimi_eventi quanti="5"]` | i prossimi eventi, per la home o una barra laterale | — |
 | `[ga_cimeli categoria="…"]` | catalogo dei cimeli per categoria; con `?cimelio=…` la scheda (dalla 0.3.0) | cimeli con scheda pubblica e «nel catalogo» |
 | `[ga_cimelio id="…"]` | la scheda di un cimelio dentro una pagina (dalla 0.3.0) | — |
+| `[ga_foto_cimelio id="c-…" didascalia="si\|no\|testo" allinea="sinistra\|centro\|destra" collegamento="foto\|nessuno\|url"]` | una foto precisa di un cimelio (dalla 0.3.0); i codici sono nella scheda del cimelio e nelle impostazioni del plugin | solo foto pubblicate |
 
 ### Calendario degli eventi (dalla 0.2.0)
 

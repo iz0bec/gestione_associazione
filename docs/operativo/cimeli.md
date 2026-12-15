@@ -44,7 +44,14 @@ Dal riquadro *Cimelio* → **Scheda**:
 | Materiali, dimensioni, stato di conservazione | Danni, lacune, restauri |
 
 Le **foto** si aggiungono sotto la scheda (fronte, retro, particolari): vengono ridimensionate e
-private dei dati di posizione. Ogni foto ha una didascalia e può essere **pubblica**.
+private dei dati di posizione. Ogni cimelio può avere **più foto**, senza limite. Ogni foto ha una
+didascalia e può essere **pubblica**.
+
+Le frecce sotto ogni foto ne cambiano l'**ordine**: «metti per prima», «prima» e «dopo». L'ordine vale
+nel catalogo, nella scheda pubblica e sul sito. La prima foto pubblicata è la **copertina** del
+catalogo (con l'etichetta «copertina»). La foto principale del bene, se pubblica, viene dopo quelle
+del cimelio. Sotto ogni foto pubblicata di un cimelio con scheda pubblica c'è il suo **codice per il
+sito**, `[ga_foto_cimelio id="c-…"]`.
 
 ## La tutela come bene culturale
 
@@ -107,6 +114,13 @@ del sito, con la grafica del tema:
 - `[ga_cimelio id="…"]` (o il blocco «Scheda di un cimelio») mette la scheda di **un** cimelio dentro
   una pagina o un articolo; l'identificativo è quello della scheda pubblica (la parte finale
   dell'indirizzo del QR, `/beni/<identificativo>/`).
+- `[ga_foto_cimelio id="c-…"]` (o il blocco «Foto di un cimelio») mette in una pagina **proprio
+  quella foto**, per esempio il labaro in una pagina dedicata alla sua storia. Il codice si copia
+  dalla scheda del cimelio nel gestionale o dall'elenco delle foto nelle impostazioni del plugin. Le
+  altre opzioni sono:
+  - `didascalia="no"` per non mostrarla, oppure un testo proprio al posto di quella del gestionale;
+  - `allinea="sinistra|centro|destra"`, con il testo che scorre accanto;
+  - `collegamento="nessuno"`, oppure un indirizzo, al posto della foto ingrandita.
 
 Al collegamento del sito va dato l'ambito **`cimeli:lettura`** (*Sistema → Collegamenti*). Il sito
 copia i dati e le foto pubblicate ogni 15 minuti (o con *Aggiorna ora*): i visitatori non toccano il

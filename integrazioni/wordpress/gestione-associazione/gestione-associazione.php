@@ -78,6 +78,7 @@ add_action( 'init', function () {
 		'prossimi-eventi'  => array( 'quanti' => 'number' ),
 		'cimeli'           => array( 'categoria' => 'string' ),
 		'cimelio'          => array( 'id' => 'string' ),
+		'foto-cimelio'     => array( 'id' => 'string', 'didascalia' => 'string', 'allinea' => 'string', 'collegamento' => 'string' ),
 	);
 	foreach ( $blocchi as $nome => $attributi ) {
 		$shortcode = 'ga_' . str_replace( '-', '_', $nome );

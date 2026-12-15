@@ -32,6 +32,9 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   `/api/v1/cimeli/foto/{id}`, solo i dati della scheda pubblica) e connettore WordPress **0.3.0** con
   `[ga_cimeli]` (elenco per categoria e scheda nella stessa pagina) e `[ga_cimelio id="…"]` (una scheda
   in una pagina), anche come blocchi; le foto pubblicate si copiano sul sito.
+  `[ga_foto_cimelio id="c-…"]` (e blocco) mette in una pagina **una foto precisa**, con didascalia,
+  allineamento e collegamento a scelta; il codice è nella scheda del cimelio e nelle impostazioni.
+- Cimeli: **ordine delle foto** modificabile (la prima foto pubblicata è la copertina del catalogo).
 - **Pratica RUNTS** (modulo facoltativo, *spento di base*): sezione (ODV, APS, altri ETS) e
   personalità giuridica; **requisiti calcolati dai dati** con semaforo (denominazione, codice fiscale,
   PEC, almeno 7 associati, rapporto lavoratori/volontari degli artt. 33 e 36, organo di

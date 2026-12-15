@@ -7,7 +7,8 @@
  *              in cache, foto pubblicate copiate in wp-content/uploads/gestione-associazione/cimeli
  *              (il sito non chiede nulla al gestionale mentre un visitatore guarda la pagina).
  *              Shortcode [ga_cimeli categoria="…"] (elenco; con ?cimelio=… la scheda) e
- *              [ga_cimelio id="…"] (una scheda dentro una pagina).
+ *              [ga_cimelio id="…"] (una scheda dentro una pagina), [ga_foto_cimelio id="c-…"]
+ *              (una foto precisa, con didascalia, allineamento e collegamento a scelta).
  * Licenza:     CC0 1.0 Universal (pubblico dominio)
  * SPDX-License-Identifier: CC0-1.0
  */
@@ -25,6 +26,7 @@ final class GA_Cimeli {
 	public static function avvia(): void {
 		add_shortcode( 'ga_cimeli', array( __CLASS__, 'mostra_cimeli' ) );
 		add_shortcode( 'ga_cimelio', array( __CLASS__, 'mostra_cimelio' ) );
+		add_shortcode( 'ga_foto_cimelio', array( __CLASS__, 'mostra_foto_cimelio' ) );
 	}
 
 	public static function elenco(): array {
@@ -153,6 +155,63 @@ final class GA_Cimeli {
 		wp_enqueue_style( 'gestione-associazione' );
 		$h = self::scheda( (string) $a['id'], false );
 		return '' !== $h ? $h : '<p class="ga-vuoto">' . esc_html__( 'Cimelio non disponibile.', 'gestione-associazione' ) . '</p>';
+	}
+
+	/** Il cimelio e la foto con questo identificativo, se pubblicata e già copiata sul sito. */
+	public static function trova_foto( string $id ): ?array {
+		if ( ! preg_match( self::ID_VALIDO, $id ) ) {
+			return null;
+		}
+		foreach ( self::elenco() as $c ) {
+			foreach ( $c['foto'] ?? array() as $f ) {
+				if ( $f['id'] === $id && '' !== self::url_foto( $id ) ) {
+					return array( $c, $f );
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Una foto precisa: [ga_foto_cimelio id="c-…" didascalia="si|no|testo" allinea="sinistra|centro|destra"
+	 * collegamento="foto|nessuno|url"]. L'identificativo è nella scheda del cimelio nel gestionale.
+	 */
+	public static function mostra_foto_cimelio( $attributi = array() ): string {
+		$a     = shortcode_atts( array( 'id' => '', 'didascalia' => 'si', 'allinea' => '', 'collegamento' => 'foto' ), $attributi );
+		$trova = self::trova_foto( trim( (string) $a['id'] ) );
+		if ( null === $trova ) {
+			return '<p class="ga-vuoto">' . esc_html__( 'Foto non disponibile.', 'gestione-associazione' ) . '</p>';
+		}
+		list( $c, $f ) = $trova;
+		wp_enqueue_style( 'gestione-associazione' );
+		$url   = self::url_foto( $f['id'] );
+		$testo = (string) ( $f['didascalia'] ?? '' );
+		if ( 'no' === $a['didascalia'] ) {
+			$testo = '';
+		} elseif ( 'si' !== $a['didascalia'] && '' !== $a['didascalia'] ) {
+			$testo = (string) $a['didascalia'];
+		} elseif ( '' === $testo ) {
+			$testo = (string) $c['nome'];
+		}
+		$img    = '<img src="' . esc_url( $url ) . '" alt="' . esc_attr( '' !== $testo ? $testo : $c['nome'] ) . '" loading="lazy">';
+		$link   = 'foto' === $a['collegamento'] ? $url : ( 'nessuno' === $a['collegamento'] ? '' : esc_url_raw( (string) $a['collegamento'] ) );
+		$classe = array( 'sinistra' => ' alignleft', 'destra' => ' alignright', 'centro' => ' aligncenter' )[ $a['allinea'] ] ?? '';
+		return '<figure class="ga-foto-cimelio' . $classe . '">' . ( '' !== $link ? '<a href="' . esc_url( $link ) . '">' . $img . '</a>' : $img )
+			. ( '' !== $testo ? '<figcaption>' . esc_html( $testo ) . '</figcaption>' : '' ) . '</figure>';
+	}
+
+	/** Foto disponibili sul sito, per la pagina delle impostazioni: [id => [nome del cimelio, didascalia, url]]. */
+	public static function foto_disponibili(): array {
+		$elenco = array();
+		foreach ( self::elenco() as $c ) {
+			foreach ( $c['foto'] ?? array() as $f ) {
+				$u = self::url_foto( $f['id'] );
+				if ( '' !== $u ) {
+					$elenco[ $f['id'] ] = array( (string) $c['nome'], (string) ( $f['didascalia'] ?? '' ), $u );
+				}
+			}
+		}
+		return $elenco;
 	}
 
 	private static function scheda( string $id, bool $con_ritorno ): string {

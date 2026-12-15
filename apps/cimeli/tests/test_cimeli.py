@@ -15,6 +15,7 @@ import io
 from datetime import date, timedelta
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
@@ -164,3 +165,30 @@ def test_foto_catalogo_e_scheda_pubblica(client, segr, acceso):
                     "tutela_estremi": "Richiesta prot. 45/2026", "anno": "1946"})  # fmt: skip
     assert r.status_code == 302
     assert servizi.protetto(Bene.objects.get(pk=b.pk)) == servizi.IN_VERIFICA
+
+
+def test_ordine_delle_foto_e_codice_per_il_sito(client, segr, acceso):
+    from apps.api import rappresentazioni
+    from apps.patrimonio.models import Bene
+
+    b = _bene(segr, "Medagliere")
+    _scheda(b, segr, catalogo="on", tutela="non_richiesta")
+    Bene.objects.filter(pk=b.pk).update(pubblico=True)
+    b.refresh_from_db()
+    a, c, d = (servizi.aggiungi_foto(b, segr, file=_jpeg(), didascalia=n, pubblica=True)
+               for n in ("A", "C", "D"))  # fmt: skip
+    client.force_login(segr)
+    client.post(reverse("cimeli:foto_sposta", args=[d.pk]), {"direzione": "prima"})
+    client.post(reverse("cimeli:foto_sposta", args=[a.pk]), {"direzione": "giu"})
+    assert [f.didascalia for f in b.foto_cimelio.all()] == ["D", "C", "A"]
+    servizi.sposta_foto(d, segr, "su")  # già prima: resta
+    assert b.foto_cimelio.first().pk == d.pk
+    with pytest.raises(ValidationError):
+        servizi.sposta_foto(d, segr, "lato")
+
+    pagina = client.get(b.get_absolute_url()).content.decode()
+    assert f'[ga_foto_cimelio id="c-{d.token}"]' in pagina and "copertina" in pagina
+    voce = next(x for x in rappresentazioni.catalogo_cimeli() if x["nome"] == "Medagliere")
+    assert [f["didascalia"] for f in voce["foto"]] == ["D", "C", "A"]
+    catalogo = client.get(reverse("catalogo_cimeli")).content.decode()
+    assert reverse("cimelio_foto", args=[d.token]) in catalogo  # la copertina

@@ -199,6 +199,7 @@ def contesto_cimelio(b):
         "cimelio": s, "stato_cimelio": stato, "etichetta_cimelio": cimeli.ETICHETTE[stato],
         "colore_cimelio": cimeli.COLORI[stato], "cimelio_protetto": stato in cimeli.PROTETTI,
         "anni_tutela": cimeli.anni_alla_tutela(s), "foto_cimelio": list(b.foto_cimelio.all()),
+        "copertina_cimelio": next((f.pk for f in b.foto_cimelio.all() if f.pubblica), None),
         "form_foto_cimelio": FotoCimelioForm(prefix="fc"),
     }  # fmt: skip
 
