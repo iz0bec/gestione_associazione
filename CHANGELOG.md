@@ -24,6 +24,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   disavanzo senza motivazione, movimenti annullati, voci fuori da C.2, costi alti, scadenza dei quattro
   mesi, movimenti C.2 non attribuiti); chiusura con **protocollo** e riapertura motivata;
   **tracciabilità** delle liberalità (contanti o tracciabili).
+- **Cinque per mille** (modulo facoltativo, *spento di base*): contributo per anno finanziario con data
+  di percezione e incasso di prima nota; **spese imputate** alle macrovoci del rendiconto (anche in
+  parte) con i controlli (periodo di 12 mesi, 4.2 e 4.3 mai in contanti, niente spese per promuovere il
+  cinque per mille, mai oltre l'importo del movimento); **accantonamento** con delibera e progetto (36
+  mesi); **relazione guidata** per macrovoce; PDF di **rendiconto e relazione** (schema del Mod. A),
+  **elenco dei giustificativi** con la dicitura e **rendiconto dell'accantonamento** (Mod. B);
+  **scadenze** (12 mesi; da 20.000 € trasmissione, pubblicazione e comunicazione) e adempimenti
+  registrati; redazione con protocollo; **pagina pubblica** `/cinque-per-mille/` facoltativa.
 - **Verbale di prestito** in PDF per qualsiasi bene del patrimonio (condizioni, autorizzazione, firme e
   spazio per la restituzione).
 

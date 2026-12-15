@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scheda del contributo del cinque per mille: rendiconto per macrovoce, spese imputate, uscite da imputare, scadenze, adempimenti, documenti
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ c }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'cinquepermille:elenco' %}">Cinque per mille</a></div>{% endblock %}
+{% block titolo_pagina %}Cinque per mille {{ c.anno }} {% if c.redatto_il %}<span class="badge bg-green-lt">redatto il {{ c.redatto_il|date:"d/m/Y" }}</span>{% endif %}{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <div class="dropdown"><button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-file-type-pdf me-1"></i>Documenti</button>
+    <div class="dropdown-menu dropdown-menu-end">
+      <a class="dropdown-item" href="{% url 'cinquepermille:pdf' c.pk 'rendiconto' %}" target="_blank" rel="noopener" data-stampa>Rendiconto e relazione (Mod. A)</a>
+      <a class="dropdown-item" href="{% url 'cinquepermille:pdf' c.pk 'giustificativi' %}" target="_blank" rel="noopener" data-stampa>Elenco dei giustificativi</a>
+      {% if c.accantonamento %}<a class="dropdown-item" href="{% url 'cinquepermille:pdf' c.pk 'accantonamento' %}" target="_blank" rel="noopener" data-stampa>Rendiconto dell'accantonamento (Mod. B)</a>{% endif %}
+    </div></div>
+  {% if perms.cinquepermille.change_contributo %}<a class="btn" href="{% url 'cinquepermille:relazione' c.pk %}"><i class="ti ti-notes me-1"></i>Relazione</a><a class="btn btn-primary" href="{% url 'cinquepermille:modifica' c.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+{% for bloccante, testo in avvisi %}<div class="alert {% if bloccante %}alert-danger{% else %}alert-warning{% endif %} py-2">{{ testo }}</div>{% endfor %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Rendiconto</h2></div>
+      <table class="table card-table">
+        <tr><td>Importo percepito il {{ c.data_percezione|date:"d/m/Y" }}</td><td class="text-end fw-bold">{{ c.importo|floatformat:"2g" }}</td></tr>
+        {% for k, etichetta, importo in voci %}<tr><td class="ps-4">{{ etichetta }}</td><td class="text-end">{{ importo|floatformat:"2g" }}</td></tr>{% endfor %}
+        <tr><td class="ps-4">5. Accantonamento</td><td class="text-end">{{ c.accantonamento|floatformat:"2g" }}</td></tr>
+        <tr class="fw-bold"><td>Totale rendicontato</td><td class="text-end">{{ totale|floatformat:"2g" }}</td></tr>
+        {% if da_imputare %}<tr class="fw-bold"><td>Da imputare</td><td class="text-end">{{ da_imputare|floatformat:"2g" }}</td></tr>{% endif %}
+      </table>
+      <div class="card-footer small text-secondary">Spese ammissibili dal {{ inizio|date:"d/m/Y" }} al {{ fine|date:"d/m/Y" }}{% if c.accantonamento %}; quelle dell'accantonamento fino al {{ fine_fondo|date:"d/m/Y" }} (speso {{ speso_fondo|floatformat:"2g" }} €, resta {{ residuo_fondo|floatformat:"2g" }} €){% endif %}. Sui giustificativi originali va annotato: «{{ dicitura }}».</div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-title">Spese imputate</h2></div>
+      <div class="list-group list-group-flush">
+        {% for s in spese %}<div class="list-group-item d-flex gap-2 align-items-center">
+          <span class="badge bg-secondary-lt">{{ s.macrovoce }}</span>
+          <span class="flex-fill"><a href="{{ s.movimento.get_absolute_url }}">{{ s.movimento.codice }}</a> {{ s.movimento.data|date:"d/m/Y" }} · {{ s.movimento.descrizione }}{% if s.descrizione %} · {{ s.descrizione }}{% endif %}{% if s.da_accantonamento %} <span class="badge bg-azure-lt">accantonamento</span>{% endif %}{% if s.importo != s.movimento.importo %} <span class="small text-secondary">(parte di {{ s.movimento.importo|floatformat:"2g" }} €)</span>{% endif %}</span>
+          <strong class="text-nowrap">{{ s.importo|floatformat:"2g" }} €</strong>
+          {% if perms.cinquepermille.change_contributo %}<form method="post" action="{% url 'cinquepermille:azione' c.pk %}" data-conferma="Togliere la spesa dal rendiconto? La prima nota non cambia.">{% csrf_token %}<input type="hidden" name="azione" value="togli"><input type="hidden" name="imputazione" value="{{ s.pk }}"><button class="btn btn-sm btn-icon" type="submit" title="Togli"><i class="ti ti-x"></i></button></form>{% endif %}
+        </div>{% empty %}<div class="list-group-item text-secondary">Nessuna spesa imputata.</div>{% endfor %}
+      </div>
+    </div>
+    {% if candidati %}
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-title">Uscite del periodo da imputare</h2></div>
+      <div class="list-group list-group-flush">
+        {% for m in candidati %}<form method="post" action="{% url 'cinquepermille:azione' c.pk %}" class="list-group-item" novalidate>{% csrf_token %}<input type="hidden" name="azione" value="imputa"><input type="hidden" name="movimento" value="{{ m.pk }}">
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="flex-fill"><a href="{{ m.get_absolute_url }}">{{ m.codice }}</a> {{ m.data|date:"d/m/Y" }} · {{ m.descrizione }}<div class="small text-secondary">{{ m.voce }} · {{ m.conto }}{% if m.residuo != m.importo %} · imputabili ancora {{ m.residuo|floatformat:"2g" }} €{% endif %}</div></span>
+            <select class="form-select form-select-sm w-auto" name="macrovoce" aria-label="Macrovoce">{% for k, e in macrovoci %}<option value="{{ k }}">{{ e }}</option>{% endfor %}</select>
+            <input class="form-control form-control-sm w-auto" name="importo" inputmode="decimal" placeholder="{{ m.residuo|floatformat:'2' }}" aria-label="Importo imputato" size="8">
+            {% if c.accantonamento %}<label class="form-check m-0 small"><input class="form-check-input" type="checkbox" name="da_accantonamento"><span class="form-check-label">accantonamento</span></label>{% endif %}
+            <button class="btn btn-sm" type="submit">Imputa</button>
+          </div>
+        </form>{% endfor %}
+      </div>
+      <div class="card-footer small text-secondary">Importo vuoto = tutto quanto resta del movimento. Le erogazioni 4.2 e 4.3 non si pagano in contanti; le spese per promuovere il cinque per mille non sono ammesse.</div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Scadenze</h2></div>
+      <div class="list-group list-group-flush">
+        {% for nome, giorno, fatto in scadenze %}<div class="list-group-item">{% if fatto %}<i class="ti ti-check text-green me-1"></i>{% elif giorno < oggi %}<i class="ti ti-alert-triangle text-red me-1"></i>{% else %}<i class="ti ti-clock me-1"></i>{% endif %}{{ nome }}<div class="small text-secondary">entro il {{ giorno|date:"d/m/Y" }}{% if fatto %} · fatto il {{ fatto|date:"d/m/Y" }}{% endif %}</div></div>{% endfor %}
+      </div>
+      {% if perms.cinquepermille.change_contributo %}<div class="card-body border-top">
+        {% if not c.redatto_il %}<form method="post" action="{% url 'cinquepermille:azione' c.pk %}" novalidate data-conferma="Segnare rendiconto e relazione come redatti?">{% csrf_token %}<input type="hidden" name="azione" value="redatto">
+          {% if perms.protocollo.add_protocollo %}<label class="form-check"><input class="form-check-input" type="checkbox" name="protocolla" checked><span class="form-check-label">Protocolla rendiconto e relazione</span></label>{% endif %}
+          <button class="btn btn-primary w-100" type="submit"><i class="ti ti-check me-1"></i>Rendiconto redatto</button></form>
+        {% elif c.sopra_soglia %}<form method="post" action="{% url 'cinquepermille:azione' c.pk %}" class="row g-2" novalidate>{% csrf_token %}<input type="hidden" name="azione" value="segna">
+          <div class="col-12"><select class="form-select" name="campo" aria-label="Adempimento"><option value="trasmesso_il">Trasmesso al Ministero</option><option value="pubblicato_il">Pubblicato sul sito</option><option value="comunicato_il">Pubblicazione comunicata</option></select></div>
+          <div class="col-6"><input class="form-control" type="date" name="giorno" value="{{ oggi|date:'Y-m-d' }}" aria-label="Data"></div>
+          <div class="col-6"><button class="btn w-100" type="submit">Registra</button></div>
+          <div class="col-12"><input class="form-control" name="indirizzo" placeholder="Indirizzo della pagina (per la pubblicazione)" aria-label="Indirizzo"></div>
+        </form>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="card mt-3"><div class="card-body">
+      <div class="datagrid">
+        {% if c.scelte %}<div class="datagrid-item"><div class="datagrid-title">Scelte</div><div class="datagrid-content">{{ c.scelte }}</div></div>{% endif %}
+        <div class="datagrid-item"><div class="datagrid-title">Incasso</div><div class="datagrid-content">{% if c.movimento %}<a href="{{ c.movimento.get_absolute_url }}">{{ c.movimento.codice }}</a>{% else %}—{% endif %}</div></div>
+        {% if c.accantonamento %}<div class="datagrid-item"><div class="datagrid-title">Accantonato per</div><div class="datagrid-content">{{ c.finalita_accantonamento }}</div></div>{% endif %}
+        {% if c.accantonamento %}<div class="datagrid-item"><div class="datagrid-title">Delibera</div><div class="datagrid-content">{{ c.delibera|default:c.delibera_testo|default:"—" }}</div></div>{% endif %}
+        {% if c.protocollo %}<div class="datagrid-item"><div class="datagrid-title">Protocollo</div><div class="datagrid-content"><a href="{{ c.protocollo.get_absolute_url }}">{{ c.protocollo }}</a></div></div>{% endif %}
+        <div class="datagrid-item"><div class="datagrid-title">Pagina pubblica</div><div class="datagrid-content">{% if c.pubblico %}sì{% else %}no{% endif %}{% if c.indirizzo_pubblicazione %}<div class="small text-break"><a href="{{ c.indirizzo_pubblicazione }}" rel="noopener" target="_blank">{{ c.indirizzo_pubblicazione }}</a></div>{% endif %}</div></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

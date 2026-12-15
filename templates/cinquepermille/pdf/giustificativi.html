@@ -1,0 +1,40 @@
+{% extends "pdf/base.html" %}
+{% load firme %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Elenco dei giustificativi delle spese pagate con il contributo cinque per mille
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Giustificativi del cinque per mille {{ c.anno }}{% endblock %}
+{% block stile %}
+  h1 { font-size: 13pt; margin: 0 0 4pt; text-align: center; }
+  h2 { font-size: 11.5pt; margin: 14pt 0 6pt; }
+  .sotto { text-align: center; font-size: 9pt; color: #444; margin-bottom: 10pt; }
+  table.dati { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 6pt 0; }
+  table.dati td, table.dati th { padding: 3pt 4pt; border-bottom: 0.5pt solid #ccc; text-align: left; vertical-align: top; }
+  table.dati .num { text-align: right; white-space: nowrap; }
+  table.dati tr.tot td { font-weight: bold; border-bottom: 1pt solid #333; }
+  .testo { font-size: 10.5pt; line-height: 1.45; }
+  .chiusura { margin-top: 24pt; display: flex; justify-content: space-between; align-items: flex-end; }
+{% endblock %}
+{% block contenuto %}
+<h1>Elenco dei giustificativi di spesa</h1>
+<div class="sotto">Contributo cinque per mille, anno finanziario {{ c.anno }} · sui documenti originali: «{{ dicitura }}»</div>
+<table class="dati">
+  <tr><td>Ente</td><td>{{ organizzazione.denominazione }}</td></tr>
+  {% if organizzazione.codice_fiscale %}<tr><td>Codice fiscale</td><td>{{ organizzazione.codice_fiscale }}</td></tr>{% endif %}
+  <tr><td>Sede</td><td>{{ organizzazione.indirizzo|default:"" }} {{ organizzazione.comune|default:"" }}</td></tr>
+  <tr><td>Anno finanziario</td><td>{{ c.anno }}</td></tr>
+  <tr><td>Data di percezione</td><td>{{ c.data_percezione|date:"d/m/Y" }}</td></tr>
+  <tr><td>Importo percepito</td><td>€ {{ c.importo|floatformat:"2g" }}</td></tr>
+</table>
+<table class="dati">
+  <tr><th>Voce</th><th>Data di pagamento</th><th>Documento</th><th>Descrizione</th><th class="num">Importo imputato</th></tr>
+  {% for s in spese %}<tr><td>{{ s.macrovoce }}{% if s.da_accantonamento %} (acc.){% endif %}</td><td>{{ s.movimento.data|date:"d/m/Y" }}</td><td>{{ s.movimento.documento|default:s.movimento.codice }}</td><td>{{ s.movimento.descrizione }}{% if s.descrizione %} – {{ s.descrizione }}{% endif %}{% if s.movimento.controparte_testo %} · {{ s.movimento.controparte_testo }}{% endif %}</td><td class="num">€ {{ s.importo|floatformat:"2g" }}</td></tr>{% empty %}<tr><td colspan="5">Nessuna spesa imputata.</td></tr>{% endfor %}
+  <tr class="tot"><td colspan="4">Totale spese</td><td class="num">€ {{ speso|add:speso_fondo|floatformat:"2g" }}</td></tr>
+</table>
+<div class="chiusura">
+  <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{% if c.redatto_il %}{{ c.redatto_il|date:"d/m/Y" }}{% else %}{% now "d/m/Y" %}{% endif %}</div>
+  {% firme "presidente" %}
+</div>
+{% endblock %}

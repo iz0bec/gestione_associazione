@@ -41,9 +41,12 @@ FACOLTATIVI = [
     ("raccolte", "Raccolte fondi",
      "Raccolte occasionali e abituali (art. 7 CTS): movimenti di prima nota e beni in natura "
      "attribuiti, rendiconto e relazione illustrativa (Linee guida DM 9/6/2022), controlli."),
+    ("cinquepermille", "Cinque per mille",
+     "Contributo per anno con le spese di prima nota imputate alle macrovoci, accantonamento, "
+     "rendiconto (Mod. A e B), relazione, giustificativi, scadenze, pagina pubblica."),
 ]  # fmt: skip
 # moduli nuovi spenti finché l'ente non li accende (Sistema → Organizzazione)
-SPENTI_DI_BASE = ["magazzino", "cimeli", "raccolte"]
+SPENTI_DI_BASE = ["magazzino", "cimeli", "raccolte", "cinquepermille"]
 ETICHETTE = [m[0] for m in FACOLTATIVI]
 # moduli che funzionano solo dentro un altro: spento quello, sono spenti anche loro
 RICHIEDE = {"cimeli": "patrimonio"}

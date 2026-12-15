@@ -313,7 +313,7 @@ Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, n
 Ordine proposto: Q → D → C → R e 5M → SP; il Modello E (piccolo) e la pratica RUNTS si possono fare
 in qualunque momento (la pratica dopo aver deciso chi si iscrive). Le voci 5M e SC qui sotto restano valide.
 
-- **Cinque per mille** (prima):
+- ✅ **Cinque per mille** (modulo facoltativo, 15/12/2026: 5M1–5M5 fatti; 5M6 da fare con la federazione):
   - 5M1 annualità, data di percezione, scadenze calcolate (12 mesi; per ≥ 20.000 €: +30, +60, +7 giorni; accantonamento 36 mesi);
   - 5M2 spese di prima nota imputate per macrovoce con i controlli (periodo, tracciabilità, doppio
     finanziamento, niente promozione del 5 per mille) e dicitura di annullamento dei giustificativi;

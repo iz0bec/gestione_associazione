@@ -127,6 +127,11 @@
           <a class="nav-link" href="{% if perms.tesoreria.view_movimento %}{% url 'tesoreria:cruscotto' %}{% else %}{% url 'tesoreria:rendiconti' %}{% endif %}"><span class="nav-link-icon"><i class="ti ti-cash"></i></span><span class="nav-link-title">Tesoreria</span></a>
         </li>
         {% endif %}
+        {% if perms.cinquepermille.view_contributo %}
+        <li data-gruppo-voce="amministrazione" class="nav-item{% if nome == 'cinquepermille' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'cinquepermille:elenco' %}"><span class="nav-link-icon"><i class="ti ti-receipt-2"></i></span><span class="nav-link-title">Cinque per mille</span></a>
+        </li>
+        {% endif %}
         {% if perms.raccolte.view_raccolta %}
         <li data-gruppo-voce="amministrazione" class="nav-item{% if nome == 'raccolte' %} active{% endif %}">
           <a class="nav-link" href="{% url 'raccolte:elenco' %}"><span class="nav-link-icon"><i class="ti ti-heart-handshake"></i></span><span class="nav-link-title">Raccolte fondi</span></a>

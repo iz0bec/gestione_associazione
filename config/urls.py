@@ -14,6 +14,7 @@ from django.urls import include, path
 from apps.api import endpoint as api
 from apps.cimeli.views import CatalogoView
 from apps.cimeli.views import FotoPubblicaView as FotoCimelioPubblicaView
+from apps.cinquepermille.views import PubblicaView as CinquePerMilleView
 from apps.core.aspetto import aspetto_css, logo
 from apps.core.configurazione import ConfigurazioneView
 from apps.core.views import (
@@ -68,10 +69,12 @@ urlpatterns = [
     path("scorte/", include("apps.magazzino.urls")),
     path("patrimonio/cimeli/", include("apps.cimeli.urls")),
     path("raccolte-fondi/", include("apps.raccolte.urls")),
+    path("tesoreria/cinque-per-mille/", include("apps.cinquepermille.urls")),
     path("privacy/", include("apps.privacy.urls")),
     path("beni/<str:token>/", BenePubblicoView.as_view(), name="bene_pubblico"),
     path("beni/<str:token>/foto/", FotoPubblicaView.as_view(), name="bene_pubblico_foto"),
     path("cimeli/", CatalogoView.as_view(), name="catalogo_cimeli"),
+    path("cinque-per-mille/", CinquePerMilleView.as_view(), name="cinque_per_mille_pubblico"),
     path("cimeli/foto/<str:token>/", FotoCimelioPubblicaView.as_view(), name="cimelio_foto"),
     path("iscrizione/", DomandaPubblicaView.as_view(), name="iscrizione"),
     path("documenti-pubblici/", DocumentiPubbliciView.as_view(), name="documenti_pubblici"),

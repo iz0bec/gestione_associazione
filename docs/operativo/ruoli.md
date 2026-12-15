@@ -192,6 +192,12 @@ Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'ammi
 | Amministratore di sistema, Presidente, Segretario | sì (tutti) | sì |
 | Tesoriere, Presidente di sezione, Addetto protocollo, Consigliere, Revisore, Progettista | sì | - |
 
+### Cinque per mille
+
+Modulo facoltativo: chi consulta la Tesoreria vede contributi e rendiconti; chi gestisce la Tesoreria
+registra il contributo, imputa le spese, scrive la relazione e segna gli adempimenti. La
+protocollazione richiede anche il permesso di protocollare.
+
 ### Raccolte fondi
 
 Modulo facoltativo: chi consulta la Tesoreria vede le raccolte e i rendiconti; chi gestisce la

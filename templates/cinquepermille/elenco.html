@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Contributi del cinque per mille per anno finanziario, con stato e avvisi
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Cinque per mille{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'tesoreria:cruscotto' %}">Tesoreria</a></div>{% endblock %}
+{% block titolo_pagina %}Cinque per mille{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <a class="btn" href="{% url 'cinque_per_mille_pubblico' %}" target="_blank" rel="noopener"><i class="ti ti-world me-1"></i>Pagina pubblica</a>
+  {% if perms.cinquepermille.add_contributo %}<a class="btn btn-primary" href="{% url 'cinquepermille:nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo contributo</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+<div class="card">
+  <div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>Anno finanziario</th><th>Percepito il</th><th class="text-end">Importo</th><th class="text-end">Speso</th><th class="text-end">Accantonato</th><th class="text-end">Da imputare</th><th>Stato</th></tr></thead>
+    <tbody>{% for c in contributi %}<tr>
+      <td><a href="{{ c.get_absolute_url }}">{{ c.anno }}</a></td>
+      <td>{{ c.data_percezione|date:"d/m/Y" }}</td>
+      <td class="text-end">{{ c.importo|floatformat:"2g" }}</td>
+      <td class="text-end">{{ c.dati.speso|floatformat:"2g" }}</td>
+      <td class="text-end">{{ c.accantonamento|floatformat:"2g" }}</td>
+      <td class="text-end">{{ c.dati.da_imputare|floatformat:"2g" }}</td>
+      <td>{% if c.redatto_il %}<span class="badge bg-green-lt">redatto</span>{% else %}<span class="badge bg-secondary-lt">in corso</span>{% endif %}{% if c.avvisi %} <span class="badge bg-orange-lt" title="{% for b, t in c.avvisi %}{{ t }} {% endfor %}">{{ c.avvisi|length }} avvisi</span>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="7" class="text-secondary">Nessun contributo registrato.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-footer small text-secondary">Il contributo si spende e si rendiconta entro 12 mesi dalla percezione (o si accantona con delibera per un progetto, entro 36 mesi). Rendiconto, relazione e giustificativi si conservano per 10 anni; da 20.000 € si trasmettono al Ministero e si pubblicano sul sito.</div>
+</div>
+{% endblock %}

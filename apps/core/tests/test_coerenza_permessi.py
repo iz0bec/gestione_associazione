@@ -20,7 +20,7 @@ from apps.accounts.ruoli import RUOLI
 # pagine raggiungibili senza accesso, per scelta
 PUBBLICHE = {
     "salute", "aspetto_css", "logo", "stato_ripristino", "bene_pubblico", "bene_pubblico_foto",
-    "catalogo_cimeli", "cimelio_foto",
+    "catalogo_cimeli", "cimelio_foto", "cinque_per_mille_pubblico",
     "iscrizione", "iscrizione_inviata", "feed_pubblico", "documenti_pubblici", "documento_pubblico",
     "presentazione", "verifica_tessera", "verifica_tessera_codice", "evento_pubblico",
     "evento_pubblico_inviato",

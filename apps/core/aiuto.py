@@ -67,6 +67,7 @@ PAGINE_PER_SEZIONE = {
     "magazzino": "scorte",
     "cimeli": "cimeli",
     "raccolte": "raccolte",
+    "cinquepermille": "cinque-per-mille",
     "documenti": "documenti",
     "calendario": "calendario",
     "eventi": "eventi",

@@ -1,0 +1,21 @@
+{% extends "layouts/pubblico.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Pagina pubblica del cinque per mille: contributi ricevuti, impiego per macrovoce, relazione
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Cinque per mille{% endblock %}
+{% block contenuto %}
+<h1 class="h2">Cinque per mille</h1>
+{% if organizzazione.codice_fiscale %}<p>Per destinare il cinque per mille a {{ organizzazione.denominazione }} indica nella dichiarazione dei redditi il codice fiscale <strong>{{ organizzazione.codice_fiscale }}</strong>.</p>{% endif %}
+{% for c in contributi %}<div class="card mb-3">
+  <div class="card-header"><h2 class="card-title">Anno finanziario {{ c.anno }}</h2></div>
+  <table class="table card-table">
+    <tr><td>Contributo percepito il {{ c.data_percezione|date:"d/m/Y" }}{% if c.scelte %} ({{ c.scelte }} scelte){% endif %}</td><td class="text-end fw-bold">€ {{ c.importo|floatformat:"2g" }}</td></tr>
+    {% for k, etichetta, importo in c.dati.voci %}{% if importo %}<tr><td class="ps-4">{{ etichetta }}</td><td class="text-end">€ {{ importo|floatformat:"2g" }}</td></tr>{% endif %}{% endfor %}
+    {% if c.accantonamento %}<tr><td class="ps-4">Accantonamento per: {{ c.finalita_accantonamento }}</td><td class="text-end">€ {{ c.accantonamento|floatformat:"2g" }}</td></tr>{% endif %}
+  </table>
+  {% if c.relazione_generale or c.relazioni %}<div class="card-body">{% if c.relazione_generale %}<p>{{ c.relazione_generale|linebreaksbr }}</p>{% endif %}{% for e, testo in c.relazioni %}<p><strong>{{ e }}</strong>: {{ testo|linebreaksbr }}</p>{% endfor %}</div>{% endif %}
+</div>{% empty %}<div class="card"><div class="card-body text-secondary">Nessun rendiconto pubblicato.</div></div>{% endfor %}
+<p class="small text-secondary">Grazie a chi ci ha scelto: il contributo sostiene le attività di interesse generale dell'associazione.</p>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "pdf/base.html" %}
+{% load firme %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Rendiconto del contributo cinque per mille per macrovoce (schema del Mod. A, D.D. 257/2026) e relazione illustrativa
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Rendiconto del cinque per mille {{ c.anno }}{% endblock %}
+{% block stile %}
+  h1 { font-size: 13pt; margin: 0 0 4pt; text-align: center; }
+  h2 { font-size: 11.5pt; margin: 14pt 0 6pt; }
+  .sotto { text-align: center; font-size: 9pt; color: #444; margin-bottom: 10pt; }
+  table.dati { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 6pt 0; }
+  table.dati td, table.dati th { padding: 3pt 4pt; border-bottom: 0.5pt solid #ccc; text-align: left; vertical-align: top; }
+  table.dati .num { text-align: right; white-space: nowrap; }
+  table.dati tr.tot td { font-weight: bold; border-bottom: 1pt solid #333; }
+  .testo { font-size: 10.5pt; line-height: 1.45; }
+  .chiusura { margin-top: 24pt; display: flex; justify-content: space-between; align-items: flex-end; }
+{% endblock %}
+{% block contenuto %}
+<h1>Rendiconto della destinazione delle somme del cinque per mille</h1>
+<div class="sotto">Prospetto per macrovoci secondo lo schema del Mod. A (D.D. n. 257 del 15/10/2026); il modello ufficiale si compila con questi dati</div>
+<table class="dati">
+  <tr><td>Ente</td><td>{{ organizzazione.denominazione }}</td></tr>
+  {% if organizzazione.codice_fiscale %}<tr><td>Codice fiscale</td><td>{{ organizzazione.codice_fiscale }}</td></tr>{% endif %}
+  <tr><td>Sede</td><td>{{ organizzazione.indirizzo|default:"" }} {{ organizzazione.comune|default:"" }}</td></tr>
+  <tr><td>Anno finanziario</td><td>{{ c.anno }}</td></tr>
+  <tr><td>Data di percezione</td><td>{{ c.data_percezione|date:"d/m/Y" }}</td></tr>
+  <tr><td>Importo percepito</td><td>€ {{ c.importo|floatformat:"2g" }}</td></tr>
+</table>
+<table class="dati">
+  {% for k, etichetta, importo in voci %}<tr><td>{{ etichetta }}</td><td class="num">€ {{ importo|floatformat:"2g" }}</td></tr>{% endfor %}
+  <tr><td>5. Accantonamento{% if c.finalita_accantonamento %}: {{ c.finalita_accantonamento }}{% endif %}</td><td class="num">€ {{ c.accantonamento|floatformat:"2g" }}</td></tr>
+  <tr class="tot"><td>Totale</td><td class="num">€ {{ totale|floatformat:"2g" }}</td></tr>
+</table>
+{% if c.accantonamento %}<p class="testo">Accantonamento deliberato: {{ c.delibera|default:c.delibera_testo }}.</p>{% endif %}
+<h2>Relazione illustrativa</h2>
+<div class="testo">
+  {% if c.relazione_generale %}<p>{{ c.relazione_generale|linebreaksbr }}</p>{% endif %}
+  {% for k, etichetta, testo in relazioni %}{% if testo %}<p><strong>{{ etichetta }}.</strong> {{ testo|linebreaksbr }}</p>{% endif %}{% endfor %}
+  {% if c.accantonamento %}<p><strong>Accantonamento.</strong> {{ c.relazione_accantonamento|default:c.finalita_accantonamento|linebreaksbr }}</p>{% endif %}
+</div>
+<div class="chiusura">
+  <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{% if c.redatto_il %}{{ c.redatto_il|date:"d/m/Y" }}{% else %}{% now "d/m/Y" %}{% endif %}</div>
+  {% firme "presidente" %}
+</div>
+{% endblock %}

@@ -163,6 +163,8 @@ TESORERIA_LETTURA = [
     "tesoreria.view_mandato",
     "raccolte.view_raccolta",
     "raccolte.view_riga",
+    "cinquepermille.view_contributo",
+    "cinquepermille.view_imputazione",
 ]
 TESORERIA_GESTIONE = [
     *TESORERIA_LETTURA,
@@ -187,6 +189,10 @@ TESORERIA_GESTIONE = [
     "raccolte.change_riga",
     "raccolte.delete_riga",
     "raccolte.chiudi_raccolta",
+    "cinquepermille.add_contributo",
+    "cinquepermille.change_contributo",
+    "cinquepermille.add_imputazione",
+    "cinquepermille.delete_imputazione",
 ]
 
 PATRIMONIO_LETTURA = [
