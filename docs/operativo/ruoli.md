@@ -194,7 +194,10 @@ Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'ammi
 
 ### Patrimonio, attrezzature e DPI
 
-Attrezzature e DPI sono beni del patrimonio: valgono gli stessi permessi.
+Attrezzature e DPI sono beni del patrimonio: valgono gli stessi permessi. Anche per i **cimeli**
+(modulo facoltativo): chi consulta l'inventario vede schede e foto, chi inserisce e modifica i beni
+compila la scheda del cimelio e aggiunge o toglie le foto; la custodia delle armi la vede solo chi
+gestisce.
 
 | Ruolo | Consulta inventario, passaggi e DPI (ricevute e registri) | Inserisce, modifica, valuta, presta e registra uscite | Consegna, ritira e verifica i DPI | Passaggio di consegne |
 |---|---|---|---|---|

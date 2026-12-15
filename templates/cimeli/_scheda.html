@@ -1,0 +1,53 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Riquadro del cimelio nella pagina del bene: scheda storica, tutela, arma, foto
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+<div class="card mt-3">
+  <div class="card-header"><h2 class="card-title"><i class="ti ti-medal me-2"></i>Cimelio</h2>
+    <span class="badge ms-2 bg-{{ colore_cimelio }}-lt">{{ etichetta_cimelio }}</span>
+    {% if cimelio.arma %}<span class="badge ms-1 bg-red-lt"><i class="ti ti-alert-triangle me-1"></i>arma</span>{% endif %}
+    {% if cimelio.catalogo and bene.pubblico %}<span class="badge ms-1 bg-azure-lt">nel catalogo</span>{% endif %}
+    {% if perms.cimeli.change_schedacimelio %}<div class="card-actions"><a class="btn btn-sm" href="{% url 'cimeli:scheda' bene.pk %}"><i class="ti ti-pencil me-1"></i>Scheda</a></div>{% endif %}
+  </div>
+  <div class="card-body">
+    {% if not cimelio.pk %}<p class="text-secondary">Scheda storica non ancora compilata: datazione, provenienza e storia, iscrizioni, materiali e tutela si indicano con <em>Scheda</em>.</p>{% endif %}
+    {% if cimelio_protetto %}<div class="alert alert-warning py-2">Prestiti, esposizioni, vendite e donazioni richiedono gli estremi dell'autorizzazione della Soprintendenza (D.Lgs. 42/2004, artt. 48 e 56).{% if stato_cimelio == "da_verificare" %} Per sapere se il bene è libero si può chiedere la verifica dell'interesse culturale (art. 12).{% endif %}</div>
+    {% elif stato_cimelio == "da_datare" and cimelio.pk %}<div class="alert alert-info py-2">Indica l'anno di esecuzione (anche approssimato): serve a sapere se il cimelio ha più di 70 anni ed è tutelato.</div>
+    {% elif anni_tutela %}<p class="small text-secondary">Fra {{ anni_tutela }} anni{% if anni_tutela == 1 %} (l'anno prossimo){% endif %} supererà i 70 anni e sarà tutelato fino alla verifica.</p>{% endif %}
+    {% if cimelio.pk %}<div class="datagrid">
+      {% if cimelio.datazione or cimelio.anno %}<div class="datagrid-item"><div class="datagrid-title">Datazione</div><div class="datagrid-content">{{ cimelio.datazione|default:cimelio.anno }}</div></div>{% endif %}
+      {% if cimelio.autore %}<div class="datagrid-item"><div class="datagrid-title">Autore o manifattura</div><div class="datagrid-content">{{ cimelio.autore }}{% if cimelio.autore_vivente %} <span class="small text-secondary">(vivente)</span>{% endif %}</div></div>{% endif %}
+      {% if cimelio.appartenuto_a %}<div class="datagrid-item"><div class="datagrid-title">Appartenuto a</div><div class="datagrid-content">{{ cimelio.appartenuto_a }}</div></div>{% endif %}
+      {% if cimelio.materiali %}<div class="datagrid-item"><div class="datagrid-title">Materiali</div><div class="datagrid-content">{{ cimelio.materiali }}</div></div>{% endif %}
+      {% if cimelio.dimensioni %}<div class="datagrid-item"><div class="datagrid-title">Dimensioni</div><div class="datagrid-content">{{ cimelio.dimensioni }}</div></div>{% endif %}
+      <div class="datagrid-item"><div class="datagrid-title">Verifica dell'interesse culturale</div><div class="datagrid-content">{{ cimelio.get_tutela_display }}{% if cimelio.tutela_estremi %}<div class="small text-secondary">{{ cimelio.tutela_estremi }}{% if cimelio.tutela_data %} del {{ cimelio.tutela_data|date:"d/m/Y" }}{% endif %}</div>{% endif %}</div></div>
+      {% if cimelio.arma %}<div class="datagrid-item"><div class="datagrid-title">Arma</div><div class="datagrid-content">{{ cimelio.get_arma_display }}<div class="small text-secondary">{{ cimelio.arma_estremi }}</div>{% if perms.cimeli.change_schedacimelio and cimelio.arma_custodia %}<div class="small"><i class="ti ti-lock me-1"></i>{{ cimelio.arma_custodia }}</div>{% endif %}</div></div>{% endif %}
+    </div>
+    {% if cimelio.storia %}<h3 class="h4 mt-3">Provenienza e storia</h3><div>{{ cimelio.storia|linebreaks }}</div>{% endif %}
+    {% if cimelio.iscrizioni %}<h3 class="h4 mt-3">Iscrizioni, segni e marchi</h3><div>{{ cimelio.iscrizioni|linebreaksbr }}</div>{% endif %}
+    {% if cimelio.stato_conservazione %}<h3 class="h4 mt-3">Stato di conservazione</h3><div>{{ cimelio.stato_conservazione|linebreaksbr }}</div>{% endif %}
+    {% endif %}
+  </div>
+  <div class="card-header border-top"><h3 class="card-title">Foto</h3></div>
+  <div class="card-body">
+    <div class="row g-2">
+      {% for f in foto_cimelio %}<div class="col-6 col-md-4">
+        <a href="{% url 'cimeli:foto' f.pk %}" target="_blank" rel="noopener"><img class="img-fluid rounded" src="{% url 'cimeli:foto' f.pk %}" alt="{{ f.didascalia|default:bene.nome }}"></a>
+        <div class="small mt-1">{{ f.didascalia|default:"" }}{% if f.pubblica %} <span class="badge bg-azure-lt">pubblica</span>{% endif %}</div>
+        {% if perms.cimeli.change_fotocimelio or perms.cimeli.delete_fotocimelio %}<div class="d-flex gap-1 mt-1">
+          {% if perms.cimeli.change_fotocimelio %}<form method="post" action="{% url 'cimeli:foto_modifica' f.pk %}" class="d-flex gap-1 flex-fill" novalidate>{% csrf_token %}
+            <input class="form-control form-control-sm" name="didascalia" value="{{ f.didascalia }}" maxlength="200" aria-label="Didascalia">
+            <label class="form-check form-check-inline m-0 small" title="Pubblica"><input class="form-check-input" type="checkbox" name="pubblica"{% if f.pubblica %} checked{% endif %} data-invio-automatico><span class="form-check-label">pubbl.</span></label>
+            <button class="btn btn-sm btn-icon" type="submit" title="Salva"><i class="ti ti-check"></i></button></form>{% endif %}
+          {% if perms.cimeli.delete_fotocimelio %}<form method="post" action="{% url 'cimeli:foto_togli' f.pk %}" data-conferma="Togliere la foto?">{% csrf_token %}<button class="btn btn-sm btn-icon" type="submit" title="Togli"><i class="ti ti-trash"></i></button></form>{% endif %}
+        </div>{% endif %}
+      </div>{% empty %}<div class="col-12 text-secondary">Nessuna foto oltre a quella principale del bene. Aggiungi fronte, retro e particolari (iscrizioni, marchi, danni).</div>{% endfor %}
+    </div>
+    {% if perms.cimeli.add_fotocimelio %}<form method="post" action="{% url 'cimeli:foto_aggiungi' bene.pk %}" enctype="multipart/form-data" class="row g-2 align-items-end mt-2" novalidate>{% csrf_token %}
+      <div class="col-md-5">{{ form_foto_cimelio.file.as_field_group }}</div>
+      <div class="col-md-4">{{ form_foto_cimelio.didascalia.as_field_group }}</div>
+      <div class="col-md-3">{{ form_foto_cimelio.pubblica.as_field_group }}<button class="btn w-100" type="submit"><i class="ti ti-photo-plus me-1"></i>Aggiungi</button></div>
+    </form>{% endif %}
+  </div>
+</div>

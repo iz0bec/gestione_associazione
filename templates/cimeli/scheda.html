@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scheda storica del cimelio (datazione, storia, iscrizioni, tutela, arma, catalogo)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Scheda del cimelio – {{ bene }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'cimeli:elenco' %}">Cimeli</a> · <a href="{{ bene.get_absolute_url }}">{{ bene.codice }}</a></div>{% endblock %}
+{% block titolo_pagina %}Scheda del cimelio: {{ bene.nome }}{% endblock %}
+{% block contenuto %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <form method="post" class="card" novalidate>{% csrf_token %}
+      <div class="card-body">
+        {% for errore in form.non_field_errors %}<div class="alert alert-danger">{{ errore }}</div>{% endfor %}
+        <h3>Descrizione storica</h3>
+        <div class="row">
+          <div class="col-md-8">{{ form.datazione.as_field_group }}</div>
+          <div class="col-md-4">{{ form.anno.as_field_group }}</div>
+          <div class="col-md-8">{{ form.autore.as_field_group }}</div>
+          <div class="col-md-4">{{ form.autore_vivente.as_field_group }}</div>
+          <div class="col-12">{{ form.appartenuto_a.as_field_group }}</div>
+          <div class="col-12">{{ form.storia.as_field_group }}</div>
+          <div class="col-12">{{ form.iscrizioni.as_field_group }}</div>
+          <div class="col-md-7">{{ form.materiali.as_field_group }}</div>
+          <div class="col-md-5">{{ form.dimensioni.as_field_group }}</div>
+          <div class="col-12">{{ form.stato_conservazione.as_field_group }}</div>
+        </div>
+        <h3 class="mt-2">Tutela</h3>
+        <div class="row">
+          <div class="col-12">{{ form.tutela.as_field_group }}</div>
+          <div class="col-md-8">{{ form.tutela_estremi.as_field_group }}</div>
+          <div class="col-md-4">{{ form.tutela_data.as_field_group }}</div>
+        </div>
+        <h3 class="mt-2">Armi</h3>
+        <div class="row">
+          <div class="col-12">{{ form.arma.as_field_group }}</div>
+          <div class="col-12">{{ form.arma_estremi.as_field_group }}</div>
+          <div class="col-12">{{ form.arma_custodia.as_field_group }}</div>
+        </div>
+        <h3 class="mt-2">Catalogo</h3>
+        {{ form.catalogo.as_field_group }}
+      </div>
+      <div class="card-footer d-flex"><a class="btn btn-link" href="{{ bene.get_absolute_url }}">Annulla</a><button class="btn btn-primary ms-auto" type="submit"><i class="ti ti-device-floppy me-1"></i>Salva</button></div>
+    </form>
+  </div>
+  <div class="col-lg-5"><div class="card"><div class="card-body small">
+    <p>Le cose mobili di un'associazione senza scopo di lucro che hanno <strong>più di 70 anni</strong> e sono di autore non più vivente sono <strong>tutelate come beni culturali</strong> finché la Soprintendenza non ne verifica l'interesse (D.Lgs. 42/2004, artt. 10 e 12). Per questo serve l'<strong>anno</strong>, anche approssimato per eccesso.</p>
+    <p>Per un cimelio tutelato, prestiti ed esposizioni (art. 48) e vendite o donazioni (art. 56) richiedono l'autorizzazione: il gestionale chiede di indicarne gli estremi quando registri l'uscita.</p>
+    <p>Per le <strong>armi</strong> (anche antiche o disattivate) annota gli estremi della denuncia o del certificato di disattivazione; la <strong>custodia</strong> è riservata e non compare mai nelle pagine pubbliche. Sugli obblighi decide l'autorità di pubblica sicurezza, non il gestionale.</p>
+    <p class="mb-0">Il <strong>catalogo pubblico</strong> mostra i cimeli con la scheda pubblica attiva (nella modifica del bene) e questa casella: datazione, autore, materiali, testo pubblico e foto segnate come pubbliche. Mai valore, ubicazione, storia interna o dati delle armi.</p>
+  </div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Elenco dei cimeli con stato della tutela, armi e catalogo; registro in PDF
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Cimeli{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'patrimonio:inventario' %}">Patrimonio</a></div>{% endblock %}
+{% block titolo_pagina %}Cimeli{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <a class="btn" href="{% url 'catalogo_cimeli' %}" target="_blank" rel="noopener"><i class="ti ti-world me-1"></i>Catalogo pubblico</a>
+  <a class="btn" href="?{% if filtro %}filtro={{ filtro }}&amp;{% endif %}{% if q %}q={{ q|urlencode }}&amp;{% endif %}formato=pdf" target="_blank" data-stampa rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>Registro PDF</a>
+  {% if perms.patrimonio.add_bene %}<a class="btn btn-primary" href="{% url 'patrimonio:nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo bene</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+{% if protetti %}<div class="alert alert-warning">{{ protetti }} cimeli{% if protetti == 1 %}o{% endif %} tutelat{% if protetti == 1 %}o{% else %}i{% endif %} o in attesa di verifica: prestiti, esposizioni e uscite richiedono l'autorizzazione della Soprintendenza.</div>{% endif %}
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="d-flex flex-wrap gap-2 w-100" novalidate>
+      <input class="form-control w-auto flex-fill" type="search" name="q" value="{{ q }}" placeholder="Cerca per nome, datazione, persona, storia" aria-label="Cerca">
+      <select class="form-select w-auto" name="filtro" aria-label="Filtro" data-invio-automatico>{% for valore, etichetta in filtri %}<option value="{{ valore }}"{% if valore == filtro %} selected{% endif %}>{{ etichetta }}</option>{% endfor %}</select>
+      <button class="btn" type="submit"><i class="ti ti-search me-1"></i>Cerca</button>
+    </form>
+  </div>
+  <div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>Inventario</th><th>Cimelio</th><th>Datazione</th><th>Tutela</th><th>Foto</th></tr></thead>
+    <tbody>{% for b in righe %}<tr>
+      <td class="text-nowrap"><a href="{{ b.get_absolute_url }}">{{ b.codice }}</a></td>
+      <td>{{ b.nome }} <span class="small text-secondary">· {{ b.categoria }}</span>{% if b.scheda_c.arma %} <span class="badge bg-red-lt">arma</span>{% endif %}{% if b.scheda_c.catalogo and b.pubblico %} <span class="badge bg-azure-lt">catalogo</span>{% endif %}{% if b.scheda_c.appartenuto_a %}<div class="small text-secondary">{{ b.scheda_c.appartenuto_a }}</div>{% endif %}</td>
+      <td>{{ b.scheda_c.datazione|default:b.scheda_c.anno|default:"—" }}</td>
+      <td><span class="badge bg-{{ b.colore_c }}-lt">{{ b.etichetta_c }}</span></td>
+      <td>{{ b.n_foto|default:"—" }}</td>
+    </tr>{% empty %}<tr><td colspan="5" class="text-secondary">Nessun cimelio. Sono cimeli i beni delle categorie segnate «cimeli» (Patrimonio → Categorie): bandiere, medaglie, cimeli e reperti storici.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-footer small text-secondary">«Oltre 70 anni»: le cose di autore non più vivente eseguite da più di 70 anni sono tutelate finché la Soprintendenza non ne verifica l'interesse culturale (D.Lgs. 42/2004, art. 12). «Da datare»: manca l'anno, non si sa se sono tutelate.</div>
+</div>
+{% endblock %}

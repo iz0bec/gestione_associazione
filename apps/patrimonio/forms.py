@@ -85,6 +85,7 @@ class UscitaForm(StileMixin, forms.ModelForm):
             "condizioni",
             "restituzione_prevista",
             "importo",
+            "autorizzazione",
         ]
         widgets = {
             "data": CampoData,
@@ -131,7 +132,14 @@ class PassaggioForm(StileMixin, forms.ModelForm):
 class CategoriaForm(StileMixin, forms.ModelForm):
     class Meta:
         model = CategoriaBene
-        fields = ["nome", "ordine", "dpi"]
+        fields = ["nome", "ordine", "dpi", "cimeli"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.core import moduli
+
+        if not moduli.attivo("cimeli"):
+            del self.fields["cimeli"]
 
 
 # --- dispositivi di protezione individuale ------------------------------------------------------

@@ -81,7 +81,8 @@ def valuta(bene, utente, *, data, valore, metodo, note=""):
 
 @transaction.atomic
 def registra_uscita(bene, utente, *, tipo, data, motivo, controparte=None, controparte_testo="",
-                    condizioni="", restituzione_prevista=None, importo=Decimal("0")):  # fmt: skip
+                    condizioni="", restituzione_prevista=None, importo=Decimal("0"),
+                    autorizzazione=""):  # fmt: skip
     bene = Bene.objects.select_for_update().get(pk=bene.pk)
     if not bene.in_patrimonio:
         raise OperazioneNonValida("Il bene non è più nel patrimonio.")
@@ -103,13 +104,17 @@ def registra_uscita(bene, utente, *, tipo, data, motivo, controparte=None, contr
         raise OperazioneNonValida(
             "Il DPI è ancora consegnato a dei volontari: registrare prima le restituzioni."
         )
+    from apps.cimeli.servizi import controlla_uscita
+
+    controlla_uscita(bene, tipo, autorizzazione)
     if controparte and not controparte_testo:
         controparte_testo = controparte.nome_completo
     u = Uscita.objects.create(
         bene=bene, tipo=tipo, data=data, motivo=motivo.strip(), controparte=controparte,
         controparte_testo=controparte_testo, condizioni=condizioni,
         restituzione_prevista=restituzione_prevista if tipo == Uscita.Tipo.PRESTITO else None,
-        importo=importo or Decimal("0"), creato_da=utente, modificato_da=utente,
+        importo=importo or Decimal("0"), autorizzazione=(autorizzazione or "").strip(),
+        creato_da=utente, modificato_da=utente,
     )  # fmt: skip
     bene.stato = Bene.Stato.IN_PRESTITO if tipo == Uscita.Tipo.PRESTITO else Bene.Stato.USCITO
     bene.modificato_da = utente

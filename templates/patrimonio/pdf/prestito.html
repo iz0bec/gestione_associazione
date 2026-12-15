@@ -1,0 +1,41 @@
+{% extends "pdf/base.html" %}
+{% load firme %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Verbale di consegna di un bene in prestito (anche per esposizioni), da firmare alla consegna e alla restituzione
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Verbale di prestito{% endblock %}
+{% block stile %}
+  h1 { font-size: 15pt; margin: 0 0 10pt; }
+  table.dati { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin-bottom: 12pt; }
+  table.dati th { text-align: left; width: 30%; font-weight: normal; color: #444; padding: 3pt 0; vertical-align: top; }
+  table.dati td { padding: 3pt 0; }
+  .testo { font-size: 10.5pt; line-height: 1.45; }
+  .chiusura { margin-top: 26pt; display: flex; justify-content: space-between; align-items: flex-end; }
+  .rientro { margin-top: 30pt; border-top: 0.5pt solid #999; padding-top: 8pt; font-size: 10.5pt; }
+{% endblock %}
+{% block contenuto %}
+<h1>Verbale di consegna in prestito</h1>
+<table class="dati">
+  <tr><th>Bene</th><td><strong>{{ bene.nome }}</strong> ({{ bene.codice }}){% if bene.quantita > 1 %} · {{ bene.quantita }} pezzi{% endif %}</td></tr>
+  <tr><th>Categoria</th><td>{{ bene.categoria }}</td></tr>
+  {% if cimelio.pk %}{% if cimelio.datazione or cimelio.anno %}<tr><th>Datazione</th><td>{{ cimelio.datazione|default:cimelio.anno }}</td></tr>{% endif %}
+  {% if cimelio.stato_conservazione %}<tr><th>Stato di conservazione</th><td>{{ cimelio.stato_conservazione|linebreaksbr }}</td></tr>{% endif %}{% endif %}
+  <tr><th>Condizioni alla consegna</th><td>{{ bene.get_conservazione_display }}</td></tr>
+  <tr><th>Prestato a</th><td>{{ u.controparte_testo }}</td></tr>
+  <tr><th>Motivo</th><td>{{ u.motivo }}</td></tr>
+  <tr><th>Dal</th><td>{{ u.data|date:"d/m/Y" }}{% if u.restituzione_prevista %}, restituzione prevista entro il {{ u.restituzione_prevista|date:"d/m/Y" }}{% endif %}</td></tr>
+  {% if u.condizioni %}<tr><th>Condizioni del prestito</th><td>{{ u.condizioni|linebreaksbr }}</td></tr>{% endif %}
+  {% if u.autorizzazione %}<tr><th>Autorizzazione</th><td>{{ u.autorizzazione }}</td></tr>{% endif %}
+</table>
+<div class="testo">
+  <p>Chi riceve il bene dichiara di averlo trovato nelle condizioni sopra descritte e si impegna a custodirlo con diligenza, a non cederlo ad altri, a non modificarlo o restaurarlo, a segnalare subito danni o smarrimento e a restituirlo nel termine indicato o a richiesta di {{ organizzazione.denominazione }}.</p>
+  {% if cimelio_protetto %}<p>Il bene è un cimelio tutelato come bene culturale (D.Lgs. 22 gennaio 2004 n. 42): il prestito avviene alle condizioni dell'autorizzazione indicata.</p>{% endif %}
+</div>
+<div class="chiusura">
+  <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{{ u.data|date:"d/m/Y" }}<br><br>Chi riceve: ______________________</div>
+  {% firme "presidente" giorno=u.data %}
+</div>
+<div class="rientro">Restituito il ____/____/________ in condizioni: ______________________________________________<br><br>Firma di chi restituisce ______________________ &nbsp;&nbsp; Firma di chi riceve ______________________</div>
+{% endblock %}

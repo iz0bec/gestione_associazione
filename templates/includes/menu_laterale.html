@@ -135,6 +135,11 @@
           <a class="nav-link" href="{% url 'patrimonio:dpi' %}"><span class="nav-link-icon"><i class="ti ti-shield-half"></i></span><span class="nav-link-title">Attrezzature e DPI</span></a>
         </li>
         {% endif %}
+        {% if perms.cimeli.view_schedacimelio %}
+        <li data-gruppo-voce="amministrazione" class="nav-item{% if nome == 'cimeli' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'cimeli:elenco' %}"><span class="nav-link-icon"><i class="ti ti-medal"></i></span><span class="nav-link-title">Cimeli</span></a>
+        </li>
+        {% endif %}
         {% if perms.magazzino.view_articolo %}
         <li data-gruppo-voce="amministrazione" class="nav-item{% if nome == 'magazzino' %} active{% endif %}">
           <a class="nav-link" href="{% url 'magazzino:scorte' %}"><span class="nav-link-icon"><i class="ti ti-packages"></i></span><span class="nav-link-title">Scorte</span></a>

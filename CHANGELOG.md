@@ -5,6 +5,20 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Cimeli** (modulo facoltativo, *spento di base*): **scheda storica** dei beni delle categorie
+  segnate «cimeli» (datazione e anno, autore o manifattura, appartenuto a, provenienza e storia,
+  iscrizioni, materiali, dimensioni, stato di conservazione) con **più foto** e didascalie; **stato
+  della tutela** come beni culturali calcolato (oltre 70 anni e autore non vivente: tutelato fino alla
+  verifica; verifica in corso, dichiarato, escluso; da datare) secondo il D.Lgs. 42/2004; **prestiti,
+  vendite, donazioni e dismissioni** di un cimelio tutelato chiedono gli **estremi dell'autorizzazione**
+  della Soprintendenza; **armi** storiche o disattivate con estremi della denuncia o del certificato e
+  **custodia riservata**; elenco con filtri e **registro PDF**; **catalogo pubblico** (`/cimeli/`) e
+  scheda pubblica con datazione e foto pubbliche, mai valori, ubicazioni o dati delle armi.
+- **Verbale di prestito** in PDF per qualsiasi bene del patrimonio (condizioni, autorizzazione, firme e
+  spazio per la restituzione).
+
 ## [1.19.0] - 2026-12-14
 
 ### Aggiunto

@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "apps.volontariato",
     "apps.presenze",
     "apps.magazzino",
+    "apps.cimeli",
     "apps.privacy",
     "apps.migrazione",
     "apps.api",

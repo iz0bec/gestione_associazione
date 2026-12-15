@@ -1,0 +1,22 @@
+{% extends "layouts/pubblico.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Catalogo pubblico dei cimeli (solo dati scelti per la pubblicazione)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Cimeli{% endblock %}
+{% block contenuto %}
+<h1 class="h2">I nostri cimeli</h1>
+<div class="row row-cards">
+  {% for b in beni %}{% ifchanged b.categoria %}<div class="col-12"><h2 class="h3 mt-2 mb-0">{{ b.categoria }}</h2></div>{% endifchanged %}
+  <div class="col-sm-6"><a class="card card-link h-100" href="{% url 'bene_pubblico' b.token %}">
+    {% if b.prima_foto %}<img class="card-img-top" src="{% url 'cimelio_foto' b.prima_foto.token %}" alt="{{ b.nome }}">{% elif b.foto and b.foto_pubblica %}<img class="card-img-top" src="{% url 'bene_pubblico_foto' b.token %}" alt="{{ b.nome }}">{% endif %}
+    <div class="card-body">
+      <h3 class="card-title mb-1">{{ b.nome }}</h3>
+      {% if b.cimelio.datazione or b.cimelio.anno %}<div class="text-secondary small">{{ b.cimelio.datazione|default:b.cimelio.anno }}</div>{% endif %}
+      {% if b.descrizione_pubblica %}<p class="mt-2 mb-0">{{ b.descrizione_pubblica|truncatewords:40 }}</p>{% endif %}
+    </div>
+  </a></div>
+  {% empty %}<div class="col-12"><div class="card"><div class="card-body text-secondary">Il catalogo è in preparazione.</div></div></div>{% endfor %}
+</div>
+{% endblock %}

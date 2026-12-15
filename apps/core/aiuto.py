@@ -65,6 +65,7 @@ PAGINE_PER_SEZIONE = {
     "patrimonio:dpi_ricevuta": "attrezzature",
     "patrimonio:dpi_documento": "attrezzature",
     "magazzino": "scorte",
+    "cimeli": "cimeli",
     "documenti": "documenti",
     "calendario": "calendario",
     "eventi": "eventi",

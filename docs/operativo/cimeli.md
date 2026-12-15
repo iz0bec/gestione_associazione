@@ -1,0 +1,102 @@
+<!--
+******************************************************
+* Progetto:    Gestione Associazione
+* Autore:      Bartolomeo Santoro aka IZ0BEC
+* Email:       info@iz0bec.info
+* Descrizione: Manuale operativo dei cimeli: scheda storica, tutela come beni culturali,
+*              autorizzazioni per prestiti e uscite, armi, foto, catalogo pubblico
+* Licenza:     CC0 1.0 Universal (pubblico dominio)
+* SPDX-License-Identifier: CC0-1.0
+******************************************************
+-->
+
+# Cimeli
+
+Bandiere, labari, medaglie, uniformi, documenti, fotografie e armi storiche sono la parte più
+preziosa del patrimonio di un'associazione combattentistica. Il modulo **Cimeli** aggiunge ai beni del
+[Patrimonio](patrimonio.md) una **scheda storica**, lo **stato della tutela** come beni culturali,
+più **foto** e un **catalogo pubblico**.
+
+Il modulo è **facoltativo e spento di base**: si accende in *Sistema → Organizzazione → Moduli
+facoltativi* (serve anche il Patrimonio acceso). Spegnendolo i dati restano.
+
+## Quali beni sono cimeli
+
+Sono cimeli i beni delle categorie segnate **«cimeli»** in *Patrimonio → Categorie*. Di base lo sono
+«Bandiere, labari e gagliardetti», «Cimeli e reperti storici» e «Medaglie e decorazioni»; si può
+segnare qualsiasi altra categoria (ad esempio «Documenti, fotografie e archivio»).
+
+Il cimelio resta un bene dell'inventario: numero, valore, ubicazione, valutazioni, prestiti, uscite e
+QR sono quelli del Patrimonio. La pagina del bene mostra in più il riquadro **Cimelio**.
+
+## La scheda del cimelio
+
+Dal riquadro *Cimelio* → **Scheda**:
+
+| Campo | Cosa scrivere |
+|---|---|
+| Datazione | Come si conosce: «1915-1918», «circa 1940» |
+| Anno di esecuzione | L'anno **più recente** possibile: serve a calcolare i 70 anni |
+| Autore o manifattura | Chi lo ha fatto; «autore vivente» se è il caso |
+| Appartenuto a | Persona, reparto o ente |
+| Provenienza e storia | Come è arrivato all'associazione, donatore, vicende, fonti |
+| Iscrizioni, segni e marchi | Ricami, incisioni, timbri, marchi di fabbrica |
+| Materiali, dimensioni, stato di conservazione | Danni, lacune, restauri |
+
+Le **foto** si aggiungono sotto la scheda (fronte, retro, particolari): vengono ridimensionate e
+private dei dati di posizione. Ogni foto ha una didascalia e può essere **pubblica**.
+
+## La tutela come bene culturale
+
+Le cose mobili di un ente privato senza scopo di lucro, di autore non più vivente ed eseguite da
+**oltre 70 anni**, sono **tutelate** dal Codice dei beni culturali finché la Soprintendenza non ne
+verifica l'interesse culturale (D.Lgs. 42/2004, artt. 10 e 12). Il gestionale calcola lo stato:
+
+| Stato | Quando |
+|---|---|
+| **Oltre 70 anni: tutelato fino alla verifica** | anno di esecuzione più vecchio di 70 anni, verifica non chiesta |
+| **Verifica in corso** | la richiesta è stata presentata alla Soprintendenza |
+| **Bene culturale dichiarato** | la verifica ha riconosciuto l'interesse |
+| **Non soggetto a tutela** | meno di 70 anni, autore vivente o interesse escluso |
+| **Da datare** | manca l'anno: non si sa |
+
+Per verifica in corso, dichiarazione o esclusione si annotano gli **estremi** (protocollo o
+provvedimento) e la data.
+
+**Prestiti e uscite.** Per un cimelio tutelato o in attesa di verifica, quando si registra un
+**prestito** (anche per una mostra o una cerimonia), una **vendita**, una **donazione** o una
+**dismissione**, il gestionale chiede gli **estremi dell'autorizzazione** della Soprintendenza (art. 48
+per prestiti ed esposizioni, art. 56 per le alienazioni) o il motivo per cui non serve. Il gestionale
+non decide se l'autorizzazione serve: chiede di annotarlo. Smarrimenti e furti non chiedono nulla.
+
+Per ogni prestito si stampa il **verbale di prestito** (dallo storico del bene, «verbale»): bene,
+condizioni alla consegna, a chi, motivo, restituzione prevista, autorizzazione, firme, e lo spazio
+per la restituzione. Vale per tutti i beni, non solo per i cimeli.
+
+## Armi storiche o disattivate
+
+Se il cimelio è un'arma (antica o storica, disattivata, altra o parte d'arma) si annotano gli
+**estremi della denuncia** di detenzione o del **certificato di disattivazione** del Banco nazionale di
+prova (se mancano, scrivere «da regolarizzare»). La **custodia** (dove e come è conservata) è
+riservata: la vedono solo gli operatori che gestiscono i cimeli, non compare mai nella scheda pubblica
+né nel catalogo. Gli obblighi li stabilisce l'autorità di pubblica sicurezza, non il gestionale.
+
+## Elenco e registro
+
+**Cimeli** nel menu mostra i cimeli nel patrimonio con datazione, stato della tutela e numero di foto.
+Si cerca per nome, datazione, persona o storia e si filtra: tutelati o da verificare, da datare, armi,
+nel catalogo. **Registro PDF** stampa l'elenco filtrato con provenienza, iscrizioni, tutela e armi.
+
+## Catalogo pubblico
+
+All'indirizzo **`/cimeli/`** dell'installazione c'è il **catalogo** dei cimeli, senza accesso. Un
+cimelio compare se ha la **scheda pubblica** attiva (modifica del bene) e la casella **«nel catalogo»**
+nella scheda del cimelio. Il catalogo e la scheda pubblica (QR) mostrano nome, categoria, datazione,
+autore, appartenuto a, materiali, dimensioni, testo pubblico e le foto pubbliche: **mai** valore,
+ubicazione, storia interna, dati della tutela o delle armi. Il collegamento si può mettere sul sito
+dell'associazione.
+
+## Chi può fare cosa
+
+Chi consulta il Patrimonio vede i cimeli; chi inserisce e modifica i beni compila la scheda e gestisce
+le foto. Vedi [Ruoli](ruoli.md).

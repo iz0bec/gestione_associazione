@@ -35,10 +35,15 @@ FACOLTATIVI = [
     ("magazzino", "Scorte",
      "Magazzino del materiale di consumo: luoghi, articoli, lotti con scadenza, carichi e "
      "scarichi, acquisti in prima nota, conte, delegato al magazzino."),
+    ("cimeli", "Cimeli",
+     "Scheda storica dei cimeli del Patrimonio (datazione, storia, iscrizioni, più foto), "
+     "tutela come beni culturali, armi storiche, catalogo pubblico. Richiede il Patrimonio."),
 ]  # fmt: skip
 # moduli nuovi spenti finché l'ente non li accende (Sistema → Organizzazione)
-SPENTI_DI_BASE = ["magazzino"]
+SPENTI_DI_BASE = ["magazzino", "cimeli"]
 ETICHETTE = [m[0] for m in FACOLTATIVI]
+# moduli che funzionano solo dentro un altro: spento quello, sono spenti anche loro
+RICHIEDE = {"cimeli": "patrimonio"}
 
 # lavori periodici (manage.py pianificatore) che appartengono a un modulo facoltativo
 LAVORI = {
@@ -61,7 +66,8 @@ def spenti():
     cache sull'utente, vedi Utente.has_perm)."""
     from .models import Organizzazione
 
-    return set(Organizzazione.corrente().moduli_spenti or []) & set(ETICHETTE)
+    off = set(Organizzazione.corrente().moduli_spenti or []) & set(ETICHETTE)
+    return off | {m for m, base in RICHIEDE.items() if base in off}
 
 
 def attivo(app_label):

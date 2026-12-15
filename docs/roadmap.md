@@ -264,7 +264,7 @@ Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, n
   - D2 consegna al volontario con ricevuta firmata e restituzione (III cat.: addestramento dalle qualifiche);
   - D3 verifiche e manutenzioni con esito e registro stampabile;
   - D4 scadenze e verifiche scadute; DPI scaduto o non idoneo non consegnabile.
-- **Cimeli** (Patrimonio):
+- ✅ **Cimeli** (Patrimonio, modulo facoltativo, 15/12/2026):
   - C1 scheda del cimelio (datazione, provenienza e storia, iscrizioni, materiali, più foto);
   - C2 tutela (oltre 70 anni, verifica dell'interesse culturale, avviso su prestiti e uscite);
   - C3 armi storiche o disattivate (estremi della denuncia, custodia riservata);

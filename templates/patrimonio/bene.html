@@ -88,11 +88,12 @@
       </div>
     </div>
     {% endif %}
+    {% if cimelio %}{% include "cimeli/_scheda.html" %}{% endif %}
     <div class="card mt-3">
       <div class="card-header"><h2 class="card-title"><i class="ti ti-history me-2"></i>Valutazioni, prestiti e uscite</h2></div>
       <div class="list-group list-group-flush">
         {% for v in bene.valutazioni.all %}<div class="list-group-item"><i class="ti ti-scale me-2 text-secondary"></i>{{ v.data|date:"d/m/Y" }} · {{ v.get_metodo_display }}: <strong>{{ v.valore|floatformat:"2g" }} €</strong>{% if v.note %} · {{ v.note }}{% endif %}</div>{% endfor %}
-        {% for u in uscite %}<div class="list-group-item"><i class="ti ti-arrow-forward me-2 text-secondary"></i>{{ u.data|date:"d/m/Y" }} · <strong>{{ u.get_tipo_display }}</strong>{% if u.controparte_testo %} a {{ u.controparte_testo }}{% endif %}: {{ u.motivo }}{% if u.importo %} ({{ u.importo|floatformat:"2g" }} €){% endif %}{% if u.restituito_il %}<div class="small text-secondary">restituito il {{ u.restituito_il|date:"d/m/Y" }} · {{ u.get_rientro_display|lower }}{% if u.note_rientro %} · {{ u.note_rientro }}{% endif %}</div>{% endif %}</div>{% endfor %}
+        {% for u in uscite %}<div class="list-group-item"><i class="ti ti-arrow-forward me-2 text-secondary"></i>{{ u.data|date:"d/m/Y" }} · <strong>{{ u.get_tipo_display }}</strong>{% if u.controparte_testo %} a {{ u.controparte_testo }}{% endif %}: {{ u.motivo }}{% if u.importo %} ({{ u.importo|floatformat:"2g" }} €){% endif %}{% if u.tipo == "prestito" %} <a class="small" href="{% url 'patrimonio:prestito_pdf' u.pk %}" target="_blank" rel="noopener" data-stampa><i class="ti ti-file-type-pdf"></i> verbale</a>{% endif %}{% if u.autorizzazione %}<div class="small text-secondary">autorizzazione: {{ u.autorizzazione }}</div>{% endif %}{% if u.restituito_il %}<div class="small text-secondary">restituito il {{ u.restituito_il|date:"d/m/Y" }} · {{ u.get_rientro_display|lower }}{% if u.note_rientro %} · {{ u.note_rientro }}{% endif %}</div>{% endif %}</div>{% endfor %}
         {% if not uscite and not bene.valutazioni.exists %}<div class="list-group-item text-secondary">Nessuna valutazione o uscita.</div>{% endif %}
       </div>
     </div>
@@ -133,8 +134,9 @@
         <div class="col-md-8" data-valori="prestito">{{ form_uscita.condizioni.as_field_group }}</div>
         <div class="col-md-4" data-valori="prestito">{{ form_uscita.restituzione_prevista.as_field_group }}</div>
         <div class="col-md-4" data-valori="vendita">{{ form_uscita.importo.as_field_group }}</div>
+        {% if cimelio_protetto %}<div class="col-12"><div class="alert alert-warning py-2 mb-2">Cimelio tutelato ({{ etichetta_cimelio }}): per prestito, vendita, donazione o dismissione indica gli estremi dell'autorizzazione della Soprintendenza o il motivo per cui non serve.</div>{{ form_uscita.autorizzazione.as_field_group }}</div>{% endif %}
       </div>
-      <p class="small text-secondary mb-0">Le uscite diverse dal prestito sono definitive: il bene resta nell'inventario come «uscito». Una vendita va registrata anche in tesoreria.</p>
+      <p class="small text-secondary mb-0">Le uscite diverse dal prestito sono definitive: il bene resta nell'inventario come «uscito». Una vendita va registrata anche in tesoreria. Per un prestito si stampa il <strong>verbale</strong> dallo storico.</p>
     </div>
     <div class="modal-footer"><button type="submit" class="btn btn-primary">Registra</button></div>
   </form></div></div>

@@ -1,0 +1,31 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Registro dei cimeli: datazione, provenienza, tutela, armi (custodia solo per chi gestisce)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Registro dei cimeli{% endblock %}
+{% block stile %}
+  @page { size: A4 landscape; }
+  h1 { font-size: 15pt; margin: 0 0 4pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  th, td { border-bottom: 0.5pt solid #999; padding: 3pt 4pt; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  .piccolo { color: #555; }
+{% endblock %}
+{% block contenuto %}
+<h1>Registro dei cimeli{% if filtro and filtro != "Tutti" %} – {{ filtro|lower }}{% endif %}</h1>
+<p class="piccolo">{{ righe|length }} cimeli al {% now "d/m/Y" %}</p>
+<table>
+  <thead><tr><th>Inventario</th><th>Cimelio</th><th>Datazione e autore</th><th>Provenienza e storia</th><th>Iscrizioni e materiali</th><th>Tutela</th>{% if custodia %}<th>Arma e custodia</th>{% else %}<th>Arma</th>{% endif %}</tr></thead>
+  <tbody>{% for b in righe %}<tr>
+    <td>{{ b.codice }}</td>
+    <td><strong>{{ b.nome }}</strong><div class="piccolo">{{ b.categoria }}{% if b.quantita > 1 %} · {{ b.quantita }} pezzi{% endif %}</div></td>
+    <td>{{ b.scheda_c.datazione|default:b.scheda_c.anno|default:"—" }}{% if b.scheda_c.autore %}<div class="piccolo">{{ b.scheda_c.autore }}</div>{% endif %}</td>
+    <td>{% if b.scheda_c.appartenuto_a %}{{ b.scheda_c.appartenuto_a }}. {% endif %}{{ b.scheda_c.storia|truncatewords:40 }}{% if b.provenienza_testo %}<div class="piccolo">{{ b.get_acquisizione_display }}: {{ b.provenienza_testo }}</div>{% endif %}</td>
+    <td>{{ b.scheda_c.iscrizioni|truncatewords:20 }}{% if b.scheda_c.materiali %}<div class="piccolo">{{ b.scheda_c.materiali }}{% if b.scheda_c.dimensioni %} · {{ b.scheda_c.dimensioni }}{% endif %}</div>{% endif %}</td>
+    <td>{{ b.etichetta_c }}{% if b.scheda_c.tutela_estremi %}<div class="piccolo">{{ b.scheda_c.tutela_estremi }}</div>{% endif %}</td>
+    <td>{% if b.scheda_c.arma %}{{ b.scheda_c.get_arma_display }}<div class="piccolo">{{ b.scheda_c.arma_estremi }}{% if custodia and b.scheda_c.arma_custodia %} · {{ b.scheda_c.arma_custodia }}{% endif %}</div>{% else %}—{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="7">Nessun cimelio.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

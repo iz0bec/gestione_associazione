@@ -106,6 +106,10 @@ DB di sviluppo: `compose.dev.yaml` (Docker, 127.0.0.1:55432) oppure cluster loca
   `protocollo.servizi.registra_storico` (numero originale, sequenza allineata).
 - Aiuto in linea: `apps/core/aiuto.py` mostra `docs/operativo/*.md` (pulsante ? della barra);
   la pagina di ogni sezione si sceglie in `PAGINE_PER_SEZIONE` (namespace o namespace:vista).
+- Cimeli (`apps/cimeli`, modulo facoltativo spento di base): scheda `SchedaCimelio` dei beni con categoria
+  `cimeli=True`; stato della tutela solo da `cimeli.servizi.stato_tutela` (70 anni, D.Lgs. 42/2004);
+  `patrimonio.servizi.registra_uscita` chiama `controlla_uscita` (autorizzazione per i tutelati);
+  custodia delle armi mai nelle pagine pubbliche; catalogo pubblico `/cimeli/`.
 - Scorte (`apps/magazzino`, modulo facoltativo spento di base): materiale di consumo, mai beni con
   numero di inventario; giacenze solo calcolate dai movimenti, operazioni solo da `magazzino.servizi`
   (mai cancellare: `annulla`); acquisti → proposta di prima nota registrata dalla tesoreria

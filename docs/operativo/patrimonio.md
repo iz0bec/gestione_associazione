@@ -60,6 +60,13 @@ casuale che non si può indovinare; disattivando la scheda pubblica il QR smette
 **Altro → Etichette con QR**: foglio A4 di etichette (con il QR per i beni con scheda pubblica, solo il
 numero per gli altri) da stampare e applicare.
 
+## Cimeli
+
+Per bandiere, medaglie, uniformi e armi storiche il modulo facoltativo **Cimeli** aggiunge la scheda
+storica, la tutela come beni culturali (oltre 70 anni), più foto e il catalogo pubblico: vedi
+[Cimeli](cimeli.md). Il **verbale di prestito** si stampa per qualsiasi bene dallo storico, alla voce
+del prestito.
+
 ## Attrezzature e DPI
 
 Caschi, giacche, radio, tende, generatori, DAE: sono beni dell'inventario con una **scheda** in più

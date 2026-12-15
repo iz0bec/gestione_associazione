@@ -24,6 +24,7 @@ urlpatterns = [
     path("<int:pk>/valutazione/", views.ValutazioneView.as_view(), name="valutazione"),
     path("<int:pk>/uscita/", views.UscitaView.as_view(), name="uscita"),
     path("<int:pk>/restituzione/", views.RestituzioneView.as_view(), name="restituzione"),
+    path("prestiti/<int:pk>.pdf", views.VerbalePrestitoView.as_view(), name="prestito_pdf"),
     path("passaggi/", views.PassaggiView.as_view(), name="passaggi"),
     path("passaggi/nuovo/", views.PassaggioNuovoView.as_view(), name="passaggio_nuovo"),
     path("passaggi/<int:pk>.pdf", views.PassaggioPdfView.as_view(), name="passaggio_pdf"),

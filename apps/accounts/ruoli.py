@@ -185,6 +185,8 @@ PATRIMONIO_LETTURA = [
     "patrimonio.view_bene",
     "patrimonio.view_categoriabene",
     "patrimonio.view_passaggioconsegne",
+    "cimeli.view_schedacimelio",
+    "cimeli.view_fotocimelio",
 ]
 PATRIMONIO_GESTIONE = [
     *PATRIMONIO_LETTURA,
@@ -196,6 +198,11 @@ PATRIMONIO_GESTIONE = [
     "patrimonio.add_categoriabene",
     "patrimonio.change_categoriabene",
     "patrimonio.add_passaggioconsegne",
+    "cimeli.add_schedacimelio",
+    "cimeli.change_schedacimelio",
+    "cimeli.add_fotocimelio",
+    "cimeli.change_fotocimelio",
+    "cimeli.delete_fotocimelio",
 ]
 
 SCORTE_LETTURA = [

@@ -182,7 +182,25 @@ class BeneView(PermessoMixin, DetailView):
                     and stato in dpi.NON_CONSEGNABILI),
                 form_verifica=VerificaDPIForm(prefix="ver", initial={"data": date.today()}),
             )  # fmt: skip
+        ctx.update(contesto_cimelio(b))
         return ctx
+
+
+def contesto_cimelio(b):
+    """Scheda del cimelio per la pagina del bene (vuoto se non è un cimelio o modulo spento)."""
+    from apps.cimeli import servizi as cimeli
+    from apps.cimeli.forms import FotoCimelioForm
+
+    if not cimeli.e_cimelio(b):
+        return {}
+    s = cimeli.scheda(b)
+    stato = cimeli.stato_tutela(s)
+    return {
+        "cimelio": s, "stato_cimelio": stato, "etichetta_cimelio": cimeli.ETICHETTE[stato],
+        "colore_cimelio": cimeli.COLORI[stato], "cimelio_protetto": stato in cimeli.PROTETTI,
+        "anni_tutela": cimeli.anni_alla_tutela(s), "foto_cimelio": list(b.foto_cimelio.all()),
+        "form_foto_cimelio": FotoCimelioForm(prefix="fc"),
+    }  # fmt: skip
 
 
 class _BeneFormMixin:
@@ -251,6 +269,22 @@ class UscitaView(_AzioneBeneView):
             raise ValidationError([m for errori in form.errors.values() for m in errori])
         u = servizi.registra_uscita(b, request.user, **form.cleaned_data)
         messages.success(request, f"{u.get_tipo_display()} registrato.")
+
+
+class VerbalePrestitoView(PermessoMixin, View):
+    """Verbale di consegna di un bene in prestito (anche per esposizioni), da firmare."""
+
+    permission_required = "patrimonio.view_bene"
+
+    def get(self, request, pk):
+        u = get_object_or_404(
+            Uscita.objects.select_related("bene", "bene__categoria", "controparte"),
+            pk=pk, tipo=Uscita.Tipo.PRESTITO,
+        )  # fmt: skip
+        return risposta_pdf("patrimonio/pdf/prestito.html", {
+            "u": u, "bene": u.bene, "organizzazione": Organizzazione.corrente(),
+            **contesto_cimelio(u.bene),
+        }, f"prestito_{u.bene.numero}_{u.data:%Y%m%d}.pdf")  # fmt: skip
 
 
 class RestituzioneView(_AzioneBeneView):
@@ -412,6 +446,11 @@ class BenePubblicoView(TemplateView):
         )
         ctx["bene"] = b
         ctx["organizzazione"] = Organizzazione.corrente()
+        from apps.cimeli import servizi as cimeli
+
+        if cimeli.attivo() and hasattr(b, "cimelio"):
+            ctx["cimelio"] = b.cimelio
+            ctx["foto_cimelio"] = cimeli.foto_pubbliche(b)
         return ctx
 
 

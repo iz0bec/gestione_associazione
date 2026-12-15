@@ -35,6 +35,11 @@ class CategoriaBene(models.Model):
         help_text="I beni della categoria sono attrezzature o dispositivi di protezione: scheda "
         "con scadenza e verifiche facoltative, consegne ai volontari, uso nei servizi.",
     )  # fmt: skip
+    cimeli = models.BooleanField(
+        "cimeli", default=False,
+        help_text="I beni della categoria sono cimeli storici: scheda con datazione, storia, "
+        "tutela come beni culturali, più foto e catalogo (modulo Cimeli).",
+    )  # fmt: skip
 
     class Meta:
         verbose_name = "categoria di beni"
@@ -238,6 +243,11 @@ class Uscita(ModelloBase):
     condizioni = models.TextField(
         blank=True, help_text="Per i prestiti: cura, assicurazione, riconsegna."
     )
+    autorizzazione = models.CharField(
+        "autorizzazione", max_length=255, blank=True,
+        help_text="Per un cimelio tutelato: estremi dell'autorizzazione della Soprintendenza "
+        "o motivo per cui non serve.",
+    )  # fmt: skip
     restituzione_prevista = models.DateField("restituzione prevista", null=True, blank=True)
     restituito_il = models.DateField("restituito il", null=True, blank=True)
     rientro = models.CharField(

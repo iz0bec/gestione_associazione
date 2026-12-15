@@ -1,4 +1,10 @@
 {% extends "layouts/pubblico.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scheda pubblica di un bene (QR): nome, categoria, testo pubblico, foto pubbliche e,
+               per i cimeli, datazione, autore e materiali. Mai valore, ubicazione o custodia.
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
 {% block titolo %}{{ bene.nome }}{% endblock %}
 {% block contenuto %}
 <div class="card">
@@ -6,8 +12,16 @@
   <div class="card-body">
     <div class="text-secondary small">{{ bene.categoria }} · inventario n. {{ bene.numero }}</div>
     <h1 class="h2 mt-1">{{ bene.nome }}</h1>
+    {% if cimelio %}<dl class="row mb-2">
+      {% if cimelio.datazione or cimelio.anno %}<dt class="col-sm-4">Datazione</dt><dd class="col-sm-8">{{ cimelio.datazione|default:cimelio.anno }}</dd>{% endif %}
+      {% if cimelio.autore %}<dt class="col-sm-4">Autore o manifattura</dt><dd class="col-sm-8">{{ cimelio.autore }}</dd>{% endif %}
+      {% if cimelio.appartenuto_a %}<dt class="col-sm-4">Appartenuto a</dt><dd class="col-sm-8">{{ cimelio.appartenuto_a }}</dd>{% endif %}
+      {% if cimelio.materiali %}<dt class="col-sm-4">Materiali</dt><dd class="col-sm-8">{{ cimelio.materiali }}</dd>{% endif %}
+      {% if cimelio.dimensioni %}<dt class="col-sm-4">Dimensioni</dt><dd class="col-sm-8">{{ cimelio.dimensioni }}</dd>{% endif %}
+    </dl>{% endif %}
     {% if bene.descrizione_pubblica %}<div>{{ bene.descrizione_pubblica|linebreaks }}</div>{% endif %}
+    {% if foto_cimelio %}<div class="row g-2 mt-2">{% for f in foto_cimelio %}<div class="col-6"><img class="img-fluid rounded" src="{% url 'cimelio_foto' f.token %}" alt="{{ f.didascalia|default:bene.nome }}">{% if f.didascalia %}<div class="small text-secondary mt-1">{{ f.didascalia }}</div>{% endif %}</div>{% endfor %}</div>{% endif %}
   </div>
-  <div class="card-footer small text-secondary">Patrimonio di {{ organizzazione.denominazione }}</div>
+  <div class="card-footer small text-secondary">Patrimonio di {{ organizzazione.denominazione }}{% if cimelio.catalogo %} · <a href="{% url 'catalogo_cimeli' %}">tutti i cimeli</a>{% endif %}</div>
 </div>
 {% endblock %}

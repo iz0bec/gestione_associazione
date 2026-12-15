@@ -12,6 +12,8 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.api import endpoint as api
+from apps.cimeli.views import CatalogoView
+from apps.cimeli.views import FotoPubblicaView as FotoCimelioPubblicaView
 from apps.core.aspetto import aspetto_css, logo
 from apps.core.configurazione import ConfigurazioneView
 from apps.core.views import (
@@ -64,9 +66,12 @@ urlpatterns = [
     path("volontariato/", include("apps.volontariato.urls")),
     path("presenze/", include("apps.presenze.urls")),
     path("scorte/", include("apps.magazzino.urls")),
+    path("patrimonio/cimeli/", include("apps.cimeli.urls")),
     path("privacy/", include("apps.privacy.urls")),
     path("beni/<str:token>/", BenePubblicoView.as_view(), name="bene_pubblico"),
     path("beni/<str:token>/foto/", FotoPubblicaView.as_view(), name="bene_pubblico_foto"),
+    path("cimeli/", CatalogoView.as_view(), name="catalogo_cimeli"),
+    path("cimeli/foto/<str:token>/", FotoCimelioPubblicaView.as_view(), name="cimelio_foto"),
     path("iscrizione/", DomandaPubblicaView.as_view(), name="iscrizione"),
     path("documenti-pubblici/", DocumentiPubbliciView.as_view(), name="documenti_pubblici"),
     path("presentazione/", PresentazioneView.as_view(), name="presentazione"),

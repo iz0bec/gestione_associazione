@@ -25,6 +25,7 @@ Per chi usa l'applicazione ogni giorno: segreteria, presidenza, tesoreria, consi
 9. [Tesoreria](tesoreria.md) - prima nota, quote, preventivo, rendiconto per cassa (Modello D), chiusura
 10. [Patrimonio](patrimonio.md) - inventario, valutazioni, prestiti e uscite, schede pubbliche con QR, passaggio di consegne
    - [Attrezzature e DPI](attrezzature.md) - DPI e attrezzature (radio, tende, DAE): scheda, consegne, verifiche, scadenze, uso nei servizi
+   - [Cimeli](cimeli.md) - scheda storica, tutela come beni culturali (70 anni), autorizzazioni per prestiti e uscite, armi, foto, catalogo pubblico
    - [Scorte](scorte.md) - magazzino del materiale di consumo: **uso o consumo**, luoghi, lotti e scadenze, carichi e scarichi con i loro motivi, acquisti e prima nota, conte, delegato al magazzino
 11. [Organizzazione, aspetto, sezioni e registro attività](sistema.md) - dati dell'ente, logo e colori, sezioni, controllo delle operazioni
 12. [Documenti e modelli di stampa](documenti.md) - lettere e attestati su carta intestata, per una persona, una lista o una categoria, con protocollazione in uscita
