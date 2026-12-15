@@ -25,6 +25,7 @@ Per chi usa l'applicazione ogni giorno: segreteria, presidenza, tesoreria, consi
 9. [Tesoreria](tesoreria.md) - prima nota, quote, preventivo, rendiconto per cassa (Modello D), chiusura
 10. [Patrimonio](patrimonio.md) - inventario, valutazioni, prestiti e uscite, schede pubbliche con QR, passaggio di consegne
    - [Attrezzature e DPI](attrezzature.md) - DPI e attrezzature (radio, tende, DAE): scheda, consegne, verifiche, scadenze, uso nei servizi
+   - [Pratica RUNTS](runts.md) - iscrizione al Registro unico del Terzo settore: requisiti calcolati, statuto, fascicolo, elenco delle cariche, scadenze e variazioni
    - [Cinque per mille](cinque-per-mille.md) - contributo, spese imputate alle macrovoci, accantonamento, rendiconto e relazione (Mod. A e B), giustificativi, scadenze, pagina pubblica
    - [Raccolte fondi](raccolte.md) - raccolte occasionali e abituali, movimenti attribuiti, beni in natura, rendiconto e relazione illustrativa (DM 9/6/2022), controlli
    - [Cimeli](cimeli.md) - scheda storica, tutela come beni culturali (70 anni), autorizzazioni per prestiti e uscite, armi, foto, catalogo pubblico

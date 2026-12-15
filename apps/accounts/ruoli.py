@@ -323,9 +323,20 @@ SCU_GESTIONE = [
     "serviziocivile.change_operatore",
 ]
 
+RUNTS_LETTURA = ["runts.view_pratica", "runts.view_documento", "runts.view_variazione"]
+RUNTS_GESTIONE = [
+    *RUNTS_LETTURA,
+    "runts.change_pratica",
+    "runts.add_documento",
+    "runts.delete_documento",
+    "runts.add_variazione",
+    "runts.change_variazione",
+]
+
 RUOLI = {
     "Amministratore di sistema": [
         "organi.gestisci_firme",
+        *RUNTS_GESTIONE,
         "organi.gestisci_timbri",  # timbri degli enti: solo da Sistema → Organizzazione
         *CALENDARIO_GESTIONE,
         *ANAGRAFICA_SCRITTURA,
@@ -375,6 +386,7 @@ RUOLI = {
     ],
     "Presidente": [
         "organi.gestisci_firme",
+        *RUNTS_GESTIONE,
         *CALENDARIO_GESTIONE,
         *ANAGRAFICA_SCRITTURA,
         "anagrafica.esporta_soggetti",
@@ -410,6 +422,7 @@ RUOLI = {
     ],
     "Segretario": [
         "organi.gestisci_firme",
+        *RUNTS_GESTIONE,
         *CALENDARIO_GESTIONE,
         *ANAGRAFICA_SCRITTURA,
         "anagrafica.esporta_soggetti",
@@ -501,6 +514,7 @@ RUOLI = {
         *BACHECA_LETTURA,
     ],
     "Consigliere": [
+        *RUNTS_LETTURA,
         *CALENDARIO_LETTURA,
         *ANAGRAFICA_LETTURA,
         *SOCI_LETTURA,

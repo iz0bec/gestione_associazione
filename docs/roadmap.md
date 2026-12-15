@@ -295,7 +295,7 @@ Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, n
   - E3 prima di sviluppare: leggere DM e circolare 6/2026 (limiti per gli enti con personalità
     giuridica, calcolo della soglia, voci aggregate).
 
-- **Pratica RUNTS** (iscrizione al Registro unico nazionale del Terzo settore e adempimenti dopo):
+- ✅ **Pratica RUNTS** (modulo facoltativo, 15/12/2026: RU1–RU4 fatti; chi si iscrive resta da decidere) (iscrizione al Registro unico nazionale del Terzo settore e adempimenti dopo):
   - RU1 verifica dei requisiti calcolata dai dati (soci persone fisiche, volontari e lavoratori,
     cariche complete, rendiconti approvati), con semaforo per requisito e sezione scelta (APS, ODV, altri ETS);
   - RU2 controllo guidato dello statuto: clausole obbligatorie del CTS da spuntare (denominazione con

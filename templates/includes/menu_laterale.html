@@ -93,6 +93,11 @@
           <a class="nav-link" href="{% url 'documenti:modelli' %}"><span class="nav-link-icon"><i class="ti ti-printer"></i></span><span class="nav-link-title">Documenti</span></a>
         </li>
         {% endif %}
+        {% if perms.runts.view_pratica %}
+        <li data-gruppo-voce="segreteria" class="nav-item{% if nome == 'runts' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'runts:pratica' %}"><span class="nav-link-icon"><i class="ti ti-certificate"></i></span><span class="nav-link-title">Pratica RUNTS</span></a>
+        </li>
+        {% endif %}
         {% if REGISTRI_DISPONIBILI %}
         <li data-gruppo-voce="segreteria" class="nav-item{% if request.resolver_match.url_name == 'registri' or request.resolver_match.url_name == 'registro' or request.resolver_match.url_name == 'libro' %} active{% endif %}">
           <a class="nav-link" href="{% url 'core:registri' %}"><span class="nav-link-icon"><i class="ti ti-books"></i></span><span class="nav-link-title">Registri e libri</span></a>

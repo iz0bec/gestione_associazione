@@ -24,6 +24,13 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   disavanzo senza motivazione, movimenti annullati, voci fuori da C.2, costi alti, scadenza dei quattro
   mesi, movimenti C.2 non attribuiti); chiusura con **protocollo** e riapertura motivata;
   **tracciabilità** delle liberalità (contanti o tracciabili).
+- **Pratica RUNTS** (modulo facoltativo, *spento di base*): sezione (ODV, APS, altri ETS) e
+  personalità giuridica; **requisiti calcolati dai dati** con semaforo (denominazione, codice fiscale,
+  PEC, almeno 7 associati, rapporto lavoratori/volontari degli artt. 33 e 36, organo di
+  amministrazione e codici fiscali delle cariche, organo di controllo, ultimo rendiconto approvato,
+  patrimonio minimo); **controllo guidato dello statuto**; **fascicolo** dei documenti con download
+  protetto; **elenco delle cariche** e riepilogo in PDF; dopo l'iscrizione **deposito del rendiconto**
+  (180 giorni dalla chiusura) e **variazioni** da comunicare entro 30 giorni.
 - **Servizio civile** (modulo facoltativo, *spento di base*) per l'ente di accoglienza: progetti con
   le regole dell'orario (25 ore a settimana o monte ore, giorni di servizio, permessi, malattia),
   operatori volontari collegati all'anagrafica (non soci), **foglio presenze mensile** (servizio,

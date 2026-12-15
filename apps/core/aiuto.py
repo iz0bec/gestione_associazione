@@ -49,6 +49,7 @@ PAGINE_PER_SEZIONE = {
     "protocollo:manuale": "protocollo#manuale-di-gestione",
     "protocollo:sigillo": "protocollo#segnatura-di-protocollo",
     "organi": "organi",
+    "runts": "runts",
     "elezioni": "rinnovo-organi",
     "organi:firme": "firme-e-timbri",
     "organi:deleghe": "organi#deleghe-e-sostituzioni",

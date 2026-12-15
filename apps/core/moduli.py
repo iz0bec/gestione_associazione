@@ -47,9 +47,12 @@ FACOLTATIVI = [
     ("serviziocivile", "Servizio civile",
      "Ente di accoglienza del servizio civile universale: progetti, operatori volontari, foglio "
      "presenze mensile con permessi e malattia, controlli, foglio da firmare con l'OLP."),
+    ("runts", "Pratica RUNTS",
+     "Iscrizione al Registro unico del Terzo settore: requisiti calcolati dai dati, controllo "
+     "dello statuto, fascicolo, elenco delle cariche, scadenze e variazioni dopo l'iscrizione."),
 ]  # fmt: skip
 # moduli nuovi spenti finché l'ente non li accende (Sistema → Organizzazione)
-SPENTI_DI_BASE = ["magazzino", "cimeli", "raccolte", "cinquepermille", "serviziocivile"]
+SPENTI_DI_BASE = ["magazzino", "cimeli", "raccolte", "cinquepermille", "serviziocivile", "runts"]
 ETICHETTE = [m[0] for m in FACOLTATIVI]
 # moduli che funzionano solo dentro un altro: spento quello, sono spenti anche loro
 RICHIEDE = {"cimeli": "patrimonio"}

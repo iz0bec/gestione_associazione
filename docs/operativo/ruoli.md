@@ -192,6 +192,11 @@ Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'ammi
 | Amministratore di sistema, Presidente, Segretario | sì (tutti) | sì |
 | Tesoriere, Presidente di sezione, Addetto protocollo, Consigliere, Revisore, Progettista | sì | - |
 
+### Pratica RUNTS
+
+Modulo facoltativo: Presidente, Segretario e Amministratore di sistema gestiscono la pratica (dati,
+statuto, fascicolo, variazioni); il Consigliere la consulta.
+
 ### Servizio civile
 
 Modulo facoltativo con due ruoli propri, da abbinare agli altri: **Responsabile servizio civile**

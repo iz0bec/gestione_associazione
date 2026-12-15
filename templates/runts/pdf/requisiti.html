@@ -1,0 +1,26 @@
+{% extends "pdf/base.html" %}
+{% load firme %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Riepilogo della pratica RUNTS: requisiti calcolati, statuto e fascicolo (documento di lavoro)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Pratica RUNTS{% endblock %}
+{% block stile %}
+  h1 { font-size: 13pt; margin: 0 0 4pt; text-align: center; }
+  .sotto { text-align: center; font-size: 9pt; color: #444; margin-bottom: 10pt; }
+  h2 { font-size: 11pt; margin: 12pt 0 4pt; }
+  table.dati { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 4pt 0; }
+  table.dati td, table.dati th { padding: 3pt 4pt; border-bottom: 0.5pt solid #ccc; text-align: left; vertical-align: top; }
+  .chiusura { margin-top: 24pt; display: flex; justify-content: space-between; align-items: flex-end; }
+{% endblock %}
+{% block contenuto %}
+<h1>Pratica di iscrizione al RUNTS – riepilogo</h1>
+<div class="sotto">{{ organizzazione.denominazione }} · sezione {{ p.get_sezione_display }} · documento di lavoro al {% now "d/m/Y" %}</div>
+<h2>Requisiti</h2>
+<table class="dati">{% for r in requisiti %}<tr><td>{% if r.esito == "ok" %}✔{% elif r.esito == "no" %}✘{% elif r.esito == "avviso" %}!{% else %}i{% endif %}</td><td>{{ r.nome }}{% if r.norma %} ({{ r.norma }}){% endif %}</td><td>{{ r.dettaglio }}</td></tr>{% endfor %}</table>
+<h2>Statuto</h2>
+<table class="dati">{% for k, e, n in clausole_pdf %}<tr><td>{% if k in p.statuto %}✔{% else %}☐{% endif %}</td><td>{{ e }} ({{ n }})</td></tr>{% endfor %}</table>
+<h2>Fascicolo</h2>
+<table class="dati">{% for d in documenti %}<tr><td>{{ d.get_tipo_display }}</td><td>{{ d.descrizione }}</td><td>{{ d.nome_originale }}</td></tr>{% empty %}<tr><td>Nessun documento caricato.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Pratica RUNTS: requisiti calcolati, controllo dello statuto, fascicolo, iscrizione, variazioni e scadenze
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Pratica RUNTS{% endblock %}
+{% block titolo_pagina %}Pratica RUNTS <span class="badge {% if p.stato == 'iscritta' %}bg-green-lt{% else %}bg-secondary-lt{% endif %}">{{ p.get_stato_display|lower }}</span>{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <div class="dropdown"><button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-file-type-pdf me-1"></i>Stampe</button>
+    <div class="dropdown-menu dropdown-menu-end">
+      <a class="dropdown-item" href="{% url 'runts:pdf' 'requisiti' %}" target="_blank" rel="noopener" data-stampa>Riepilogo dei requisiti e del fascicolo</a>
+      <a class="dropdown-item" href="{% url 'runts:pdf' 'cariche' %}" target="_blank" rel="noopener" data-stampa>Elenco delle cariche</a>
+    </div></div>
+  {% if perms.runts.change_pratica %}<a class="btn btn-primary" href="{% url 'runts:modifica' %}"><i class="ti ti-pencil me-1"></i>Dati della pratica</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+<div class="alert alert-info py-2">Sezione scelta: <strong>{{ p.get_sezione_display }}</strong>{% if p.personalita_giuridica %}, con personalità giuridica{% endif %}. Il gestionale controlla e prepara: la domanda si presenta sul portale RUNTS con la firma digitale del rappresentante legale (o tramite notaio o rete associativa); statuto e scelte restano a notaio e consulente.</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Requisiti</h2>{% if mancano %}<span class="badge bg-red-lt ms-2">{{ mancano }} da sistemare</span>{% endif %}</div>
+      <div class="list-group list-group-flush">
+        {% for r in requisiti %}<div class="list-group-item d-flex gap-2">
+          {% if r.esito == "ok" %}<i class="ti ti-circle-check text-green"></i>{% elif r.esito == "no" %}<i class="ti ti-circle-x text-red"></i>{% elif r.esito == "avviso" %}<i class="ti ti-alert-triangle text-orange"></i>{% else %}<i class="ti ti-info-circle text-secondary"></i>{% endif %}
+          <div class="flex-fill"><strong>{{ r.nome }}</strong>{% if r.norma %} <span class="small text-secondary">({{ r.norma }})</span>{% endif %}<div class="small">{{ r.dettaglio }}</div></div>
+        </div>{% endfor %}
+      </div>
+    </div>
+    <form method="post" action="{% url 'runts:azione' %}" class="card mt-3">{% csrf_token %}<input type="hidden" name="azione" value="statuto">
+      <div class="card-header"><h2 class="card-title">Controllo dello statuto</h2></div>
+      <div class="card-body">
+        <p class="small text-secondary">Spuntare le clausole presenti nello statuto (o nell'atto costitutivo). È un promemoria, non un parere: il testo va verificato con il notaio o il consulente e, per ODV e APS, con i modelli della rete associativa.</p>
+        {% for k, etichetta, norma, spuntata in clausole %}<label class="form-check"><input class="form-check-input" type="checkbox" name="clausola" value="{{ k }}"{% if spuntata %} checked{% endif %}{% if not perms.runts.change_pratica %} disabled{% endif %}><span class="form-check-label">{{ etichetta }} <span class="small text-secondary">({{ norma }} CTS)</span></span></label>{% endfor %}
+      </div>
+      {% if perms.runts.change_pratica %}<div class="card-footer text-end"><button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy me-1"></i>Salva</button></div>{% endif %}
+    </form>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Fascicolo</h2></div>
+      <div class="list-group list-group-flush">
+        {% for d in documenti %}<div class="list-group-item d-flex gap-2 align-items-center">
+          <span class="flex-fill"><a href="{% url 'runts:documento' d.pk %}">{{ d.get_tipo_display }}</a>{% if d.descrizione %} · {{ d.descrizione }}{% endif %}<div class="small text-secondary">{{ d.nome_originale }} · {{ d.caricato_il|date:"d/m/Y" }}</div></span>
+          {% if perms.runts.change_pratica %}<form method="post" action="{% url 'runts:azione' %}" data-conferma="Togliere il documento dal fascicolo?">{% csrf_token %}<input type="hidden" name="azione" value="togli_documento"><input type="hidden" name="documento" value="{{ d.pk }}"><button class="btn btn-sm btn-icon" type="submit" title="Togli"><i class="ti ti-x"></i></button></form>{% endif %}
+        </div>{% empty %}<div class="list-group-item text-secondary">Nessun documento: servono almeno statuto e atto costitutivo.</div>{% endfor %}
+      </div>
+      {% if perms.runts.change_pratica %}<form method="post" action="{% url 'runts:azione' %}" enctype="multipart/form-data" class="card-body border-top" novalidate>{% csrf_token %}<input type="hidden" name="azione" value="documento">
+        {{ form_documento }}
+        <button class="btn w-100" type="submit"><i class="ti ti-upload me-1"></i>Aggiungi al fascicolo</button>
+      </form>{% endif %}
+      <div class="card-footer small text-secondary">Verbali e rendiconti si trovano già in Organi e Tesoreria: qui vanno le copie firmate da caricare sul portale. L'elenco delle cariche si stampa da «Stampe».</div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-title">Iscrizione e scadenze</h2></div>
+      <div class="card-body"><div class="datagrid">
+        <div class="datagrid-item"><div class="datagrid-title">Domanda</div><div class="datagrid-content">{% if p.presentata_il %}presentata il {{ p.presentata_il|date:"d/m/Y" }}{% if p.protocollo %} · <a href="{{ p.protocollo.get_absolute_url }}">{{ p.protocollo }}</a>{% endif %}{% else %}da presentare{% endif %}</div></div>
+        {% if p.iscritta_il %}<div class="datagrid-item"><div class="datagrid-title">Iscritta</div><div class="datagrid-content">il {{ p.iscritta_il|date:"d/m/Y" }}</div></div>{% endif %}
+      </div></div>
+      {% if scadenze %}<div class="list-group list-group-flush">{% for nome, giorno, fatto in scadenze %}<div class="list-group-item">{% if giorno and giorno < oggi and not fatto %}<i class="ti ti-alert-triangle text-red me-1"></i>{% else %}<i class="ti ti-clock me-1"></i>{% endif %}{{ nome }}{% if giorno or fatto %}<div class="small text-secondary">{% if giorno %}entro il {{ giorno|date:"d/m/Y" }}{% endif %}{% if fatto %} · {{ fatto }}{% endif %}</div>{% endif %}</div>{% endfor %}</div>{% endif %}
+    </div>
+    {% if p.stato == "iscritta" %}<div class="card mt-3">
+      <div class="card-header"><h2 class="card-title">Variazioni da comunicare</h2></div>
+      <div class="list-group list-group-flush">
+        {% for v in variazioni %}<div class="list-group-item d-flex gap-2 align-items-center"><span class="flex-fill">{{ v.descrizione }}<div class="small text-secondary">{{ v.avvenuta_il|date:"d/m/Y" }}{% if v.comunicata_il %} · comunicata il {{ v.comunicata_il|date:"d/m/Y" }}{% endif %}</div></span>
+          {% if not v.comunicata_il and perms.runts.change_pratica %}<form method="post" action="{% url 'runts:azione' %}">{% csrf_token %}<input type="hidden" name="azione" value="comunicata"><input type="hidden" name="variazione" value="{{ v.pk }}"><button class="btn btn-sm" type="submit">Comunicata</button></form>{% endif %}
+        </div>{% empty %}<div class="list-group-item text-secondary">Nessuna variazione.</div>{% endfor %}
+      </div>
+      {% if perms.runts.change_pratica %}<form method="post" action="{% url 'runts:azione' %}" class="card-body border-top" novalidate>{% csrf_token %}<input type="hidden" name="azione" value="variazione">{{ form_variazione }}<button class="btn w-100" type="submit">Registra la variazione</button></form>{% endif %}
+    </div>{% endif %}
+  </div>
+</div>
+{% endblock %}

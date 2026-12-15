@@ -1,0 +1,25 @@
+{% extends "pdf/base.html" %}
+{% load firme %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Elenco delle cariche sociali in corso, con i dati richiesti per il RUNTS
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Elenco delle cariche{% endblock %}
+{% block stile %}
+  h1 { font-size: 13pt; margin: 0 0 4pt; text-align: center; }
+  .sotto { text-align: center; font-size: 9pt; color: #444; margin-bottom: 10pt; }
+  h2 { font-size: 11pt; margin: 12pt 0 4pt; }
+  table.dati { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 4pt 0; }
+  table.dati td, table.dati th { padding: 3pt 4pt; border-bottom: 0.5pt solid #ccc; text-align: left; vertical-align: top; }
+  .chiusura { margin-top: 24pt; display: flex; justify-content: space-between; align-items: flex-end; }
+{% endblock %}
+{% block contenuto %}
+<h1>Elenco delle cariche sociali</h1>
+<div class="sotto">{{ organizzazione.denominazione }}{% if organizzazione.codice_fiscale %} · C.F. {{ organizzazione.codice_fiscale }}{% endif %} · al {% now "d/m/Y" %}</div>
+<table class="dati">
+  <tr><th>Organo</th><th>Carica</th><th>Cognome e nome</th><th>Codice fiscale</th><th>Nascita</th><th>Dal</th><th>Nomina</th></tr>
+  {% for c in cariche %}<tr><td>{{ c.organo.nome }}</td><td>{{ c.get_ruolo_display }}</td><td>{{ c.soggetto.nome_completo }}</td><td>{{ c.soggetto.codice_fiscale|default:"—" }}</td><td>{% if c.soggetto.data_nascita %}{{ c.soggetto.data_nascita|date:"d/m/Y" }}{% endif %}{% if c.soggetto.luogo_nascita %} {{ c.soggetto.luogo_nascita }}{% endif %}</td><td>{{ c.dal|date:"d/m/Y" }}</td><td>{{ c.nomina|default:"" }}</td></tr>{% empty %}<tr><td colspan="7">Nessuna carica in corso.</td></tr>{% endfor %}
+</table>
+<div class="chiusura"><div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{% now "d/m/Y" %}</div>{% firme "presidente" %}</div>
+{% endblock %}
