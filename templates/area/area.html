@@ -40,6 +40,29 @@
   </div>
   <div class="card-footer small text-secondary">La presenza vale per il servizio e diventa ore di volontariato quando la segreteria conferma le presenze.</div>
 </div>{% endif %}
+{% if scu %}<div class="card mb-3">
+  <div class="card-header"><h2 class="card-title"><i class="ti ti-flag me-1"></i>Servizio civile</h2><div class="card-actions small">{{ scu.progetto.titolo }} · OLP {{ scu.progetto.olp_nome }}</div></div>
+  <div class="card-body">
+    <div class="row g-2 text-center mb-2">
+      <div class="col"><div class="h3 m-0">{{ scu_totali.ore|floatformat:"-2" }}</div><div class="small text-secondary">ore di servizio{% if scu_monte %} su {{ scu_monte.totale }}{% endif %}</div></div>
+      <div class="col"><div class="h3 m-0">{{ scu_totali.permessi_residui }}</div><div class="small text-secondary">giorni di permesso rimasti (su {{ scu.progetto.giorni_permesso }})</div></div>
+      <div class="col"><div class="h3 m-0">{{ scu_totali.malattia }}</div><div class="small text-secondary">giorni di malattia (su {{ scu.progetto.giorni_malattia }})</div></div>
+    </div>
+    <div class="small text-secondary">In servizio dal {{ scu.dal|date:"d/m/Y" }} al {{ scu.al|date:"d/m/Y" }} · sede {{ scu.progetto.sede }} · questo mese {{ scu_foglio.ore_mese|floatformat:"-2" }} ore · <a href="{% url 'area:scu_foglio' scu_mese.0 scu_mese.1 %}" target="_blank" rel="noopener">foglio presenze del mese</a></div>
+  </div>
+  <form method="post" action="{% url 'area:scu_richiesta' %}" class="card-body border-top" novalidate>{% csrf_token %}
+    <h3 class="card-title mb-2">Chiedi un permesso o comunica una malattia</h3>
+    <div class="row g-2">
+      <div class="col-md-4"><label class="form-label small" for="{{ scu_form.tipo.id_for_label }}">{{ scu_form.tipo.label }}</label>{{ scu_form.tipo }}</div>
+      <div class="col-6 col-md-4"><label class="form-label small" for="{{ scu_form.dal.id_for_label }}">{{ scu_form.dal.label }}</label>{{ scu_form.dal }}</div>
+      <div class="col-6 col-md-4"><label class="form-label small" for="{{ scu_form.al.id_for_label }}">{{ scu_form.al.label }}</label>{{ scu_form.al }}</div>
+      <div class="col-12"><label class="form-label small" for="{{ scu_form.note.id_for_label }}">{{ scu_form.note.label }}</label>{{ scu_form.note }}</div>
+    </div>
+    <button class="btn btn-primary mt-2" type="submit"><i class="ti ti-send me-1"></i>Invia all'OLP</button>
+    <div class="small text-secondary mt-1">Il certificato medico segue le istruzioni dell'ente titolare: non si carica qui.</div>
+  </form>
+  {% if scu_richieste %}<div class="list-group list-group-flush border-top">{% for r in scu_richieste %}<div class="list-group-item d-flex gap-2 align-items-center"><span class="flex-fill">{{ r.get_tipo_display }} dal {{ r.dal|date:"d/m/Y" }} al {{ r.al|date:"d/m/Y" }}{% if r.risposta %}<div class="small text-secondary">{{ r.risposta }}</div>{% endif %}</span>{% if r.stato == "attesa" %}<span class="badge bg-orange-lt">in attesa</span>{% elif r.stato == "accolta" %}<span class="badge bg-green-lt">accolta</span>{% else %}<span class="badge bg-red-lt">respinta</span>{% endif %}</div>{% endfor %}</div>{% endif %}
+</div>{% endif %}
 {% if socio %}
 <div class="card mb-3">
   <div class="card-header"><h2 class="card-title">Tessere e quote</h2></div>

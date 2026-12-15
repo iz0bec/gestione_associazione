@@ -115,6 +115,8 @@ DB di sviluppo: `compose.dev.yaml` (Docker, 127.0.0.1:55432) oppure cluster loca
 - Servizio civile (`apps/serviziocivile`, modulo facoltativo spento di base): l'OLP vede solo i suoi operatori
   (`servizi.operatori_di(user)` nelle viste, 404 agli altri), dati riservati solo con `gestisci_scu`; limiti
   di orario, permessi e malattia scritti nel `Progetto` (mai costanti inventate); giornate solo da `servizi`.
+  Area personale anche agli operatori **in servizio** (`scu.operatore_in_servizio`; `area.servizi.ammesso` chiude la sessione a fine servizio);
+  richieste `Richiesta` con `scu.chiedi`/`scu.decidi`.
 - Pratica RUNTS (`apps/runts`, modulo facoltativo spento di base): una sola `Pratica` (`servizi.pratica()`),
   requisiti solo calcolati in `servizi.requisiti` con la norma citata; prepara, non presenta (portale RUNTS).
 - Raccolte fondi (`apps/raccolte`, modulo facoltativo spento di base): righe `Riga` = movimenti di prima nota

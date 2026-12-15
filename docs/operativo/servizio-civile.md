@@ -77,6 +77,32 @@ I controlli sono avvisi: le decisioni restano all'ente titolare.
 dall'inizio, con le righe per la firma dell'operatore volontario e dell'OLP. Firmato, si consegna
 all'ente titolare secondo le sue istruzioni (e si può protocollare).
 
+## L'area personale degli operatori volontari
+
+Gli operatori volontari entrano nell'**area personale** (`/area/`) come i soci: scrivono la loro email
+e ricevono un **collegamento monouso**, valido 30 minuti. Serve che:
+
+- l'area personale sia attiva (*Sistema → Organizzazione*);
+- nella scheda anagrafica dell'operatore ci sia la sua **email**;
+- l'operatore sia **in servizio** oggi (stato «in servizio» e date del servizio).
+
+L'accesso vale **solo per la durata del servizio**: a servizio concluso o interrotto il collegamento
+non arriva più e la sessione aperta si chiude.
+
+Nell'area l'operatore trova la sezione **Servizio civile** con:
+
+- progetto, OLP, sede e periodo;
+- ore di servizio, permessi rimasti e giorni di malattia;
+- il **foglio presenze del mese** in PDF;
+- il modulo per **chiedere un permesso**, **comunicare una malattia** o fare un'**altra richiesta**
+  (recupero, orario, documenti), con lo stato delle richieste e la risposta.
+
+Le richieste arrivano all'OLP (e al responsabile) in cima alla pagina **Servizio civile** e nel
+foglio dell'operatore: **Accogli** o **Respingi**, con una risposta facoltativa. Un permesso o una
+malattia accolti entrano nel foglio presenze nei giorni di servizio previsti del periodo. Un permesso
+oltre i giorni rimasti viene rifiutato già alla richiesta. Il certificato medico non si carica:
+segue le istruzioni dell'ente titolare.
+
 ## Privacy
 
 Le presenze, la malattia e le minori opportunità sono dati personali delicati: li vede solo chi

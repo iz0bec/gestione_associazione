@@ -1,0 +1,19 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Richieste degli operatori volontari dall'area personale, con accoglimento o rifiuto
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% for r in richieste %}<div class="list-group-item">
+  <div class="d-flex gap-2 align-items-center">
+    <div class="flex-fill">{% if con_nome %}<a href="{{ r.operatore.get_absolute_url }}">{{ r.operatore.soggetto.nome_completo }}</a> · {% endif %}<strong>{{ r.get_tipo_display }}</strong> dal {{ r.dal|date:"d/m/Y" }} al {{ r.al|date:"d/m/Y" }}
+      <div class="small text-secondary">chiesta il {{ r.creata_il|date:"d/m/Y H:i" }}{% if r.note %} · {{ r.note }}{% endif %}</div>
+      {% if r.stato != "attesa" %}<div class="small">{{ r.get_stato_display }}{% if r.risposta %}: {{ r.risposta }}{% endif %}</div>{% endif %}
+    </div>
+    {% if r.stato == "attesa" %}<span class="badge bg-orange-lt">in attesa</span>{% elif r.stato == "accolta" %}<span class="badge bg-green-lt">accolta</span>{% else %}<span class="badge bg-red-lt">respinta</span>{% endif %}
+  </div>
+  {% if r.stato == "attesa" and perms.serviziocivile.change_giornata %}<form method="post" action="{% url 'serviziocivile:decidi' r.pk %}" class="d-flex gap-2 mt-2" novalidate>{% csrf_token %}{% if not con_nome %}<input type="hidden" name="torna" value="foglio">{% endif %}
+    <input class="form-control form-control-sm" name="risposta" maxlength="255" placeholder="Risposta (facoltativa)" aria-label="Risposta">
+    <button class="btn btn-sm" name="esito" value="accolta" type="submit">Accogli</button>
+    <button class="btn btn-sm" name="esito" value="respinta" type="submit">Respingi</button>
+  </form>{% endif %}
+</div>{% endfor %}

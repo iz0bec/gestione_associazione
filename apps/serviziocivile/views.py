@@ -40,7 +40,11 @@ class ElencoView(PermessoMixin, View):
 
     def get(self, request):
         progetti = list(servizi.progetti_di(request.user).prefetch_related("operatori__soggetto"))
-        ctx = {"progetti": progetti, "gestisce": servizi.gestisce(request.user)}
+        ctx = {
+            "progetti": progetti,
+            "gestisce": servizi.gestisce(request.user),
+            "richieste": servizi.richieste_da_decidere(request.user),
+        }
         if ctx["gestisce"]:
             ctx["sovraccarichi"] = list(servizi.olp_sovraccarichi())
         return render(request, "serviziocivile/elenco.html", ctx)
@@ -152,6 +156,7 @@ class FoglioView(PermessoMixin, View):
             "gestisce": servizi.gestisce(self.request.user),
             "teoriche": servizi.ore_giorno_teoriche(op.progetto),
             "presenze": moduli.attivo("presenze"),
+            "richieste": op.richieste.all()[:20],
         }  # fmt: skip
 
     def _op_mese(self, pk, anno, mese):
@@ -188,6 +193,30 @@ class FoglioView(PermessoMixin, View):
         if not errori:
             messages.success(request, "Foglio presenze salvato.")
         return redirect(reverse("serviziocivile:foglio", args=[op.pk, anno, mese]))
+
+
+class DecidiView(PermessoMixin, View):
+    """L'OLP (o il responsabile) accoglie o respinge una richiesta dall'area personale."""
+
+    permission_required = "serviziocivile.change_giornata"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        r = get_object_or_404(servizi.richieste_da_decidere(request.user), pk=pk)
+        accolta = request.POST.get("esito") == "accolta"
+        try:
+            servizi.decidi(r, request.user, accolta=accolta,
+                           risposta=request.POST.get("risposta", ""))  # fmt: skip
+        except ValidationError as e:
+            for m in e.messages:
+                messages.error(request, m)
+        else:
+            nel_foglio = accolta and r.tipo != "altro"
+            messages.success(request, "Richiesta accolta: giorni segnati nel foglio presenze."
+                             if nel_foglio else "Risposta registrata.")  # fmt: skip
+        if request.POST.get("torna") == "foglio":
+            return redirect(r.operatore)
+        return redirect("serviziocivile:elenco")
 
 
 class ImportaView(PermessoMixin, View):

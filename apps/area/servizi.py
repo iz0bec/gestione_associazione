@@ -18,6 +18,7 @@ from django.conf import settings
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMessage
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
@@ -46,20 +47,48 @@ def attiva():
     return Organizzazione.corrente().area_soci
 
 
+def _operatori_in_servizio():
+    """Soggetti degli operatori del servizio civile in servizio oggi (modulo acceso)."""
+    from apps.serviziocivile import servizi as scu
+    from apps.serviziocivile.models import Operatore
+
+    if not scu.attivo():
+        return Soggetto.objects.none()
+    oggi = timezone.localdate()
+    in_corso = Operatore.objects.filter(stato=Operatore.Stato.IN_SERVIZIO, dal__lte=oggi,
+                                        al__gte=oggi)  # fmt: skip
+    return Soggetto.objects.filter(pk__in=in_corso.values("soggetto"))
+
+
 def socio_con_email(email):
-    """La persona (socio non cessato) con questa email, se è una sola."""
+    """La persona con questa email, se è una sola: socio non cessato o, per la sola durata del
+    servizio, operatore volontario del servizio civile."""
     from apps.soci.models import Socio
 
     email = (email or "").strip()
     if not email:
         return None
-    soci = (
-        Socio.objects.attivi()
-        .filter(soggetto__email__iexact=email, soggetto__attivo=True)
-        .select_related("soggetto")[:2]
+    soci = Socio.objects.attivi().filter(soggetto__email__iexact=email).values("soggetto")
+    persone = list(
+        Soggetto.objects.filter(attivo=True, email__iexact=email).filter(
+            Q(pk__in=soci) | Q(pk__in=_operatori_in_servizio().values("pk"))
+        )[:2]
     )
-    soci = list(soci)
-    return soci[0].soggetto if len(soci) == 1 else None
+    return persone[0] if len(persone) == 1 else None
+
+
+def ammesso(soggetto):
+    """Controllo della sessione: chi è entrato come operatore del servizio civile (e non è socio)
+    resta dentro solo finché è in servizio. Gli altri casi non cambiano."""
+    from apps.serviziocivile import servizi as scu
+    from apps.serviziocivile.models import Operatore
+    from apps.soci.models import Socio
+
+    if not Operatore.objects.filter(soggetto=soggetto).exists():
+        return True
+    if Socio.objects.attivi().filter(soggetto=soggetto).exists():
+        return True
+    return scu.operatore_in_servizio(soggetto) is not None
 
 
 def _impronta(codice):
@@ -132,7 +161,8 @@ def soggetto_in_sessione(request):
     pk, scade = request.session.get(CHIAVE), request.session.get(SCADENZA, 0)
     if not pk or time.time() > scade or not attiva():
         return None
-    return Soggetto.objects.filter(pk=pk, attivo=True).first()
+    soggetto = Soggetto.objects.filter(pk=pk, attivo=True).first()
+    return soggetto if soggetto and ammesso(soggetto) else None
 
 
 def chiudi_sessione(request):

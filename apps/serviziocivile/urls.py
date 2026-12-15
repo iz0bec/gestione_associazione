@@ -39,6 +39,7 @@ urlpatterns = [
         views.ImportaView.as_view(),
         name="importa",
     ),  # fmt: skip
+    path("richieste/<int:pk>/decidi/", views.DecidiView.as_view(), name="decidi"),
     path(
         "operatori/<int:pk>/<int:anno>/<int:mese>.pdf",
         views.FoglioPdfView.as_view(),

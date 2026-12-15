@@ -143,3 +143,37 @@ class Giornata(models.Model):
 
     def __str__(self):
         return f"{self.data:%d/%m/%Y} {self.get_tipo_display()}"
+
+
+class Richiesta(models.Model):
+    """Richiesta dell'operatore dall'area personale, decisa dall'OLP o dal responsabile."""
+
+    class Tipo(models.TextChoices):
+        PERMESSO = "permesso", "Permesso"
+        MALATTIA = "malattia", "Comunicazione di malattia"
+        ALTRO = "altro", "Altra richiesta (recupero, orario, documenti…)"
+
+    class Stato(models.TextChoices):
+        IN_ATTESA = "attesa", "In attesa"
+        ACCOLTA = "accolta", "Accolta"
+        RESPINTA = "respinta", "Respinta"
+
+    operatore = models.ForeignKey(Operatore, on_delete=models.CASCADE, related_name="richieste")
+    tipo = models.CharField(max_length=10, choices=Tipo.choices)
+    dal = models.DateField()
+    al = models.DateField()
+    note = models.TextField(blank=True)
+    stato = models.CharField(max_length=10, choices=Stato.choices, default=Stato.IN_ATTESA)
+    risposta = models.CharField(max_length=255, blank=True)
+    creata_il = models.DateTimeField(auto_now_add=True)
+    decisa_il = models.DateTimeField(null=True, blank=True)
+    decisa_da = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                  on_delete=models.SET_NULL, related_name="+")  # fmt: skip
+
+    class Meta:
+        verbose_name = "richiesta dell'operatore volontario"
+        verbose_name_plural = "richieste degli operatori volontari"
+        ordering = ["-creata_il"]
+
+    def __str__(self):
+        return f"{self.get_tipo_display()} {self.dal:%d/%m/%Y}–{self.al:%d/%m/%Y}"

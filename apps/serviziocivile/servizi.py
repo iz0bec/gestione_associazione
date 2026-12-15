@@ -293,3 +293,81 @@ def olp_sovraccarichi():
                operatori__al__gte=oggi)  # fmt: skip
     return (Progetto.objects.values("olp_nome").annotate(n=Count("operatori", filter=attivi))
             .filter(n__gt=6))  # fmt: skip
+
+
+# ---------------------------------------------------------------- area personale dell'operatore
+
+
+def operatore_in_servizio(soggetto, giorno=None):
+    """L'operatore volontario in servizio oggi (per l'area personale), se il modulo è acceso."""
+    if not attivo():
+        return None
+    giorno = giorno or date.today()
+    for op in Operatore.objects.filter(soggetto=soggetto, stato=Operatore.Stato.IN_SERVIZIO,
+                                       dal__lte=giorno, al__gte=giorno
+                                       ).select_related("progetto"):  # fmt: skip
+        if in_servizio(op, giorno):
+            return op
+    return None
+
+
+@transaction.atomic
+def chiedi(op, *, tipo, dal, al, note=""):
+    from .models import Richiesta
+
+    if tipo not in Richiesta.Tipo.values:
+        raise OperazioneNonValida("Tipo di richiesta non valido.")
+    if al < dal:
+        raise OperazioneNonValida("La fine precede l'inizio.")
+    if (al - dal).days > 60:
+        raise OperazioneNonValida("Al massimo 60 giorni per richiesta.")
+    if not (in_servizio(op, dal) and in_servizio(op, al)):
+        raise OperazioneNonValida("Le date sono fuori dal periodo di servizio.")
+    if tipo == Richiesta.Tipo.PERMESSO:
+        chiesti = len(giorni_lavorativi(op, dal, al))
+        if chiesti > conteggi(op)["permessi_residui"]:
+            raise OperazioneNonValida(f"Restano {conteggi(op)['permessi_residui']} giorni di "
+                                      "permesso.")  # fmt: skip
+    r = Richiesta.objects.create(operatore=op, tipo=tipo, dal=dal, al=al, note=note.strip()[:2000])
+    registra(Azione.CREAZIONE, op, utente=None, richiesta=str(r))
+    return r
+
+
+def giorni_lavorativi(op, dal, al):
+    """Giorni di servizio previsti nel periodo (dal lunedì per i giorni del progetto)."""
+    giorni, d = [], dal
+    while d <= al:
+        if d.weekday() < op.progetto.giorni_settimana and in_servizio(op, d):
+            giorni.append(d)
+        d += timedelta(days=1)
+    return giorni
+
+
+@transaction.atomic
+def decidi(richiesta, utente, *, accolta, risposta=""):
+    """Accolta: permessi e malattia entrano nel foglio presenze (i giorni di servizio previsti)."""
+    from django.utils import timezone
+
+    from .models import Richiesta
+
+    if richiesta.stato != Richiesta.Stato.IN_ATTESA:
+        raise OperazioneNonValida("Richiesta già decisa.")
+    richiesta.stato = Richiesta.Stato.ACCOLTA if accolta else Richiesta.Stato.RESPINTA
+    richiesta.risposta = risposta.strip()[:255]
+    richiesta.decisa_il, richiesta.decisa_da = timezone.now(), utente
+    richiesta.save()
+    if accolta and richiesta.tipo in (Richiesta.Tipo.PERMESSO, Richiesta.Tipo.MALATTIA):
+        for giorno in giorni_lavorativi(richiesta.operatore, richiesta.dal, richiesta.al):
+            salva_giornata(richiesta.operatore, giorno, utente, tipo=richiesta.tipo,
+                           attivita="da richiesta dall'area personale")  # fmt: skip
+    registra(Azione.MODIFICA, richiesta.operatore, utente=utente,
+             richiesta=str(richiesta), esito=richiesta.get_stato_display())  # fmt: skip
+    return richiesta
+
+
+def richieste_da_decidere(utente):
+    from .models import Richiesta
+
+    return (Richiesta.objects.filter(stato=Richiesta.Stato.IN_ATTESA,
+                                     operatore__in=operatori_di(utente))
+            .select_related("operatore__soggetto", "operatore__progetto"))  # fmt: skip

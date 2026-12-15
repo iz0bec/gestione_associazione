@@ -45,6 +45,12 @@ urlpatterns = [
     ),
     path("badge/<int:pk>.<str:formato>", views.BadgeView.as_view(), name="badge"),
     path("telegram/", views.TelegramView.as_view(), name="telegram"),
+    path("servizio-civile/richiesta/", views.ScuRichiestaView.as_view(), name="scu_richiesta"),
+    path(
+        "servizio-civile/<int:anno>/<int:mese>.pdf",
+        views.ScuFoglioView.as_view(),
+        name="scu_foglio",
+    ),
     path("esci/", views.EsciView.as_view(), name="esci"),
     path("richieste/<int:pk>/gestita/", views.RichiestaGestitaView.as_view(), name="gestita"),
 ]

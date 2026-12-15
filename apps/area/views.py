@@ -132,8 +132,77 @@ class AreaView(_SocioMixin, TemplateView):
             tessere=socio.tessere.filter(annullata=False).order_by("-anno") if socio else [],
             consensi=consensi.values(), eventi=eventi,
             telegram=CanaleTelegram.corrente().pronto,
-            richieste=s.richieste_area.all()[:5], **kwargs,
+            richieste=s.richieste_area.all()[:5], **_servizio_civile(s), **kwargs,
         )  # fmt: skip
+
+
+class RichiestaScuForm(forms.Form):
+    tipo = forms.ChoiceField(label="Cosa chiedi", choices=())
+    dal = forms.DateField(label="Dal", widget=forms.DateInput(attrs={"type": "date"}))
+    al = forms.DateField(label="Al", widget=forms.DateInput(attrs={"type": "date"}))
+    note = forms.CharField(label="Note", required=False, max_length=2000,
+                           widget=forms.Textarea(attrs={"rows": 2}))  # fmt: skip
+
+    def __init__(self, *args, **kwargs):
+        from apps.serviziocivile.models import Richiesta
+
+        super().__init__(*args, **kwargs)
+        self.fields["tipo"].choices = Richiesta.Tipo.choices
+        for campo in self.fields.values():
+            classe = "form-select" if isinstance(campo, forms.ChoiceField) else "form-control"
+            campo.widget.attrs.setdefault("class", classe)
+
+
+def _servizio_civile(soggetto, form=None):
+    """Per l'operatore volontario in servizio: situazione, mese corrente, richieste."""
+    from apps.serviziocivile import servizi as scu
+
+    op = scu.operatore_in_servizio(soggetto)
+    if op is None:
+        return {}
+    oggi = timezone.localdate()
+    foglio = scu.foglio(op, oggi.year, oggi.month)
+    return {"scu": op, "scu_totali": scu.conteggi(op), "scu_foglio": foglio,
+            "scu_mese": (oggi.year, oggi.month), "scu_richieste": op.richieste.all()[:10],
+            "scu_form": form or RichiestaScuForm(), "scu_monte": scu.monte_ore(op)}  # fmt: skip
+
+
+class ScuRichiestaView(_SocioMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request):
+        from apps.serviziocivile import servizi as scu
+
+        op = scu.operatore_in_servizio(self.soggetto)
+        if op is None:
+            raise Http404
+        form = RichiestaScuForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, "Indicare cosa chiedi e le date.")
+            return redirect("area:area")
+        try:
+            scu.chiedi(op, **form.cleaned_data)
+            messages.success(request, "Richiesta inviata: te la conferma l'operatore locale di "
+                             "progetto.")  # fmt: skip
+        except scu.OperazioneNonValida as e:
+            messages.error(request, " ".join(e.messages))
+        return redirect("area:area")
+
+
+class ScuFoglioView(_SocioMixin, View):
+    """Il foglio presenze del mese, come lo vede l'OLP (solo il proprio)."""
+
+    def get(self, request, anno, mese):
+        from apps.serviziocivile import servizi as scu
+
+        op = scu.operatore_in_servizio(self.soggetto)
+        if op is None or not (1 <= mese <= 12 and 2000 <= anno <= 2100):
+            raise Http404
+        ctx = {"op": op, "p": op.progetto, "anno": anno, "mese": mese,
+               **scu.foglio(op, anno, mese),
+               "organizzazione": Organizzazione.corrente()}  # fmt: skip
+        return risposta_pdf("serviziocivile/pdf/foglio.html", ctx,
+                            f"presenze_servizio_civile_{anno}_{mese:02d}.pdf")  # fmt: skip
 
 
 def _volontariato(soggetto):

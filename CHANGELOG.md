@@ -24,6 +24,10 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   disavanzo senza motivazione, movimenti annullati, voci fuori da C.2, costi alti, scadenza dei quattro
   mesi, movimenti C.2 non attribuiti); chiusura con **protocollo** e riapertura motivata;
   **tracciabilità** delle liberalità (contanti o tracciabili).
+- **Area personale per gli operatori del servizio civile**, solo per la durata del servizio: situazione
+  (ore, permessi rimasti, malattia), foglio presenze del mese in PDF, richieste di permesso,
+  comunicazioni di malattia e altre richieste all'OLP, che le accoglie o respinge (i giorni accolti
+  entrano nel foglio presenze).
 - **Catalogo dei cimeli sul sito WordPress**: nuovo ambito API `cimeli:lettura` (`/api/v1/cimeli` e
   `/api/v1/cimeli/foto/{id}`, solo i dati della scheda pubblica) e connettore WordPress **0.3.0** con
   `[ga_cimeli]` (elenco per categoria e scheda nella stessa pagina) e `[ga_cimelio id="…"]` (una scheda

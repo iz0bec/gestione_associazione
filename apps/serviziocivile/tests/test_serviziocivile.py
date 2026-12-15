@@ -126,3 +126,61 @@ def test_presidente_e_amministratore_gestiscono(crea_utente):
     Organizzazione.objects.update(moduli_spenti=[])
     for ruolo in ("Presidente", "Amministratore di sistema"):
         assert servizi.gestisce(crea_utente(ruolo.split()[0].lower(), ruoli=[ruolo]))
+
+
+def test_area_personale_dell_operatore(client, scu, settings, tmp_path):
+    import re
+    import time as orologio
+
+    from django.core import mail, signing
+
+    from apps.area import views as area_views
+    from apps.serviziocivile.models import Richiesta
+
+    settings.MEDIA_ROOT = tmp_path
+    settings.URL_PUBBLICO = "https://gestione.example.it"
+    settings.MAILERS = {"default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend"}}
+    Organizzazione.objects.update(invio_email=True, area_soci=True)
+    op, olp = scu["op"], scu["olp"]
+    oggi = date.today()
+    Operatore.objects.filter(pk=op.pk).update(dal=oggi - timedelta(days=30),
+                                              al=oggi + timedelta(days=300))  # fmt: skip
+    op.refresh_from_db()
+    Soggetto.objects.filter(pk=op.soggetto_id).update(email="luca@example.org")
+
+    token = signing.dumps(orologio.time() - 10, salt=area_views.SALE_MODULO)
+    client.post(reverse("area:accesso"), {"email": "luca@example.org", "token": token})
+    (link,) = re.findall(r"https://gestione\.example\.it(/area/entra/\S+/)", mail.outbox[-1].body)
+    pagina = client.get(link, follow=True).content.decode()
+    assert "Servizio civile" in pagina and "Memoria dei Caduti" in pagina
+
+    lunedi = oggi + timedelta(days=7 - oggi.weekday())  # prossimo lunedì
+    r = client.post(reverse("area:scu_richiesta"), {
+        "tipo": "permesso", "dal": lunedi.isoformat(), "al": (lunedi + timedelta(6)).isoformat(),
+        "note": "Esame universitario",
+    })  # fmt: skip
+    assert r.status_code == 302
+    richiesta = Richiesta.objects.get(operatore=op)
+    assert richiesta.stato == "attesa"
+    r = client.get(reverse("area:scu_foglio", args=[oggi.year, oggi.month]))
+    assert r.status_code == 200 and r["Content-Type"] == "application/pdf"
+
+    client.force_login(scu["altro"])  # un altro OLP non la vede
+    r = client.post(reverse("serviziocivile:decidi", args=[richiesta.pk]), {"esito": "accolta"})
+    assert r.status_code == 404
+    client.force_login(olp)
+    assert "Esame universitario" in client.get(reverse("serviziocivile:elenco")).content.decode()
+    client.post(reverse("serviziocivile:decidi", args=[richiesta.pk]),
+                {"esito": "accolta", "risposta": "Va bene"})  # fmt: skip
+    richiesta.refresh_from_db()
+    assert richiesta.stato == "accolta" and richiesta.decisa_da == olp
+    assert op.giornate.filter(tipo="permesso").count() == 5  # 5 giorni di servizio a settimana
+    with pytest.raises(OperazioneNonValida, match="già decisa"):
+        servizi.decidi(richiesta, olp, accolta=False)
+
+    # finito il servizio l'area non è più accessibile
+    Operatore.objects.filter(pk=op.pk).update(stato=Operatore.Stato.CONCLUSO)
+    assert client.get(reverse("area:area")).status_code == 302
+    from apps.area import servizi as area
+
+    assert area.socio_con_email("luca@example.org") is None

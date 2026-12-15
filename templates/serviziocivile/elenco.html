@@ -9,6 +9,8 @@
 {% block azioni %}{% if gestisce and perms.serviziocivile.add_progetto %}<a class="btn btn-primary" href="{% url 'serviziocivile:progetto_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo progetto</a>{% endif %}{% endblock %}
 {% block contenuto %}
 {% for s in sovraccarichi %}<div class="alert alert-warning py-2">{{ s.olp_nome }} segue {{ s.n }} operatori in servizio: in Italia un OLP può seguirne al massimo 6.</div>{% endfor %}
+{% if richieste %}<div class="card mb-3"><div class="card-header"><h2 class="card-title">Richieste da decidere</h2></div><div class="list-group list-group-flush">{% include "serviziocivile/_richieste.html" with con_nome=True %}</div></div>{% endif %}
+{% if richieste %}<div class="card mb-3"><div class="card-header"><h2 class="card-title">Richieste da decidere</h2></div><div class="list-group list-group-flush">{% include "serviziocivile/_richieste.html" with con_nome=True %}</div></div>{% endif %}
 <div class="row row-cards">
 {% for p in progetti %}
   <div class="col-md-6"><div class="card">

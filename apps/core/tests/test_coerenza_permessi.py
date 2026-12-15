@@ -31,14 +31,15 @@ PUBBLICHE = {
     "api_v1:documenti", "api_v1:documento_file", "api_v1:organigramma", "api_v1:verifica_tessera",
     "api_v1:documento_tessere", "api_v1:soci", "api_v1:soci_foto", "api_v1:rubrica", "api_v1:consegne", "api_v1:tesseramento", "api_v1:trasferimenti", "api_v1:esito_trasferimento", "api_v1:postazioni_presenze", "api_v1:timbrature",
     "api_v1:riunioni", "api_v1:presenze_riunione", "api_v1:badge_riunione",
-    "api_v1:convalida_riunione",
+    "api_v1:convalida_riunione", "api_v1:cimeli", "api_v1:cimelio_foto",
     # connettore MCP: autenticato dal token personale (Bearer), non dalla sessione
     "progetti:mcp",
     # area personale dei soci: protetta dalla sessione del socio, non dagli utenti (nomi completi)
     "area:area", "area:accesso", "area:inviato", "area:entra", "area:ricevuta", "area:aderisci",
     "area:rinuncia", "area:richiesta", "area:telegram", "area:esci",
     "area:servizio_iscrivi", "area:servizio_ritira", "area:attestato", "area:presenza",
-    "area:badge", "area:qualifica_proponi", "area:impiego", "area:ordine",
+    "area:badge", "area:qualifica_proponi", "area:impiego", "area:ordine", "area:scu_richiesta",
+    "area:scu_foglio",
 }  # fmt: skip
 
 # chi ha il primo permesso deve avere anche il secondo (la funzione lo usa)
