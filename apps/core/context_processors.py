@@ -34,6 +34,29 @@ def _documenti_pubblici():
     return list(pubblicati())
 
 
+def _pagine_pubbliche():
+    """Pagine pubbliche dei moduli facoltativi, solo se accesi e con qualcosa di pubblicato:
+    [(titolo, descrizione, url, icona)]."""
+    from django.urls import reverse
+
+    from . import moduli
+
+    pagine = []
+    if moduli.attivo("cimeli"):
+        from apps.cimeli.servizi import catalogo
+
+        if catalogo().exists():
+            pagine.append(("Cimeli", "Bandiere, medaglie, documenti e cimeli della nostra storia.",
+                           reverse("catalogo_cimeli"), "ti-medal"))  # fmt: skip
+    if moduli.attivo("cinquepermille"):
+        from apps.cinquepermille.models import Contributo
+
+        if Contributo.objects.filter(pubblico=True).exists():
+            pagine.append(("Cinque per mille", "Quanto abbiamo ricevuto e come lo abbiamo usato.",
+                           reverse("cinque_per_mille_pubblico"), "ti-receipt-2"))  # fmt: skip
+    return pagine
+
+
 def applicazione(request):
     return {
         "multisezione": SimpleLazyObject(_multisezione),
@@ -43,6 +66,7 @@ def applicazione(request):
         "AIUTO_URL": SimpleLazyObject(lambda: _aiuto(request)),
         "organizzazione": SimpleLazyObject(Organizzazione.corrente),  # 1 query, solo se usata
         "documenti_pubblici": SimpleLazyObject(_documenti_pubblici),
+        "pagine_pubbliche": SimpleLazyObject(_pagine_pubbliche),
         "MODULI_IN_ARRIVO": MODULI_IN_ARRIVO,
         "BACHECA_NON_LETTI": SimpleLazyObject(lambda: _bacheca(request)),
         "REGISTRI_DISPONIBILI": SimpleLazyObject(lambda: _registri(request)),

@@ -1,0 +1,59 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scheda del cimelio in PDF: completa (uso interno) o per esposizione (solo dati e foto pubblici)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ bene.nome }}{% endblock %}
+{% block stile %}
+  h1 { font-size: 17pt; margin: 0 0 2pt; }
+  h2 { font-size: 11pt; margin: 10pt 0 3pt; border-bottom: 0.5pt solid #999; }
+  .piccolo { color: #555; font-size: 8.5pt; }
+  table.dati { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  table.dati th { width: 32%; text-align: left; font-weight: normal; color: #555; padding: 2pt 4pt 2pt 0; vertical-align: top; }
+  table.dati td { padding: 2pt 0; vertical-align: top; }
+  .testo { font-size: 10pt; }
+  .foto { margin-top: 6pt; }
+  .foto figure { display: inline-block; width: 48%; margin: 0 1% 8pt 0; vertical-align: top; page-break-inside: avoid; }
+  .foto figure.prima { width: 98%; }
+  .foto img { width: 100%; max-height: 120mm; object-fit: contain; }
+  .foto figcaption { font-size: 8.5pt; color: #444; margin-top: 2pt; }
+  .riservato { border: 0.8pt solid #a00; padding: 4pt 6pt; margin-top: 6pt; font-size: 9pt; }
+{% endblock %}
+{% block contenuto %}
+{% if not esposizione %}<div class="piccolo">Scheda del cimelio · {{ bene.codice }}</div>{% endif %}
+<h1>{{ bene.nome }}</h1>
+<div class="piccolo">{{ bene.categoria }}{% if bene.quantita > 1 %} · {{ bene.quantita }} pezzi{% endif %}</div>
+
+<h2>Dati</h2>
+<table class="dati">
+  {% if s.datazione or s.anno %}<tr><th>Datazione</th><td>{{ s.datazione|default:s.anno }}</td></tr>{% endif %}
+  {% if s.autore %}<tr><th>Autore o manifattura</th><td>{{ s.autore }}</td></tr>{% endif %}
+  {% if s.appartenuto_a %}<tr><th>Appartenuto a</th><td>{{ s.appartenuto_a }}</td></tr>{% endif %}
+  {% if s.materiali %}<tr><th>Materiali e tecnica</th><td>{{ s.materiali }}</td></tr>{% endif %}
+  {% if s.dimensioni %}<tr><th>Dimensioni</th><td>{{ s.dimensioni }}</td></tr>{% endif %}
+  {% if not esposizione %}
+  <tr><th>Numero di inventario</th><td>{{ bene.codice }}</td></tr>
+  <tr><th>Acquisizione</th><td>{{ bene.get_acquisizione_display }}{% if bene.data_acquisizione %} del {{ bene.data_acquisizione|date:"d/m/Y" }}{% endif %}{% if bene.provenienza_testo %} · {{ bene.provenienza_testo }}{% endif %}</td></tr>
+  {% if bene.dove %}<tr><th>Collocazione</th><td>{{ bene.dove }}</td></tr>{% endif %}
+  <tr><th>Stato nel patrimonio</th><td>{{ bene.get_stato_display }}</td></tr>
+  <tr><th>Tutela (D.Lgs. 42/2004)</th><td>{{ etichetta|capfirst }} · {{ s.get_tutela_display }}{% if s.tutela_estremi %}<div class="piccolo">{{ s.tutela_estremi }}{% if s.tutela_data %} del {{ s.tutela_data|date:"d/m/Y" }}{% endif %}</div>{% endif %}</td></tr>
+  {% if s.arma %}<tr><th>Arma</th><td>{{ s.get_arma_display }}{% if s.arma_estremi %}<div class="piccolo">{{ s.arma_estremi }}</div>{% endif %}</td></tr>{% endif %}
+  {% endif %}
+</table>
+
+{% if esposizione %}
+  {% if bene.descrizione_pubblica %}<h2>Storia</h2><div class="testo">{{ bene.descrizione_pubblica|linebreaks }}</div>{% endif %}
+{% else %}
+  {% if s.storia %}<h2>Provenienza e storia</h2><div class="testo">{{ s.storia|linebreaks }}</div>{% endif %}
+  {% if bene.descrizione %}<h2>Descrizione</h2><div class="testo">{{ bene.descrizione|linebreaks }}</div>{% endif %}
+  {% if s.iscrizioni %}<h2>Iscrizioni, segni e marchi</h2><div class="testo">{{ s.iscrizioni|linebreaksbr }}</div>{% endif %}
+  {% if s.stato_conservazione %}<h2>Stato di conservazione</h2><div class="testo">{{ s.stato_conservazione|linebreaksbr }}</div>{% endif %}
+  {% if custodia and s.arma_custodia %}<div class="riservato"><strong>Riservato – custodia dell'arma:</strong> {{ s.arma_custodia }}</div>{% endif %}
+{% endif %}
+
+{% if foto %}<h2>Foto</h2>
+<div class="foto">{% for f in foto %}<figure{% if forloop.first %} class="prima"{% endif %}><img src="risorsa:media/{{ f.nome }}" alt="">{% if f.didascalia %}<figcaption>{{ f.didascalia }}</figcaption>{% endif %}</figure>{% endfor %}</div>
+{% endif %}
+{% if not esposizione %}<p class="piccolo">Stampata il {% now "d/m/Y" %}</p>{% endif %}
+{% endblock %}

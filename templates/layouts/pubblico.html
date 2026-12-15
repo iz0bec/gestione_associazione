@@ -27,7 +27,7 @@
     <footer class="text-center text-secondary small mt-4">
       {% if organizzazione.email %}<a href="mailto:{{ organizzazione.email }}">{{ organizzazione.email }}</a>{% endif %}
       {% if organizzazione.sito_web %} · <a href="{{ organizzazione.sito_web }}" rel="noopener">{{ organizzazione.sito_web }}</a>{% endif %}
-      {% if documenti_pubblici %}<div class="mt-1"><a href="{% url 'documenti_pubblici' %}">Statuto e regolamento</a></div>{% endif %}
+      {% if documenti_pubblici or pagine_pubbliche %}<div class="mt-1">{% if documenti_pubblici %}<a href="{% url 'documenti_pubblici' %}">Statuto e regolamento</a>{% endif %}{% for titolo, descrizione, url, icona in pagine_pubbliche %}{% if documenti_pubblici or not forloop.first %} · {% endif %}<a href="{{ url }}">{{ titolo }}</a>{% endfor %}</div>{% endif %}
     </footer>
   </main>
 </div>

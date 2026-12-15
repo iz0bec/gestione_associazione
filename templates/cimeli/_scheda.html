@@ -8,7 +8,14 @@
     <span class="badge ms-2 bg-{{ colore_cimelio }}-lt">{{ etichetta_cimelio }}</span>
     {% if cimelio.arma %}<span class="badge ms-1 bg-red-lt"><i class="ti ti-alert-triangle me-1"></i>arma</span>{% endif %}
     {% if cimelio.catalogo and bene.pubblico %}<span class="badge ms-1 bg-azure-lt">nel catalogo</span>{% endif %}
-    {% if perms.cimeli.change_schedacimelio %}<div class="card-actions"><a class="btn btn-sm" href="{% url 'cimeli:scheda' bene.pk %}"><i class="ti ti-pencil me-1"></i>Scheda</a></div>{% endif %}
+    <div class="card-actions d-flex gap-1">
+      {% if perms.cimeli.view_schedacimelio %}<div class="dropdown"><button class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-printer me-1"></i>Stampa</button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" href="{% url 'cimeli:scheda_pdf' bene.pk %}" target="_blank" rel="noopener">Scheda completa (uso interno)</a>
+          <a class="dropdown-item" href="{% url 'cimeli:scheda_pdf' bene.pk %}?per=esposizione" target="_blank" rel="noopener">Scheda per esposizione (solo dati e foto pubblici)</a>
+        </div></div>{% endif %}
+      {% if perms.cimeli.change_schedacimelio %}<a class="btn btn-sm" href="{% url 'cimeli:scheda' bene.pk %}"><i class="ti ti-pencil me-1"></i>Scheda</a>{% endif %}
+    </div>
   </div>
   <div class="card-body">
     {% if not cimelio.pk %}<p class="text-secondary">Scheda storica non ancora compilata: datazione, provenienza e storia, iscrizioni, materiali e tutela si indicano con <em>Scheda</em>.</p>{% endif %}

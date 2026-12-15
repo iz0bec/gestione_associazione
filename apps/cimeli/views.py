@@ -129,6 +129,33 @@ class FotoAggiungiView(PermessoMixin, View):
         return redirect(bene)
 
 
+class SchedaPdfView(PermessoMixin, View):
+    """Scheda del cimelio in PDF. «completa» per uso interno (inventario, tutela, armi; la custodia
+    solo a chi gestisce le schede), «esposizione» con i soli dati e le foto pubblicati."""
+
+    permission_required = LETTURA
+
+    def get(self, request, pk):
+        bene = get_object_or_404(Bene.objects.select_related("categoria", "luogo"), pk=pk)
+        if not servizi.e_cimelio(bene):
+            raise Http404
+        esposizione = request.GET.get("per") == "esposizione"
+        foto_c = bene.foto_cimelio.all()
+        if esposizione:
+            foto_c = foto_c.filter(pubblica=True)
+        foto = [{"nome": f.file.name, "didascalia": f.didascalia} for f in foto_c]
+        if bene.foto and (bene.foto_pubblica or not esposizione):
+            foto.append({"nome": bene.foto.name, "didascalia": ""})
+        s = servizi.scheda(bene)
+        nome = f"cimelio_{bene.numero}{'_esposizione' if esposizione else ''}.pdf"
+        return risposta_pdf("cimeli/pdf/scheda.html", {
+            "bene": bene, "s": s, "foto": foto, "esposizione": esposizione,
+            "etichetta": servizi.ETICHETTE[servizi.stato_tutela(s)],
+            "custodia": request.user.has_perm("cimeli.change_schedacimelio"),
+            "organizzazione": Organizzazione.corrente(),
+        }, nome)  # fmt: skip
+
+
 class FotoView(PermessoMixin, View):
     permission_required = LETTURA
 

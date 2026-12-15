@@ -34,6 +34,9 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   in una pagina), anche come blocchi; le foto pubblicate si copiano sul sito.
   `[ga_foto_cimelio id="c-…"]` (e blocco) mette in una pagina **una foto precisa**, con didascalia,
   allineamento e collegamento a scelta; il codice è nella scheda del cimelio e nelle impostazioni.
+- Cimeli: **scheda in PDF**, completa per uso interno o per esposizione (solo dati e foto pubblici).
+- Pagina pubblica: collegamenti al **catalogo dei cimeli** e al **cinque per mille** quando i moduli
+  sono accesi e c'è qualcosa di pubblicato.
 - Cimeli: **ordine delle foto** modificabile (la prima foto pubblicata è la copertina del catalogo).
 - **Pratica RUNTS** (modulo facoltativo, *spento di base*): sezione (ODV, APS, altri ETS) e
   personalità giuridica; **requisiti calcolati dai dati** con semaforo (denominazione, codice fiscale,

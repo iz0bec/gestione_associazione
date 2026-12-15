@@ -192,3 +192,52 @@ def test_ordine_delle_foto_e_codice_per_il_sito(client, segr, acceso):
     assert [f["didascalia"] for f in voce["foto"]] == ["D", "C", "A"]
     catalogo = client.get(reverse("catalogo_cimeli")).content.decode()
     assert reverse("cimelio_foto", args=[d.token]) in catalogo  # la copertina
+
+
+def test_collegamento_dalla_pagina_pubblica(client, segr, acceso):
+    from apps.core.models import Organizzazione
+    from apps.patrimonio.models import Bene
+
+    Organizzazione.objects.update(pagina_pubblica=True)
+    url = reverse("catalogo_cimeli")
+    assert url not in client.get(reverse("presentazione")).content.decode()  # catalogo vuoto
+    b = _bene(segr, "Gagliardetto")
+    _scheda(b, segr, catalogo="on", tutela="non_richiesta")
+    Bene.objects.filter(pk=b.pk).update(pubblico=True)
+    pagina = client.get(reverse("presentazione")).content.decode()
+    assert pagina.count(f'href="{url}"') == 2  # riquadro e piè di pagina
+    assert f'href="{url}"' in client.get(reverse("verifica_tessera")).content.decode()
+    Organizzazione.objects.update(moduli_spenti=["cimeli"])
+    assert url not in client.get(reverse("presentazione")).content.decode()
+
+
+def test_scheda_in_pdf(client, segr, acceso, django_user_model):
+    from django.contrib.auth.models import Permission
+
+    b = _bene(segr, "Sciabola d'ordinanza")
+    _scheda(b, segr, tutela="non_richiesta", arma="disattivata", arma_estremi="Cert. 12/1990",
+            arma_custodia="Armadio blindato sala 2", storia="Donata dal reduce.")  # fmt: skip
+    servizi.aggiungi_foto(b, segr, file=_jpeg(), didascalia="Lama", pubblica=True)
+    servizi.aggiungi_foto(b, segr, file=_jpeg(), didascalia="Danno all'elsa")
+    client.force_login(segr)
+    assert "scheda.pdf" in client.get(b.get_absolute_url()).content.decode()
+    contesti = []
+    from apps.cimeli import views
+
+    originale = views.risposta_pdf
+    views.risposta_pdf = lambda t, c, n: contesti.append((t, c, n)) or originale(t, c, n)
+    try:
+        r = client.get(reverse("cimeli:scheda_pdf", args=[b.pk]))
+        assert r.status_code == 200 and r["Content-Type"] == "application/pdf"
+        r = client.get(reverse("cimeli:scheda_pdf", args=[b.pk]) + "?per=esposizione")
+        assert r.status_code == 200
+        lettore = django_user_model.objects.create_user("lettore", password="x")
+        lettore.user_permissions.add(Permission.objects.get(codename="view_schedacimelio"))
+        client.force_login(lettore)
+        assert client.get(reverse("cimeli:scheda_pdf", args=[b.pk])).status_code == 200
+    finally:
+        views.risposta_pdf = originale
+    (_, completa, nome), (_, mostra, _), (_, letta, _) = contesti
+    assert nome.endswith(".pdf") and completa["custodia"] and not letta["custodia"]
+    assert [f["didascalia"] for f in completa["foto"]] == ["Lama", "Danno all'elsa"]
+    assert [f["didascalia"] for f in mostra["foto"]] == ["Lama"] and mostra["esposizione"]

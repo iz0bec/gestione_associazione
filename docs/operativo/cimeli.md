@@ -53,6 +53,17 @@ catalogo (con l'etichetta «copertina»). La foto principale del bene, se pubbli
 del cimelio. Sotto ogni foto pubblicata di un cimelio con scheda pubblica c'è il suo **codice per il
 sito**, `[ga_foto_cimelio id="c-…"]`.
 
+**Stampa.** Il pulsante *Stampa* del riquadro Cimelio produce la scheda in PDF in due versioni:
+
+- **scheda completa (uso interno)**: inventario, acquisizione, collocazione, tutela, estremi
+  dell'arma, storia, iscrizioni, stato di conservazione e tutte le foto. La custodia dell'arma compare
+  solo a chi gestisce le schede;
+- **scheda per esposizione**: solo i dati pubblici (datazione, autore, appartenuto a, materiali,
+  dimensioni, testo della scheda pubblica) e le foto pubblicate, da affiancare al cimelio in una
+  mostra o da consegnare a un ente.
+
+Il valore del bene non compare in nessuna delle due.
+
 ## La tutela come bene culturale
 
 Le cose mobili di un ente privato senza scopo di lucro, di autore non più vivente ed eseguite da

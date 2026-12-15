@@ -17,6 +17,7 @@ urlpatterns = [
     path("", views.CimeliView.as_view(), name="elenco"),
     path("<int:pk>/scheda/", views.SchedaView.as_view(), name="scheda"),
     path("<int:pk>/foto/", views.FotoAggiungiView.as_view(), name="foto_aggiungi"),
+    path("<int:pk>/scheda.pdf", views.SchedaPdfView.as_view(), name="scheda_pdf"),
     path("foto/<int:pk>/", views.FotoView.as_view(), name="foto"),
     path("foto/<int:pk>/modifica/", views.FotoModificaView.as_view(), name="foto_modifica"),
     path("foto/<int:pk>/togli/", views.FotoTogliView.as_view(), name="foto_togli"),
