@@ -337,6 +337,7 @@ RUOLI = {
     "Amministratore di sistema": [
         "organi.gestisci_firme",
         *RUNTS_GESTIONE,
+        *SCU_GESTIONE,
         "organi.gestisci_timbri",  # timbri degli enti: solo da Sistema → Organizzazione
         *CALENDARIO_GESTIONE,
         *ANAGRAFICA_SCRITTURA,
@@ -387,6 +388,7 @@ RUOLI = {
     "Presidente": [
         "organi.gestisci_firme",
         *RUNTS_GESTIONE,
+        *SCU_GESTIONE,
         *CALENDARIO_GESTIONE,
         *ANAGRAFICA_SCRITTURA,
         "anagrafica.esporta_soggetti",

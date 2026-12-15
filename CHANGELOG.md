@@ -37,7 +37,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   permessi, malattia, chiusure, assenze) con import dalle Presenze; **controlli** (minimo 4 ore al
   giorno, saldo settimanale da recuperare, 20–36 ore con il monte ore, limiti di permessi e malattia,
   assenze, OLP con più di 6 operatori); **foglio da firmare** dall'operatore e dall'OLP; ruoli
-  *Responsabile servizio civile* (anche i dati riservati) e *OLP servizio civile* (solo i suoi).
+  *Responsabile servizio civile* (anche i dati riservati) e *OLP servizio civile* (solo i suoi); la
+  gestione completa anche al Presidente e all'Amministratore di sistema.
 - **Cinque per mille** (modulo facoltativo, *spento di base*): contributo per anno finanziario con data
   di percezione e incasso di prima nota; **spese imputate** alle macrovoci del rendiconto (anche in
   parte) con i controlli (periodo di 12 mesi, 4.2 e 4.3 mai in contanti, niente spese per promuovere il

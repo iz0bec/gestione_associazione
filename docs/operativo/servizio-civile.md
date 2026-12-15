@@ -25,7 +25,7 @@ facoltativi*. Nel menu: **Servizio civile**.
 
 ## Chi fa cosa
 
-- **Responsabile servizio civile**: inserisce progetti e operatori volontari, vede tutto, anche i
+- **Presidente**, **Amministratore di sistema** e **Responsabile servizio civile**: inseriscono progetti e operatori volontari, vedono tutto, anche i
   **dati riservati** (giovani con minori opportunità, note).
 - **OLP servizio civile** (da abbinare all'utente dell'operatore locale di progetto): vede e compila
   **solo** gli operatori dei progetti di cui è OLP; non vede i dati riservati.

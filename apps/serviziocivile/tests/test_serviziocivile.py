@@ -120,3 +120,9 @@ def test_importa_dalle_presenze(scu):
     g = op.giornate.get(data=date(2026, 3, 3))
     assert g.dal_terminale and g.ore == D("5.25") and g.tipo == Giornata.Tipo.SERVIZIO
     assert servizi.importa_presenze(op, 2026, 3, olp) == 0  # rieseguibile
+
+
+def test_presidente_e_amministratore_gestiscono(crea_utente):
+    Organizzazione.objects.update(moduli_spenti=[])
+    for ruolo in ("Presidente", "Amministratore di sistema"):
+        assert servizi.gestisce(crea_utente(ruolo.split()[0].lower(), ruoli=[ruolo]))

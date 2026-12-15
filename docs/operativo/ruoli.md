@@ -199,7 +199,8 @@ statuto, fascicolo, variazioni); il Consigliere la consulta.
 
 ### Servizio civile
 
-Modulo facoltativo con due ruoli propri, da abbinare agli altri: **Responsabile servizio civile**
+Modulo facoltativo: lo gestiscono Presidente e Amministratore di sistema; due ruoli propri, da
+abbinare agli altri: **Responsabile servizio civile**
 (progetti, operatori volontari, tutte le presenze e i dati riservati) e **OLP servizio civile** (vede e
 compila le presenze dei soli operatori dei progetti di cui è OLP, senza i dati riservati).
 
