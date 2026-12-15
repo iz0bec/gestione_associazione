@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.20.0] - 2026-12-15
+
 ### Aggiunto
 
 - **Cimeli** (modulo facoltativo, *spento di base*): **scheda storica** dei beni delle categorie

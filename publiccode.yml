@@ -13,8 +13,8 @@ publiccodeYmlVersion: "0.4"
 name: Gestione Associazione
 url: "https://github.com/iz0bec/gestione_associazione"
 landingURL: "https://github.com/iz0bec/gestione_associazione"
-softwareVersion: "1.19.0"
-releaseDate: "2026-12-14"
+softwareVersion: "1.20.0"
+releaseDate: "2026-12-15"
 logo: static/img/favicon.svg
 
 platforms:
