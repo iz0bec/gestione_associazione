@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "apps.cimeli",
     "apps.raccolte",
     "apps.cinquepermille",
+    "apps.serviziocivile",
     "apps.privacy",
     "apps.migrazione",
     "apps.api",

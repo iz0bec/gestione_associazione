@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Progetto di servizio civile: dati, limiti e riepilogo degli operatori volontari
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ p }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'serviziocivile:elenco' %}">Servizio civile</a></div>{% endblock %}
+{% block titolo_pagina %}{{ p.titolo }}{% endblock %}
+{% block azioni %}{% if gestisce %}<div class="btn-list">
+  {% if perms.serviziocivile.change_progetto %}<a class="btn" href="{% url 'serviziocivile:progetto_modifica' p.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
+  {% if perms.serviziocivile.add_operatore %}<a class="btn btn-primary" href="{% url 'serviziocivile:operatore_nuovo' p.pk %}"><i class="ti ti-user-plus me-1"></i>Operatore volontario</a>{% endif %}
+</div>{% endif %}{% endblock %}
+{% block contenuto %}
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card"><div class="card-body"><div class="datagrid">
+    <div class="datagrid-item"><div class="datagrid-title">Ente titolare</div><div class="datagrid-content">{{ p.ente_titolare }}</div></div>
+    {% if p.codice %}<div class="datagrid-item"><div class="datagrid-title">Codice</div><div class="datagrid-content">{{ p.codice }}</div></div>{% endif %}
+    {% if p.settore %}<div class="datagrid-item"><div class="datagrid-title">Settore</div><div class="datagrid-content">{{ p.settore }}</div></div>{% endif %}
+    <div class="datagrid-item"><div class="datagrid-title">Sede</div><div class="datagrid-content">{{ p.sede }}</div></div>
+    <div class="datagrid-item"><div class="datagrid-title">Periodo</div><div class="datagrid-content">{{ p.dal|date:"d/m/Y" }}–{{ p.al|date:"d/m/Y" }}</div></div>
+    <div class="datagrid-item"><div class="datagrid-title">Orario</div><div class="datagrid-content">{% if p.orario == "monte_ore" %}monte ore {{ p.monte_ore }}{% else %}{{ p.ore_settimanali }} ore a settimana{% endif %}, {{ p.giorni_settimana }} giorni</div></div>
+    <div class="datagrid-item"><div class="datagrid-title">Permessi · malattia</div><div class="datagrid-content">{{ p.giorni_permesso }} · {{ p.giorni_malattia }} giorni</div></div>
+    <div class="datagrid-item"><div class="datagrid-title">OLP</div><div class="datagrid-content">{{ p.olp_nome }}</div></div>
+  </div></div></div></div>
+  <div class="col-lg-8"><div class="card">
+    <div class="card-header"><h2 class="card-title">Operatori volontari</h2></div>
+    <div class="table-responsive"><table class="table table-vcenter card-table">
+      <thead><tr><th>Operatore</th><th>Periodo</th><th class="text-end">Ore</th><th class="text-end">Permessi</th><th class="text-end">Malattia</th><th>Avvisi</th></tr></thead>
+      <tbody>{% for r in righe %}<tr>
+        <td><a href="{{ r.op.get_absolute_url }}">{{ r.op.soggetto.nome_completo }}</a>{% if r.op.stato != "servizio" %} <span class="badge bg-secondary-lt">{{ r.op.get_stato_display|lower }}</span>{% endif %}</td>
+        <td>{{ r.op.dal|date:"d/m/Y" }}–{{ r.op.al|date:"d/m/Y" }}</td>
+        <td class="text-end">{{ r.totali.ore|floatformat:"-2" }}</td>
+        <td class="text-end">{{ r.totali.permessi }}/{{ p.giorni_permesso }}</td>
+        <td class="text-end">{{ r.totali.malattia }}/{{ p.giorni_malattia }}</td>
+        <td>{% for g in r.gravi %}<div class="small text-danger">{{ g }}</div>{% endfor %}</td>
+      </tr>{% empty %}<tr><td colspan="6" class="text-secondary">Nessun operatore volontario.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+</div>
+{% endblock %}

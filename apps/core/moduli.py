@@ -44,9 +44,12 @@ FACOLTATIVI = [
     ("cinquepermille", "Cinque per mille",
      "Contributo per anno con le spese di prima nota imputate alle macrovoci, accantonamento, "
      "rendiconto (Mod. A e B), relazione, giustificativi, scadenze, pagina pubblica."),
+    ("serviziocivile", "Servizio civile",
+     "Ente di accoglienza del servizio civile universale: progetti, operatori volontari, foglio "
+     "presenze mensile con permessi e malattia, controlli, foglio da firmare con l'OLP."),
 ]  # fmt: skip
 # moduli nuovi spenti finché l'ente non li accende (Sistema → Organizzazione)
-SPENTI_DI_BASE = ["magazzino", "cimeli", "raccolte", "cinquepermille"]
+SPENTI_DI_BASE = ["magazzino", "cimeli", "raccolte", "cinquepermille", "serviziocivile"]
 ETICHETTE = [m[0] for m in FACOLTATIVI]
 # moduli che funzionano solo dentro un altro: spento quello, sono spenti anche loro
 RICHIEDE = {"cimeli": "patrimonio"}

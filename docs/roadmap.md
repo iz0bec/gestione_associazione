@@ -281,7 +281,7 @@ Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, n
   - R2 movimenti di prima nota attribuiti alla raccolta (e beni in natura);
   - R3 rendiconto e relazione della singola raccolta (Allegato 1 DM 9/6/2022), protocollabili;
   - R4 controlli di coerenza; R5 tracciabilità delle liberalità per il donatore.
-- **Presenze del servizio civile**, a parte dai volontari (riprende SC4):
+- ✅ **Presenze del servizio civile** (modulo facoltativo Servizio civile, 15/12/2026), a parte dai volontari (riprende SC4):
   - SP1 operatore volontario con progetto, sede, OLP, monte ore; dati delicati riservati;
   - SP2 foglio presenze (anche dal terminale Presenze), permessi, malattia, recuperi;
   - SP3 controlli sui limiti; SP4 foglio mensile da firmare e riepilogo per l'ente titolare.

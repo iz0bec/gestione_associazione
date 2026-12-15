@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Foglio presenze mensile dell'operatore volontario: servizio, permessi, malattia, saldi settimanali e controlli
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ op }} – {{ nome_mese }} {{ anno }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'serviziocivile:elenco' %}">Servizio civile</a> · <a href="{{ p.get_absolute_url }}">{{ p.titolo }}</a></div>{% endblock %}
+{% block titolo_pagina %}{{ op.soggetto.nome_completo }} · {{ nome_mese }} {{ anno }}{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <a class="btn btn-icon" href="{% url 'serviziocivile:foglio' op.pk prec.0 prec.1 %}" title="Mese precedente"><i class="ti ti-chevron-left"></i></a>
+  <a class="btn btn-icon" href="{% url 'serviziocivile:foglio' op.pk succ.0 succ.1 %}" title="Mese successivo"><i class="ti ti-chevron-right"></i></a>
+  <a class="btn" href="{% url 'serviziocivile:foglio_pdf' op.pk anno mese %}" target="_blank" rel="noopener" data-stampa><i class="ti ti-file-type-pdf me-1"></i>Foglio da firmare</a>
+  {% if presenze and perms.serviziocivile.change_giornata %}<form method="post" action="{% url 'serviziocivile:importa' op.pk anno mese %}">{% csrf_token %}<button class="btn" type="submit" title="Riporta le ore registrate dal terminale nei giorni ancora vuoti"><i class="ti ti-clock-down me-1"></i>Dalle Presenze</button></form>{% endif %}
+  {% if gestisce and perms.serviziocivile.change_operatore %}<a class="btn" href="{% url 'serviziocivile:operatore_modifica' op.pk %}"><i class="ti ti-pencil me-1"></i>Scheda</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+{% for grave, testo in avvisi %}<div class="alert {% if grave %}alert-danger{% else %}alert-warning{% endif %} py-2">{{ testo }}</div>{% endfor %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <form method="post" class="card" novalidate>{% csrf_token %}
+      <div class="table-responsive"><table class="table table-sm table-vcenter card-table">
+        <thead><tr><th>Giorno</th><th>Tipo</th><th class="text-end">Ore</th><th>Attività</th></tr></thead>
+        <tbody>{% for r in righe %}{% with g=r.giornata n=r.data.day %}<tr{% if not r.in_servizio %} class="text-secondary"{% endif %}>
+          <td class="text-nowrap">{{ r.data|date:"D d" }}</td>
+          {% if r.in_servizio and perms.serviziocivile.change_giornata %}
+          <td><select class="form-select form-select-sm" name="tipo_{{ n }}" aria-label="Tipo del giorno {{ n }}"><option value="">—</option>{% for v, e in tipi %}<option value="{{ v }}"{% if g.tipo == v %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></td>
+          <td><input class="form-control form-control-sm text-end" name="ore_{{ n }}" inputmode="decimal" value="{% if g and g.ore %}{{ g.ore|floatformat:'-2' }}{% endif %}" size="4" aria-label="Ore del giorno {{ n }}"></td>
+          <td><input class="form-control form-control-sm" name="att_{{ n }}" value="{{ g.attivita|default:'' }}" maxlength="255" aria-label="Attività del giorno {{ n }}">{% if g.dal_terminale %}<span class="small text-secondary">dal terminale</span>{% endif %}</td>
+          {% else %}
+          <td>{% if g %}{{ g.get_tipo_display }}{% elif not r.in_servizio %}fuori servizio{% endif %}</td><td class="text-end">{% if g.ore %}{{ g.ore|floatformat:"-2" }}{% endif %}</td><td>{{ g.attivita|default:"" }}</td>
+          {% endif %}
+        </tr>{% endwith %}{% endfor %}</tbody>
+        <tfoot><tr class="fw-bold"><td colspan="2">Ore del mese</td><td class="text-end">{{ ore_mese|floatformat:"-2" }}</td><td></td></tr></tfoot>
+      </table></div>
+      {% if perms.serviziocivile.change_giornata %}<div class="card-footer d-flex"><span class="small text-secondary">Permessi, malattia e chiusure non hanno ore: contano {{ teoriche|floatformat:"-2" }} ore teoriche nel saldo della settimana.</span><button class="btn btn-primary ms-auto" type="submit"><i class="ti ti-device-floppy me-1"></i>Salva</button></div>{% endif %}
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-header"><h2 class="card-title">Dall'inizio del servizio</h2></div>
+      <table class="table card-table">
+        <tr><td>Ore di servizio</td><td class="text-end">{{ totali.ore|floatformat:"-2" }}</td></tr>
+        {% if monte %}<tr><td>Monte ore: attese a oggi / totale</td><td class="text-end">{{ monte.attese }} / {{ monte.totale }}</td></tr>{% endif %}
+        <tr><td>Permessi usati (restano)</td><td class="text-end">{{ totali.permessi }} ({{ totali.permessi_residui }})</td></tr>
+        <tr><td>Malattia (restano)</td><td class="text-end">{{ totali.malattia }} ({{ totali.malattia_residua }})</td></tr>
+        {% if totali.assenze %}<tr><td>Assenze non giustificate</td><td class="text-end">{{ totali.assenze }}</td></tr>{% endif %}
+      </table>
+    </div>
+    <div class="card mt-3"><div class="card-header"><h2 class="card-title">Settimane</h2></div>
+      <table class="table table-sm card-table">
+        <thead><tr><th>Settimana</th><th class="text-end">Svolte</th><th class="text-end">Dovute</th><th class="text-end">Saldo</th></tr></thead>
+        {% for s in settimane %}<tr><td>{{ s.dal|date:"d/m" }}–{{ s.al|date:"d/m" }}</td><td class="text-end">{{ s.svolte|floatformat:"-2" }}{% if s.giustificate %} + {{ s.giustificate|floatformat:"-2" }}{% endif %}</td><td class="text-end">{{ s.dovute|floatformat:"-2" }}</td><td class="text-end">{{ s.saldo|floatformat:"-2" }}</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div class="card mt-3"><div class="card-body"><div class="datagrid">
+      <div class="datagrid-item"><div class="datagrid-title">In servizio</div><div class="datagrid-content">{{ op.dal|date:"d/m/Y" }}–{{ op.al|date:"d/m/Y" }}{% if op.interrotto_il %}, interrotto il {{ op.interrotto_il|date:"d/m/Y" }}{% endif %}</div></div>
+      <div class="datagrid-item"><div class="datagrid-title">OLP</div><div class="datagrid-content">{{ p.olp_nome }}</div></div>
+      {% if gestisce %}<div class="datagrid-item"><div class="datagrid-title">Minori opportunità</div><div class="datagrid-content">{{ op.minori_opportunita|yesno:"sì,no" }}</div></div>{% if op.note_riservate %}<div class="datagrid-item"><div class="datagrid-title">Note riservate</div><div class="datagrid-content">{{ op.note_riservate|linebreaksbr }}</div></div>{% endif %}{% endif %}
+    </div></div></div>
+  </div>
+</div>
+{% endblock %}

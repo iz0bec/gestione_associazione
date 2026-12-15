@@ -192,6 +192,12 @@ Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'ammi
 | Amministratore di sistema, Presidente, Segretario | sì (tutti) | sì |
 | Tesoriere, Presidente di sezione, Addetto protocollo, Consigliere, Revisore, Progettista | sì | - |
 
+### Servizio civile
+
+Modulo facoltativo con due ruoli propri, da abbinare agli altri: **Responsabile servizio civile**
+(progetti, operatori volontari, tutte le presenze e i dati riservati) e **OLP servizio civile** (vede e
+compila le presenze dei soli operatori dei progetti di cui è OLP, senza i dati riservati).
+
 ### Cinque per mille
 
 Modulo facoltativo: chi consulta la Tesoreria vede contributi e rendiconti; chi gestisce la Tesoreria

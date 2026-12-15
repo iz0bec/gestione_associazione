@@ -24,6 +24,13 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   disavanzo senza motivazione, movimenti annullati, voci fuori da C.2, costi alti, scadenza dei quattro
   mesi, movimenti C.2 non attribuiti); chiusura con **protocollo** e riapertura motivata;
   **tracciabilità** delle liberalità (contanti o tracciabili).
+- **Servizio civile** (modulo facoltativo, *spento di base*) per l'ente di accoglienza: progetti con
+  le regole dell'orario (25 ore a settimana o monte ore, giorni di servizio, permessi, malattia),
+  operatori volontari collegati all'anagrafica (non soci), **foglio presenze mensile** (servizio,
+  permessi, malattia, chiusure, assenze) con import dalle Presenze; **controlli** (minimo 4 ore al
+  giorno, saldo settimanale da recuperare, 20–36 ore con il monte ore, limiti di permessi e malattia,
+  assenze, OLP con più di 6 operatori); **foglio da firmare** dall'operatore e dall'OLP; ruoli
+  *Responsabile servizio civile* (anche i dati riservati) e *OLP servizio civile* (solo i suoi).
 - **Cinque per mille** (modulo facoltativo, *spento di base*): contributo per anno finanziario con data
   di percezione e incasso di prima nota; **spese imputate** alle macrovoci del rendiconto (anche in
   parte) con i controlli (periodo di 12 mesi, 4.2 e 4.3 mai in contanti, niente spese per promuovere il

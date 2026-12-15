@@ -112,6 +112,9 @@ DB di sviluppo: `compose.dev.yaml` (Docker, 127.0.0.1:55432) oppure cluster loca
   custodia delle armi mai nelle pagine pubbliche; catalogo pubblico `/cimeli/`.
 - Cinque per mille (`apps/cinquepermille`, modulo facoltativo spento di base): `Imputazione` = uscita di prima
   nota (anche in parte) su una macrovoce di `models.MACROVOCI`; regole e scadenze solo in `cinquepermille.servizi`.
+- Servizio civile (`apps/serviziocivile`, modulo facoltativo spento di base): l'OLP vede solo i suoi operatori
+  (`servizi.operatori_di(user)` nelle viste, 404 agli altri), dati riservati solo con `gestisci_scu`; limiti
+  di orario, permessi e malattia scritti nel `Progetto` (mai costanti inventate); giornate solo da `servizi`.
 - Raccolte fondi (`apps/raccolte`, modulo facoltativo spento di base): righe `Riga` = movimenti di prima nota
   attribuiti (mai modificati) o beni in natura; voci dello schema solo da `raccolte.models.VOCI` (Allegato 1
   DM 9/6/2022); operazioni solo da `raccolte.servizi`, raccolta chiusa = immutabile (si riapre con motivo).

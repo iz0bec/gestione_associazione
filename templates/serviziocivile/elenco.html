@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Servizio civile: progetti e operatori volontari visibili all'utente
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Servizio civile{% endblock %}
+{% block titolo_pagina %}Servizio civile{% endblock %}
+{% block azioni %}{% if gestisce and perms.serviziocivile.add_progetto %}<a class="btn btn-primary" href="{% url 'serviziocivile:progetto_nuovo' %}"><i class="ti ti-plus me-1"></i>Nuovo progetto</a>{% endif %}{% endblock %}
+{% block contenuto %}
+{% for s in sovraccarichi %}<div class="alert alert-warning py-2">{{ s.olp_nome }} segue {{ s.n }} operatori in servizio: in Italia un OLP può seguirne al massimo 6.</div>{% endfor %}
+<div class="row row-cards">
+{% for p in progetti %}
+  <div class="col-md-6"><div class="card">
+    <div class="card-header"><div><h2 class="card-title"><a href="{{ p.get_absolute_url }}">{{ p.titolo }}</a></h2><div class="small text-secondary">{{ p.ente_titolare }} · {{ p.sede }} · {{ p.dal|date:"d/m/Y" }}–{{ p.al|date:"d/m/Y" }} · OLP {{ p.olp_nome }}</div></div></div>
+    <div class="list-group list-group-flush">
+      {% for op in p.operatori.all %}<a class="list-group-item list-group-item-action d-flex" href="{{ op.get_absolute_url }}"><span class="flex-fill">{{ op.soggetto.nome_completo }}</span>{% if op.stato != "servizio" %}<span class="badge bg-secondary-lt">{{ op.get_stato_display|lower }}</span>{% endif %}</a>{% empty %}<div class="list-group-item text-secondary">Nessun operatore volontario.</div>{% endfor %}
+    </div>
+  </div></div>
+{% empty %}
+  <div class="col-12"><div class="card"><div class="card-body text-secondary">{% if gestisce %}Nessun progetto: per cominciare inserisci il progetto approvato dall'ente titolare.{% else %}Non segui operatori volontari come OLP.{% endif %}</div></div></div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -76,6 +76,7 @@ PAGINE_PER_SEZIONE = {
     "bacheca": "bacheca",
     "volontariato": "volontariato",
     "presenze": "presenze",
+    "serviziocivile": "servizio-civile",
     "progetti:bandi": "progetti#bandi-e-finanziamenti",
     "progetti:bando": "progetti#bandi-e-finanziamenti",
     "progetti:bando_nuovo": "progetti#bandi-e-finanziamenti",

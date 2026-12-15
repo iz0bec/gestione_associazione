@@ -60,6 +60,11 @@
           <a class="nav-link" href="{% url 'presenze:oggi' %}"><span class="nav-link-icon"><i class="ti ti-door-enter"></i></span><span class="nav-link-title">Presenze</span></a>
         </li>
         {% endif %}
+        {% if perms.serviziocivile.view_operatore %}
+        <li data-gruppo-voce="soci" class="nav-item{% if nome == 'serviziocivile' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'serviziocivile:elenco' %}"><span class="nav-link-icon"><i class="ti ti-flag"></i></span><span class="nav-link-title">Servizio civile</span></a>
+        </li>
+        {% endif %}
         {% if perms.soci.gestisci_ciclo_tessere %}
         <li data-gruppo-voce="soci" class="nav-item{% if nome == 'soci' and chiave in CICLO %} active{% endif %}">
           <a class="nav-link" href="{% url 'soci:campagna_corrente' %}"><span class="nav-link-icon"><i class="ti ti-truck-delivery"></i></span><span class="nav-link-title">Campagna delle tessere</span></a>

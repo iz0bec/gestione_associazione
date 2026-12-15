@@ -1,0 +1,41 @@
+{% extends "pdf/base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Foglio presenze mensile dell'operatore volontario, da firmare dall'operatore e dall'OLP
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Presenze {{ op }} {{ nome_mese }} {{ anno }}{% endblock %}
+{% block stile %}
+  h1 { font-size: 13pt; margin: 0 0 4pt; text-align: center; }
+  .sotto { text-align: center; font-size: 9pt; color: #444; margin-bottom: 8pt; }
+  table.dati { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4pt 0; }
+  table.dati td, table.dati th { padding: 2pt 4pt; border: 0.5pt solid #999; text-align: left; }
+  table.dati .num { text-align: right; }
+  table.dati tr.fuori td { color: #888; }
+  .firme { margin-top: 20pt; display: flex; justify-content: space-between; font-size: 10pt; }
+  .firma { width: 45%; text-align: center; }
+  .riga { border-bottom: 0.5pt solid #333; height: 24pt; }
+{% endblock %}
+{% block contenuto %}
+<h1>Foglio presenze – servizio civile universale</h1>
+<div class="sotto">{{ nome_mese|capfirst }} {{ anno }} · {{ organizzazione.denominazione }}</div>
+<table class="dati">
+  <tr><td>Operatore volontario</td><td>{{ op.soggetto.nome_completo }}{% if op.soggetto.codice_fiscale %} · {{ op.soggetto.codice_fiscale }}{% endif %}</td></tr>
+  <tr><td>Progetto</td><td>{{ p.titolo }}{% if p.codice %} ({{ p.codice }}){% endif %} · ente titolare {{ p.ente_titolare }}</td></tr>
+  <tr><td>Sede di attuazione</td><td>{{ p.sede }}</td></tr>
+</table>
+<table class="dati">
+  <tr><th>Giorno</th><th>Tipo</th><th class="num">Ore</th><th>Attività</th></tr>
+  {% for r in righe %}<tr{% if not r.in_servizio %} class="fuori"{% endif %}><td>{{ r.data|date:"D d/m" }}</td><td>{% if r.giornata %}{{ r.giornata.get_tipo_display }}{% elif not r.in_servizio %}—{% endif %}</td><td class="num">{% if r.giornata.ore %}{{ r.giornata.ore|floatformat:"-2" }}{% endif %}</td><td>{{ r.giornata.attivita|default:"" }}</td></tr>{% endfor %}
+  <tr><th colspan="2">Ore del mese</th><th class="num">{{ ore_mese|floatformat:"-2" }}</th><th></th></tr>
+</table>
+<table class="dati">
+  <tr><td>Permessi nel mese / dall'inizio (su {{ p.giorni_permesso }})</td><td class="num">{{ giorni_mese.permesso }} / {{ totali.permessi }}</td></tr>
+  <tr><td>Malattia nel mese / dall'inizio (su {{ p.giorni_malattia }})</td><td class="num">{{ giorni_mese.malattia }} / {{ totali.malattia }}</td></tr>
+  <tr><td>Ore di servizio dall'inizio</td><td class="num">{{ totali.ore|floatformat:"-2" }}</td></tr>
+</table>
+<div class="firme">
+  <div class="firma">L'operatore volontario<div class="riga"></div>{{ op.soggetto.nome_completo }}</div>
+  <div class="firma">L'operatore locale di progetto<div class="riga"></div>{{ p.olp_nome }}</div>
+</div>
+{% endblock %}

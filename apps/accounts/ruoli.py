@@ -306,6 +306,23 @@ PRIVACY_GESTIONE = [
     "privacy.change_violazione",
 ]  # fmt: skip
 
+SCU_OLP = [  # l'OLP vede e compila solo gli operatori dei suoi progetti
+    "serviziocivile.view_progetto",
+    "serviziocivile.view_operatore",
+    "serviziocivile.view_giornata",
+    "serviziocivile.add_giornata",
+    "serviziocivile.change_giornata",
+    "serviziocivile.delete_giornata",
+]
+SCU_GESTIONE = [
+    *SCU_OLP,
+    "serviziocivile.gestisci_scu",
+    "serviziocivile.add_progetto",
+    "serviziocivile.change_progetto",
+    "serviziocivile.add_operatore",
+    "serviziocivile.change_operatore",
+]
+
 RUOLI = {
     "Amministratore di sistema": [
         "organi.gestisci_firme",
@@ -518,6 +535,11 @@ RUOLI = {
         *VOLONTARIATO_LETTURA,
         *PRESENZE_LETTURA,
     ],
+    "Responsabile servizio civile": [  # tutto il servizio civile, anche i dati riservati
+        *SCU_GESTIONE,
+        *ANAGRAFICA_LETTURA,
+    ],
+    "OLP servizio civile": [*SCU_OLP],  # da abbinare: compila le presenze dei suoi operatori
     "Progettista": [  # da abbinare ad altri ruoli: chi segue i progetti
         *PROGETTI_GESTIONE,
         *CALENDARIO_LETTURA,
