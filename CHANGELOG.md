@@ -16,6 +16,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   della Soprintendenza; **armi** storiche o disattivate con estremi della denuncia o del certificato e
   **custodia riservata**; elenco con filtri e **registro PDF**; **catalogo pubblico** (`/cimeli/`) e
   scheda pubblica con datazione e foto pubbliche, mai valori, ubicazioni o dati delle armi.
+- **Raccolte fondi** (modulo facoltativo, *spento di base*): raccolta occasionale o abituale con
+  occasione, finalità, date, luogo, evento o progetto; **attribuzione dei movimenti di prima nota** alle
+  voci dello schema di rendiconto (proposta dalla voce, modificabile; la prima nota non cambia) e
+  **beni in natura** con valore e criterio; **rendiconto e relazione illustrativa** in PDF secondo
+  l'Allegato 1 delle Linee guida (DM 9/6/2022), con contanti e banca; **controlli** (senza movimenti,
+  disavanzo senza motivazione, movimenti annullati, voci fuori da C.2, costi alti, scadenza dei quattro
+  mesi, movimenti C.2 non attribuiti); chiusura con **protocollo** e riapertura motivata;
+  **tracciabilità** delle liberalità (contanti o tracciabili).
 - **Verbale di prestito** in PDF per qualsiasi bene del patrimonio (condizioni, autorizzazione, firme e
   spazio per la restituzione).
 

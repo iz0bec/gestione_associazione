@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Raccolte fondi dell'anno con risultato e avvisi; movimenti di raccolta non attribuiti
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Raccolte fondi {{ anno }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'tesoreria:cruscotto' %}">Tesoreria</a></div>{% endblock %}
+{% block titolo_pagina %}Raccolte fondi{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <form method="get" novalidate><select class="form-select" name="anno" aria-label="Anno" data-invio-automatico>{% for a in anni %}<option value="{{ a }}"{% if a == anno %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></form>
+  {% if perms.raccolte.add_raccolta %}<a class="btn btn-primary" href="{% url 'raccolte:nuova' %}"><i class="ti ti-plus me-1"></i>Nuova raccolta</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+{% if non_attribuiti %}<div class="alert alert-warning">
+  <strong>{{ non_attribuiti|length }} movimenti {{ anno }}</strong> nella voce «raccolte fondi occasionali» (C.2) non sono attribuiti a una raccolta: ogni raccolta occasionale ha il suo rendiconto.
+  <div class="small mt-1">{% for m in non_attribuiti|slice:":8" %}<a href="{{ m.get_absolute_url }}">{{ m.codice }}</a> {{ m.data|date:"d/m" }} {{ m.descrizione }} ({{ m.importo|floatformat:"2g" }} €){% if not forloop.last %} · {% endif %}{% endfor %}{% if non_attribuiti|length > 8 %} …{% endif %}</div>
+</div>{% endif %}
+<div class="card">
+  <div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>Raccolta</th><th>Periodo</th><th class="text-end">Entrate</th><th class="text-end">Uscite</th><th class="text-end">Risultato</th><th>Stato</th></tr></thead>
+    <tbody>{% for r in raccolte %}<tr>
+      <td><a href="{{ r.get_absolute_url }}">{{ r.nome }}</a><div class="small text-secondary">{{ r.tipo|capfirst }} · {{ r.occasione }}</div></td>
+      <td class="text-nowrap">{{ r.dal|date:"d/m" }}–{{ r.al|date:"d/m/Y" }}</td>
+      <td class="text-end">{{ r.dati.totale_a|floatformat:"2g" }}</td>
+      <td class="text-end">{{ r.dati.totale_b|floatformat:"2g" }}</td>
+      <td class="text-end fw-bold">{{ r.dati.risultato|floatformat:"2g" }}</td>
+      <td>{% if r.chiusa %}<span class="badge bg-green-lt">chiusa</span>{% else %}<span class="badge bg-secondary-lt">aperta</span>{% endif %}{% if r.avvisi %} <span class="badge bg-orange-lt" title="{% for b, t in r.avvisi %}{{ t }} {% endfor %}">{{ r.avvisi|length }} avvisi</span>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6" class="text-secondary">Nessuna raccolta fondi nel {{ anno }}.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-footer small text-secondary">Le raccolte <strong>occasionali</strong> (celebrazioni, ricorrenze, campagne) hanno un rendiconto proprio con relazione illustrativa, da redigere entro quattro mesi dalla chiusura dell'esercizio e da allegare al rendiconto annuale (art. 87 c. 6 CTS, Linee guida DM 9/6/2022). Le abituali entrano nella sezione C del rendiconto.</div>
+</div>
+{% endblock %}

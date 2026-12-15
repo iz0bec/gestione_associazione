@@ -127,6 +127,11 @@
           <a class="nav-link" href="{% if perms.tesoreria.view_movimento %}{% url 'tesoreria:cruscotto' %}{% else %}{% url 'tesoreria:rendiconti' %}{% endif %}"><span class="nav-link-icon"><i class="ti ti-cash"></i></span><span class="nav-link-title">Tesoreria</span></a>
         </li>
         {% endif %}
+        {% if perms.raccolte.view_raccolta %}
+        <li data-gruppo-voce="amministrazione" class="nav-item{% if nome == 'raccolte' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'raccolte:elenco' %}"><span class="nav-link-icon"><i class="ti ti-heart-handshake"></i></span><span class="nav-link-title">Raccolte fondi</span></a>
+        </li>
+        {% endif %}
         {% if perms.patrimonio.view_bene %}
         <li data-gruppo-voce="amministrazione" class="nav-item{% if nome == 'patrimonio' and request.resolver_match.url_name|slice:':3' != 'dpi' %} active{% endif %}">
           <a class="nav-link" href="{% url 'patrimonio:inventario' %}"><span class="nav-link-icon"><i class="ti ti-building-warehouse"></i></span><span class="nav-link-title">Patrimonio</span></a>

@@ -67,6 +67,7 @@ urlpatterns = [
     path("presenze/", include("apps.presenze.urls")),
     path("scorte/", include("apps.magazzino.urls")),
     path("patrimonio/cimeli/", include("apps.cimeli.urls")),
+    path("raccolte-fondi/", include("apps.raccolte.urls")),
     path("privacy/", include("apps.privacy.urls")),
     path("beni/<str:token>/", BenePubblicoView.as_view(), name="bene_pubblico"),
     path("beni/<str:token>/foto/", FotoPubblicaView.as_view(), name="bene_pubblico_foto"),

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Scheda della raccolta fondi: rendiconto per voci, righe attribuite, movimenti da attribuire, beni in natura, chiusura
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}{{ r }}{% endblock %}
+{% block sopratitolo %}<div class="page-pretitle"><a href="{% url 'raccolte:elenco' %}?anno={{ r.anno }}">Raccolte fondi {{ r.anno }}</a></div>{% endblock %}
+{% block titolo_pagina %}{{ r.nome }} {% if r.chiusa %}<span class="badge bg-green-lt">chiusa</span>{% else %}<span class="badge bg-secondary-lt">aperta</span>{% endif %}{% endblock %}
+{% block azioni %}<div class="btn-list">
+  <a class="btn" href="{% url 'raccolte:pdf' r.pk %}" target="_blank" rel="noopener" data-stampa><i class="ti ti-file-type-pdf me-1"></i>Rendiconto e relazione</a>
+  {% if not r.chiusa and perms.raccolte.change_raccolta %}<a class="btn btn-primary" href="{% url 'raccolte:modifica' r.pk %}"><i class="ti ti-pencil me-1"></i>Modifica</a>{% endif %}
+</div>{% endblock %}
+{% block contenuto %}
+{% for bloccante, testo in avvisi %}<div class="alert {% if bloccante %}alert-danger{% else %}alert-warning{% endif %} py-2">{{ testo }}</div>{% endfor %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Rendiconto della raccolta</h2></div>
+      <table class="table card-table">
+        <tr><th colspan="2">a) Proventi / entrate</th></tr>
+        {% for chiave, etichetta, importo in proventi %}<tr><td class="ps-4">{{ etichetta }}</td><td class="text-end">{{ importo|floatformat:"2g" }}</td></tr>{% endfor %}
+        <tr class="fw-bold"><td>Totale a)</td><td class="text-end">{{ totale_a|floatformat:"2g" }}</td></tr>
+        <tr><th colspan="2">b) Oneri / uscite</th></tr>
+        {% for chiave, etichetta, importo in oneri %}<tr><td class="ps-4">{{ etichetta }}</td><td class="text-end">{{ importo|floatformat:"2g" }}</td></tr>{% endfor %}
+        <tr class="fw-bold"><td>Totale b)</td><td class="text-end">{{ totale_b|floatformat:"2g" }}</td></tr>
+        <tr class="fw-bold"><td>Risultato della raccolta (a − b)</td><td class="text-end">{{ risultato|floatformat:"2g" }}</td></tr>
+      </table>
+      <div class="card-footer small text-secondary">Denaro raccolto {{ denaro|floatformat:"2g" }} €: in contanti {{ contanti|floatformat:"2g" }} €, su conto bancario {{ banca|floatformat:"2g" }} €{% if altro %}, altro {{ altro|floatformat:"2g" }} €{% endif %}{% if natura %} · beni in natura {{ natura|floatformat:"2g" }} €{% endif %}. Le liberalità in contanti non danno diritto a detrazioni o deduzioni a chi dona.</div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-title">Movimenti e beni attribuiti</h2></div>
+      <div class="list-group list-group-flush">
+        {% for riga in righe %}<div class="list-group-item d-flex flex-wrap gap-2 align-items-center">
+          <span class="flex-fill">{% if riga.movimento %}<a href="{{ riga.movimento.get_absolute_url }}">{{ riga.movimento.codice }}</a> {{ riga.movimento.data|date:"d/m/Y" }} · {{ riga.movimento.descrizione }}{% if riga.voce == "liberalita" or riga.voce == "altri_proventi" %} <span class="badge {% if riga.tracciabile %}bg-green-lt{% else %}bg-secondary-lt{% endif %}">{% if riga.tracciabile %}tracciabile{% else %}contanti{% endif %}</span>{% endif %}{% else %}<i class="ti ti-gift me-1"></i>{{ riga.data|date:"d/m/Y" }} · {{ riga.descrizione }}{% if riga.donatore %} da {{ riga.donatore }}{% endif %} <span class="small text-secondary">({{ riga.get_criterio_display }})</span>{% endif %}</span>
+          <strong class="text-nowrap">{% if not riga.provento %}−{% endif %}{{ riga.valore|floatformat:"2g" }} €</strong>
+          {% if not r.chiusa and perms.raccolte.change_raccolta %}
+            {% if riga.movimento %}<form method="post" action="{% url 'raccolte:azione' r.pk %}" class="d-flex gap-1" novalidate>{% csrf_token %}<input type="hidden" name="azione" value="voce"><input type="hidden" name="riga" value="{{ riga.pk }}">
+              <select class="form-select form-select-sm" name="voce" aria-label="Voce" data-invio-automatico>{% if riga.provento %}{% for v, e in proventi_voci %}{% if v != "non_monetarie" %}<option value="{{ v }}"{% if v == riga.voce %} selected{% endif %}>{{ e }}</option>{% endif %}{% endfor %}{% else %}{% for v, e in oneri_voci %}<option value="{{ v }}"{% if v == riga.voce %} selected{% endif %}>{{ e }}</option>{% endfor %}{% endif %}</select></form>
+            {% else %}<span class="small text-secondary">{{ riga.get_voce_display }}</span>{% endif %}
+            <form method="post" action="{% url 'raccolte:azione' r.pk %}" data-conferma="Togliere la riga dalla raccolta? La prima nota non cambia.">{% csrf_token %}<input type="hidden" name="azione" value="togli"><input type="hidden" name="riga" value="{{ riga.pk }}"><button class="btn btn-sm btn-icon" type="submit" title="Togli"><i class="ti ti-x"></i></button></form>
+          {% else %}<span class="small text-secondary">{{ riga.get_voce_display }}</span>{% endif %}
+        </div>{% empty %}<div class="list-group-item text-secondary">Nessun movimento attribuito.</div>{% endfor %}
+      </div>
+    </div>
+    {% if consigliati or altri %}
+    <form method="post" action="{% url 'raccolte:azione' r.pk %}" class="card mt-3" novalidate>{% csrf_token %}<input type="hidden" name="azione" value="attribuisci">
+      <div class="card-header"><h2 class="card-title">Movimenti da attribuire</h2></div>
+      <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th></th><th>Movimento</th><th class="text-end">Importo</th><th>Voce del rendiconto</th></tr></thead>
+        <tbody>
+        {% if consigliati %}<tr><td colspan="4" class="small text-secondary">Nella voce di raccolta fondi (sezione C) della prima nota</td></tr>{% endif %}
+        {% for m in consigliati %}{% include "raccolte/_candidato.html" %}{% endfor %}
+        {% if altri %}<tr><td colspan="4" class="small text-secondary">Altri movimenti del periodo</td></tr>{% endif %}
+        {% for m in altri %}{% include "raccolte/_candidato.html" %}{% endfor %}
+        </tbody>
+      </table></div>
+      <div class="card-footer"><button class="btn btn-primary" type="submit"><i class="ti ti-link me-1"></i>Attribuisci i movimenti scelti</button></div>
+    </form>
+    {% endif %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="datagrid">
+          <div class="datagrid-item"><div class="datagrid-title">Tipo</div><div class="datagrid-content">{{ r.get_tipo_display }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Occasione</div><div class="datagrid-content">{{ r.occasione }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Periodo</div><div class="datagrid-content">{{ r.dal|date:"d/m/Y" }} – {{ r.al|date:"d/m/Y" }}{% if r.luogo %}<div class="small text-secondary">{{ r.luogo }}</div>{% endif %}</div></div>
+          {% if r.responsabile %}<div class="datagrid-item"><div class="datagrid-title">Responsabile</div><div class="datagrid-content">{{ r.responsabile }}</div></div>{% endif %}
+          {% if r.evento %}<div class="datagrid-item"><div class="datagrid-title">Evento</div><div class="datagrid-content"><a href="{{ r.evento.get_absolute_url }}">{{ r.evento }}</a></div></div>{% endif %}
+          {% if r.progetto %}<div class="datagrid-item"><div class="datagrid-title">Progetto</div><div class="datagrid-content">{{ r.progetto }}</div></div>{% endif %}
+          {% if r.protocollo %}<div class="datagrid-item"><div class="datagrid-title">Protocollo</div><div class="datagrid-content"><a href="{{ r.protocollo.get_absolute_url }}">{{ r.protocollo }}</a></div></div>{% endif %}
+        </div>
+        <h3 class="h4 mt-3">Finalità</h3><div>{{ r.finalita|linebreaksbr }}</div>
+        {% if r.tipo == "occasionale" and not r.chiusa %}<p class="small text-secondary mt-3 mb-0">Il rendiconto va redatto entro il {{ scadenza|date:"d/m/Y" }} e allegato al rendiconto annuale.</p>{% endif %}
+      </div>
+    </div>
+    {% if form_natura %}
+    <form method="post" action="{% url 'raccolte:azione' r.pk %}" class="card mt-3" novalidate>{% csrf_token %}<input type="hidden" name="azione" value="natura">
+      <div class="card-header"><h2 class="card-title"><i class="ti ti-gift me-2"></i>Beni ricevuti in natura</h2></div>
+      <div class="card-body">{{ form_natura }}<p class="small text-secondary mb-0">Valore di mercato determinato come previsto dal D.M. 28/11/2019. Non passa dalla prima nota.</p></div>
+      <div class="card-footer"><button class="btn" type="submit">Aggiungi</button></div>
+    </form>
+    {% endif %}
+    {% if perms.raccolte.chiudi_raccolta %}
+    <div class="card mt-3"><div class="card-body">
+      {% if r.chiusa %}
+      <form method="post" action="{% url 'raccolte:azione' r.pk %}" novalidate data-conferma="Riaprire la raccolta?">{% csrf_token %}<input type="hidden" name="azione" value="riapri">
+        <label class="form-label" for="motivo-riapertura">Motivo della riapertura</label><input class="form-control mb-2" id="motivo-riapertura" name="motivo" maxlength="255">
+        <button class="btn" type="submit"><i class="ti ti-lock-open me-1"></i>Riapri</button></form>
+      {% else %}
+      <form method="post" action="{% url 'raccolte:azione' r.pk %}" novalidate data-conferma="Chiudere il rendiconto della raccolta?">{% csrf_token %}<input type="hidden" name="azione" value="chiudi">
+        {% if not r.protocollo and perms.protocollo.add_protocollo %}<label class="form-check"><input class="form-check-input" type="checkbox" name="protocolla" checked><span class="form-check-label">Protocolla rendiconto e relazione</span></label>{% endif %}
+        <button class="btn btn-primary" type="submit"><i class="ti ti-lock me-1"></i>Chiudi il rendiconto</button></form>
+      {% endif %}
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

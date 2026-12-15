@@ -276,7 +276,7 @@ Ispirazione: «Terzo gestionale» (EUPL 1.2, incompatibile con CC0: solo idee, n
     M4 «Attrezzature e DPI»; M5 acquisti in prima nota, eventi, progetti, passaggio di consegne.
 - ✅ **Ordine di servizio** (Volontariato, 14/12/2026): PDF numerato con dove, quando, chi e con cosa,
   note di servizio dai modelli, invio ai partecipanti; facoltativo e non bloccante.
-- **Raccolte fondi** (Tesoreria):
+- ✅ **Raccolte fondi** (Tesoreria, modulo facoltativo, 15/12/2026):
   - R1 raccolta occasionale/abituale con occasione, finalità, date, evento o progetto;
   - R2 movimenti di prima nota attribuiti alla raccolta (e beni in natura);
   - R3 rendiconto e relazione della singola raccolta (Allegato 1 DM 9/6/2022), protocollabili;

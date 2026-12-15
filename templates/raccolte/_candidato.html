@@ -1,0 +1,11 @@
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Riga di un movimento di prima nota da attribuire alla raccolta, con la voce proposta
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+<tr>
+  <td><input class="form-check-input" type="checkbox" name="movimento" value="{{ m.pk }}" aria-label="Attribuisci {{ m.codice }}"></td>
+  <td><a href="{{ m.get_absolute_url }}">{{ m.codice }}</a> {{ m.data|date:"d/m/Y" }} · {{ m.descrizione }}<div class="small text-secondary">{{ m.voce }} · {{ m.conto }}</div></td>
+  <td class="text-end text-nowrap">{% if m.tipo == "uscita" %}−{% endif %}{{ m.importo|floatformat:"2g" }}</td>
+  <td><select class="form-select form-select-sm" name="voce_{{ m.pk }}" aria-label="Voce per {{ m.codice }}">{% if m.tipo == "entrata" %}{% for v, e in proventi_voci %}{% if v != "non_monetarie" %}<option value="{{ v }}"{% if v == m.voce_proposta %} selected{% endif %}>{{ e }}</option>{% endif %}{% endfor %}{% else %}{% for v, e in oneri_voci %}<option value="{{ v }}"{% if v == m.voce_proposta %} selected{% endif %}>{{ e }}</option>{% endfor %}{% endif %}</select></td>
+</tr>

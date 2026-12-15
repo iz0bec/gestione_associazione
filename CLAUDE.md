@@ -110,6 +110,9 @@ DB di sviluppo: `compose.dev.yaml` (Docker, 127.0.0.1:55432) oppure cluster loca
   `cimeli=True`; stato della tutela solo da `cimeli.servizi.stato_tutela` (70 anni, D.Lgs. 42/2004);
   `patrimonio.servizi.registra_uscita` chiama `controlla_uscita` (autorizzazione per i tutelati);
   custodia delle armi mai nelle pagine pubbliche; catalogo pubblico `/cimeli/`.
+- Raccolte fondi (`apps/raccolte`, modulo facoltativo spento di base): righe `Riga` = movimenti di prima nota
+  attribuiti (mai modificati) o beni in natura; voci dello schema solo da `raccolte.models.VOCI` (Allegato 1
+  DM 9/6/2022); operazioni solo da `raccolte.servizi`, raccolta chiusa = immutabile (si riapre con motivo).
 - Scorte (`apps/magazzino`, modulo facoltativo spento di base): materiale di consumo, mai beni con
   numero di inventario; giacenze solo calcolate dai movimenti, operazioni solo da `magazzino.servizi`
   (mai cancellare: `annulla`); acquisti → proposta di prima nota registrata dalla tesoreria

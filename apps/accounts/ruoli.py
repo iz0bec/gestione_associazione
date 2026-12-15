@@ -161,6 +161,8 @@ TESORERIA_LETTURA = [
     "tesoreria.view_incasso",
     "tesoreria.view_storno",
     "tesoreria.view_mandato",
+    "raccolte.view_raccolta",
+    "raccolte.view_riga",
 ]
 TESORERIA_GESTIONE = [
     *TESORERIA_LETTURA,
@@ -179,6 +181,12 @@ TESORERIA_GESTIONE = [
     "tesoreria.storna",
     "tesoreria.add_mandato",
     "tesoreria.change_mandato",
+    "raccolte.add_raccolta",
+    "raccolte.change_raccolta",
+    "raccolte.add_riga",
+    "raccolte.change_riga",
+    "raccolte.delete_riga",
+    "raccolte.chiudi_raccolta",
 ]
 
 PATRIMONIO_LETTURA = [

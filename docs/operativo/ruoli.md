@@ -192,6 +192,13 @@ Collegare un lettore (invito e attivazione in *Sistema → API*) spetta all'ammi
 | Amministratore di sistema, Presidente, Segretario | sì (tutti) | sì |
 | Tesoriere, Presidente di sezione, Addetto protocollo, Consigliere, Revisore, Progettista | sì | - |
 
+### Raccolte fondi
+
+Modulo facoltativo: chi consulta la Tesoreria vede le raccolte e i rendiconti; chi gestisce la
+Tesoreria (Amministratore di sistema, Tesoriere e chi ha gli stessi permessi) crea le raccolte,
+attribuisce i movimenti, aggiunge i beni in natura, chiude e riapre il rendiconto. La protocollazione
+alla chiusura richiede anche il permesso di protocollare.
+
 ### Patrimonio, attrezzature e DPI
 
 Attrezzature e DPI sono beni del patrimonio: valgono gli stessi permessi. Anche per i **cimeli**

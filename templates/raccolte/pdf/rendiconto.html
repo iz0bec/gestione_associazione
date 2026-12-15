@@ -1,0 +1,57 @@
+{% extends "pdf/base.html" %}
+{% load firme %}
+{% comment %}
+  Progetto:    Gestione Associazione - Autore: Bartolomeo Santoro aka IZ0BEC <info@iz0bec.info>
+  Descrizione: Rendiconto della singola raccolta fondi e relazione illustrativa (schema dell'Allegato 1 delle Linee guida, DM 9/6/2022)
+  Licenza:     CC0 1.0 Universal (pubblico dominio) - SPDX-License-Identifier: CC0-1.0
+{% endcomment %}
+{% block titolo %}Rendiconto della raccolta fondi{% endblock %}
+{% block stile %}
+  h1 { font-size: 13pt; margin: 0 0 4pt; text-align: center; }
+  h2 { font-size: 12pt; margin: 16pt 0 6pt; }
+  .sotto { text-align: center; font-size: 9pt; color: #444; margin-bottom: 10pt; }
+  table.dati { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin: 8pt 0; }
+  table.dati td { padding: 3pt 4pt; border-bottom: 0.5pt solid #ccc; }
+  table.dati td.num { text-align: right; width: 25%; }
+  table.dati tr.tot td { font-weight: bold; border-bottom: 1pt solid #333; }
+  .rientro { padding-left: 14pt; }
+  .testo { font-size: 10.5pt; line-height: 1.45; }
+  .chiusura { margin-top: 24pt; display: flex; justify-content: space-between; align-items: flex-end; }
+{% endblock %}
+{% block contenuto %}
+<h1>Rendiconto della singola raccolta {% if r.tipo == "occasionale" %}pubblica di fondi occasionale{% else %}fondi abituale{% endif %}</h1>
+{% if r.tipo == "occasionale" %}<div class="sotto">redatto ai sensi dell'articolo 87, comma 6 e dell'articolo 79, comma 4, lettera a), del D.Lgs. 3 agosto 2017 n. 117</div>{% endif %}
+<table class="dati">
+  <tr><td>Denominazione ETS</td><td>{{ organizzazione.denominazione }}</td></tr>
+  {% if organizzazione.codice_fiscale %}<tr><td>C.F.</td><td>{{ organizzazione.codice_fiscale }}</td></tr>{% endif %}
+  <tr><td>Sede</td><td>{{ organizzazione.indirizzo|default:"" }}{% if organizzazione.comune %} {{ organizzazione.comune }}{% endif %}</td></tr>
+  <tr><td>Descrizione della celebrazione, ricorrenza o campagna di sensibilizzazione</td><td>{{ r.occasione }}</td></tr>
+  <tr><td>Eventuale denominazione dell'evento</td><td>{{ r.nome }}</td></tr>
+  <tr><td>Durata della raccolta fondi</td><td>dal {{ r.dal|date:"d/m/Y" }} al {{ r.al|date:"d/m/Y" }}</td></tr>
+</table>
+<table class="dati">
+  <tr><td colspan="2"><strong>a) Proventi / entrate della raccolta fondi {{ r.tipo }}</strong></td></tr>
+  {% for chiave, etichetta, importo in proventi %}<tr><td class="rientro">– {{ etichetta|lower }}</td><td class="num">€ {{ importo|floatformat:"2g" }}</td></tr>{% endfor %}
+  <tr class="tot"><td>Totale a)</td><td class="num">€ {{ totale_a|floatformat:"2g" }}</td></tr>
+  <tr><td colspan="2"><strong>b) Oneri / uscite per la raccolta fondi {{ r.tipo }}</strong></td></tr>
+  {% for chiave, etichetta, importo in oneri %}<tr><td class="rientro">– {{ etichetta|lower }}</td><td class="num">€ {{ importo|floatformat:"2g" }}</td></tr>{% endfor %}
+  <tr class="tot"><td>Totale b)</td><td class="num">€ {{ totale_b|floatformat:"2g" }}</td></tr>
+  <tr class="tot"><td>Risultato della singola raccolta (a − b)</td><td class="num">€ {{ risultato|floatformat:"2g" }}</td></tr>
+</table>
+
+<h2>Relazione illustrativa della singola iniziativa di raccolta fondi</h2>
+<div class="testo">
+  <p><strong>Descrizione dell'iniziativa.</strong> {{ organizzazione.denominazione }}, dal {{ r.dal|date:"d/m/Y" }} al {{ r.al|date:"d/m/Y" }}, ha posto in essere un'iniziativa denominata «{{ r.nome }}», in occasione di: {{ r.occasione }}{% if r.luogo %}, a {{ r.luogo }}{% endif %}.{% if r.modalita %} {{ r.modalita|linebreaksbr }}{% endif %}</p>
+  <p>Sono stati raccolti fondi in danaro per un totale di € {{ denaro|floatformat:"2g" }}. Le elargizioni in danaro sono state ricevute in contanti per un totale di € {{ contanti|floatformat:"2g" }}, su c/c bancario per un totale di € {{ banca|floatformat:"2g" }}{% if altro %}, altro € {{ altro|floatformat:"2g" }}{% endif %}.</p>
+  {% if natura %}<p>Sono stati raccolti beni materiali per un valore complessivo di € {{ natura|floatformat:"2g" }}: {% for riga in righe %}{% if riga.voce == "non_monetarie" %}{{ riga.descrizione }} (€ {{ riga.valore|floatformat:"2g" }}, {{ riga.get_criterio_display|lower }}){% if not forloop.last %}; {% endif %}{% endif %}{% endfor %}.</p>{% endif %}
+  {% if r.dettaglio_entrate %}<p>{{ r.dettaglio_entrate|linebreaksbr }}</p>{% endif %}
+  <p>I costi sostenuti per la realizzazione dell'evento sono così dettagliati: {% if r.costi %}{{ r.costi|linebreaksbr }}{% elif totale_b %}vedi le voci del rendiconto.{% else %}nessun costo.{% endif %}</p>
+  <p>I fondi raccolti al netto del totale delle spese sostenute sono pari ad € {{ netto_denaro|floatformat:"2g" }} e verranno impiegati per le seguenti attività di interesse generale: {{ r.attivita|default:"[da indicare]"|linebreaksbr }}</p>
+  <p>e per le seguenti finalità: {{ r.finalita|linebreaksbr }}</p>
+  {% if risultato < 0 %}<p>Gli oneri sostenuti e/o le uscite sono risultati superiori ai proventi/entrate per le seguenti motivazioni: {{ r.motivazione_disavanzo|default:"[da indicare]"|linebreaksbr }}</p>{% endif %}
+</div>
+<div class="chiusura">
+  <div>{{ organizzazione.comune|default:"" }}{% if organizzazione.comune %}, {% endif %}{% now "d/m/Y" %}</div>
+  {% firme "presidente" "tesoriere?" %}
+</div>
+{% endblock %}
