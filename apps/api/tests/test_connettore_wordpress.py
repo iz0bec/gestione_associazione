@@ -2,14 +2,17 @@
 # * Progetto:    Gestione Associazione
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
-# * Descrizione: Prova incrociata con il connettore WordPress (integrazioni/wordpress): il PHP
+# * Descrizione: Prova incrociata con il connettore WordPress (progetto ga-connettore-wp): il PHP
 # *              firma e cifra, il gestionale verifica e decifra, e viceversa. Così le due
-# *              implementazioni del contratto non possono divergere. Saltata senza php.
+# *              implementazioni del contratto non possono divergere. Il plugin si cerca in
+# *              GA_CONNETTORE_WP o accanto al repository (../ga-connettore-wp); saltata senza
+# *              plugin o senza php.
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
 
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -23,9 +26,18 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from apps.api import chiavi, jwe
 from apps.api import firma as f
 
-PLUGIN = Path(__file__).resolve().parents[3] / "integrazioni/wordpress/gestione-associazione"
+PLUGIN = Path(
+    os.environ.get("GA_CONNETTORE_WP")
+    or Path(__file__).resolve().parents[3].parent / "ga-connettore-wp"
+)
 PHP = shutil.which("php")
-pytestmark = pytest.mark.skipif(PHP is None, reason="php non disponibile")
+pytestmark = [
+    pytest.mark.skipif(PHP is None, reason="php non disponibile"),
+    pytest.mark.skipif(
+        not (PLUGIN / "tests/interop.php").is_file(),
+        reason="connettore WordPress non trovato (GA_CONNETTORE_WP o ../ga-connettore-wp)",
+    ),
+]
 
 
 def php(**comando):

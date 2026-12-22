@@ -12,7 +12,9 @@
 # Connettore WordPress
 
 Il plugin **Gestione Associazione** collega un sito WordPress al gestionale come «integrazione
-esterna» delle [API di interoperabilità](api.md). Sul sito mette:
+esterna» delle [API di interoperabilità](api.md). Dalla versione 1.0.0 è un progetto a sé,
+[ga-connettore-wp](https://github.com/iz0bec/ga-connettore-wp) (copia su GitLab: https://mygitlab.iz0bec.info/sbart64/ga-connettore-wp),
+con versioni e release proprie. Sul sito mette:
 
 | Shortcode (e blocco) | Cosa fa | Nel gestionale |
 |---|---|---|
@@ -81,8 +83,9 @@ sui social resta ai plugin del sito.
 Requisiti: WordPress 6.4 o successivo, PHP 8.1 o successivo con le estensioni **sodium** e
 **openssl** (presenti nelle installazioni comuni).
 
-1. Copiare la cartella `integrazioni/wordpress/gestione-associazione` del repository (o lo zip
-   allegato alla release) in `wp-content/plugins/` e attivare il plugin.
+1. Scaricare `gestione-associazione-X.Y.Z.zip` dalle [release del connettore](https://github.com/iz0bec/ga-connettore-wp/releases),
+   caricarlo da *Plugin → Aggiungi nuovo → Carica plugin* e attivarlo. Chi aveva la 0.x distribuita
+   con il gestionale aggiorna sopra: impostazioni, chiavi e abbinamento restano.
 2. Nel gestionale, **Sistema → Collegamenti → Nuovo invito**: tipo **Integrazione esterna**, con gli
    ambiti che servono: `domande:scrittura`, `contatti:scrittura`, `eventi:lettura`,
    `adesioni:scrittura`, `organigramma:lettura`, `tessere:verifica` e, per il catalogo dei cimeli,
@@ -104,8 +107,9 @@ restano.
 
 Il connettore è provato con i vettori ufficiali (RFC 9421, RFC 3394, RFC 8037) e con una **prova
 incrociata** contro il codice del gestionale: il PHP firma e cifra, il gestionale verifica e decifra,
-e viceversa (`apps/api/tests/test_connettore_wordpress.py`, eseguita da `pytest` se `php` è
-disponibile). Da riga di comando: `php integrazioni/wordpress/gestione-associazione/tests/esegui.php`.
+e viceversa (`apps/api/tests/test_connettore_wordpress.py`, eseguita da `pytest` se c'è `php` e se
+il repository del connettore sta accanto a quello del gestionale, `../ga-connettore-wp`, o in
+`GA_CONNETTORE_WP`; altrimenti è saltata). Dal connettore: `php tests/esegui.php`.
 
-Il codice sta nel repository del gestionale ma non ne dipende: usa solo il contratto
-(`docs/api/openapi.yaml`) ed è pronto per diventare un progetto separato.
+Il connettore non dipende dal codice del gestionale: usa solo il contratto (`docs/api/openapi.yaml`).
+Un ambito o un percorso nuovo si fa prima nel gestionale, poi nel connettore.

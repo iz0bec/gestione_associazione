@@ -14,9 +14,9 @@
 Il contratto è [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1); le scelte sono motivate
 nell'[ADR-030](../architettura/decisioni.md). Gli adattatori si scrivono su questo contratto, in
 qualsiasi linguaggio. Un esempio completo, in PHP senza librerie esterne, è il
-[connettore WordPress](../../integrazioni/wordpress/gestione-associazione/) (guida in
-[docs/sistema](../sistema/connettore-wordpress.md)): non dipende dal codice del gestionale e
-diventerà un progetto separato. Per scrivere un client in un altro linguaggio c'è il
+[connettore WordPress](https://github.com/iz0bec/ga-connettore-wp) (guida in
+[docs/sistema](../sistema/connettore-wordpress.md)): non dipende dal codice del gestionale ed è un
+progetto a sé dalla 1.0.0. Per scrivere un client in un altro linguaggio c'è il
 [kit per chi integra](kit-integrazione.md).
 
 Disponibile oggi:

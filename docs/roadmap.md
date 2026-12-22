@@ -435,7 +435,7 @@ in qualunque momento (la pratica dopo aver deciso chi si iscrive). Le voci 5M e 
   smartphone né chiave di sicurezza), dalla sua scheda in *Sistema → Utenti*: con motivo e scadenza
   facoltativa, registrata nel registro attività e indicata nell'elenco degli utenti; l'esenzione non
   vale per l'Amministratore di sistema.
-- ✅ **Connettore per WordPress via API** (1.0.90; nel repository in `integrazioni/wordpress`, da separare in seguito). Un plugin WordPress (licenza compatibile, CC0 o
+- ✅ **Connettore per WordPress via API** (1.0.90; progetto a sé [ga-connettore-wp](https://github.com/iz0bec/ga-connettore-wp) dalla 1.0.0 del 22/12/2026). Un plugin WordPress (licenza compatibile, CC0 o
   GPL per il solo plugin) che usa le API di interoperabilità v1 come controparte abbinata: modulo
   di domanda di iscrizione e modulo contatti sul sito che arrivano nel gestionale (`/domande`,
   `/contatti`), calendario degli eventi pubblici con adesioni (`/eventi`), organigramma e recapiti

@@ -70,14 +70,14 @@ gestionale) a un'installazione di Gestione Associazione. Il contratto è in
 | Linguaggio | Dove | Cosa contiene |
 |---|---|---|
 | **Python** | `apps/api/firma.py`, `apps/api/jwe.py`, `apps/api/chiavi.py`; client in `apps/collegamenti/client.py` | lato server e client del gestionale |
-| **PHP** (senza librerie esterne, sodium e openssl) | `integrazioni/wordpress/gestione-associazione/includes/cripto.php`, `firma.php`, `connettore.php` | client completo: abbinamento, firma, verifica, JWE, coda cifrata |
+| **PHP** (senza librerie esterne, sodium e openssl) | [ga-connettore-wp](https://github.com/iz0bec/ga-connettore-wp): `includes/cripto.php`, `firma.php`, `connettore.php` | client completo: abbinamento, firma, verifica, JWE, coda cifrata |
 
 Il connettore WordPress è un esempio completo di integrazione «esterna»: si può partire da lì per un
 client in un altro linguaggio.
 
 ## 7. Provare
 
-- **Vettori ufficiali**: `php integrazioni/wordpress/gestione-associazione/tests/esegui.php` verifica
+- **Vettori ufficiali**: `php tests/esegui.php` (nel connettore WordPress) verifica
   la firma con l'esempio RFC 9421 B.2.6, AES Key Wrap con RFC 3394 4.6, il digest RFC 9530 e
   l'impronta RFC 8037.
 - **Prova incrociata**: `apps/api/tests/test_connettore_wordpress.py` fa firmare e cifrare a un

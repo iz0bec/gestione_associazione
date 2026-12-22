@@ -5,6 +5,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato
+
+- Il **connettore WordPress** è un progetto a sé, [ga-connettore-wp](https://github.com/iz0bec/ga-connettore-wp) (anche su GitLab), con
+  versioni e release proprie a partire dalla **1.0.0** (stesso funzionamento della 0.3.0, si aggiorna
+  sopra senza rifare l'abbinamento): la cartella `integrazioni/wordpress` esce dal gestionale e lo zip
+  non è più allegato alle release del gestionale. La prova incrociata PHP↔Python cerca il connettore in
+  `GA_CONNETTORE_WP` o in `../ga-connettore-wp` e si salta se manca.
+
 ## [1.20.0] - 2026-12-15
 
 ### Aggiunto
