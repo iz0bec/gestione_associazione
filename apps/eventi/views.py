@@ -30,8 +30,8 @@ from apps.core.pdf import risposta_pdf
 from apps.core.views import PermessoMixin
 
 from . import servizi
-from .forms import AdesioneForm, AdesionePubblicaForm, EventoForm
-from .models import Adesione, Evento
+from .forms import AdesioneForm, AdesionePubblicaForm, EventoForm, MaterialeForm
+from .models import Adesione, Evento, MaterialeEvento
 
 
 class EventiView(PermessoMixin, ListView):
@@ -150,6 +150,8 @@ class EventoView(PermessoMixin, DetailView):
             adesioni=e.adesioni.select_related("soggetto", "cliente_api")
             .order_by("annullata", "cognome", "nome"),
             form=AdesioneForm(evento=e),
+            materiali=e.materiali.all(),
+            form_materiale=MaterialeForm(prefix="m"),
             link_pubblico=self.request.build_absolute_uri(
                 reverse("evento_pubblico", args=[e.token])
             ) if not settings.URL_PUBBLICO else
@@ -180,6 +182,47 @@ class AdesioneNuovaView(PermessoMixin, View):
         else:
             messages.success(request, f"Adesione di {a} registrata.")
         return redirect(evento)
+
+
+class MaterialeAggiungiView(PermessoMixin, View):
+    permission_required = "eventi.change_evento"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        evento = get_object_or_404(Evento, pk=pk)
+        form = MaterialeForm(request.POST, request.FILES, prefix="m")
+        if not form.is_valid():
+            messages.error(request, "Scegliere un file da caricare.")
+            return redirect(evento)
+        try:
+            m = servizi.aggiungi_materiale(evento, form.cleaned_data["file"],
+                                           titolo=form.cleaned_data["titolo"],
+                                           utente=request.user)  # fmt: skip
+        except servizi.OperazioneNonValida as e:
+            messages.error(request, " ".join(e.messages))
+        else:
+            locandina = m.tipo == MaterialeEvento.Tipo.LOCANDINA
+            messages.success(request, "Locandina caricata." if locandina else "Documento caricato.")
+        return redirect(evento)
+
+
+class MaterialeTogliView(PermessoMixin, View):
+    permission_required = "eventi.change_evento"
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        m = get_object_or_404(MaterialeEvento.objects.select_related("evento"), pk=pk)
+        evento = m.evento
+        servizi.togli_materiale(m, request.user)
+        messages.success(request, f"«{m}» tolto.")
+        return redirect(evento)
+
+
+class MaterialeView(PermessoMixin, View):
+    permission_required = "eventi.view_evento"
+
+    def get(self, request, pk):
+        return servizi.risposta_materiale(get_object_or_404(MaterialeEvento, pk=pk))
 
 
 class AdesioneAnnullaView(PermessoMixin, View):
@@ -234,7 +277,8 @@ class EventoPubblicoView(FormView):
                 "ip": ip_richiesta(self.request)}  # fmt: skip
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(evento=self.evento, **kwargs)
+        return super().get_context_data(evento=self.evento, materiali=self.evento.materiali.all(),
+                                        **kwargs)  # fmt: skip
 
     def form_valid(self, form):
         if not self.evento.si_puo_aderire:
@@ -255,3 +299,12 @@ class EventoPubblicoInviatoView(TemplateView):
     def get_context_data(self, **kwargs):
         evento = get_object_or_404(Evento, token=kwargs["token"], pubblico=True)
         return super().get_context_data(evento=evento, **kwargs)
+
+
+class MaterialePubblicoView(View):
+    """Locandina e documenti di un evento con modulo pubblico (per token, come la pagina)."""
+
+    def get(self, request, token, materiale):
+        m = get_object_or_404(MaterialeEvento, token=materiale, evento__token=token,
+                              evento__pubblico=True)  # fmt: skip
+        return servizi.risposta_materiale(m, pubblica=True)

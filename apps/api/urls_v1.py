@@ -23,6 +23,7 @@ urlpatterns = [
     path("riepiloghi/<str:flusso>", endpoint.riepilogo, name="riepilogo"),
     path("eventi", endpoint.eventi, name="eventi"),
     path("eventi/<uuid:uuid_risorsa>", endpoint.evento, name="evento"),
+    path("eventi/materiali/<str:materiale>", endpoint.materiale_evento, name="materiale_evento"),
     path("sezioni", endpoint.sezioni, name="sezioni"),
     path("eventi/<uuid:uuid_risorsa>/adesioni", endpoint.adesioni_evento, name="adesioni_evento"),
     path("adesioni/<uuid:uuid_risorsa>", endpoint.adesione, name="adesione"),

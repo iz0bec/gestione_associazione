@@ -5,6 +5,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Locandina e documenti degli eventi**: nella scheda dell'evento si carica un'immagine (la
+  locandina, ripulita dai metadati; una sola, la nuova sostituisce la precedente) o uno o più PDF
+  (programma, brochure; fino a 15 MB). Pubblici quanto l'evento: nel modulo pubblico di adesione e
+  sui siti collegati, che li ricevono dall'API (`materiali` nell'evento, file da
+  `/eventi/materiali/{id}`, ambito `eventi:lettura`) e li mostrano con il connettore WordPress 1.2.0.
+
 ### Modificato
 
 - Il **connettore WordPress** è un progetto a sé, [ga-connettore-wp](https://github.com/iz0bec/ga-connettore-wp) (anche su GitLab), con

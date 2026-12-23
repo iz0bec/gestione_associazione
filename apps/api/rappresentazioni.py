@@ -41,6 +41,17 @@ def evento(e: Evento) -> dict:
         "sito": e.pubblico and e.sito,
         "condiviso": e.condiviso,
         "annullato": e.annullato,
+        # locandina e documenti pubblici: il file si legge da /eventi/materiali/{id}
+        "materiali": [
+            {
+                "id": m.token,
+                "tipo": m.tipo,
+                "titolo": m.titolo,
+                "nome_file": m.nome_file,
+                "dimensione": m.dimensione,
+            }
+            for m in e.materiali.all()
+        ],  # fmt: skip
     }
 
 
@@ -59,7 +70,7 @@ def sezione(s: Sezione) -> dict:
 
 
 def eventi_visibili(cliente: ClienteApi):
-    eventi = Evento.objects.all()
+    eventi = Evento.objects.prefetch_related("materiali")
     if cliente.tipo == ClienteApi.Tipo.INTEGRAZIONE:
         return eventi.filter(pubblico=True)
     return eventi  # le installazioni collegate mostrano solo quelli con «condiviso»

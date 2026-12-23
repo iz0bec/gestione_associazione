@@ -3,7 +3,7 @@
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
 # * Descrizione: Eventi e cerimonie (date, luogo, posti) e adesioni (segreteria, modulo
-# *              pubblico, area del socio)
+# *              pubblico, area del socio), locandina e documenti pubblici dell'evento
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
@@ -230,3 +230,37 @@ class AdesioneInviata(models.Model):
 
     def __str__(self):
         return f"{self.cognome} {self.nome}".strip()
+
+
+def _percorso_materiale(istanza, nome):
+    return f"eventi/materiali/{istanza.token}.{'jpg' if istanza.tipo == 'locandina' else 'pdf'}"
+
+
+class MaterialeEvento(models.Model):
+    """Locandina (immagine ripulita, una per evento) o documento PDF (programma, brochure).
+    Pubblici quanto l'evento: modulo pubblico di adesione e siti collegati. Mai serviti
+    direttamente: solo dalle viste con controllo e dall'API."""
+
+    class Tipo(models.TextChoices):
+        LOCANDINA = "locandina", "Locandina"
+        DOCUMENTO = "documento", "Documento (PDF)"
+
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name="materiali")
+    tipo = models.CharField(max_length=10, choices=Tipo.choices)
+    titolo = models.CharField(max_length=200, blank=True, help_text="Es. «Programma».")
+    file = models.FileField(upload_to=_percorso_materiale, max_length=255)
+    nome_file = models.CharField(max_length=200, blank=True)
+    dimensione = models.PositiveIntegerField(default=0)
+    token = models.CharField(max_length=32, unique=True, default=_token, editable=False)
+    caricato_il = models.DateTimeField(auto_now_add=True)
+    caricato_da = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = "materiale dell'evento"
+        verbose_name_plural = "materiali degli eventi"
+        ordering = ["-tipo", "caricato_il", "pk"]  # prima la locandina
+
+    def __str__(self):
+        return self.titolo or self.nome_file or self.get_tipo_display()

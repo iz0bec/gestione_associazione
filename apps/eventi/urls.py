@@ -21,6 +21,9 @@ urlpatterns = [
     path("<int:pk>/modifica/", views.EventoModificaView.as_view(), name="modifica"),
     path("<int:pk>/adesioni/", views.AdesioneNuovaView.as_view(), name="adesione_nuova"),
     path("<int:pk>/aderenti.<str:formato>", views.AderentiView.as_view(), name="aderenti"),
+    path("<int:pk>/materiali/", views.MaterialeAggiungiView.as_view(), name="materiale_nuovo"),
+    path("materiali/<int:pk>/", views.MaterialeView.as_view(), name="materiale"),
+    path("materiali/<int:pk>/togli/", views.MaterialeTogliView.as_view(), name="materiale_togli"),
     path(
         "adesioni/<int:pk>/annulla/", views.AdesioneAnnullaView.as_view(), name="adesione_annulla"
     ),

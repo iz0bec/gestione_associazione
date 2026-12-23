@@ -49,6 +49,25 @@
       </dl>
       {% if evento.descrizione %}<hr><div class="small">{{ evento.descrizione|linebreaksbr }}</div>{% endif %}
     </div></div>
+    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-photo me-1"></i>Locandina e documenti</h3></div>
+      {% for m in materiali %}
+      <div class="card-body border-bottom py-2 d-flex align-items-center gap-2">
+        {% if m.tipo == "locandina" %}<a href="{% url 'eventi:materiale' m.pk %}" target="_blank" rel="noopener"><img src="{% url 'eventi:materiale' m.pk %}" alt="Locandina" class="avatar avatar-lg"></a>
+        <div class="flex-fill small">Locandina{% if m.titolo %} · {{ m.titolo }}{% endif %}</div>
+        {% else %}<i class="ti ti-file-type-pdf text-danger"></i>
+        <div class="flex-fill small"><a href="{% url 'eventi:materiale' m.pk %}">{{ m }}</a><div class="text-secondary">{{ m.nome_file }} · {{ m.dimensione|filesizeformat }}</div></div>{% endif %}
+        {% if perms.eventi.change_evento %}<form method="post" action="{% url 'eventi:materiale_togli' m.pk %}" data-conferma="Togliere «{{ m }}»? Sparisce anche dai siti collegati.">{% csrf_token %}<button class="btn btn-sm btn-ghost-danger" type="submit" title="Togli"><i class="ti ti-x"></i></button></form>{% endif %}
+      </div>
+      {% empty %}<div class="card-body small text-secondary">Nessuna locandina o documento.</div>{% endfor %}
+      {% if perms.eventi.change_evento %}
+      <form method="post" action="{% url 'eventi:materiale_nuovo' evento.pk %}" enctype="multipart/form-data" class="card-body" novalidate>{% csrf_token %}
+        {{ form_materiale.file.as_field_group }}{{ form_materiale.titolo.as_field_group }}
+        <button class="btn btn-sm" type="submit"><i class="ti ti-upload me-1"></i>Carica</button>
+      </form>
+      {% endif %}
+      <div class="card-footer small text-secondary">Pubblici come l'evento: si vedono nel modulo pubblico di adesione{% if evento.sito %} e sui siti collegati{% endif %}. Le foto perdono i metadati (posizione, dispositivo).</div>
+    </div>
     {% include "magazzino/_consumi.html" %}
     {% if evento.condiviso %}<div class="alert alert-info small mb-3"><i class="ti ti-plug-connected me-1"></i>Condiviso con le installazioni collegate (federazione e sezioni): lo vedono nei loro eventi e le iscrizioni dei loro soci arrivano qui, con l'indicazione di chi le ha inviate.</div>{% endif %}
     {% if evento.pubblico %}<div class="card"><div class="card-body">

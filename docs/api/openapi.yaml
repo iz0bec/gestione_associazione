@@ -389,6 +389,33 @@ paths:
               schema: { $ref: "#/components/schemas/Evento" }
         "404": { $ref: "#/components/responses/Problema" }
 
+  /eventi/materiali/{id}:
+    get:
+      tags: [eventi]
+      operationId: materialeEvento
+      summary: Locandina o documento di un evento visibile alla controparte
+      description: >-
+        Ambito `eventi:lettura`. Locandina JPEG ripulita dai metadati o documento PDF, in base64.
+      parameters:
+        - $ref: "#/components/parameters/DestinatarioIstanza"
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Il file.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  tipo: { type: string, enum: [image/jpeg, application/pdf] }
+                  nome_file: { type: string }
+                  dati: { type: string, contentEncoding: base64 }
+        "404": { $ref: "#/components/responses/Problema" }
+
   /eventi/{uuid}/adesioni:
     get:
       tags: [adesioni]
@@ -1524,6 +1551,20 @@ components:
               type: boolean
               description: Condiviso con le installazioni collegate (federazione e sezioni). Campo aggiunto nella 1.0.95.
             annullato: { type: boolean }
+            materiali:
+              type: array
+              description: >-
+                Locandina (al massimo una, prima nell'elenco) e documenti PDF pubblici dell'evento;
+                il file si legge da `/eventi/materiali/{id}`. Un materiale sostituito ha un `id`
+                nuovo. Campo aggiunto nella 1.21.0.
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  tipo: { type: string, enum: [locandina, documento] }
+                  titolo: { type: string }
+                  nome_file: { type: string }
+                  dimensione: { type: integer, description: Byte. }
 
     NuovaAdesione:
       type: object

@@ -18,7 +18,7 @@ from apps.anagrafica.models import Soggetto
 from apps.anagrafica.servizi import cella_sicura
 from apps.core.audit import Azione, registra
 
-from .models import Adesione, Evento
+from .models import Adesione, Evento, MaterialeEvento
 
 
 class OperazioneNonValida(ValidationError):
@@ -123,3 +123,83 @@ def aderenti_xlsx(evento):
     buffer = io.BytesIO()
     wb.save(buffer)
     return buffer.getvalue()
+
+
+# --- locandina e documenti pubblici --------------------------------------------------------------
+
+PDF_MAX_MB = 15
+LOCANDINA_LATO = 1600
+
+
+def _nome_pulito(nome):
+    from pathlib import PurePath
+
+    from django.utils.text import get_valid_filename
+
+    nome = get_valid_filename(PurePath(nome or "").name)[:150]
+    return nome or "documento.pdf"
+
+
+@transaction.atomic
+def aggiungi_materiale(evento, file, *, titolo="", utente=None):
+    """Immagine → locandina (ripulita dai metadati; sostituisce la precedente); PDF → documento.
+    L'evento cambia versione, così i siti collegati scaricano il materiale nuovo."""
+    from apps.core.immagini import ImmagineNonValida, ripulisci
+
+    inizio = file.read(5)
+    file.seek(0)
+    if inizio == b"%PDF-":
+        if file.size > PDF_MAX_MB * 1024 * 1024:
+            raise OperazioneNonValida(f"Il PDF supera {PDF_MAX_MB} MB.")
+        m = MaterialeEvento(evento=evento, tipo=MaterialeEvento.Tipo.DOCUMENTO,
+                            titolo=titolo.strip()[:200], caricato_da=utente,
+                            nome_file=_nome_pulito(file.name), dimensione=file.size)  # fmt: skip
+        m.file.save("documento.pdf", file, save=False)
+    else:
+        try:
+            pulita = ripulisci(file, lato=LOCANDINA_LATO)
+        except ImmagineNonValida:
+            raise OperazioneNonValida(
+                "Si possono caricare un'immagine (JPEG o PNG: la locandina) o un PDF."
+            ) from None
+        for vecchia in evento.materiali.filter(tipo=MaterialeEvento.Tipo.LOCANDINA):
+            vecchia.file.delete(save=False)
+            vecchia.delete()
+        m = MaterialeEvento(evento=evento, tipo=MaterialeEvento.Tipo.LOCANDINA,
+                            titolo=titolo.strip()[:200], caricato_da=utente,
+                            nome_file="locandina.jpg", dimensione=pulita.size)  # fmt: skip
+        m.file.save("locandina.jpg", pulita, save=False)
+    m.save()
+    evento.tocca()
+    registra(Azione.MODIFICA, evento, utente=utente, materiale="aggiunto", tipo=m.tipo,
+             nome_file=m.nome_file)  # fmt: skip
+    return m
+
+
+@transaction.atomic
+def togli_materiale(materiale, utente=None):
+    evento = materiale.evento
+    tipo, nome = materiale.tipo, materiale.nome_file
+    materiale.file.delete(save=False)
+    materiale.delete()
+    evento.tocca()
+    registra(Azione.MODIFICA, evento, utente=utente, materiale="tolto", tipo=tipo, nome_file=nome)
+
+
+def risposta_materiale(materiale, *, pubblica=False):
+    """Locandina mostrata come immagine, PDF scaricato (sandbox)."""
+    from django.http import FileResponse, Http404
+
+    try:
+        f = materiale.file.open("rb")
+    except (FileNotFoundError, ValueError):
+        raise Http404 from None
+    if materiale.tipo == MaterialeEvento.Tipo.LOCANDINA:
+        r = FileResponse(f, content_type="image/jpeg")
+    else:
+        r = FileResponse(f, as_attachment=True, filename=materiale.nome_file or "documento.pdf",
+                         content_type="application/pdf")  # fmt: skip
+        r["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    r["X-Content-Type-Options"] = "nosniff"
+    r["Cache-Control"] = "public, max-age=3600" if pubblica else "private, max-age=3600"
+    return r

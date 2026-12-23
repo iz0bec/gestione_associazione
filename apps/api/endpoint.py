@@ -447,6 +447,27 @@ def evento(request, uuid_risorsa):
     return risposta
 
 
+@endpoint(metodi=("GET",), ambito="eventi:lettura")
+def materiale_evento(request, materiale):
+    """Locandina (JPEG ripulito) o PDF di un evento visibile alla controparte, in base64."""
+    import base64
+
+    from apps.eventi.models import MaterialeEvento
+
+    visibili = rappresentazioni.eventi_visibili(request.cliente_api)
+    m = MaterialeEvento.objects.filter(token=materiale[:64], evento__in=visibili).first()
+    if m is None:
+        raise Problema("operazione-non-valida", 404, "Materiale inesistente o non visibile.")
+    try:
+        with m.file.open("rb") as f_:
+            dati = f_.read()
+    except FileNotFoundError:
+        raise Problema("operazione-non-valida", 404, "File non disponibile.") from None
+    tipo = "image/jpeg" if m.tipo == MaterialeEvento.Tipo.LOCANDINA else "application/pdf"
+    return JsonResponse({"id": m.token, "tipo": tipo, "nome_file": m.nome_file,
+                         "dati": base64.b64encode(dati).decode()})  # fmt: skip
+
+
 @endpoint(metodi=("GET",), ambito="rubrica:lettura")
 def rubrica(request):
     """Rubrica condivisa: le liste che segniamo «condivise», con le schede dei componenti che

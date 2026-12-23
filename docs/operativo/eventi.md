@@ -34,6 +34,19 @@ Nella scheda dell'evento:
 - Ogni adesione si può **annullare** (resta nell'elenco, barrata): i posti tornano liberi.
 - **Foglio presenze** in PDF (con le righe per le firme) e **Aderenti** in Excel.
 
+## Locandina e documenti
+
+Nella scheda dell'evento, riquadro **Locandina e documenti**, si carica:
+
+- un'**immagine** (JPEG o PNG): diventa la **locandina**, ridimensionata e ripulita dai metadati
+  (posizione, dispositivo). Una sola per evento: caricarne un'altra sostituisce la precedente;
+- un **PDF** (fino a 15 MB): un **documento**, per esempio il programma o la brochure, con un titolo
+  facoltativo («Programma»). Se ne possono caricare più d'uno.
+
+Sono **pubblici quanto l'evento**: si vedono nel modulo pubblico di adesione e, con *Pubblica sui
+siti collegati*, sui siti collegati (locandina in cima alla pagina dell'evento e come immagine in
+evidenza, documenti da scaricare). Togliendoli spariscono anche dai siti al successivo aggiornamento.
+
 ## Modulo pubblico
 
 Con **Modulo pubblico di adesione** l'evento ha un **collegamento segreto** (mostrato nella scheda, da
@@ -56,6 +69,7 @@ collegate**; vedi [Collegamenti API](collegamenti-api.md).
 Con **Pubblica sui siti collegati** (insieme al modulo pubblico) i siti collegati al gestionale,
 come un WordPress con il [connettore](../sistema/connettore-wordpress.md), ne fanno un **articolo**:
 in bozza per default, da rivedere (foto, testo) e pubblicare. L'articolo mostra sempre data, luogo,
+locandina e documenti,
 posti liberi e modulo di adesione aggiornati; se l'evento viene annullato il titolo diventa
 «ANNULLATO – …». Le adesioni dal sito arrivano qui con origine «integrazione».
 

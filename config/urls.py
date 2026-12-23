@@ -24,7 +24,7 @@ from apps.core.views import (
     salute,
 )
 from apps.core.viste_backup import StatoRipristinoView
-from apps.eventi.views import EventoPubblicoInviatoView, EventoPubblicoView
+from apps.eventi.views import EventoPubblicoInviatoView, EventoPubblicoView, MaterialePubblicoView
 from apps.patrimonio.views import BenePubblicoView, FotoPubblicaView
 from apps.soci.pubblico import (
     DomandaInviataView,
@@ -88,6 +88,11 @@ urlpatterns = [
     ),
     path("iscrizione/inviata/", DomandaInviataView.as_view(), name="iscrizione_inviata"),
     path("adesione/<str:token>/", EventoPubblicoView.as_view(), name="evento_pubblico"),
+    path(
+        "adesione/<str:token>/materiali/<str:materiale>",
+        MaterialePubblicoView.as_view(),
+        name="evento_pubblico_materiale",
+    ),
     path(
         "adesione/<str:token>/inviata/",
         EventoPubblicoInviatoView.as_view(),

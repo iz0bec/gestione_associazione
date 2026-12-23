@@ -115,3 +115,64 @@ def test_calendario_e_permessi(client_ruolo, evento):
     assert c.get(reverse("eventi:nuovo")).status_code == 403
     assert c.post(reverse("eventi:adesione_nuova", args=[evento.pk]),
                   {"cognome": "X"}).status_code == 403  # fmt: skip
+
+
+# --- locandina e documenti --------------------------------------------------------------------
+
+
+def _png():
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", (60, 40), "blue").save(buf, "PNG")
+    return buf.getvalue()
+
+
+def _caricato(nome, dati):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    return SimpleUploadedFile(nome, dati)
+
+
+def test_locandina_sostituita_e_pdf(evento):
+    from apps.eventi.models import MaterialeEvento
+
+    v0 = Evento.objects.get(pk=evento.pk).versione
+    prima = servizi.aggiungi_materiale(evento, _caricato("a.png", _png()))
+    seconda = servizi.aggiungi_materiale(evento, _caricato("b.png", _png()), titolo="Nuova")
+    assert list(evento.materiali.filter(tipo="locandina")) == [seconda]
+    assert not MaterialeEvento.objects.filter(pk=prima.pk).exists()
+    assert seconda.file.read(2) == b"\xff\xd8"  # sempre JPEG ripulito
+    doc = servizi.aggiungi_materiale(evento, _caricato("../Programma 2027.pdf", b"%PDF-1.4\n%%EOF"),
+                                     titolo="Programma")  # fmt: skip
+    assert (doc.tipo, doc.nome_file) == ("documento", "Programma_2027.pdf")
+    assert Evento.objects.get(pk=evento.pk).versione > v0  # i siti collegati lo rileggono
+    with pytest.raises(servizi.OperazioneNonValida, match="immagine"):
+        servizi.aggiungi_materiale(evento, _caricato("x.exe", b"MZ\x90\x00 non va"))
+    servizi.togli_materiale(doc)
+    assert list(evento.materiali.all()) == [seconda]
+
+
+def test_materiali_pagine(client_ruolo, evento):
+    from django.test import Client
+
+    c = client_ruolo("Segretario")
+    client = Client()  # visitatore anonimo
+    r = c.post(reverse("eventi:materiale_nuovo", args=[evento.pk]),
+               {"m-file": _caricato("p.pdf", b"%PDF-1.7\n%%EOF"), "m-titolo": "Programma"})  # fmt: skip
+    assert r.status_code == 302
+    m = evento.materiali.get()
+    r = c.get(reverse("eventi:evento", args=[evento.pk]))
+    assert "Programma" in r.content.decode()
+    r = c.get(reverse("eventi:materiale", args=[m.pk]))
+    assert r["Content-Type"] == "application/pdf" and "sandbox" in r["Content-Security-Policy"]
+    # pagina pubblica: per token dell'evento e del materiale
+    pubblica = client.get(reverse("evento_pubblico", args=[evento.token])).content.decode()
+    url = reverse("evento_pubblico_materiale", args=[evento.token, m.token])
+    assert url in pubblica and client.get(url).status_code == 200
+    assert client.get(reverse("eventi:materiale", args=[m.pk])).status_code == 302  # interna
+    evento.pubblico = False
+    evento.save()
+    assert client.get(url).status_code == 404

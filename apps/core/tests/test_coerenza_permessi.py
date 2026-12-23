@@ -23,7 +23,7 @@ PUBBLICHE = {
     "catalogo_cimeli", "cimelio_foto", "cinque_per_mille_pubblico",
     "iscrizione", "iscrizione_inviata", "feed_pubblico", "documenti_pubblici", "documento_pubblico",
     "presentazione", "verifica_tessera", "verifica_tessera_codice", "evento_pubblico",
-    "evento_pubblico_inviato",
+    "evento_pubblico_inviato", "evento_pubblico_materiale",
     # API di interoperabilità: autenticate dalla firma delle controparti, non dagli utenti
     "api_istanza", "api_jwks", "api_v1:abbinamenti", "api_v1:prova", "api_v1:ente", "api_v1:chiavi",
     "api_v1:cambiamenti", "api_v1:riepilogo", "api_v1:eventi", "api_v1:evento", "api_v1:sezioni",
@@ -31,7 +31,7 @@ PUBBLICHE = {
     "api_v1:documenti", "api_v1:documento_file", "api_v1:organigramma", "api_v1:verifica_tessera",
     "api_v1:documento_tessere", "api_v1:soci", "api_v1:soci_foto", "api_v1:rubrica", "api_v1:consegne", "api_v1:tesseramento", "api_v1:trasferimenti", "api_v1:esito_trasferimento", "api_v1:postazioni_presenze", "api_v1:timbrature",
     "api_v1:riunioni", "api_v1:presenze_riunione", "api_v1:badge_riunione",
-    "api_v1:convalida_riunione", "api_v1:cimeli", "api_v1:cimelio_foto",
+    "api_v1:convalida_riunione", "api_v1:cimeli", "api_v1:cimelio_foto", "api_v1:materiale_evento",
     # connettore MCP: autenticato dal token personale (Bearer), non dalla sessione
     "progetti:mcp",
     # area personale dei soci: protetta dalla sessione del socio, non dagli utenti (nomi completi)

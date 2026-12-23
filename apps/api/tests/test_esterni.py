@@ -304,3 +304,31 @@ def test_evento_da_pubblicare_sui_siti_collegati(client, sito):
     from apps.api.rappresentazioni import evento
 
     assert evento(con_articolo)["sito"] is False  # senza modulo pubblico non si pubblica
+
+
+@pytest.mark.django_db
+def test_locandina_e_documenti_ai_siti_collegati(client, sito):
+    import base64
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.eventi import servizi as eventi
+
+    e = _evento(titolo="Tricolore", sito=True)
+    locandina = eventi.aggiungi_materiale(e, SimpleUploadedFile("l.jpg", _jpeg()))
+    doc = eventi.aggiungi_materiale(e, SimpleUploadedFile("p.pdf", b"%PDF-1.4\n%%EOF"),
+                                    titolo="Programma")  # fmt: skip
+    r = sito.chiama(client, "GET", "/api/v1/eventi")
+    materiali = r.json()["risultati"][0]["materiali"]
+    assert [(m["id"], m["tipo"]) for m in materiali] == [
+        (locandina.token, "locandina"), (doc.token, "documento")]  # fmt: skip
+    r = sito.chiama(client, "GET", f"/api/v1/eventi/materiali/{doc.token}")
+    assert r.status_code == 200 and r.json()["tipo"] == "application/pdf"
+    assert base64.b64decode(r.json()["dati"]).startswith(b"%PDF-")
+    r = sito.chiama(client, "GET", f"/api/v1/eventi/materiali/{locandina.token}")
+    assert base64.b64decode(r.json()["dati"])[:2] == b"\xff\xd8"
+    # evento senza modulo pubblico: non visibile alle integrazioni, nemmeno i materiali
+    e.pubblico = False
+    e.save()
+    r = sito.chiama(client, "GET", f"/api/v1/eventi/materiali/{doc.token}")
+    assert r.status_code == 404

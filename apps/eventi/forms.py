@@ -143,3 +143,12 @@ class IscrizioneCondivisoForm(StileMixin, forms.Form):
             self.fields["accompagnatori"].max_value = int(massimo)
             self.fields["accompagnatori"].widget.attrs["max"] = int(massimo)
             self.fields["accompagnatori"].help_text = f"Al massimo {massimo}."
+
+
+class MaterialeForm(StileMixin, forms.Form):
+    file = forms.FileField(
+        label="File", help_text="Immagine (JPEG o PNG) = locandina, che sostituisce la precedente; "
+        "PDF = documento (programma, brochure).",
+    )  # fmt: skip
+    titolo = forms.CharField(label="Titolo", max_length=200, required=False,
+                             help_text="Es. «Programma» (facoltativo).")  # fmt: skip
