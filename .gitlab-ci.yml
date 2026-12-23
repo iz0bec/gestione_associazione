@@ -11,7 +11,7 @@ variables:
   DATABASE_URL: postgres://gestione:ci@postgres:5432/gestione_associazione
   SECRET_KEY: chiave-solo-per-ci-non-segreta
   # prova incrociata con il connettore WordPress: obbligatoria in CI (fallisce se non può girare)
-  GA_CONNETTORE_VERSIONE: v1.0.0
+  GA_CONNETTORE_VERSIONE: v1.2.0
   GA_CONNETTORE_WP: /tmp/ga-connettore-wp
   GA_RICHIEDI_CONNETTORE: "1"
 

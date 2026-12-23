@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.21.0] - 2026-12-23
+
 ### Aggiunto
 
 - **Locandina e documenti degli eventi**: nella scheda dell'evento si carica un'immagine (la
