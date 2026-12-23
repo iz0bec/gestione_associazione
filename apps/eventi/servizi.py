@@ -176,6 +176,35 @@ def aggiungi_materiale(evento, file, *, titolo="", utente=None):
     return m
 
 
+def materiale_da_dati(evento, *, tipo, dati, titolo="", nome_file="", origine=""):
+    """Materiale ricevuto da un'installazione collegata (bytes già letti): stessi controlli del
+    caricamento (PDF riconosciuto, immagine ripulita di nuovo). Senza audit né nuova versione:
+    li fa chi chiama."""
+    from django.core.files.base import ContentFile
+
+    from apps.core.immagini import ImmagineNonValida, ripulisci
+
+    if tipo == MaterialeEvento.Tipo.DOCUMENTO:
+        if not dati.startswith(b"%PDF-") or len(dati) > PDF_MAX_MB * 1024 * 1024:
+            raise OperazioneNonValida("Documento non valido.")
+        contenuto = ContentFile(dati, name="documento.pdf")
+        nome = _nome_pulito(nome_file or "documento.pdf")
+    else:
+        try:
+            contenuto = ripulisci(ContentFile(dati, name="locandina.jpg"), lato=LOCANDINA_LATO)
+        except ImmagineNonValida:
+            raise OperazioneNonValida("Locandina non valida.") from None
+        nome = "locandina.jpg"
+        for vecchia in evento.materiali.filter(tipo=MaterialeEvento.Tipo.LOCANDINA):
+            vecchia.file.delete(save=False)
+            vecchia.delete()
+    m = MaterialeEvento(evento=evento, tipo=tipo, titolo=titolo[:200], nome_file=nome,
+                        dimensione=contenuto.size, origine=origine[:64])  # fmt: skip
+    m.file.save(nome, contenuto, save=False)
+    m.save()
+    return m
+
+
 @transaction.atomic
 def togli_materiale(materiale, utente=None):
     evento = materiale.evento

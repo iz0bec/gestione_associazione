@@ -5,6 +5,15 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- **Eventi della federazione sul nostro sito**: dalla pagina di un evento condiviso da
+  un'installazione collegata, *Pubblica sul nostro sito* ne fa un nostro evento con modulo pubblico e
+  «pubblica sui siti collegati», con **locandina e documenti copiati** (letti da
+  `/eventi/materiali/{id}` della controparte). Data, luogo, testi, annullamento e materiali restano
+  allineati all'originale a ogni lettura (campi bloccati nella nostra scheda); le adesioni dal sito
+  restano nostre. Se l'evento non è più condiviso la copia resta.
+
 ## [1.21.1] - 2026-12-23
 
 ### Modificato

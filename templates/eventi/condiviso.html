@@ -35,6 +35,12 @@
     {% elif not d.adesioni_aperte and not evento.annullato %}<div class="alert alert-info">Le adesioni a questo evento sono chiuse.</div>{% endif %}
   </div>
   <div class="col-lg-5">
+    {% if evento.copia %}<div class="alert alert-success small"><i class="ti ti-world me-1"></i>Pubblicato sul nostro sito come <a href="{{ evento.copia.get_absolute_url }}">nostro evento</a>: date, testi, locandina e documenti seguono questo.</div>
+    {% elif perms.eventi.add_evento and not evento.annullato %}<form method="post" class="card mb-3">{% csrf_token %}<div class="card-body">
+      <div class="fw-medium mb-1"><i class="ti ti-world me-1"></i>Pubblicizzalo sul nostro sito</div>
+      <p class="small text-secondary">Diventa uno dei nostri eventi, con modulo pubblico e «pubblica sui siti collegati»: il nostro sito lo mostra con locandina e documenti. Date, luogo, testi, annullamento e materiali restano allineati a quelli di «{{ evento.cliente.nome }}»; le adesioni dal sito arrivano a noi (poi si iscrivono qui con «Iscrivi i nostri soci»).</p>
+      <button class="btn btn-primary" type="submit" name="pubblica_sito" value="1"><i class="ti ti-world-upload me-1"></i>Pubblica sul nostro sito</button>
+    </div></form>{% endif %}
     <div class="card"><div class="card-body">
       <div class="mb-2"><span class="badge bg-azure-lt"><i class="ti ti-plug-connected me-1"></i>{{ evento.cliente.nome }}</span></div>
       {% if evento.annullato %}<div class="alert alert-danger">Evento annullato.</div>{% endif %}
@@ -43,6 +49,7 @@
         {% if evento.luogo %}<dt>Dove</dt><dd>{{ evento.luogo }}</dd>{% endif %}
         {% if d.quota %}<dt>Quota</dt><dd>{{ d.quota }}</dd>{% endif %}
         <dt>Adesioni</dt><dd>{% if d.adesioni_aperte %}aperte{% else %}chiuse{% endif %}{% if d.posti_liberi is not None %} · posti liberi {{ d.posti_liberi }}{% endif %}</dd>
+        {% if d.materiali %}<dt>Materiali</dt><dd>{% for m in d.materiali %}{{ m.titolo|default:m.tipo }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
       </dl>
       {% if evento.descrizione %}<hr><div class="small">{{ evento.descrizione|linebreaksbr }}</div>{% endif %}
       <div class="small text-secondary mt-3">Copia letta il {{ evento.letto_il|date:"d/m/Y H:i" }}: si aggiorna ogni 15 minuti.</div>

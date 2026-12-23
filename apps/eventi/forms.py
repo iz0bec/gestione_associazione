@@ -49,6 +49,16 @@ class EventoForm(StileMixin, forms.ModelForm):
             "descrizione": forms.Textarea(attrs={"rows": 4}),
         }  # fmt: skip
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.condiviso_da_id:  # copia di un evento condiviso: seguono l'originale
+            from apps.collegamenti.condivisi import CAMPI_COPIA
+
+            for nome in CAMPI_COPIA:
+                if nome in self.fields:
+                    self.fields[nome].disabled = True
+                    self.fields[nome].help_text = "Segue l'evento originale."
+
     def clean(self):
         dati = super().clean()
         inizio, fine = dati.get("inizio"), dati.get("fine")

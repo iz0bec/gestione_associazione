@@ -113,23 +113,125 @@ def aggiorna_eventi(cliente):
             break
         percorso = f"/eventi?dal={oggi}&cursore={pagina['successivo']}"
     adesso = timezone.now()
+    copie = []
     with transaction.atomic():
         for u, e in letti.items():
             if not e.get("condiviso") or not _data(e.get("inizio")):
                 continue
-            EventoCondiviso.objects.update_or_create(
+            condiviso, _ = EventoCondiviso.objects.update_or_create(
                 cliente=cliente, uuid=u,
                 defaults={"versione": e.get("versione") or 1, "titolo": e["titolo"][:200],
                           "inizio": _data(e["inizio"]), "fine": _data(e.get("fine")),
                           "luogo": (e.get("luogo") or "")[:200],
                           "annullato": bool(e.get("annullato")), "dati": e, "letto_il": adesso},
             )  # fmt: skip
+            copie.append(condiviso)
         spariti = EventoCondiviso.objects.filter(cliente=cliente, inizio__date__gte=oggi).exclude(
             uuid__in=list(letti)
         )
-        spariti.filter(adesioni_inviate__isnull=True).delete()
+        # con iscritti o con la copia pubblicata sul nostro sito: resta (la copia non si tocca)
+        spariti.filter(adesioni_inviate__isnull=True, copia__isnull=True).delete()
         spariti.update(annullato=True, letto_il=adesso)  # con iscritti: resta, come annullato
+    for condiviso in copie:  # fuori dalla transazione: legge i materiali dalla controparte
+        if hasattr(condiviso, "copia"):
+            try:
+                allinea_copia(condiviso)
+            except OperazioneNonValida as e:
+                log.warning("Copia di «%s» non allineata: %s", condiviso.titolo, e)
     return len(letti)
+
+
+# --- evento condiviso pubblicato sul nostro sito -------------------------------------------------
+
+CAMPI_COPIA = ("titolo", "tipo", "inizio", "fine", "luogo", "descrizione", "quota", "annullato")
+
+
+def _valori_copia(condiviso):
+    from apps.eventi.models import Evento
+
+    d = condiviso.dati
+    tipo = d.get("tipo") if d.get("tipo") in Evento.Tipo.values else Evento.Tipo.ALTRO
+    return {
+        "titolo": condiviso.titolo, "tipo": tipo, "inizio": condiviso.inizio,
+        "fine": condiviso.fine, "luogo": condiviso.luogo,
+        "descrizione": (d.get("descrizione") or "")[:20000],
+        "quota": (d.get("quota") or "")[:100], "annullato": condiviso.annullato,
+    }  # fmt: skip
+
+
+def _allinea_materiali(copia, condiviso):
+    """Copia locandina e PDF dell'originale (solo i nuovi) e toglie quelli non più presenti."""
+    import base64
+
+    from apps.eventi import servizi as eventi
+
+    remoti = [m for m in condiviso.dati.get("materiali") or []
+              if m.get("tipo") in ("locandina", "documento") and m.get("id")]  # fmt: skip
+    ids = {str(m["id"])[:64] for m in remoti}
+    for m in copia.materiali.exclude(origine=""):
+        if m.origine not in ids:
+            m.file.delete(save=False)
+            m.delete()
+    presenti = set(copia.materiali.values_list("origine", flat=True))
+    errori = []
+    for m in remoti:
+        origine = str(m["id"])[:64]
+        if origine in presenti:
+            continue
+        try:
+            letto = _leggi(condiviso.cliente, f"/eventi/materiali/{origine}")
+            dati = base64.b64decode(letto.get("dati") or "", validate=True)
+            eventi.materiale_da_dati(
+                copia, tipo=m["tipo"], dati=dati, titolo=m.get("titolo") or "",
+                nome_file=m.get("nome_file") or "", origine=origine,
+            )  # fmt: skip
+        except (OperazioneNonValida, eventi.OperazioneNonValida, ValueError) as e:
+            errori.append(f"{m.get('titolo') or m['tipo']}: {e}")
+    return errori
+
+
+def pubblica_sul_sito(condiviso, utente):
+    """Fa dell'evento condiviso un nostro evento con «pubblica sui siti collegati»: dati e
+    materiali (locandina, PDF) copiati e poi allineati a ogni lettura. Le adesioni dal nostro
+    sito restano nostre (si iscrivono poi alla controparte con «Iscrivi i nostri soci»).
+    Restituisce (evento, avvisi)."""
+    from apps.eventi.models import Evento
+
+    if hasattr(condiviso, "copia"):
+        raise OperazioneNonValida("L'evento è già fra i nostri, pubblicato sul sito.")
+    if condiviso.annullato:
+        raise OperazioneNonValida("L'evento è annullato.")
+    d = condiviso.dati
+    with transaction.atomic():
+        evento = Evento.objects.create(
+            **_valori_copia(condiviso), pubblico=True, sito=True,
+            adesioni_aperte=bool(d.get("adesioni_aperte")),
+            chiusura_adesioni=_data(d.get("chiusura_adesioni")),
+            accompagnatori=min(int(d.get("accompagnatori_max") or 0), 20),
+            condiviso_da=condiviso, versione_origine=condiviso.versione,
+            creato_da=utente, modificato_da=utente,
+        )  # fmt: skip
+        descrizione = f"Evento di {condiviso.cliente} pubblicato sul nostro sito"
+        registra(Azione.CREAZIONE, evento, utente=utente, descrizione=descrizione)
+    avvisi = _allinea_materiali(evento, condiviso)
+    if evento.materiali.exists():
+        evento.tocca()
+    return evento, avvisi
+
+
+def allinea_copia(condiviso):
+    """Riporta sulla nostra copia le modifiche dell'originale (nuova versione)."""
+    copia = condiviso.copia
+    if condiviso.versione <= copia.versione_origine:
+        return False
+    for campo, valore in _valori_copia(condiviso).items():
+        setattr(copia, campo, valore)
+    copia.versione_origine = condiviso.versione
+    copia.save()
+    _allinea_materiali(copia, condiviso)
+    copia.tocca()
+    registra(Azione.MODIFICA, copia, descrizione=f"Allineato all'evento di {condiviso.cliente}")
+    return True
 
 
 def aggiorna_rubrica(cliente):

@@ -40,6 +40,7 @@
   <div class="col-lg-4">
     <div class="card mb-3"><div class="card-body">
       {% if evento.annullato %}<div class="alert alert-danger">Evento annullato.</div>{% endif %}
+      {% if evento.condiviso_da %}<div class="alert alert-info small"><i class="ti ti-plug-connected me-1"></i>Copia dell'<a href="{{ evento.condiviso_da.get_absolute_url }}">evento di {{ evento.condiviso_da.cliente.nome }}</a>: date, luogo, testi, annullamento, locandina e documenti si aggiornano da lì.</div>{% endif %}
       <dl class="mb-0">
         <dt>Quando</dt><dd>{{ evento.inizio|date:"l d/m/Y H:i" }}{% if evento.fine %} – {{ evento.fine|date:"d/m/Y H:i" }}{% endif %}</dd>
         {% if evento.luogo %}<dt>Dove</dt><dd>{{ evento.luogo }}</dd>{% endif %}

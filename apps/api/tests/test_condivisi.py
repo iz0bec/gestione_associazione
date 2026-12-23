@@ -185,3 +185,93 @@ def test_calendario_mostra_gli_eventi_condivisi(admin):
     oggi = timezone.localdate()
     titoli = [e.titolo for e in servizi.eventi(admin, dal=oggi, al=oggi + timedelta(days=10))]
     assert any(t.startswith("Raduno (") for t in titoli)
+
+
+class TestPubblicaSulSito:
+    """Evento della federazione fatto diventare nostro, da pubblicizzare sul sito: dati e
+    materiali (locandina, PDF) copiati e allineati a ogni lettura."""
+
+    @pytest.fixture
+    def condiviso(self, settings, tmp_path):
+        settings.MEDIA_ROOT = tmp_path
+        _, federazione = _controparte("federazione")
+        return EventoCondiviso.objects.create(
+            cliente=federazione, uuid=uuid.uuid4(), versione=3, titolo="Tricolore",
+            inizio=timezone.now() + timedelta(days=15), luogo="Potenza", letto_il=timezone.now(),
+            dati={"tipo": "cerimonia", "descrizione": "Programma della giornata", "quota": "",
+                  "adesioni_aperte": True, "accompagnatori_max": 1,
+                  "materiali": [{"id": "LOC1abcdefgh", "tipo": "locandina", "titolo": ""},
+                                {"id": "PDF1abcdefgh", "tipo": "documento", "titolo": "Programma",
+                                 "nome_file": "programma.pdf"}]},
+        )  # fmt: skip
+
+    @staticmethod
+    def _file(monkeypatch, letti):
+        import base64
+        from io import BytesIO
+
+        from PIL import Image
+
+        buf = BytesIO()
+        Image.new("RGB", (300, 400), "green").save(buf, "JPEG")
+        contenuti = {"LOC": buf.getvalue(), "PDF": b"%PDF-1.4\n%%EOF"}
+
+        def leggi(cliente, percorso):
+            letti.append(percorso)
+            ident = percorso.rsplit("/", 1)[1]
+            return {"dati": base64.b64encode(contenuti[ident[:3]]).decode()}
+
+        monkeypatch.setattr(condivisi, "_leggi", leggi)
+
+    def test_copia_allineamento_e_materiali(self, admin, condiviso, monkeypatch):
+        letti = []
+        self._file(monkeypatch, letti)
+        copia, avvisi = condivisi.pubblica_sul_sito(condiviso, admin)
+        assert avvisi == [] and copia.pubblico and copia.sito and copia.condiviso_da == condiviso
+        assert (copia.titolo, copia.luogo, copia.descrizione) == (
+            "Tricolore", "Potenza", "Programma della giornata")  # fmt: skip
+        assert sorted(copia.materiali.values_list("tipo", "origine")) == [
+            ("documento", "PDF1abcdefgh"), ("locandina", "LOC1abcdefgh")]  # fmt: skip
+        assert copia.materiali.get(tipo="locandina").file.read(2) == b"\xff\xd8"
+        with pytest.raises(condivisi.OperazioneNonValida, match="già"):
+            condivisi.pubblica_sul_sito(condiviso, admin)
+        # la federazione cambia luogo, sostituisce la locandina e toglie il PDF
+        condiviso.versione, condiviso.luogo = 4, "Matera"
+        condiviso.dati["materiali"] = [{"id": "LOC2abcdefgh", "tipo": "locandina"}]
+        condiviso.save()
+        letti.clear()
+        assert condivisi.allinea_copia(condiviso)
+        copia.refresh_from_db()
+        assert copia.luogo == "Matera" and letti == ["/eventi/materiali/LOC2abcdefgh"]
+        assert list(copia.materiali.values_list("origine", flat=True)) == ["LOC2abcdefgh"]
+        assert not condivisi.allinea_copia(condiviso)  # stessa versione: niente da fare
+
+    def test_materiale_non_raggiungibile(self, admin, condiviso, monkeypatch):
+        def guasto(c, p):
+            raise condivisi.OperazioneNonValida("controparte non raggiungibile")
+
+        monkeypatch.setattr(condivisi, "_leggi", guasto)
+        copia, avvisi = condivisi.pubblica_sul_sito(condiviso, admin)
+        assert len(avvisi) == 2 and not copia.materiali.exists()
+
+    def test_resta_se_non_piu_condiviso_e_campi_bloccati(self, admin, condiviso, monkeypatch):
+        from apps.eventi.forms import EventoForm
+
+        self._file(monkeypatch, [])
+        copia, _ = condivisi.pubblica_sul_sito(condiviso, admin)
+        assert EventoForm(instance=copia).fields["luogo"].disabled
+        assert not EventoForm(instance=copia).fields["posti"].disabled
+        monkeypatch.setattr(condivisi, "_leggi", lambda c, p: {"risultati": [], "successivo": None})
+        condivisi.aggiorna_eventi(condiviso.cliente)
+        assert EventoCondiviso.objects.filter(pk=condiviso.pk).exists()
+        copia.refresh_from_db()
+        assert copia.condiviso_da_id == condiviso.pk and not copia.annullato
+
+    def test_pagina(self, client_ruolo, condiviso, monkeypatch):
+        self._file(monkeypatch, [])
+        c = client_ruolo("Amministratore di sistema")
+        assert "Pubblica sul nostro sito" in c.get(condiviso.get_absolute_url()).content.decode()
+        r = c.post(condiviso.get_absolute_url(), {"pubblica_sito": "1"}, follow=True)
+        pagina = r.content.decode()
+        assert "Copia dell" in pagina and "Tricolore" in pagina
+        assert Evento.objects.filter(condiviso_da=condiviso).count() == 1

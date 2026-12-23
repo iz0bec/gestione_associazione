@@ -64,6 +64,17 @@ iscrivere i propri soci: le adesioni arrivano qui con il nome dell'installazione
 Gli eventi condivisi dagli altri si trovano in cima all'elenco, in **Eventi delle installazioni
 collegate**; vedi [Collegamenti API](collegamenti-api.md).
 
+#### Pubblicizzare sul nostro sito un evento della federazione
+
+Nella pagina di un evento condiviso da un'installazione collegata (per esempio la federazione) il
+pulsante **Pubblica sul nostro sito** lo fa diventare uno dei nostri eventi, con modulo pubblico e
+*Pubblica sui siti collegati*: il nostro sito lo mostra come gli altri, con **locandina e documenti**
+copiati dall'originale. Data, ora, luogo, testi, annullamento, locandina e documenti restano
+**allineati all'originale** a ogni lettura (ogni 15 minuti) e nella nostra scheda non si modificano;
+posti, adesioni e materiali aggiunti da noi restano nostri. Le adesioni dal sito arrivano a noi: i soci
+si iscrivono poi all'evento della federazione con *Iscrivi i nostri soci*. Se la federazione smette di
+condividerlo, il nostro evento resta com'è.
+
 ### Pubblica sui siti collegati
 
 Con **Pubblica sui siti collegati** (insieme al modulo pubblico) i siti collegati al gestionale,

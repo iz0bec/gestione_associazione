@@ -73,6 +73,17 @@ class Evento(RisorsaApi, ModelloBase):
     )  # fmt: skip
     token = models.CharField(max_length=32, unique=True, default=_token, editable=False)
     annullato = models.BooleanField(default=False)
+    # copia, da pubblicare sui nostri siti, di un evento condiviso da un'installazione collegata
+    # (es. la federazione): date, luogo, testi, annullamento e materiali seguono l'originale
+    condiviso_da = models.OneToOneField(
+        "EventoCondiviso",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="copia",
+        editable=False,
+    )
+    versione_origine = models.PositiveIntegerField(default=0, editable=False)
 
     class Meta:
         verbose_name = "evento"
@@ -252,6 +263,10 @@ class MaterialeEvento(models.Model):
     nome_file = models.CharField(max_length=200, blank=True)
     dimensione = models.PositiveIntegerField(default=0)
     token = models.CharField(max_length=32, unique=True, default=_token, editable=False)
+    origine = models.CharField(
+        max_length=64, blank=True, editable=False,
+        help_text="Identificativo del materiale nell'evento originale (copie di eventi condivisi).",
+    )  # fmt: skip
     caricato_il = models.DateTimeField(auto_now_add=True)
     caricato_da = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"

@@ -90,6 +90,19 @@ class EventoCondivisoView(PermessoMixin, View):
             raise Http404
         evento = self._evento(pk)
         try:
+            if "pubblica_sito" in request.POST:
+                if not request.user.has_perm("eventi.add_evento"):
+                    raise Http404
+                copia, avvisi = condivisi.pubblica_sul_sito(evento, request.user)
+                messages.success(
+                    request,
+                    f"«{copia}» è fra i nostri eventi, pubblicato sui "
+                    "siti collegati: date, testi e materiali seguono l'originale.",
+                )
+                for avviso in avvisi:
+                    messages.warning(request, f"Materiale non copiato ({avviso}): si riprova "
+                                     "al prossimo aggiornamento.")  # fmt: skip
+                return redirect(copia)
             if "annulla" in request.POST:
                 adesione = get_object_or_404(AdesioneInviata, evento=evento,
                                              pk=request.POST.get("annulla"))  # fmt: skip
