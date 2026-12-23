@@ -5,6 +5,8 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.22.0] - 2026-12-23
+
 ### Aggiunto
 
 - **Eventi della federazione sul nostro sito**: dalla pagina di un evento condiviso da
