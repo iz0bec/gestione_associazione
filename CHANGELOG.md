@@ -5,6 +5,14 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.21.1] - 2026-12-23
+
+### Modificato
+
+- La **locandina** nella pagina pubblica di adesione non supera 420 px di larghezza, qualunque sia la
+  dimensione dell'immagine, e si apre intera cliccandola. Sui siti collegati la larghezza massima si
+  sceglie nel connettore WordPress 1.2.1 (400 px di base).
+
 ## [1.21.0] - 2026-12-23
 
 ### Aggiunto
