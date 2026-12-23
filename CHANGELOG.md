@@ -11,7 +11,9 @@ versioni: [Semantic Versioning](https://semver.org/lang/it/).
   versioni e release proprie a partire dalla **1.0.0** (stesso funzionamento della 0.3.0, si aggiorna
   sopra senza rifare l'abbinamento): la cartella `integrazioni/wordpress` esce dal gestionale e lo zip
   non è più allegato alle release del gestionale. La prova incrociata PHP↔Python cerca il connettore in
-  `GA_CONNETTORE_WP` o in `../ga-connettore-wp` e si salta se manca.
+  `GA_CONNETTORE_WP` o in `../ga-connettore-wp` e si salta se manca, tranne con
+  `GA_RICHIEDI_CONNETTORE=1`: la pipeline CI installa `php` e scarica il connettore (versione in
+  `GA_CONNETTORE_VERSIONE`), così la prova incrociata gira a ogni commit e fallisce se non può girare.
 
 ## [1.20.0] - 2026-12-15
 

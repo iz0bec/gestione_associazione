@@ -109,7 +109,11 @@ Il connettore è provato con i vettori ufficiali (RFC 9421, RFC 3394, RFC 8037) 
 incrociata** contro il codice del gestionale: il PHP firma e cifra, il gestionale verifica e decifra,
 e viceversa (`apps/api/tests/test_connettore_wordpress.py`, eseguita da `pytest` se c'è `php` e se
 il repository del connettore sta accanto a quello del gestionale, `../ga-connettore-wp`, o in
-`GA_CONNETTORE_WP`; altrimenti è saltata). Dal connettore: `php tests/esegui.php`.
+`GA_CONNETTORE_WP`; altrimenti è saltata). Con `GA_RICHIEDI_CONNETTORE=1` la mancanza di `php` o
+del connettore fa **fallire** la prova invece di saltarla: così fa la pipeline CI (`.gitlab-ci.yml`),
+che installa `php-cli` e scarica il connettore alla versione indicata in `GA_CONNETTORE_VERSIONE`.
+Quando esce una versione nuova del connettore si aggiorna quella variabile. Dal connettore:
+`php tests/esegui.php`.
 
 Il connettore non dipende dal codice del gestionale: usa solo il contratto (`docs/api/openapi.yaml`).
 Un ambito o un percorso nuovo si fa prima nel gestionale, poi nel connettore.

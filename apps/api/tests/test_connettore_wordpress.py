@@ -3,10 +3,11 @@
 # * Autore:      Bartolomeo Santoro aka IZ0BEC
 # * Email:       info@iz0bec.info
 # * Descrizione: Prova incrociata con il connettore WordPress (progetto ga-connettore-wp): il PHP
-# *              firma e cifra, il gestionale verifica e decifra, e viceversa. Così le due
-# *              implementazioni del contratto non possono divergere. Il plugin si cerca in
-# *              GA_CONNETTORE_WP o accanto al repository (../ga-connettore-wp); saltata senza
-# *              plugin o senza php.
+# *              firma e cifra, il gestionale verifica e decifra, e viceversa, così le due
+# *              implementazioni del contratto non divergono. Il plugin si cerca in
+# *              GA_CONNETTORE_WP o accanto al repository (../ga-connettore-wp); senza plugin
+# *              o senza php la prova è saltata, ma con GA_RICHIEDI_CONNETTORE=1 (pipeline CI)
+# *              fallisce, perché un salto silenzioso nasconderebbe una rottura.
 # * Licenza:     CC0 1.0 Universal (pubblico dominio)
 # * SPDX-License-Identifier: CC0-1.0
 # ******************************************************
@@ -31,13 +32,24 @@ PLUGIN = Path(
     or Path(__file__).resolve().parents[3].parent / "ga-connettore-wp"
 )
 PHP = shutil.which("php")
-pytestmark = [
-    pytest.mark.skipif(PHP is None, reason="php non disponibile"),
-    pytest.mark.skipif(
-        not (PLUGIN / "tests/interop.php").is_file(),
-        reason="connettore WordPress non trovato (GA_CONNETTORE_WP o ../ga-connettore-wp)",
-    ),
-]
+RICHIESTO = os.environ.get("GA_RICHIEDI_CONNETTORE") == "1"
+
+
+def _manca():
+    if PHP is None:
+        return "php non disponibile"
+    if not (PLUGIN / "tests/interop.php").is_file():
+        return "connettore WordPress non trovato (GA_CONNETTORE_WP o ../ga-connettore-wp)"
+    return None
+
+
+@pytest.fixture(autouse=True)
+def _connettore_presente():
+    motivo = _manca()
+    if motivo and RICHIESTO:
+        pytest.fail(f"{motivo}, ma GA_RICHIEDI_CONNETTORE=1 richiede la prova incrociata")
+    if motivo:
+        pytest.skip(motivo)
 
 
 def php(**comando):

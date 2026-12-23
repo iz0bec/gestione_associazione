@@ -10,6 +10,10 @@ variables:
   POSTGRES_DB: gestione_associazione
   DATABASE_URL: postgres://gestione:ci@postgres:5432/gestione_associazione
   SECRET_KEY: chiave-solo-per-ci-non-segreta
+  # prova incrociata con il connettore WordPress: obbligatoria in CI (fallisce se non può girare)
+  GA_CONNETTORE_VERSIONE: v1.0.0
+  GA_CONNETTORE_WP: /tmp/ga-connettore-wp
+  GA_RICHIEDI_CONNETTORE: "1"
 
 verifica:
   stage: verifica
@@ -20,7 +24,8 @@ verifica:
     key: uv
     paths: [.uv-cache]
   before_script:
-    - apt-get update -qq && apt-get install -y -qq git libpango-1.0-0 libpangoft2-1.0-0 >/dev/null
+    - apt-get update -qq && apt-get install -y -qq git php-cli libpango-1.0-0 libpangoft2-1.0-0 >/dev/null
+    - git clone --quiet --depth 1 --branch "$GA_CONNETTORE_VERSIONE" https://mygitlab.iz0bec.info/sbart64/ga-connettore-wp.git "$GA_CONNETTORE_WP"
     - uv sync --frozen
   script:
     - uv run ruff check .
